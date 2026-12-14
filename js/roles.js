@@ -283,6 +283,52 @@ function adminUsingLegacyCredential() {
   return !c || !!c.is_default;
 }
 
+/* ── Required change of the published default admin password ──────
+   Shown straight after an admin sign-in that used the default. The modal has
+   no Cancel: the admin either sets their own password (at least 8 characters,
+   not the default; adminSetPassword enforces both) or signs out. The password
+   is always typed by the person; nothing here chooses or stores one for them. */
+function adminRequireNewPassword() {
+  ["admForceNew", "admForceNew2"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  var msg = document.getElementById("admForceMsg");
+  if (msg) msg.textContent = "";
+  openModal("modalAdminForcePw");
+}
+
+function adminForceChangeSubmit() {
+  var a = (document.getElementById("admForceNew") || {}).value || "";
+  var b = (document.getElementById("admForceNew2") || {}).value || "";
+  var msg = document.getElementById("admForceMsg");
+  if (a !== b) { if (msg) msg.textContent = "Passwords don't match."; return Promise.resolve(false); }
+  if (typeof adminSetPassword !== "function") { if (msg) msg.textContent = "Unavailable."; return Promise.resolve(false); }
+  if (msg) msg.textContent = "Saving…";
+  return adminSetPassword(a).then(function () {
+    ["admForceNew", "admForceNew2"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    closeModal("modalAdminForcePw");
+    if (typeof toast === "function") toast("Admin password changed");
+    if (typeof renderHome === "function") renderHome();
+    return true;
+  }).catch(function (e) {
+    if (msg) msg.textContent = (e && e.message) || "Too short (min 8 characters).";
+    return false;
+  });
+}
+
+function adminForceChangeSignOut() {
+  ["admForceNew", "admForceNew2"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  closeModal("modalAdminForcePw");
+  doLogout();
+}
+
 function isAdmin() {
   /* An OWN `admin` property, not an inherited one: `CU.admin === true` was
      satisfied by a polluted Object.prototype, which made any signed-in account

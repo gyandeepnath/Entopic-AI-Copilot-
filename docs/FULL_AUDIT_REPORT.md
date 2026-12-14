@@ -145,5 +145,5 @@ All are in `NEEDS_REVIEW.md`:
 - **14 source files have no direct unit test** (audit warning). They are
   covered by the browser journeys but not unit-tested one by one.
 - The **admin sign-in is still the published default** until you change it:
-  `entopic-admin` / `Entopic-Admin-2026`. Please change it (sign in as admin → **Admin** tab → "Change admin password")
+  username `entopic-admin` (the password is no longer printed in the repository). Please change it (sign in as admin → **Admin** tab → "Change admin password")
   before any real use.

@@ -167,12 +167,11 @@ function doLogin() {
       if (typeof clinicIdleReset === "function") clinicIdleReset();
       showHomePage();
       if (typeof clinicRestoreHeld === "function") clinicRestoreHeld(CU.username);
-      /* The default is printed in the documentation, so on any device that
-         still uses it, anyone who has read the docs is an administrator. */
+      /* The default was published, so on any device that still uses it,
+         anyone who has read the old docs is an administrator. A warning was
+         easy to dismiss; the change is now required before going on. */
       if (typeof adminUsingLegacyCredential === "function" && adminUsingLegacyCredential()) {
-        alert("You signed in with the PUBLISHED DEFAULT administrator password.\n\n" +
-              "Anyone who has read Entopic's documentation can do the same on this device. " +
-              "Change it now: Admin tab → \"Change admin password\".");
+        adminRequireNewPassword();
       }
     }).catch(function () {
       noteFailure();

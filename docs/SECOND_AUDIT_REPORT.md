@@ -129,7 +129,7 @@ loudly if no tests run, and it has been green on every push today.
 - 🟥 **Run `db/migrations/006_security_hardening.sql`** on your Supabase
   project (SQL editor → paste → Run).
 - **Change the admin password** if you still use the default
-  (`entopic-admin` / `Entopic-Admin-2026`): Admin tab → "Change admin
+  (username `entopic-admin`): Admin tab → "Change admin
   password".
 
 **Clinical decisions (nothing was changed without you):**

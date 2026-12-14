@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — The published default admin password must be replaced at the first sign-in (app 1.7.7)
+
+**Decision:** made by Claude under the founder's standing go-ahead ("Do
+everything"). The new password itself is the founder's to choose: nothing in
+this change picks, types or stores one.
+
+**What:**
+- An admin sign-in that uses the published default now opens a required
+  **Set a new admin password** step (`modalAdminForcePw`). It has no Cancel:
+  the admin saves a password of their own (at least 8 characters, not the
+  default) or signs out. This replaces the old alert, which could be dismissed.
+- The default password is no longer printed anywhere in the repository
+  (START-HERE, this changelog, both audit reports). The default itself is
+  unchanged, so existing devices sign in exactly as before.
+- `tests/auth-portability.test.js` now uses a test-only default by its hash,
+  and pins the real hash constant so a typo cannot lock the founder out.
+- New `tests/admin-force-password.test.js` (6 tests).
+
+**Why:** a dismissable warning left any device on a password that anyone who
+had read the docs could use.
+
+**Divergence:** none. This is still a convenience lock on a device-local
+gate; real authentication arrives with the backend.
+
 ## 2026-12-14 — Fuchs uveitis matches the SUN criteria; iris findings stop recording a past episode (KB 1.15.0)
 
 **Decision:** made by Claude under the founder's standing go-ahead ("No need
@@ -1486,7 +1510,8 @@ produces an empty differential and nothing else — verified. **8 new tests**
 Sign in (not create account) with:
 
 - **Username:** `entopic-admin`
-- **Password:** `Entopic-Admin-2026`
+- **Password:** the published default (no longer printed in the repository; since
+  v1.7.7 the app makes you replace it at the first admin sign-in)
 
 An **Admin** tab then appears across the top. It holds: deployment-readiness
 checklist, on-device record encryption, backend connection, encrypted

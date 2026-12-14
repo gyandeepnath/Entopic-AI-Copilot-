@@ -335,6 +335,35 @@
 
 
 <!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- MODAL: Required admin password change (published default)       -->
+<!-- No Cancel: the only ways out are a new password or signing out. -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalAdminForcePw" style="display:none" role="dialog" aria-modal="true" aria-labelledby="admForceTitle">
+  <div class="modal-box">
+    <div class="modal-title" id="admForceTitle">Set a new admin password</div>
+    <div class="modal-desc">
+      You signed in with the <b>published default</b> administrator password.
+      Anyone who has read Entopic's documentation could do the same on this device,
+      so choose your own password before going on. At least 8 characters.
+    </div>
+    <div class="fi" style="margin:8px 0">
+      <label>New admin password</label>
+      <input id="admForceNew" type="password" autocomplete="new-password">
+    </div>
+    <div class="fi" style="margin:8px 0">
+      <label>Type it again</label>
+      <input id="admForceNew2" type="password" autocomplete="new-password">
+    </div>
+    <div class="btn-g">
+      <button class="btn btn-p" onclick="adminForceChangeSubmit()">Save new password</button>
+      <button class="btn btn-s" onclick="adminForceChangeSignOut()">Sign out instead</button>
+    </div>
+    <div id="admForceMsg" style="font-size:.6rem;color:var(--sv);margin-top:6px"></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- MODAL: Knowledge Base Info (overlay)                            -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="modalKBInfo" style="display:none">

@@ -90,8 +90,12 @@
    cells (heterochromia, iris atrophy supportive; stellate KPs a test), per SUN
    2021, instead of blur + chronic irritation. "Iris atrophy" and "Posterior
    synechiae" no longer record a past episode. Panuveitis's dead exam test
-   replaced with the retinochoroiditis finding. Those two sign-offs go stale. */
-var APP_VERSION = "1.7.6";
+   replaced with the retinochoroiditis finding. Those two sign-offs go stale.
+   1.7.7 / KB 1.15.0 (2026-12-14): an admin sign-in with the published default
+   password now opens a required "Set a new admin password" step (no Cancel;
+   save your own password or sign out) instead of a dismissable alert. The
+   default password is no longer printed anywhere in the repo. */
+var APP_VERSION = "1.7.7";
 var KB_VERSION = "1.15.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";

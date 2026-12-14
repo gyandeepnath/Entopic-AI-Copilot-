@@ -59,9 +59,10 @@ to you as a clinician:
   failure, and 249 dead admin buttons now work.**
 
 **Your decisions are needed** on a short list in `NEEDS_REVIEW.md` (items
-dated 2026-09-24/25). The admin sign-in is still the published default,
-`entopic-admin` / `Entopic-Admin-2026`. Change it under **Admin → Change
-admin password**.
+dated 2026-09-24/25). The admin sign-in is still the published default
+(username `entopic-admin`; the password is no longer printed here). Since
+v1.7.7 the app makes you set a new admin password the first time you sign in
+with the default.
 
 ## Earlier — the hardest stress test yet
 

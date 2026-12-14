@@ -154,15 +154,24 @@ test("a v1 credential (120,000 iterations) verifies, then is re-hashed at the cu
   assert.strictEqual((await c.run(`authVerifyUser(__u, "old-accoun")`)).ok, false);
 });
 
+/* The real published default is deliberately not written in the repository.
+   These tests swap in a test-only default by its hash; the real constant is
+   pinned separately below so a typo in it cannot lock the founder out. */
+const TEST_DEFAULT = "test-only-default-1";
+function withTestDefault(c) {
+  c.run(`ADMIN_PASS_HASH_DEFAULT = adminHash(${JSON.stringify(TEST_DEFAULT)});`);
+  return c;
+}
+
 test("the default admin password stays flagged after its first use, until it is changed", async () => {
   /* The warning used to switch itself off at the first sign-in, because the
      default was stored as an ordinary PBKDF2 credential. */
-  const c = ctx({ files: ["js/auth-crypto.js", "js/roles.js"] });
-  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "Entopic-Admin-2026")`), true);
+  const c = withTestDefault(ctx({ files: ["js/auth-crypto.js", "js/roles.js"] }));
+  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), true);
   assert.strictEqual(c.run("adminUsingLegacyCredential()"), true, "still the published default");
-  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "Entopic-Admin-2026")`), true);
+  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), true);
   assert.strictEqual(c.run("adminUsingLegacyCredential()"), true, "and after a second sign-in");
-  await assert.rejects(c.run(`adminSetPassword("Entopic-Admin-2026")`), /published default/);
+  await assert.rejects(c.run(`adminSetPassword("${TEST_DEFAULT}")`), /published default/);
   await c.run(`adminSetPassword("a-real-new-password")`);
   assert.strictEqual(c.run("adminUsingLegacyCredential()"), false);
   assert.strictEqual(await c.run(`adminVerify("entopic-admin", "a-real-new-password")`), true);
@@ -181,9 +190,11 @@ test("the admin credential is verified under its own stored algorithm too", asyn
 
 test("the built-in admin password still opens the panel", async () => {
   /* A regression here locks the founder out of their own Admin tab. */
-  const c = ctx({ files: ["js/auth-crypto.js", "js/roles.js"] });
-  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "Entopic-Admin-2026")`), true);
+  assert.match(read("js/roles.js"), /var ADMIN_PASS_HASH_DEFAULT = "h11mpz38";/,
+    "the hash of the published default must not change");
+  const c = withTestDefault(ctx({ files: ["js/auth-crypto.js", "js/roles.js"] }));
+  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), true);
   assert.strictEqual(await c.run(`adminVerify("entopic-admin", "wrong")`), false);
-  assert.strictEqual(await c.run(`adminVerify("someone-else", "Entopic-Admin-2026")`), false,
+  assert.strictEqual(await c.run(`adminVerify("someone-else", "${TEST_DEFAULT}")`), false,
     "the username must be checked too");
 });
