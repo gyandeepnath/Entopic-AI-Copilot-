@@ -30,7 +30,7 @@ var KB_CORNEAL = [
   "sup": ["photophobia", "redness", "reduced_vision", "contact_lens_use"],
   "con": ["itching_dominant", "gradual_onset", "very_high_iop", "narrow_angle"],
   "temporal": ["acute"],
-  "tests": ["stromal_infiltrate", "epithelial_defect", "anterior_chamber_reaction"],
+  "tests": ["stromal_infiltrate", "epithelial_defect", "cells_present"],
   "urgent": true,
   "exclusions": []
 },
@@ -53,7 +53,7 @@ var KB_CORNEAL = [
   "sup": ["photophobia", "reduced_corneal_sensation", "older_age", "redness"],
   "con": ["itching_dominant"],
   "temporal": ["acute"],
-  "tests": ["dermatomal_rash", "corneal_involvement"],
+  "tests": ["dermatomal_rash", "punctate_staining_spk"],
   "exclusions": []
 },
 
@@ -64,7 +64,7 @@ var KB_CORNEAL = [
   "sup": ["photophobia", "reduced_vision", "redness", "contact_lens_use"],
   "con": ["itching_dominant", "very_high_iop", "narrow_angle"],
   "temporal": ["acute"],
-  "tests": ["epithelial_defect", "stromal_infiltrate", "fluorescein_positive"],
+  "tests": ["epithelial_defect", "stromal_infiltrate"],
   "urgent": true,
   "exclusions": []
 },
@@ -76,7 +76,7 @@ var KB_CORNEAL = [
   "sup": ["blur", "halos", "morning_blur", "glare", "reduced_vision"],
   "con": ["itching_dominant", "night_blindness"],
   "temporal": ["gradual"],
-  "tests": ["stromal_swelling", "descemet_folds"],
+  "tests": ["bullae_blisters", "descemet_folds"],
   "exclusions": []
 },
 

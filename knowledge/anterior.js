@@ -101,7 +101,7 @@ var KB_ANTERIOR = [
   "sup": ["gradual_blur", "reduced_vision"],
   "con": [],
   "temporal": ["acute"],
-  "tests": ["cells_present", "hypermature_lens", "high_iop"],
+  "tests": ["cells_present", "morgagnian_cataract", "high_iop"],
   "exclusions": []
 },
 

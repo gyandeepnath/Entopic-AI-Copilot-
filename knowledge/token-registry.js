@@ -322,18 +322,6 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
-  "anterior_chamber_reaction": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
-  },
   "anterior_polar_opacity": {
     "type_hint": "sign",
     "sources": [
@@ -671,7 +659,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -842,7 +830,7 @@ var TOKEN_REGISTRY = {
       "sup": 7,
       "con": 0,
       "temporal": 0,
-      "tests": 20
+      "tests": 21
     },
     "reachable": true
   },
@@ -1385,18 +1373,6 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
-  "corneal_involvement": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
-  },
   "corneal_neovascularization": {
     "type_hint": "sign",
     "sources": [
@@ -1593,7 +1569,7 @@ var TOKEN_REGISTRY = {
       "sup": 3,
       "con": 0,
       "temporal": 0,
-      "tests": 1
+      "tests": 2
     },
     "reachable": true
   },
@@ -1999,7 +1975,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 2
     },
     "reachable": true
   },
@@ -2846,7 +2822,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 2
+      "tests": 1
     },
     "reachable": false
   },
@@ -3152,7 +3128,7 @@ var TOKEN_REGISTRY = {
       "sup": 1,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -3343,18 +3319,6 @@ var TOKEN_REGISTRY = {
       "tests": 0
     },
     "reachable": true
-  },
-  "hypermature_lens": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
   },
   "hyperopia": {
     "type_hint": "derived_measurement_or_history",
@@ -4753,7 +4717,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 1
+      "tests": 2
     },
     "reachable": true
   },
@@ -5122,7 +5086,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 6,
       "sup": 67,
-      "con": 61,
+      "con": 60,
       "temporal": 0,
       "tests": 0
     },
@@ -5923,7 +5887,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -6157,7 +6121,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 4,
       "sup": 89,
-      "con": 159,
+      "con": 158,
       "temporal": 0,
       "tests": 0
     },
@@ -7036,8 +7000,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
-      "sup": 1,
+      "req": 0,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7090,18 +7054,6 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "stromal_opacity": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
-  },
-  "stromal_swelling": {
     "type_hint": "unknown",
     "sources": [],
     "usage": {
@@ -7181,7 +7133,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 3
+      "tests": 4
     },
     "reachable": true
   },
@@ -7959,7 +7911,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 51,
+      "sup": 50,
       "con": 1,
       "temporal": 0,
       "tests": 0
@@ -8098,10 +8050,10 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 564,
+  "total": 560,
   "reachable": 469,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 93,
-  "produced_never_consumed": 79
+  "test_label_only": 89,
+  "produced_never_consumed": 76
 };

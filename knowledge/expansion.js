@@ -31,8 +31,8 @@ var KB_EXPANSION = [
   "req": ["central_scotoma"], "sup": ["sudden_onset", "reduced_vision", "dark_spots", "central_blur", "recent_viral_history", "floaters"],
   "con": ["pain", "redness", "gradual_onset", "field_loss"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Central Serous Chorioretinopathy (Chronic)", "domain": "Retina", "route": "retina",
-  "req": ["distortion", "stress_history"], "sup": ["central_blur", "micropsia", "reduced_contrast", "reduced_vision", "steroid_history", "recurrent_episode"],
-  "con": ["night_blindness", "pain", "sudden_vision_loss", "field_loss"], "temporal": ["chronic", "recurrent"], "tests": ["macular_screening_needed"], "exclusions": [] },
+  "req": ["distortion"], "sup": ["central_blur", "micropsia", "reduced_contrast", "reduced_vision", "stress_history", "steroid_history", "recurrent_episode"],
+  "con": ["night_blindness", "pain", "sudden_vision_loss", "field_loss"], "temporal": ["chronic", "recurrent"], "tests": ["subretinal_fluid", "macular_screening_needed"], "exclusions": [] },
 { "name": "Myopic Macular Degeneration", "domain": "Retina", "route": "retina",
   "req": ["central_blur", "myopia"], "sup": ["distortion", "reduced_vision", "progressive_blur", "central_scotoma", "reduced_contrast", "family_history"],
   "con": ["pain", "redness", "sudden_vision_loss", "hyperopia"], "temporal": ["chronic", "progressive"], "tests": [], "exclusions": [] },
@@ -124,7 +124,7 @@ var KB_EXPANSION = [
 /* ═══ NEURO-OPHTHALMOLOGY ═══ */
 { "name": "Giant Cell Arteritis (Arteritic AION)", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["sudden_vision_loss", "age_over_50"], "sup": ["headache", "pain", "transient_vision_loss", "jaw_claudication", "scalp_tenderness", "reduced_vision", "diplopia"],
-  "con": ["young_age", "itching_dominant", "redness", "gradual_onset"], "temporal": ["acute"], "tests": ["disc_edema"], "urgent": true, "exclusions": [] },
+  "con": ["young_age", "itching_dominant", "redness", "gradual_onset"], "temporal": ["acute"], "tests": ["disc_edema", "disc_edema_unilateral"], "urgent": true, "exclusions": [] },
 { "name": "Idiopathic Intracranial Hypertension", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["bilateral_disc_swelling"], "sup": ["headache", "transient_vision_loss", "vomiting", "young_age", "reduced_contrast", "field_defect"],
   "con": ["older_age", "pain_severe", "redness", "itching_dominant"], "temporal": ["subacute", "progressive"], "tests": ["disc_edema"], "urgent": true, "exclusions": [] },
@@ -227,7 +227,7 @@ var KB_EXPANSION = [
 
 /* ═══ Lacrimal / lids (batch 2) ═══ */
 { "name": "Punctal Stenosis", "domain": "Surface & Lids", "route": "surface",
-  "req": ["watering", "punctal_stenosis"], "sup": ["irritation", "chronic_irritation", "watering", "watering", "blur", "older_age"],
+  "req": ["watering", "punctal_stenosis"], "sup": ["irritation", "chronic_irritation", "blur", "older_age"],
   "con": ["reduced_vision", "pain_severe", "purulent_discharge", "proptosis"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Nasolacrimal Duct Obstruction (Congenital)", "domain": "Surface & Lids", "route": "surface",
   "req": ["watering", "young_age"], "sup": ["discharge", "morning_stickiness", "recurrent_episode", "watering", "medial_canthus_swelling"],
@@ -560,7 +560,7 @@ var KB_EXPANSION = [
   "con": ["older_age", "pain_severe", "redness", "itching_dominant"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Aniridia", "domain": "Anterior / Uveitis", "route": "anterior",
   "req": ["photophobia", "iris_hypoplasia"], "sup": ["reduced_vision", "young_age", "glare", "nystagmus_other_eye", "family_history", "transillumination_defects"],
-  "con": ["pain", "redness", "older_age", "purulent_discharge"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
+  "con": ["pain", "purulent_discharge"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 
 /* Congenital optic nerve / retina */
 { "name": "Optic Nerve Hypoplasia", "domain": "Neuro-Ophthalmic", "route": "neuro",

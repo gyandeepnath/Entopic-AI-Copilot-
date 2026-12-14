@@ -6,6 +6,47 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — AI review of the 17 changed entries (KB 1.13.0)
+
+**Decision:** made by Claude under the founder's go-ahead of 2026-12-14 to
+review the entries and make the fixes the review finds. This is an AI review,
+**not a clinical sign-off**: every entry stays NEEDS_CLINICAL_REVIEW and no
+sign-off was added. The full review is in NEEDS_REVIEW.md.
+
+**What changed:**
+- Exam tokens that no finding records were replaced with the tokens the exam
+  map emits: HZO (Corneal) `corneal_involvement` → `punctate_staining_spk`;
+  Lens-induced Uveitis `hypermature_lens` → `morgagnian_cataract`; Microbial
+  Keratitis `anterior_chamber_reaction` → `cells_present`; Corneal Ulcer drops
+  `fluorescein_positive` (`epithelial_defect` already covers it); Corneal Edema
+  `stromal_swelling` → `bullae_blisters`.
+- "Disc edema — unilateral" emits `disc_edema_unilateral`, not `disc_edema`,
+  so neither AION entry counted it. Both now list it, so the pair stays
+  balanced.
+- Diabetic Retinopathy counts hard exudates and cotton wool spots.
+- Aniridia: `older_age` and `redness` removed from contradictions (lifelong
+  condition; aniridia-related keratopathy can make the eye red).
+- Chronic CSC: `stress_history` moved from required to supportive (steroid use
+  is the larger risk factor); `subretinal_fluid` added as an exam test.
+- Punctal Stenosis: duplicate `watering` removed from supportive.
+
+**Measured (engine probe):** sudden loss + unilateral disc edema, age 60:
+AION 1st 76%, GCA 2nd 68% (was CRAO and AION tied at 68%, GCA 60%). With
+headache and jaw claudication, age 72: GCA 1st 80% (was 73%). Distortion +
+steroid use + recurrence: Chronic CSC 1st 75% (was not listed). AMD, ERM and
+macular hole pictures keep their leader; Chronic CSC joins lower down. Adult
+aniridia with redness: 34% → 62%. DR with hard exudates and cotton wool spots:
+55% → 78%. Lens-induced Uveitis now 1st on its own picture (70%, was 2nd).
+
+**Not changed, noted for the founder:** Herpetic AU `stellate_KPs` and
+Posterior Uveitis `fundal_lesion` have no exam finding yet; no ESR/CRP token
+for GCA; whether "Disc edema — unilateral" should also emit `disc_edema` for
+the other disc conditions.
+
+**Tests:** `tests/ai-review-17.test.js` (6).
+
+---
+
 ## 2026-12-14 — GCA age 50: sources checked and proposed (docs only)
 
 The two sources for `age_gca_min` were checked in PubMed and the proposed

@@ -79,7 +79,7 @@ var KB_RETINA = [
   "sup": ["blur", "floaters", "distortion", "reduced_vision"],
   "con": [],
   "temporal": ["chronic"],
-  "tests": ["microaneurysms", "dot_blot_hemorrhages"],
+  "tests": ["microaneurysms", "dot_blot_hemorrhages", "hard_exudates", "cotton_wool_spots"],
   "exclusions": []
 },
 

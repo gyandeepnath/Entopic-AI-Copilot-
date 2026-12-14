@@ -71,9 +71,16 @@
    Anterior Uveitis needs pain + photophobia; Posterior Uveitis needs vitreous
    cells; CRVO needs dilated tortuous veins + flame haemorrhages; Corneal Edema
    needs the corneal oedema finding. Acute Angle Closure Crisis kept on severe
-   pain alone. Those four sign-offs go stale. */
+   pain alone. Those four sign-offs go stale.
+   1.7.5 / KB 1.13.0 (2026-12-14): AI review of the changed entries (Claude,
+   not a clinical sign-off): dead exam tokens replaced in HZO, Lens-induced
+   Uveitis, Microbial Keratitis, Corneal Ulcer and Corneal Edema; unilateral
+   disc edema counts for both AION entries; DR counts hard exudates and cotton
+   wool spots; Aniridia drops older age and redness as contradictions; Chronic
+   CSC no longer requires stress; Punctal Stenosis duplicate removed. Those
+   eleven sign-offs go stale. */
 var APP_VERSION = "1.7.5";
-var KB_VERSION = "1.12.0";
+var KB_VERSION = "1.13.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

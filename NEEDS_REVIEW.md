@@ -107,6 +107,49 @@ correct-direction exclusion; the inverted rule was removed.
 
 ---
 
+### 🟧 AI review of the 17 changed entries — Claude, 2026-12-14 (not a clinical sign-off)
+
+**What this is:** the founder asked Claude to review the 17 entries changed in
+this round. This is Claude's review against the literature and the engine. It
+is **not** a clinical sign-off and is not recorded as one: every entry stays
+NEEDS_CLINICAL_REVIEW, and signing each one is still for a clinician. Fixes
+below shipped in KB 1.13.0 (see CHANGELOG).
+
+| Entry | Claude's verdict |
+|---|---|
+| Giant Cell Arteritis (Arteritic AION) | Sound. Fixed: unilateral disc edema now counts (it was never recorded). Gap: no ESR/CRP token. |
+| Giant Cell Arteritis (Occult / Systemic) | Sound but strict: needs both jaw claudication and scalp tenderness. Kept, so scalp tenderness alone does not lose its safety banner. |
+| Central Serous Chorioretinopathy (Chronic) | Fixed: stress no longer required; steroid use counts as much (Liu 2016). |
+| Corneal Hydrops (Acute) | Sound. No change. |
+| Traumatic Iritis | Sound. No change. |
+| Diabetic Retinopathy | Fixed: hard exudates and cotton wool spots now count. |
+| Herpes Zoster Ophthalmicus (Corneal) | Fixed: dead exam token replaced with punctate staining. Severe pain as required may be strict. |
+| Lens-induced Uveitis | Fixed: dead token replaced with the Morgagnian cataract finding. |
+| Microbial Keratitis | Fixed: dead token replaced with AC cells. |
+| Corneal Ulcer | Fixed: dead token removed (epithelial defect already listed). |
+| Herpetic Anterior Uveitis | Sound. Gap: no keratic-precipitate finding, so `stellate_KPs` can't be recorded. |
+| Posterior Uveitis | Sound. Gap: no chorioretinal-lesion finding, so `fundal_lesion` can't be recorded (SUN classifies by location). |
+| Central Retinal Vein Occlusion (CRVO) | Sound. No change. |
+| Corneal Edema | Fixed: dead token replaced with the bullae finding. |
+| Punctal Stenosis | Fixed: duplicate supportive token removed. |
+| Aniridia | Fixed: older age and redness no longer count against it (lifelong; keratopathy can redden the eye). |
+| Anterior Polar Cataract | Sound. No change. |
+
+Also changed: Ischemic Optic Neuropathy (AION) lists unilateral disc edema too,
+so the AION/GCA pair stays balanced. Its sign-off goes stale with the others.
+
+**Open questions for you:** should "Disc edema — unilateral" also emit
+`disc_edema` (several disc conditions require it)? Should keratic precipitates
+and chorioretinal lesions become exam findings?
+
+**Sources checked in PubMed by Claude (2026-12-14):**
+- Jabs DA et al. (SUN Working Group). Am J Ophthalmol 2005;140(3):509-516. doi:10.1016/j.ajo.2005.03.057
+- Liu B et al. Risk factors for central serous chorioretinopathy: a systematic review and meta-analysis. Retina 2016;36(1):9-19. doi:10.1097/IAE.0000000000000837
+- van Rijssen TJ et al. Central serous chorioretinopathy: towards an evidence-based treatment guideline. Prog Retin Eye Res 2019;73:100770. doi:10.1016/j.preteyeres.2019.07.003
+- Vicente A et al. Aniridia-related keratopathy. IOVS 2018;59(13):5531-5541. doi:10.1167/iovs.18-25175
+
+---
+
 ## Scoring / methodology (affects diagnostic ranking — your call)
 
 ### 🟧 Sparse-definition score inflation — RESOLVED 2026-07-12 (please sanity-check)

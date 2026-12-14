@@ -31,7 +31,7 @@ var KB_NEURO = [
   "sup": ["older_age", "field_defect", "color_vision_loss"],
   "con": ["pain_severe", "young_age"],
   "temporal": ["acute"],
-  "tests": ["disc_edema", "altitudinal_field_defect"],
+  "tests": ["disc_edema", "disc_edema_unilateral", "altitudinal_field_defect"],
   "urgent": true,
   "exclusions": []
 },
