@@ -378,10 +378,14 @@ function collectTokens(visit, patient) {
     var _ageYA   = clinThreshold("age_young_adult_max", 40);
     var _age40   = clinThreshold("age_over_40", 40);
     var _ageOld  = clinThreshold("age_older", 60);
+    var _ageGca  = clinThreshold("age_gca_min", 50);
     if (age < _agePaed)                     { addToken("young_age"); addToken("paediatric_age"); }
     if (age >= _agePaed && age < _ageYA)    addToken("young_adult_age");
     if (age >= _age40) addToken("age_over_40");
     if (age >= _ageOld) addToken("older_age");
+    /* Used only by the two giant cell arteritis entries: GCA is plausible
+       from 50, not 60 (founder decision 2026-12-14). */
+    if (age >= _ageGca) addToken("age_over_50");
     if (age >= _age40) addToken("age_related");
   }
   _bg = false;

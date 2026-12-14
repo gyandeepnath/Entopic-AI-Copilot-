@@ -103,6 +103,19 @@ var CLINICAL_THRESHOLDS = {
     where: "token derivation — age brackets",
     src: "", status: "UNVERIFIED"
   },
+  age_gca_min: {
+    v: 50, unit: "years", op: ">=",
+    what: "Age from which giant cell arteritis is treated as plausible (used ONLY by the two GCA entries)",
+    emits: ["age_over_50"],
+    where: "token derivation — age brackets",
+    src: "", status: "UNVERIFIED",
+    note: "Added 2026-12-14 on the founder's decision (Oct 27 review, age item): " +
+          "GCA had required older_age (60+), so a 55-year-old with the classic " +
+          "picture ranked GCA 4th. 50 is the age floor in the ACR 1990 and " +
+          "2022 ACR/EULAR GCA classification criteria; references are listed " +
+          "in NEEDS_REVIEW.md. src stays empty until the founder reads them. " +
+          "older_age (age_older) is deliberately NOT changed."
+  },
   age_paediatric_workup: {
     v: 16, unit: "years", op: "<=",
     what: "Age at or below which the paediatric section and binocular status are suggested",

@@ -237,6 +237,21 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "age_over_50": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "age_related": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -5087,8 +5102,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 8,
-      "sup": 67,
+      "req": 7,
+      "sup": 66,
       "con": 63,
       "temporal": 0,
       "tests": 0
@@ -8051,8 +8066,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 561,
-  "reachable": 464,
+  "total": 562,
+  "reachable": 465,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 95,

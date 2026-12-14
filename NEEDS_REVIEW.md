@@ -250,6 +250,20 @@ to leave the list on its own textbook picture. **Giant Cell Arteritis**
 Please check (1) the 60 cut-off for GCA and (2) whether older age should
 count *against* chronic CSC.
 
+**(1) DECIDED 2026-12-14 — age 50, for GCA only.** A new token
+`age_over_50` (threshold `age_gca_min`, 50) replaces `older_age` in
+**Giant Cell Arteritis (Arteritic AION)** (required) and **Giant Cell
+Arteritis (Occult / Systemic)** (supportive). `older_age` stays at 60, so no
+other condition moves. A 55-year-old with sudden vision loss, headache, jaw
+claudication and scalp tenderness now leads with arteritic GCA (75%; it was
+4th at 20%). Still for you: read the two sources below and fill in `src` for
+`age_gca_min` (it stays UNVERIFIED until you do), and re-sign the two GCA
+entries.
+- Hunder GG et al. Arthritis Rheum. 1990;33(8):1122–1128. doi:10.1002/art.1780330810
+- Ponte C et al. Ann Rheum Dis. 2022;81(12):1647–1653. doi:10.1136/ard-2022-223480
+
+(2) chronic CSC and corneal hydrops: still open.
+
 ### 🟦 New engine settings from the audit (engineering, not clinical) — 2026-10-27
 All are marked UNVERIFIED in `knowledge/clinical-thresholds.js`, each with the
 measurement behind it:

@@ -381,7 +381,7 @@ function renderTokenLayer() {
     "unequal_refractive_error", "add_required", "improves_with_correction",
     "increased_cd", "cd_asymmetry", "nrr_thinning", "pale_disc", "disc_edema",
     "restricted_motility", "RNFL_thinning", "field_defect", "visual_field_defect",
-    "young_age", "older_age", "age_over_40", "age_related", "RAPD_positive",
+    "young_age", "older_age", "age_over_40", "age_over_50", "age_related", "RAPD_positive",
     "gradual_blur", "glare", "near_blur"
   ];
 

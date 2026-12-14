@@ -131,6 +131,7 @@ function simBuildCase(condName, opts) {
   var age = "";
   if (present.indexOf("young_age") >= 0) age = String(12 + Math.floor(Math.random() * 6));
   else if (present.indexOf("older_age") >= 0) age = String(62 + Math.floor(Math.random() * 20));
+  else if (present.indexOf("age_over_50") >= 0) age = String(55 + Math.floor(Math.random() * 25));
   else age = String(24 + Math.floor(Math.random() * 35));
 
   var info = (typeof resolveConditionInfo === "function" && typeof findCondition === "function")

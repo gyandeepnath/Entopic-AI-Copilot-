@@ -47,11 +47,14 @@
    1.7.0 / KB 1.4.1 (2026-10-27, engine audit): the differential changes for the
    same findings — exclusions demote instead of delete, the second-problem rule,
    gated conditions never cut. KB 1.4.1 for new rows in
-   knowledge/clinical-thresholds.js only; no condition content changed. */
-var APP_VERSION = "1.7.0";
-var KB_VERSION = "1.4.1";
+   knowledge/clinical-thresholds.js only; no condition content changed.
+   1.7.1 / KB 1.5.0 (2026-12-14): GCA age floor 50 (new age_over_50 token,
+   used only by the two GCA entries). Condition content changed for those two
+   entries, so their sign-offs go stale and need re-signing. */
+var APP_VERSION = "1.7.1";
+var KB_VERSION = "1.5.0";
 var BUILD_COMMIT = "dev";
-var BUILD_DATE = "2026-10-27";
+var BUILD_DATE = "2026-12-14";
 
 /* ONE knowledge-base version. knowledge/loader.js kept its own KB_META.version
    ("1.1.0", July) that nothing bumped, while KB_VERSION here moved on. The

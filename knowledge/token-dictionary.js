@@ -212,6 +212,7 @@ var TOKEN_DICTIONARY = {
   "young_age":                 ["young", "teenager", "child", "pediatric"],
   "older_age":                 ["elderly", "senior", "older"],
   "age_over_40":               ["over 40", "middle aged", "presbyopic age"],
+  "age_over_50":               ["over 50", "over fifty"],
   "bilateral":                 ["both eyes", "bilateral", "OU"],
   "seasonal":                  ["seasonal", "spring", "pollen", "hay fever"],
   "recurrent":                 ["recurrent", "keeps happening", "episodic"],

@@ -6,6 +6,40 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — GCA age floor: 50, for the two GCA entries only (app 1.7.1, KB 1.5.0)
+
+**Decision (founder, 2026-12-14):** from the October 27 review's age item,
+option (a): a separate age-50 rule for giant cell arteritis only.
+
+**Why:** Giant Cell Arteritis (Arteritic AION) *required* `older_age`, which
+fires at 60. A 55-year-old with sudden vision loss, headache, jaw claudication
+and scalp tenderness ranked it 4th at 20%; with sudden vision loss and
+headache only, 4th at 17%. The ACR 1990 and 2022 ACR/EULAR classification
+criteria both use age 50 as the floor (references in NEEDS_REVIEW.md).
+
+**What changed:**
+- New threshold `age_gca_min` (50, UNVERIFIED, `src` empty until the founder
+  reads the sources) and new token `age_over_50` in the age brackets.
+- Arteritic AION: required `older_age` → `age_over_50`. Occult / Systemic:
+  supportive `older_age` → `age_over_50`.
+- `age_over_50` is context only, like the other age tokens (it never counts
+  as evidence on its own), and the simulator gives GCA vignettes an age of 55
+  or over.
+- `older_age` is **not** changed, so none of the other conditions that use it
+  move.
+
+| Case | Before | After |
+|---|---|---|
+| Classic GCA picture, age 55 | Arteritic 4th, 20% | **1st, 75%** |
+| Sudden vision loss + headache, age 55 | Arteritic 4th, 17% | **1st, 68%** |
+| Same, age 45 | 4th, 17% | 4th, 17% (unchanged) |
+| Classic picture, age 65 | 1st, 75% | 1st, 75% (unchanged) |
+
+Tests: `tests/gca-age.test.js` (5 tests). Full suite 1,479 pass. The two GCA
+entries' sign-offs go stale because their content changed.
+
+---
+
 ## 2026-10-27 — Engine audit: rules that clashed, suppressed the right diagnosis, or fired without support
 
 **Reported:** "some logics are clashing, resulting in suppression and misfiring

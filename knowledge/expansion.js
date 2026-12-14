@@ -123,7 +123,7 @@ var KB_EXPANSION = [
 
 /* ═══ NEURO-OPHTHALMOLOGY ═══ */
 { "name": "Giant Cell Arteritis (Arteritic AION)", "domain": "Neuro-Ophthalmic", "route": "urgent",
-  "req": ["sudden_vision_loss", "older_age"], "sup": ["headache", "pain", "transient_vision_loss", "jaw_claudication", "scalp_tenderness", "reduced_vision", "diplopia"],
+  "req": ["sudden_vision_loss", "age_over_50"], "sup": ["headache", "pain", "transient_vision_loss", "jaw_claudication", "scalp_tenderness", "reduced_vision", "diplopia"],
   "con": ["young_age", "itching_dominant", "redness", "gradual_onset"], "temporal": ["acute"], "tests": ["disc_edema"], "urgent": true, "exclusions": [] },
 { "name": "Idiopathic Intracranial Hypertension", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["bilateral_disc_swelling"], "sup": ["headache", "transient_vision_loss", "vomiting", "young_age", "reduced_contrast", "field_defect"],
@@ -353,7 +353,7 @@ var KB_EXPANSION = [
   "req": ["cotton_wool_spots", "recent_eye_trauma"], "sup": ["reduced_vision", "central_scotoma", "trauma_history", "sudden_onset"],
   "con": ["itching_dominant", "redness", "gradual_onset", "pain_severe"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Giant Cell Arteritis (Occult / Systemic)", "domain": "Neuro-Ophthalmic", "route": "urgent",
-  "req": ["jaw_claudication", "scalp_tenderness"], "sup": ["older_age", "headache", "transient_vision_loss", "reduced_vision", "diplopia", "pain"],
+  "req": ["jaw_claudication", "scalp_tenderness"], "sup": ["age_over_50", "headache", "transient_vision_loss", "reduced_vision", "diplopia", "pain"],
   "con": ["young_age", "itching_dominant", "redness"], "temporal": ["subacute"], "tests": [], "urgent": true, "exclusions": [] },
 
 /* ═══ Optic nerve / retina (batch 3) ═══ */

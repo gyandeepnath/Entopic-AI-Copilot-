@@ -39,7 +39,7 @@
 /* ═══════════════════════════════════════════════════════════════ */
 var CONTEXT_ONLY_TOKENS = {
   /* demographics */
-  young_age: 1, older_age: 1, age_related: 1, age_over_40: 1,
+  young_age: 1, older_age: 1, age_related: 1, age_over_40: 1, age_over_50: 1,
   /* background / risk history */
   family_history: 1,
   diabetes_history: 1, hypertension_history: 1, autoimmune_history: 1,

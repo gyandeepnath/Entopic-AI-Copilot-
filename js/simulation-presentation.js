@@ -248,7 +248,7 @@ var SIM_MEASURED = {
    chart from the first screen — they need no presentation rule, and must not
    be counted as gaps. */
 var SIM_FROM_DEMOGRAPHICS = {
-  young_age: 1, older_age: 1, age_over_40: 1, age_related: 1
+  young_age: 1, older_age: 1, age_over_40: 1, age_over_50: 1, age_related: 1
 };
 
 
