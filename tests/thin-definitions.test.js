@@ -87,3 +87,22 @@ test("Corneal Edema leads on the corneal oedema finding; Posterior Uveitis is li
 test("Acute Angle Closure Crisis is still listed on severe pain alone (kept on purpose)", () => {
   assert.strictEqual(names(["pain_severe"], 60)[0], "Acute Angle Closure Crisis");
 });
+
+
+/* DR and CRVO listed the exam token "hemorrhages", which no finding produces,
+   so recording the haemorrhages never counted. They now name the tokens the
+   exam findings "Dot-blot hemorrhages" and "Flame hemorrhages" emit. */
+test("DR and CRVO exam tokens are ones an exam finding can actually record", () => {
+  const { loadKnowledgeBase } = require("../tools/lib/load-kb");
+  const kb = loadKnowledgeBase();
+  const emitted = new Set();
+  for (const toks of Object.values(kb.FINDING_TOKEN_MAP)) for (const t of toks) emitted.add(t);
+  for (const name of ["Diabetic Retinopathy", "Central Retinal Vein Occlusion (CRVO)"]) {
+    const c = Array.from(kb.KNOWLEDGE_ALL).find((x) => x.name === name);
+    const dead = Array.from(c.tests).filter((t) => !emitted.has(t));
+    assert.deepStrictEqual(dead, [], name + " lists exam tokens nothing records: " + dead.join(", "));
+  }
+  const p = (s) => Array.from(run(s, 60).dxList).find((d) => d.n === "Diabetic Retinopathy").prob;
+  assert.ok(p(["diabetes_history", "blur", "dot_blot_hemorrhages"]) > p(["diabetes_history", "blur"]),
+    "recording dot-blot haemorrhages should raise Diabetic Retinopathy");
+});

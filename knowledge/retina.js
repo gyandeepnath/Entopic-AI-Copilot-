@@ -79,7 +79,7 @@ var KB_RETINA = [
   "sup": ["blur", "floaters", "distortion", "reduced_vision"],
   "con": [],
   "temporal": ["chronic"],
-  "tests": ["microaneurysms", "hemorrhages"],
+  "tests": ["microaneurysms", "dot_blot_hemorrhages"],
   "exclusions": []
 },
 
@@ -113,7 +113,7 @@ var KB_RETINA = [
   "sup": ["blur", "sudden_onset", "reduced_vision", "distortion", "older_age", "hypertension_history"],
   "con": ["pain"],
   "temporal": ["acute"],
-  "tests": ["dilated_tortuous_veins", "hemorrhages"],
+  "tests": ["dilated_tortuous_veins", "flame_hemorrhages"],
   "exclusions": []
 },
 

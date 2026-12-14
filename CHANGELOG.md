@@ -6,6 +6,32 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — DR and CRVO count the haemorrhages recorded on exam (KB 1.11.0)
+
+**Decision:** made under the founder's go-ahead of 2026-12-14 to settle the
+remaining review fixes without asking each time.
+
+**What changed:** Diabetic Retinopathy and CRVO listed the exam token
+`hemorrhages`, which no exam finding produces, so recording haemorrhages never
+counted for either. DR now lists `dot_blot_hemorrhages` and CRVO
+`flame_hemorrhages`, the tokens the findings "Dot-blot hemorrhages" and "Flame
+hemorrhages" emit.
+
+**Measured (engine probe):** diabetes + blur + dot-blot haemorrhages: DR 68% →
+76%; with microaneurysms too, 76% → 78%. CRVO's own picture unchanged at 77%
+(flame haemorrhages were already required). Dot-blot haemorrhages without a
+diabetes history still list nothing.
+
+**Considered and not changed:** the finding "Transillumination defects" also
+emits `recurrent_episode`. Dropping it removed a spurious Sarcoid Uveitis on
+pain + TIDs, but on a painful red eye with TIDs it moved Herpetic Anterior
+Uveitis from 1st to 2nd behind acute anterior uveitis. Left for the founder
+(NEEDS_REVIEW).
+
+**Tests:** 1 appended to `tests/thin-definitions.test.js`.
+
+---
+
 ## 2026-12-14 — Exclusions name exact conditions; dead entry removed (KB 1.10.0)
 
 **Decision:** made under the founder's go-ahead of 2026-12-14 to settle the

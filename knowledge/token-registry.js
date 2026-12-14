@@ -2148,7 +2148,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -2687,7 +2687,7 @@ var TOKEN_REGISTRY = {
       "sup": 2,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -3201,18 +3201,6 @@ var TOKEN_REGISTRY = {
       "tests": 0
     },
     "reachable": true
-  },
-  "hemorrhages": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 2
-    },
-    "reachable": false
   },
   "heterochromia": {
     "type_hint": "sign",
@@ -8110,10 +8098,10 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 565,
+  "total": 564,
   "reachable": 469,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 94,
-  "produced_never_consumed": 80
+  "test_label_only": 93,
+  "produced_never_consumed": 79
 };
