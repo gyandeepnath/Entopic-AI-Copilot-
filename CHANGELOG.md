@@ -6,6 +6,50 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — One symptom no longer names a specific diagnosis: five fixes (app 1.7.3, KB 1.7.0)
+
+**Decision (founder, 2026-12-14):** Oct 27 review, thin definitions: all five
+fixes.
+
+**What changed:**
+1. **Traumatic Iritis:** required `pain` → `pain` + `recent_eye_trauma`
+   (the "Recent blow / injury to the eye" symptom).
+2. **Diabetic Retinopathy:** required `blur` → `diabetes_history`; `blur`
+   moves to supportive. DR is often symptom-free until late (AAO Diabetic
+   Retinopathy PPP, Flaxel CJ et al. Ophthalmology 2020;127(1):P66–P145,
+   doi:10.1016/j.ophtha.2019.09.025).
+3. **Herpes Zoster Ophthalmicus (Corneal):** required `pain_severe` →
+   `pain_severe` + `dermatomal_rash`. The rash token had no way to be
+   recorded, so a new Lids & Adnexa finding, **"Zoster rash (forehead / V1
+   dermatome)"**, now produces it.
+4. **Lens-induced Uveitis:** required `pain` → `pain` + `white_cataract`.
+   `hypermature_lens` (the review's wording) cannot be recorded; the
+   "White cataract" and "Hypermature / Morgagnian cataract" findings both
+   produce `white_cataract`.
+5. **Microbial Keratitis, Corneal Ulcer:** `very_high_iop` and `narrow_angle`
+   added as contradictions. Required findings are unchanged, so both still
+   appear before slit-lamp findings are entered.
+
+| Case | Before | After |
+|---|---|---|
+| Pain alone, age 30 | Traumatic Iritis, Lens-induced, Herpetic AU at 60% | Herpetic AU 60% only |
+| Pain + recent trauma | Traumatic Iritis 62% | **68%, first** |
+| Blur alone, age 50 | DR among four at 30% | DR not listed |
+| Diabetes + microaneurysms + haemorrhages | not listed | **DR first, 70%** |
+| Textbook angle closure | HZO 57%, MK 54%, CU 54% | HZO gone; MK and CU 16% |
+| Severe pain + contact lens, age 25 | MK and CU 75%, first | unchanged |
+
+**Not changed, worth knowing:** on the textbook angle closure the derived
+"urgent condition in the differential" banners for Microbial Keratitis and
+Corneal Ulcer still fire, because that rule looks at required findings, not
+contradictions. Herpetic Anterior Uveitis still lists on pain alone (not one
+of the five). Both are open for the founder.
+
+Tests: `tests/thin-definitions.test.js` (7 tests). The six entries' sign-offs
+go stale because their content changed.
+
+---
+
 ## 2026-12-14 — Older age no longer counts against chronic CSC or acute hydrops (app 1.7.2, KB 1.6.0)
 
 **Decision (founder, 2026-12-14):** Oct 27 review, age item part 2: stop the

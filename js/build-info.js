@@ -53,9 +53,13 @@
    entries, so their sign-offs go stale and need re-signing.
    1.7.2 / KB 1.6.0 (2026-12-14): older_age removed from the contradictions of
    Central Serous Chorioretinopathy (Chronic) and Corneal Hydrops (Acute); those
-   two sign-offs go stale. */
-var APP_VERSION = "1.7.2";
-var KB_VERSION = "1.6.0";
+   two sign-offs go stale.
+   1.7.3 / KB 1.7.0 (2026-12-14): thin definitions fixed for Traumatic Iritis,
+   Diabetic Retinopathy, HZO (Corneal), Lens-induced Uveitis, Microbial
+   Keratitis and Corneal Ulcer; new lid finding "Zoster rash (forehead / V1
+   dermatome)". Those six sign-offs go stale. */
+var APP_VERSION = "1.7.3";
+var KB_VERSION = "1.7.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

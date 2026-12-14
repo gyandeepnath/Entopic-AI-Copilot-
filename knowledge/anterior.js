@@ -86,7 +86,7 @@ var KB_ANTERIOR = [
 {
   "name": "Traumatic Iritis",
   "route": "anterior",
-  "req": ["pain"],
+  "req": ["pain", "recent_eye_trauma"],
   "sup": ["trauma_history", "photophobia", "redness"],
   "con": [],
   "temporal": ["acute"],
@@ -97,7 +97,7 @@ var KB_ANTERIOR = [
 {
   "name": "Lens-induced Uveitis",
   "route": "anterior",
-  "req": ["pain"],
+  "req": ["pain", "white_cataract"],
   "sup": ["gradual_blur", "reduced_vision"],
   "con": [],
   "temporal": ["acute"],

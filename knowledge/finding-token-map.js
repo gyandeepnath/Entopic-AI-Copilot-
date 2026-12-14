@@ -35,6 +35,7 @@ var FINDING_TOKEN_MAP = {
   "Lid cyst (clear / pearly)": ["lid_cyst"],
   "Distichiasis (extra lash row)": ["extra_lash_row"],
   "Lid contact dermatitis / eczema": ["lid_dermatitis"],
+  "Zoster rash (forehead / V1 dermatome)": ["dermatomal_rash"],
   "Phthiriasis (lice/nits on lashes)": ["lash_lice"],
   "Symblepharon (lid-globe adhesion)": ["symblepharon"],
   "Conjunctival concretions": ["conjunctival_concretions"],

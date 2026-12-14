@@ -585,7 +585,8 @@ var SL_FINDINGS = {
     "Lid cyst (clear / pearly)",
     "Distichiasis (extra lash row)",
     "Lid contact dermatitis / eczema",
-    "Phthiriasis (lice/nits on lashes)"
+    "Phthiriasis (lice/nits on lashes)",
+    "Zoster rash (forehead / V1 dermatome)"
   ],
 
   "Conjunctiva": [

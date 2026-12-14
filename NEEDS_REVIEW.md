@@ -231,6 +231,17 @@ entries, a raised IOP or angle finding for angle closure; (b) leave as is.
 Recommendation: (a) for Traumatic Iritis and the keratitis entries. **The
 choice of defining finding is clinical, so nothing was changed.**
 
+**DECIDED 2026-12-14 — "all five fixes".** Traumatic Iritis now requires
+recent eye trauma; Diabetic Retinopathy requires a diabetes history (blur is
+supportive); HZO (Corneal) requires the zoster rash, recordable through a new
+Lids & Adnexa finding; Lens-induced Uveitis requires a white cataract; very
+high IOP and a narrow angle count against Microbial Keratitis and Corneal
+Ulcer. Details and before/after numbers in CHANGELOG.md. Still for you:
+re-sign those six entries. Still open: Herpetic Anterior Uveitis on pain
+alone, Posterior Uveitis / CRVO / Corneal Edema on blur alone, Acute Angle
+Closure Crisis on severe pain alone, and keratitis banners that still fire
+on an angle-closure picture.
+
 ### 🟧 Pairs the engine cannot separate on their own definitions — engine audit 2026-10-27
 On its own full presentation, each of these comes **second** to its partner.
 The two definitions are nearly identical, so the engine has no basis to tell

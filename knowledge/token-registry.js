@@ -627,8 +627,8 @@ var TOKEN_REGISTRY = {
       "free_text"
     ],
     "usage": {
-      "req": 6,
-      "sup": 24,
+      "req": 5,
+      "sup": 25,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1740,16 +1740,18 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "dermatomal_rash": {
-    "type_hint": "unknown",
-    "sources": [],
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 1
     },
-    "reachable": false
+    "reachable": true
   },
   "descemet_folds": {
     "type_hint": "sign",
@@ -1773,8 +1775,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 3,
-      "sup": 11,
+      "req": 4,
+      "sup": 10,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4821,7 +4823,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 2,
       "sup": 2,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 2
     },
@@ -6043,7 +6045,7 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 8,
+      "req": 9,
       "sup": 15,
       "con": 0,
       "temporal": 0,
@@ -7769,7 +7771,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 10
     },
@@ -7955,7 +7957,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 3,
+      "req": 4,
       "sup": 1,
       "con": 0,
       "temporal": 0,
@@ -8067,9 +8069,9 @@ var TOKEN_REGISTRY = {
 
 var TOKEN_REGISTRY_STATS = {
   "total": 562,
-  "reachable": 465,
+  "reachable": 466,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 95,
+  "test_label_only": 94,
   "produced_never_consumed": 80
 };
