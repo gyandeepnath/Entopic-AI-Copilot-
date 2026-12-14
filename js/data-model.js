@@ -586,7 +586,8 @@ var SL_FINDINGS = {
     "Distichiasis (extra lash row)",
     "Lid contact dermatitis / eczema",
     "Phthiriasis (lice/nits on lashes)",
-    "Zoster rash (forehead / V1 dermatome)"
+    "Zoster rash (forehead / V1 dermatome)",
+    "Punctal stenosis (narrowed / closed punctum)"
   ],
 
   "Conjunctiva": [
@@ -664,6 +665,7 @@ var SL_FINDINGS = {
     "Koeppe nodules",
     "Busacca nodules",
     "Iris atrophy",
+    "Iris hypoplasia (aniridia)",
     "Iris mass / pigmented lesion"
   ],
 
@@ -686,6 +688,7 @@ var SL_FINDINGS = {
     "Leukocoria (white pupillary reflex)",
     "Hypermature / Morgagnian cataract",
     "Anterior subcapsular opacity",
+    "Anterior polar opacity",
     "Lenticonus (conical lens)",
     "Christmas-tree (polychromatic) opacity",
     "Snowflake cataract"

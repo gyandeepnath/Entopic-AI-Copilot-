@@ -6,6 +6,43 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Three look-alike pairs separated by new exam findings (app 1.7.4, KB 1.8.0)
+
+**Decision (founder, 2026-12-14):** Oct 27 review, pairs the engine cannot
+separate: add all three findings.
+
+**What changed:**
+1. **Punctal Stenosis:** required `watering` + `older_age` → `watering` +
+   `punctal_stenosis`; `older_age` moves to supportive. New Lids & Adnexa
+   finding "Punctal stenosis (narrowed / closed punctum)".
+2. **Aniridia:** required `photophobia` + `transillumination_defects` →
+   `photophobia` + `iris_hypoplasia`; `transillumination_defects` moves to
+   supportive. New Iris finding "Iris hypoplasia (aniridia)".
+3. **Anterior Polar Cataract:** required `gradual_blur` + `family_history` →
+   `anterior_polar_opacity`; both move to supportive. New Lens finding
+   "Anterior polar opacity".
+
+**Why:** each condition's definition was nearly identical to its partner's,
+so on its own full picture it came second (or tied). A finding the partner
+does not need lets the engine tell them apart.
+
+**Measured (engine probe):**
+- Watering at 70: Punctal Stenosis no longer listed (was 2nd at 30%).
+  Watering with a narrowed punctum: Punctal Stenosis 1st at 68% (was 2nd).
+- Albinism picture at 8: Ocular Albinism 1st at 75%, Aniridia no longer tied
+  with it. Photophobia with iris hypoplasia: Aniridia 1st at 73% (was not
+  listed). Photophobia with transillumination defects alone now lists
+  nothing (was Aniridia 68%).
+- Gradual blur with family history at 30: Anterior Polar Cataract no longer
+  listed (was tied 1st at 60%). Anterior polar opacity at 5: Anterior Polar
+  Cataract 1st at 68% (was not listed).
+
+**Tests:** `tests/look-alike-pairs.test.js` (7). Token registry regenerated.
+
+**Sign-off:** the three changed entries need the founder's re-signature.
+
+---
+
 ## 2026-12-14 — One symptom no longer names a specific diagnosis: five fixes (app 1.7.3, KB 1.7.0)
 
 **Decision (founder, 2026-12-14):** Oct 27 review, thin definitions: all five

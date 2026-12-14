@@ -252,6 +252,14 @@ them apart:
 
 A distinguishing finding in either definition would fix each pair.
 
+**DECIDED 2026-12-14 (founder): add all three findings.** New exam findings
+"Punctal stenosis (narrowed / closed punctum)" (Lids & Adnexa), "Iris
+hypoplasia (aniridia)" (Iris) and "Anterior polar opacity" (Lens) are now
+required by Punctal Stenosis, Aniridia and Anterior Polar Cataract. Older age,
+transillumination defects, and gradual blur with family history move to
+supportive. Each condition now leads on its own finding and no longer
+appears on its partner's picture alone. Please re-sign those three entries.
+
 ### 🟧 Age listed as a contradiction — engine audit 2026-10-27
 63 conditions list `older_age` (60 and over, `age_older`) **against** them.
 Among them are **Central Serous Chorioretinopathy (Chronic)** and **Corneal

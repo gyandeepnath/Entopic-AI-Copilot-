@@ -334,6 +334,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "anterior_polar_opacity": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "anterior_subcapsular_opacity": {
     "type_hint": "sign",
     "sources": [
@@ -2549,8 +2563,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 11,
-      "sup": 42,
+      "req": 10,
+      "sup": 43,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3042,8 +3056,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 4,
-      "sup": 28,
+      "req": 3,
+      "sup": 29,
       "con": 10,
       "temporal": 0,
       "tests": 0
@@ -3695,6 +3709,20 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "iris_atrophy": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_hypoplasia": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
@@ -5104,8 +5132,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 7,
-      "sup": 66,
+      "req": 6,
+      "sup": 67,
       "con": 61,
       "temporal": 0,
       "tests": 0
@@ -5850,6 +5878,20 @@ var TOKEN_REGISTRY = {
       "con": 2,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "punctal_stenosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -7554,8 +7596,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
-      "sup": 2,
+      "req": 0,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -8068,8 +8110,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 562,
-  "reachable": 466,
+  "total": 565,
+  "reachable": 469,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 94,

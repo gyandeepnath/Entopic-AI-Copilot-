@@ -57,9 +57,14 @@
    1.7.3 / KB 1.7.0 (2026-12-14): thin definitions fixed for Traumatic Iritis,
    Diabetic Retinopathy, HZO (Corneal), Lens-induced Uveitis, Microbial
    Keratitis and Corneal Ulcer; new lid finding "Zoster rash (forehead / V1
-   dermatome)". Those six sign-offs go stale. */
-var APP_VERSION = "1.7.3";
-var KB_VERSION = "1.7.0";
+   dermatome)". Those six sign-offs go stale.
+   1.7.4 / KB 1.8.0 (2026-12-14): three look-alike pairs separated by new exam
+   findings ("Punctal stenosis (narrowed / closed punctum)", "Iris hypoplasia
+   (aniridia)", "Anterior polar opacity"), each now required by Punctal
+   Stenosis, Aniridia and Anterior Polar Cataract. Those three sign-offs go
+   stale. */
+var APP_VERSION = "1.7.4";
+var KB_VERSION = "1.8.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

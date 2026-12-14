@@ -149,7 +149,7 @@ var KB_EXPANSION = [
 
 /* ═══ LENS ═══ */
 { "name": "Anterior Polar Cataract", "domain": "Lens", "route": "lens",
-  "req": ["gradual_blur", "family_history"], "sup": ["glare", "reduced_vision", "young_age", "ghosting"],
+  "req": ["anterior_polar_opacity"], "sup": ["gradual_blur", "family_history", "glare", "reduced_vision", "young_age", "ghosting"],
   "con": ["sudden_vision_loss", "pain", "redness", "distortion", "flashes", "field_loss"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Phacomorphic Angle Closure", "domain": "Lens", "route": "urgent",
   "req": ["high_iop", "narrow_angle"], "sup": ["pain_severe", "halos", "reduced_vision", "older_age", "redness", "vomiting", "corneal_edema", "gradual_blur"],
@@ -227,7 +227,7 @@ var KB_EXPANSION = [
 
 /* ═══ Lacrimal / lids (batch 2) ═══ */
 { "name": "Punctal Stenosis", "domain": "Surface & Lids", "route": "surface",
-  "req": ["watering", "older_age"], "sup": ["irritation", "chronic_irritation", "watering", "watering", "blur"],
+  "req": ["watering", "punctal_stenosis"], "sup": ["irritation", "chronic_irritation", "watering", "watering", "blur", "older_age"],
   "con": ["reduced_vision", "pain_severe", "purulent_discharge", "proptosis"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Nasolacrimal Duct Obstruction (Congenital)", "domain": "Surface & Lids", "route": "surface",
   "req": ["watering", "young_age"], "sup": ["discharge", "morning_stickiness", "recurrent_episode", "watering", "medial_canthus_swelling"],
@@ -559,7 +559,7 @@ var KB_EXPANSION = [
   "req": ["corneal_opacity_central", "young_age"], "sup": ["reduced_vision", "leukocoria", "glare"],
   "con": ["older_age", "pain_severe", "redness", "itching_dominant"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Aniridia", "domain": "Anterior / Uveitis", "route": "anterior",
-  "req": ["photophobia", "transillumination_defects"], "sup": ["reduced_vision", "young_age", "glare", "nystagmus_other_eye", "family_history"],
+  "req": ["photophobia", "iris_hypoplasia"], "sup": ["reduced_vision", "young_age", "glare", "nystagmus_other_eye", "family_history", "transillumination_defects"],
   "con": ["pain", "redness", "older_age", "purulent_discharge"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 
 /* Congenital optic nerve / retina */
