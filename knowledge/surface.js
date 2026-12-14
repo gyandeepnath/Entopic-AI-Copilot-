@@ -21,8 +21,7 @@ var KB_SURFACE = [
   "con": ["itching_dominant", "pain_severe", "purulent_discharge", "sudden_vision_loss", "reduced_vision"],
   "temporal": ["chronic", "progressive"],
   "tests": ["TBUT_reduced", "meibomian_gland_dropout", "thick_meibum", "tear_film_instability"],
-  /* NEEDS_CLINICAL_REVIEW: "acute_keratitis" matches no condition in the KB. */
-  "exclusions": ["allergic_conjunctivitis", "bacterial_conjunctivitis", "acute_keratitis"]
+  "exclusions": ["allergic_conjunctivitis", "bacterial_conjunctivitis"]
 },
 
 {
@@ -44,7 +43,14 @@ var KB_SURFACE = [
   "con": ["pain_severe", "photophobia", "purulent_discharge", "reduced_vision"],
   "temporal": ["intermittent", "seasonal"],
   "tests": ["papillae_present", "conjunctival_edema"],
-  "exclusions": ["uveitis", "keratitis"]
+  /* Exact conditions, not the fragments "uveitis" / "keratitis" (2026-12-14).
+     The fragments reached 30 entries; in practice they demoted Fuchs, syphilitic
+     and multifocal choroiditis uveitis and filamentary keratitis, which an itchy
+     red eye does not argue against, and allergic eye disease can itself cause
+     keratitis. Kept: the acute red-eye anterior uveitis entries only. Herpetic
+     anterior uveitis is left out on purpose so it is never pushed down on an
+     allergic picture. NEEDS_CLINICAL_REVIEW. */
+  "exclusions": ["anterior_uveitis_acute", "anterior_uveitis_chronic_recurrent", "hla_b27_associated_uveitis"]
 },
 
 {

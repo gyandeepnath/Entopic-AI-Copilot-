@@ -6,6 +6,34 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Exclusions name exact conditions; dead entry removed (KB 1.10.0)
+
+**Decision:** made under the founder's go-ahead of 2026-12-14 to settle the
+remaining review fixes without asking each time. Clinical sign-off still open
+(NEEDS_REVIEW, "Exclusion rules delete by name fragment").
+
+**What changed:**
+1. **Allergic Conjunctivitis:** exclusions `uveitis`, `keratitis` (fragments
+   reaching 16 uveitis and 14 keratitis entries) → `anterior_uveitis_acute`,
+   `anterior_uveitis_chronic_recurrent`, `hla_b27_associated_uveitis`.
+   Herpetic anterior uveitis is left out on purpose so an allergic picture
+   never pushes it down. No keratitis is named: allergic eye disease can itself
+   cause keratitis.
+2. **Dry Eye (MGD):** the dead exclusion `acute_keratitis` (matched no
+   condition) is removed. kb-audit now reports 17 of 17 rules resolving and no
+   hard-invariant violations.
+
+**Measured (sweep of every exclusion pair, each source's own picture plus each
+required finding of each target):** demotions 10 → 0. The 10 were all
+Allergic Conjunctivitis demoting Syphilitic Uveitis (3), Multifocal
+Choroiditis & Panuveitis (4), Fuchs Heterochromic Uveitis (1) and Filamentary
+Keratitis (2). No other exclusion fires on these pictures, before or after.
+
+**Tests:** 3 appended to `tests/engine-exclusions.test.js` (spared targets,
+anterior uveitis still demoted, no exclusion that matches nothing).
+
+---
+
 ## 2026-12-14 — Thin definitions, second round: four fixes (KB 1.9.0)
 
 **Decision (founder, 2026-12-14):** all four fixes, keep angle closure.
@@ -35,6 +63,8 @@ finding does not confirm. With Herpetic AU no longer second, the runner-up is
 another uveitis entry that AC cells also confirm, so the plain top-two gap
 narrowed (0.143 → 0.134) while the leader rose (68% → 76%). New cases appended
 to `tests/thin-definitions.test.js` (5).
+
+---
 
 ## 2026-12-14 — No second urgent banner for a condition with findings against it (app 1.7.5)
 
@@ -66,6 +96,8 @@ Syndrome on Susac; wet AMD on optic disc coloboma.
 
 **Tests:** `tests/redundant-banner.test.js` (5).
 
+---
+
 ## 2026-12-14 — Founder confirms the urgent banner rule and exclusion demotion (docs only)
 
 **Decision (founder, 2026-12-14):** confirm both option (c) changes made in the
@@ -76,6 +108,8 @@ an exclusion demotes its target (×0.5) instead of removing it.
 **What changed:** `NEEDS_REVIEW.md` marks both items confirmed. No code or
 knowledge-base change; versions unchanged. Exclusion option (b), naming exact
 conditions instead of name fragments, stays open.
+
+---
 
 ## 2026-12-14 — Three look-alike pairs separated by new exam findings (app 1.7.4, KB 1.8.0)
 

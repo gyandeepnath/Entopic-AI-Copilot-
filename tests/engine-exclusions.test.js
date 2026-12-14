@@ -216,3 +216,48 @@ test("every condition a decision-tree gate names exists in the knowledge base", 
   const missing = names.filter((n) => !vm.runInContext("findCondition(" + JSON.stringify(n) + ")", eng2.context));
   assert.deepStrictEqual(missing, [], "a safety gate names a condition that does not exist:\n  " + missing.join("\n  "));
 });
+
+
+/* ═══ ALLERGIC CONJUNCTIVITIS NAMES EXACT CONDITIONS (2026-12-14) ═══
+   Its exclusions were the fragments "uveitis" and "keratitis", reaching 30
+   entries. Swept over every exclusion pair, the only demotions they produced
+   were Fuchs, syphilitic and multifocal choroiditis uveitis and filamentary
+   keratitis — none of which an itchy red eye argues against. It now names the
+   acute red-eye anterior uveitis entries only. */
+test("Allergic Conjunctivitis no longer demotes uveitis or keratitis it does not argue against", () => {
+  const spared = ["Syphilitic Uveitis", "Fuchs Heterochromic Uveitis",
+    "Multifocal Choroiditis & Panuveitis", "Filamentary Keratitis", "Herpetic Anterior Uveitis",
+    "Herpes Simplex Keratitis", "Superficial Punctate Keratitis"];
+  for (const name of spared) {
+    const out = applyExclusions([
+      { name: "Allergic Conjunctivitis", score: 0.8, urgent: false },
+      { name: name, score: 0.3, urgent: false }
+    ]);
+    const t = out.find((r) => r.name === name);
+    assert.strictEqual(t.score, 0.3, name + " must keep its score");
+    assert.ok(!t._excludedBy, name + " must carry no 'less likely' label");
+  }
+});
+
+test("Allergic Conjunctivitis still demotes a partial acute anterior uveitis", () => {
+  for (const name of ["Anterior Uveitis (Acute)", "Anterior Uveitis (Chronic / Recurrent)", "HLA-B27 Associated Uveitis"]) {
+    const out = applyExclusions([
+      { name: "Allergic Conjunctivitis", score: 0.8, urgent: false },
+      { name: name, score: 0.3, urgent: false }
+    ]);
+    const t = out.find((r) => r.name === name);
+    assert.strictEqual(t._excludedBy, "Allergic Conjunctivitis", name + " should be labelled less likely");
+  }
+});
+
+test("every exclusion in the knowledge base names at least one other condition", () => {
+  const { loadKnowledgeBase } = require("../tools/lib/load-kb");
+  const kb = loadKnowledgeBase();
+  const all = Array.from(kb.KNOWLEDGE_ALL);
+  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const dead = [];
+  for (const c of all) for (const ex of (c.exclusions || [])) {
+    if (!all.some((o) => o !== c && norm(o.name).indexOf(norm(ex)) >= 0)) dead.push(c.name + " -> " + ex);
+  }
+  assert.deepStrictEqual(dead, [], "exclusions that match nothing do nothing:\n  " + dead.join("\n  "));
+});

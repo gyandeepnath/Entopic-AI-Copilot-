@@ -96,11 +96,10 @@ same review status as the rest of `icd-map.js`.
 Engineering added this phrasing. Please confirm the wording and the referral
 urgency are what you want a clinician to see.
 
-### 🟧 Unresolvable exclusion targets (1 remaining)
-One exclusion rule still points at a condition that doesn't exist in the KB,
-so it can never fire (flagged inline with `NEEDS_CLINICAL_REVIEW`):
-- **Dry Eye (Evaporative/MGD)** excludes `acute_keratitis` — no such condition.
-  Which keratitis (if any) should this suppress?
+### ✅ Unresolvable exclusion targets — none remaining (2026-12-14)
+~~**Dry Eye (Evaporative/MGD)** excludes `acute_keratitis` — no such
+condition.~~ **Removed 2026-12-14 (KB 1.10.0)**: it matched nothing, so it
+never did anything. A test now fails if any exclusion matches no condition.
 
 ~~Preseptal Cellulitis excludes `orbital_cellulitis`~~ — **RESOLVED
 2026-07-12**: Orbital Cellulitis added as an urgent condition with the
@@ -341,7 +340,15 @@ Recommendation: (c).
    Investigations "Pachymetry" a central reading the engine should also use?
 
 ### ✅ Exclusion rules delete by name fragment — DONE as option (c), CONFIRMED 2026-12-14
-**Confirmed by the founder on 2026-12-14.** Option (b), naming exact conditions instead of fragments, was not taken up and stays open.
+**Confirmed by the founder on 2026-12-14.**
+**🟧 Option (b) done 2026-12-14 (KB 1.10.0), please confirm the list.**
+Allergic Conjunctivitis now names `anterior_uveitis_acute`,
+`anterior_uveitis_chronic_recurrent` and `hla_b27_associated_uveitis` instead
+of the fragments "uveitis" and "keratitis". Swept over every exclusion pair,
+the fragments' only demotions were Syphilitic, Fuchs and multifocal
+choroiditis uveitis and Filamentary Keratitis; now there are none. Herpetic
+anterior uveitis and every keratitis are deliberately not named. Add or drop
+entries as you see fit.
 **Done in the engine audit (2026-10-27).** An exclusion now **demotes** its
 target (×0.5, `exclusion_demote_factor`) and labels it "less likely given …".
 It never removes it. Only a condition scoring higher than its target can
