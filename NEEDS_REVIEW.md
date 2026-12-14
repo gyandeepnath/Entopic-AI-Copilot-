@@ -178,7 +178,8 @@ real engine with nothing recorded except the drug:
    matcher looks for "optic" + "neuritis", which only ethambutol's "Optic
    neuritis (toxic)" contains. Should amiodarone raise `toxic_optic_risk`?
 
-### 🟧 Urgent alerts for conditions missing a REQUIRED finding — DONE as option (c), please confirm
+### ✅ Urgent alerts for conditions missing a REQUIRED finding — DONE as option (c), CONFIRMED 2026-12-14
+**Confirmed by the founder on 2026-12-14.**
 **Done in the engine audit (2026-10-27), as recommended below.** The automatic
 banner now needs every required finding present. The one exception is a
 present finding that is distinctive (listed by ≤ 5 conditions), so that
@@ -323,7 +324,8 @@ Recommendation: (c).
    thickness entered as Pachymetry has no effect on the differential. Is the
    Investigations "Pachymetry" a central reading the engine should also use?
 
-### 🟧 Exclusion rules delete by name fragment — DONE as option (c), please confirm
+### ✅ Exclusion rules delete by name fragment — DONE as option (c), CONFIRMED 2026-12-14
+**Confirmed by the founder on 2026-12-14.** Option (b), naming exact conditions instead of fragments, was not taken up and stays open.
 **Done in the engine audit (2026-10-27).** An exclusion now **demotes** its
 target (×0.5, `exclusion_demote_factor`) and labels it "less likely given …".
 It never removes it. Only a condition scoring higher than its target can

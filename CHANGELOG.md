@@ -6,6 +6,17 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Founder confirms the urgent banner rule and exclusion demotion (docs only)
+
+**Decision (founder, 2026-12-14):** confirm both option (c) changes made in the
+2026-10-27 engine audit: the automatic "urgent condition in the differential"
+banner needs every required finding (distinctive-finding exception kept), and
+an exclusion demotes its target (×0.5) instead of removing it.
+
+**What changed:** `NEEDS_REVIEW.md` marks both items confirmed. No code or
+knowledge-base change; versions unchanged. Exclusion option (b), naming exact
+conditions instead of name fragments, stays open.
+
 ## 2026-12-14 — Three look-alike pairs separated by new exam findings (app 1.7.4, KB 1.8.0)
 
 **Decision (founder, 2026-12-14):** Oct 27 review, pairs the engine cannot
