@@ -6,6 +6,32 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — "Transillumination defects" no longer records a past episode (KB 1.12.0)
+
+**Decision:** made by Claude under the founder's go-ahead of 2026-12-14 to
+decide the remaining review items. Not a clinical sign-off.
+
+**What changed:** the exam finding "Transillumination defects" emitted
+`recurrent_episode` as well as `transillumination_defects`. TIDs also come from
+pigment dispersion and albinism, where there was no episode, and the extra
+token completed Sarcoid Uveitis's required findings (pain + past episode). It
+now emits `transillumination_defects` only.
+
+**Measured (engine probe):** pain + TIDs: Sarcoid Uveitis 54% → not listed.
+Painful red photophobic eye + TIDs: Sarcoid (was 2nd, 68%) no longer listed;
+Herpetic Anterior Uveitis 71% → 62%, 2nd behind acute anterior uveitis at 63%
+(its 71% came from the past-episode token, not from the TIDs). Albinism picture:
+Ocular Albinism 71% → 75%.
+
+**Considered and not taken:** adding `redness` to Herpetic AU would put it 1st
+with TIDs (76%) but also tie it with acute anterior uveitis on any painful red
+eye without TIDs and sort it first there. Adding TIDs to its supportive list
+does nothing, because a finding already listed as an exam test counts once.
+
+**Tests:** 1 appended to `tests/thin-definitions.test.js`.
+
+---
+
 ## 2026-12-14 — DR and CRVO count the haemorrhages recorded on exam (KB 1.11.0)
 
 **Decision:** made under the founder's go-ahead of 2026-12-14 to settle the

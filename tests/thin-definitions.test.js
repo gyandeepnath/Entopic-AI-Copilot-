@@ -106,3 +106,18 @@ test("DR and CRVO exam tokens are ones an exam finding can actually record", () 
   assert.ok(p(["diabetes_history", "blur", "dot_blot_hemorrhages"]) > p(["diabetes_history", "blur"]),
     "recording dot-blot haemorrhages should raise Diabetic Retinopathy");
 });
+
+
+/* "Transillumination defects" also recorded a past episode. TIDs come from
+   pigment dispersion and albinism too, and the extra token completed Sarcoid
+   Uveitis (pain + past episode): pain with TIDs named it at 54%. */
+test("transillumination defects no longer record a past episode", () => {
+  const { loadKnowledgeBase } = require("../tools/lib/load-kb");
+  const kb = loadKnowledgeBase();
+  assert.deepStrictEqual(Array.from(kb.FINDING_TOKEN_MAP["Transillumination defects"]), ["transillumination_defects"]);
+  assert.ok(names(["pain", "transillumination_defects"], 45).indexOf("Sarcoid Uveitis") < 0,
+    "pain with TIDs should not name Sarcoid Uveitis");
+  const red = names(["pain", "photophobia", "redness", "transillumination_defects"], 45);
+  assert.ok(red.indexOf("Herpetic Anterior Uveitis") >= 0 && red.indexOf("Herpetic Anterior Uveitis") <= 1,
+    "Herpetic AU stays in the top two on a painful red eye with TIDs");
+});

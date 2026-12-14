@@ -98,7 +98,7 @@ var FINDING_TOKEN_MAP = {
   "Posterior synechiae": ["recurrent_episode","pain","synechiae","posterior_synechiae"],
   "Anterior synechiae": ["shallow_ac","synechiae","anterior_synechiae"],
   "Rubeosis iridis": ["rubeosis_iridis"],
-  "Transillumination defects": ["recurrent_episode","transillumination_defects"],
+  "Transillumination defects": ["transillumination_defects"],
   "Heterochromia": ["heterochromia"],
   "Koeppe nodules": ["pain","photophobia","koeppe_nodules"],
   "Busacca nodules": ["pain","photophobia","busacca_nodules"],

@@ -370,7 +370,11 @@ down-rank instead of delete. Recommendation: (b), and consider (c) generally.
 Two other rules are inert by design (they target urgent conditions, which are
 never excluded): Dry Eye (MGD) → "acute_keratitis", POAG → "acute_angle_closure".
 
-### 🟦 "Transillumination defects" also records a past episode — found 2026-12-14
+### 🟧 "Transillumination defects" also records a past episode — option (b) taken by Claude 2026-12-14, please confirm
+**Done (KB 1.12.0), decided by Claude, not signed off:** the extra token is
+dropped. Herpetic AU now sits 2nd at 62% behind acute AU at 63% on a painful
+red eye with TIDs; making TIDs count more for it is still open.
+Original finding:
 The exam finding emits `recurrent_episode` as well as
 `transillumination_defects` (as posterior synechiae and iris atrophy do).
 TIDs also come from pigment dispersion and albinism, where there was no
@@ -380,7 +384,7 @@ findings are pain + a past episode); a painful red eye with TIDs puts Sarcoid
 Anterior Uveitis from 1st (71%) to 2nd (62%) on the painful red eye, where TIDs
 point to herpes. Options: (a) keep; (b) drop it and make TIDs supportive for
 Herpetic AU; (c) leave the mapping and give Sarcoid Uveitis a more specific
-required finding. Not changed.
+required finding.
 
 ### 🟧 Spectacle advisor: blue-light wording — changed 2026-09-24, please confirm
 The advisor said a blue-light filter "reduces digital eye strain" and ranked it

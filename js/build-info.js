@@ -73,7 +73,7 @@
    needs the corneal oedema finding. Acute Angle Closure Crisis kept on severe
    pain alone. Those four sign-offs go stale. */
 var APP_VERSION = "1.7.5";
-var KB_VERSION = "1.11.0";
+var KB_VERSION = "1.12.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 
