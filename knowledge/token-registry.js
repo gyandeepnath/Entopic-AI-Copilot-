@@ -641,8 +641,8 @@ var TOKEN_REGISTRY = {
       "free_text"
     ],
     "usage": {
-      "req": 5,
-      "sup": 25,
+      "req": 2,
+      "sup": 28,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1348,7 +1348,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 6,
+      "req": 7,
       "sup": 8,
       "con": 0,
       "temporal": 0,
@@ -1908,7 +1908,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 2,
       "con": 0,
       "temporal": 0,
@@ -2683,7 +2683,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 2,
       "con": 0,
       "temporal": 0,
@@ -3715,7 +3715,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5609,8 +5609,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 7,
-      "sup": 50,
+      "req": 8,
+      "sup": 49,
       "con": 10,
       "temporal": 0,
       "tests": 0
@@ -7895,7 +7895,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 4,
       "con": 0,
       "temporal": 0,

@@ -62,3 +62,28 @@ test("severe pain in a contact lens wearer still lists keratitis first", () => {
   const n = names(["pain_severe", "photophobia", "redness", "contact_lens_use"], 25);
   assert.ok(["Microbial Keratitis", "Corneal Ulcer"].includes(n[0]), n.join(", "));
 });
+
+/* ── Second round, founder decision 2026-12-14: "All four, keep angle closure" ── */
+
+test("pain alone no longer lists Herpetic Anterior Uveitis; its own picture leads", () => {
+  assert.ok(!names(["pain"], 30).includes("Herpetic Anterior Uveitis"));
+  assert.strictEqual(names(["pain", "photophobia", "cells_present", "high_iop", "reduced_corneal_sensation", "iris_atrophy", "recurrent_episode"], 45)[0], "Herpetic Anterior Uveitis");
+});
+
+test("blur alone no longer lists Posterior Uveitis, CRVO or Corneal Edema", () => {
+  const n = names(["blur"], 50);
+  for (const c of ["Posterior Uveitis", "Central Retinal Vein Occlusion (CRVO)", "Corneal Edema"]) assert.ok(!n.includes(c), c + " in " + n.join(", "));
+});
+
+test("CRVO leads on dilated tortuous veins with flame haemorrhages", () => {
+  assert.strictEqual(names(["blur", "sudden_onset", "flame_hemorrhages", "dilated_tortuous_veins", "hypertension_history"], 68)[0], "Central Retinal Vein Occlusion (CRVO)");
+});
+
+test("Corneal Edema leads on the corneal oedema finding; Posterior Uveitis is listed with vitreous cells", () => {
+  assert.strictEqual(names(["blur", "halos", "morning_blur", "corneal_edema"], 70)[0], "Corneal Edema");
+  assert.ok(names(["blur", "floaters", "vitreous_cells"], 40).includes("Posterior Uveitis"));
+});
+
+test("Acute Angle Closure Crisis is still listed on severe pain alone (kept on purpose)", () => {
+  assert.strictEqual(names(["pain_severe"], 60)[0], "Acute Angle Closure Crisis");
+});

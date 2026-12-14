@@ -6,6 +6,36 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Thin definitions, second round: four fixes (KB 1.9.0)
+
+**Decision (founder, 2026-12-14):** all four fixes, keep angle closure.
+
+**What changed:**
+1. **Herpetic Anterior Uveitis:** required `pain` → `pain` + `photophobia`,
+   like the other anterior uveitis entries; supportive now `reduced_corneal_
+   sensation`, `high_iop`, `iris_atrophy`, `recurrent_episode`. AC cells were
+   not added as supportive: every anterior uveitis entry would then share
+   them and the engine would stop suggesting AC cells as the next check.
+2. **Posterior Uveitis:** required `blur` → `vitreous_cells`; `blur` supportive.
+3. **CRVO:** required `blur` → `dilated_tortuous_veins` + `flame_hemorrhages`;
+   `blur` supportive.
+4. **Corneal Edema:** required `blur` → `corneal_edema`; `blur` supportive.
+5. **Acute Angle Closure Crisis:** unchanged on severe pain alone (urgent;
+   `normal_iop` already counts against it).
+
+**Measured (engine probe):** pain alone and blur alone now list nothing (were
+Herpetic AU 60%; Posterior Uveitis, CRVO and Corneal Edema at 30%). Own
+pictures: Herpetic AU 1st 79%, Posterior Uveitis 2nd 73% (behind Intermediate
+Uveitis), CRVO 1st 78%, Corneal Edema 1st 75%. On angle closure Corneal Edema
+now comes 2nd (54%), which matches the oedema present.
+
+**Test changed:** `tests/engine-next-tests.test.js` "entering a suggested
+finding refines the loop" now measures the leader's separation from rivals the
+finding does not confirm. With Herpetic AU no longer second, the runner-up is
+another uveitis entry that AC cells also confirm, so the plain top-two gap
+narrowed (0.143 → 0.134) while the leader rose (68% → 76%). New cases appended
+to `tests/thin-definitions.test.js` (5).
+
 ## 2026-12-14 — No second urgent banner for a condition with findings against it (app 1.7.5)
 
 **Decision (founder, 2026-12-14):** Oct 27 review follow-up, keratitis banners

@@ -116,8 +116,19 @@ test("entering a suggested finding refines the loop (leader separates from rival
   const confirm = (base.nextTests || []).find((t) => t.confirms.length > 0);
   assert.ok(confirm, "expected a confirming discriminator to apply");
   const after = eng.runCase({ symptoms: ["pain", "photophobia", "redness", confirm.token] });
-  const leadGapBefore = base.dxList.length > 1 ? base.dxList[0].prob - base.dxList[1].prob : 1;
-  const leadGapAfter = after.dxList.length > 1 ? after.dxList[0].prob - after.dxList[1].prob : 1;
+  /* Separation is measured against the rivals the finding does NOT confirm.
+     AC cells confirm every anterior uveitis entry, so when the runner-up is
+     another uveitis it rises with the leader; what the finding must do is
+     pull the leader away from the conditions it argues against. (Changed
+     2026-12-14 when Herpetic AU stopped matching on pain alone and the
+     runner-up became a second uveitis entry.) */
+  const rivalGap = (r) => {
+    const lead = r.dxList[0];
+    const rivals = r.dxList.filter((d) => d.n !== lead.n && confirm.confirms.indexOf(d.n) < 0);
+    return rivals.length ? lead.prob - rivals[0].prob : 1;
+  };
+  const leadGapBefore = rivalGap(base);
+  const leadGapAfter = rivalGap(after);
   /* the discriminator should not SHRINK the leader's separation (it confirms
      the top candidate), and the leader should still be well-formed. */
   assert.ok(after.dxList[0].prob >= base.dxList[0].prob - 1e-9, "leader confidence should not drop after a confirming finding");

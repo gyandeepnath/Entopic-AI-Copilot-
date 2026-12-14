@@ -66,9 +66,14 @@
    1.7.5 / KB 1.8.0 (2026-12-14): a condition with a recorded finding against
    it adds no second automatic urgent banner when a higher-scoring urgent
    condition already has one (keratitis banners on angle closure). Engine
-   only; no knowledge-base change. */
+   only; no knowledge-base change.
+   1.7.5 / KB 1.9.0 (2026-12-14): thin definitions, second round: Herpetic
+   Anterior Uveitis needs pain + photophobia; Posterior Uveitis needs vitreous
+   cells; CRVO needs dilated tortuous veins + flame haemorrhages; Corneal Edema
+   needs the corneal oedema finding. Acute Angle Closure Crisis kept on severe
+   pain alone. Those four sign-offs go stale. */
 var APP_VERSION = "1.7.5";
-var KB_VERSION = "1.8.0";
+var KB_VERSION = "1.9.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

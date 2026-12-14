@@ -243,6 +243,14 @@ alone, Posterior Uveitis / CRVO / Corneal Edema on blur alone, Acute Angle
 Closure Crisis on severe pain alone, and keratitis banners that still fire
 on an angle-closure picture.
 
+**Remaining thin definitions DECIDED 2026-12-14 (founder: all four, keep
+angle closure):** Herpetic Anterior Uveitis needs `pain` + `photophobia`
+(herpetic signs supportive); Posterior Uveitis needs `vitreous_cells`; CRVO
+needs `dilated_tortuous_veins` + `flame_hemorrhages`; Corneal Edema needs
+`corneal_edema`. Acute Angle Closure Crisis stays on severe pain alone because
+it is urgent and a normal IOP already counts against it. Please re-sign the
+four changed entries.
+
 **Keratitis banners DECIDED 2026-12-14 (founder chose to fix them):** a
 condition with a recorded finding against it no longer adds a second
 automatic urgent banner when a higher-scoring urgent condition already has

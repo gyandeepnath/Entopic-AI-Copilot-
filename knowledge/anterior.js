@@ -41,8 +41,8 @@ var KB_ANTERIOR = [
 {
   "name": "Posterior Uveitis",
   "route": "retina",
-  "req": ["blur"],
-  "sup": ["floaters", "reduced_vision"],
+  "req": ["vitreous_cells"],
+  "sup": ["blur", "floaters", "reduced_vision"],
   "con": [],
   "temporal": ["variable"],
   "tests": ["fundal_lesion", "vitreous_opacity"],
@@ -75,8 +75,8 @@ var KB_ANTERIOR = [
 {
   "name": "Herpetic Anterior Uveitis",
   "route": "anterior",
-  "req": ["pain"],
-  "sup": ["photophobia", "reduced_corneal_sensation", "high_iop", "recurrent_episode"],
+  "req": ["pain", "photophobia"],
+  "sup": ["reduced_corneal_sensation", "high_iop", "iris_atrophy", "recurrent_episode"],
   "con": [],
   "temporal": ["recurrent"],
   "tests": ["stellate_KPs", "transillumination_defects", "high_iop"],

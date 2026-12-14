@@ -109,8 +109,8 @@ var KB_RETINA = [
 {
   "name": "Central Retinal Vein Occlusion (CRVO)",
   "route": "retina",
-  "req": ["blur"],
-  "sup": ["sudden_onset", "reduced_vision", "distortion", "older_age", "hypertension_history"],
+  "req": ["dilated_tortuous_veins", "flame_hemorrhages"],
+  "sup": ["blur", "sudden_onset", "reduced_vision", "distortion", "older_age", "hypertension_history"],
   "con": ["pain"],
   "temporal": ["acute"],
   "tests": ["dilated_tortuous_veins", "hemorrhages"],

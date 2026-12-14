@@ -72,8 +72,8 @@ var KB_CORNEAL = [
 {
   "name": "Corneal Edema",
   "route": "anterior",
-  "req": ["blur"],
-  "sup": ["halos", "morning_blur", "glare", "reduced_vision"],
+  "req": ["corneal_edema"],
+  "sup": ["blur", "halos", "morning_blur", "glare", "reduced_vision"],
   "con": ["itching_dominant", "night_blindness"],
   "temporal": ["gradual"],
   "tests": ["stromal_swelling", "descemet_folds"],
