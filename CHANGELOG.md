@@ -6,6 +6,36 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — No second urgent banner for a condition with findings against it (app 1.7.5)
+
+**Decision (founder, 2026-12-14):** Oct 27 review follow-up, keratitis banners
+on angle closure: fix them.
+
+**Cause:** Microbial Keratitis and Corneal Ulcer each require only severe pain.
+On an angle-closure picture that one finding completes their required set, so
+each cleared the banner floor (match 16, or 30 without gonioscopy) and raised
+its own "urgent condition" banner beside the real emergency. Their
+contradictions (very high IOP, narrow angle) lowered the score but did not
+stop the banner.
+
+**What changed:** in the automatic banner pass, a condition with at least one
+recorded finding against it is skipped when a higher-scoring urgent condition
+already has a banner in the same run (`derivedBannerRedundant` in
+`js/engine-evidence.js`; one-line call in `js/engine.js`). With no higher
+banner it still raises its own. The condition stays listed, marked urgent,
+with what is against it. Hand-written red flags are unchanged.
+
+**Measured:** angle closure (textbook and without gonioscopy) keeps only the
+angle-closure banners; contact lens keratitis keeps all its keratitis banners.
+Across every condition's own picture (required + supportive findings, age 50),
+automatic banners go from 317 to 307 and all 59 urgent conditions still raise
+their own. The 10 removed: Microbial Keratitis and Corneal Ulcer on the two
+angle-closure pictures; transient CRAO (amaurosis fugax) on the Ocular
+Ischemic Syndrome, Hollenhorst plaque and two GCA pictures; Ocular Ischemic
+Syndrome on Susac; wet AMD on optic disc coloboma.
+
+**Tests:** `tests/redundant-banner.test.js` (5).
+
 ## 2026-12-14 — Founder confirms the urgent banner rule and exclusion demotion (docs only)
 
 **Decision (founder, 2026-12-14):** confirm both option (c) changes made in the

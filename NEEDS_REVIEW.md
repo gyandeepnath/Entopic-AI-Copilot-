@@ -243,6 +243,14 @@ alone, Posterior Uveitis / CRVO / Corneal Edema on blur alone, Acute Angle
 Closure Crisis on severe pain alone, and keratitis banners that still fire
 on an angle-closure picture.
 
+**Keratitis banners DECIDED 2026-12-14 (founder chose to fix them):** a
+condition with a recorded finding against it no longer adds a second
+automatic urgent banner when a higher-scoring urgent condition already has
+one (`derivedBannerRedundant`, js/engine-evidence.js). On angle closure only
+the angle-closure banners remain; Microbial Keratitis and Corneal Ulcer are
+still listed. Across every condition's own picture, 10 of 317 automatic
+banners go, and every urgent condition still raises its own banner.
+
 ### 🟧 Pairs the engine cannot separate on their own definitions — engine audit 2026-10-27
 On its own full presentation, each of these comes **second** to its partner.
 The two definitions are nearly identical, so the engine has no basis to tell

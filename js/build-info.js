@@ -62,8 +62,12 @@
    findings ("Punctal stenosis (narrowed / closed punctum)", "Iris hypoplasia
    (aniridia)", "Anterior polar opacity"), each now required by Punctal
    Stenosis, Aniridia and Anterior Polar Cataract. Those three sign-offs go
-   stale. */
-var APP_VERSION = "1.7.4";
+   stale.
+   1.7.5 / KB 1.8.0 (2026-12-14): a condition with a recorded finding against
+   it adds no second automatic urgent banner when a higher-scoring urgent
+   condition already has one (keratitis banners on angle closure). Engine
+   only; no knowledge-base change. */
+var APP_VERSION = "1.7.5";
 var KB_VERSION = "1.8.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";

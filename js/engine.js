@@ -1575,6 +1575,7 @@ function computeDerivedAlerts(shownResults, existingAlerts) {
        URGENT, with what is missing as the next check. The hand-written
        red-flag rules above are separate and unaffected. */
     if (r._scoreDetail && r._scoreDetail.reqMissing > 0 && !_derivedHallmarkPresent(r)) continue;
+    if (derivedBannerRedundant(r, out)) continue;   /* js/engine-evidence.js */
 
     var nm = String(r.name || "");
     if (!nm) continue;

@@ -154,6 +154,21 @@ function isNonDiscriminatingToken(t) {
   return ((d.df[t] || 0) / d.n) > scoreThreshold("nondiscriminating_share", 0.5);
 }
 
+/* Derived urgent banner: is this one redundant? A condition with a recorded
+   finding AGAINST it adds no second banner when a higher-scoring urgent
+   condition already has one in this run (bannersSoFar, highest first). On an
+   angle-closure picture (IOP 52, narrow angle) Microbial Keratitis and Corneal
+   Ulcer matched their one required finding, severe pain, and each raised its
+   own banner beside the real emergency. The patient is already flagged urgent;
+   the contradicted condition stays LISTED, marked URGENT, with what is against
+   it shown. Without a higher banner it still raises its own. Founder decision
+   2026-12-14 (Oct 27 review follow-up). */
+function derivedBannerRedundant(r, bannersSoFar) {
+  if (!bannersSoFar || !bannersSoFar.length) return false;
+  var against = (r && r._evidence && r._evidence.contradicted) || [];
+  return against.length > 0 && r.score < bannersSoFar[0].score;
+}
+
 function isDistinctiveToken(t) {
   var d = engineTokenDf();
   var n = d.df[t] || 0;
