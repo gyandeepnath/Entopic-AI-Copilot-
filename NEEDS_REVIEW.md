@@ -148,10 +148,11 @@ heterochromia, iris atrophy and stellate KPs counting for it (SUN 2021), and
 "Iris atrophy" / "Posterior synechiae" no longer record a past episode.
 
 **Still open, your call:**
-- **Panuveitis** is urgent and is named on pain + blur alone (60%), so it leads
-  many anterior uveitis pictures. SUN defines it by inflammation in the AC,
-  vitreous and retina/choroid. Requiring AC and vitreous cells would fix the
-  ranking but removes its urgent banner on symptoms alone, so I left it.
+- **Panuveitis** is no longer flagged urgent: the founder decided this on
+  2026-12-14 (KB 1.16.0). It is still named on pain + blur alone (60%), so it
+  still leads many anterior uveitis pictures. SUN defines it by inflammation in
+  the AC, vitreous and retina/choroid; requiring AC and vitreous cells would fix
+  the ranking. Not changed: that is a separate decision.
 - The mutton-fat KP type is not tied to Sarcoid Uveitis: the SUN sarcoid
   criteria rest on biopsy or hilar adenopathy, not KP shape.
 

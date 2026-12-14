@@ -51,13 +51,12 @@ var KB_ANTERIOR = [
 
 {
   "name": "Panuveitis",
-  "route": "urgent",
+  "route": "anterior",
   "req": ["pain", "blur"],
   "sup": ["photophobia", "redness", "floaters", "reduced_vision"],
   "con": [],
   "temporal": ["acute"],
   "tests": ["cells_present", "vitreous_cells", "fundal_lesion"],
-  "urgent": true,
   "exclusions": []
 },
 

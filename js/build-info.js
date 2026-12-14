@@ -94,9 +94,12 @@
    1.7.7 / KB 1.15.0 (2026-12-14): an admin sign-in with the published default
    password now opens a required "Set a new admin password" step (no Cancel;
    save your own password or sign out) instead of a dismissable alert. The
-   default password is no longer printed anywhere in the repo. */
+   default password is no longer printed anywhere in the repo.
+   1.7.7 / KB 1.16.0 (2026-12-14): Panuveitis is no longer flagged urgent, by
+   the founder's decision; it moves from the urgent route to the anterior route
+   with the other uveitis entries. Its sign-off goes stale. */
 var APP_VERSION = "1.7.7";
-var KB_VERSION = "1.15.0";
+var KB_VERSION = "1.16.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

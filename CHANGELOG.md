@@ -6,6 +6,21 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Panuveitis is no longer flagged urgent (KB 1.16.0)
+
+**Decision:** the founder's ("No need to mark panuveitis as urgent").
+
+**What:** Panuveitis loses `urgent: true` and moves from the `urgent` route to
+the `anterior` route, beside the other uveitis entries. Its required findings,
+supportive findings and tests are unchanged, so it ranks exactly as before
+(pain + blur still names it at 60%); it simply no longer raises the urgent
+banner. Its clinical sign-off goes stale. The curated-urgent count in
+`tests/kb-structure.test.js` goes from 21 to 20.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-14 — The published default admin password must be replaced at the first sign-in (app 1.7.7)
 
 **Decision:** made by Claude under the founder's standing go-ahead ("Do
