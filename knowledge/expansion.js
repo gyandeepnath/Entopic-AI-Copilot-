@@ -66,8 +66,8 @@ var KB_EXPANSION = [
 
 /* ═══ UVEITIS / INFLAMMATION ═══ */
 { "name": "Fuchs Heterochromic Uveitis", "domain": "Anterior / Uveitis", "route": "anterior",
-  "req": ["blur", "chronic_irritation"], "sup": ["floaters", "young_age", "reduced_vision", "heterochromia", "cells_present", "gradual_blur"],
-  "con": ["pain_severe", "purulent_discharge", "itching_dominant", "redness"], "temporal": ["chronic"], "tests": ["cells_present", "stellate_KPs"], "exclusions": [] },
+  "req": ["cells_present"], "sup": ["heterochromia", "iris_atrophy", "blur", "gradual_blur", "floaters", "young_age", "reduced_vision", "chronic_irritation"],
+  "con": ["pain_severe", "purulent_discharge", "itching_dominant", "redness"], "temporal": ["chronic"], "tests": ["stellate_KPs"], "exclusions": [] },
 { "name": "Sarcoid Uveitis", "domain": "Anterior / Uveitis", "route": "anterior",
   "req": ["pain", "recurrent_episode"], "sup": ["photophobia", "redness", "floaters", "autoimmune_history", "reduced_vision", "cells_present", "synechiae"],
   "con": ["purulent_discharge", "itching_dominant"], "temporal": ["chronic", "recurrent"], "tests": ["cells_present"], "exclusions": [] },

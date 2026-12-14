@@ -69,3 +69,30 @@ test("disc edema findings record disc_edema, so conditions that require it can b
   const aion = ["sudden_vision_loss"].concat(f("Disc edema — unilateral"));
   assert.ok(rank(aion, 60, "Giant Cell Arteritis (Arteritic AION)") >= 0 && rank(aion, 60, "Giant Cell Arteritis (Arteritic AION)") <= 1);
 });
+
+
+/* Follow-up the same day (founder: "No need to ask me"). Fuchs required blur +
+   chronic irritation, so a quiet eye with cells and heterochromia ranked it 7th
+   at 18%. SUN 2021: unilateral anterior uveitis with heterochromia, or diffuse
+   iris atrophy with stellate KPs. "Iris atrophy" and "Posterior synechiae" also
+   recorded a past episode, which completed Sarcoid Uveitis (pain + past episode)
+   on any eye with cells. */
+test("Fuchs: cells with heterochromia, or iris atrophy with stellate KPs, name it near the top", () => {
+  const n = "Fuchs Heterochromic Uveitis";
+  assert.ok(rank(["blur"].concat(f("Cells — 0.5+"), f("Heterochromia")), 30, n) <= 1);
+  assert.strictEqual(rank(["blur", "floaters"].concat(f("Cells — 0.5+"), f("Iris atrophy"),
+    f("Keratic precipitates — stellate (diffuse)")), 32, n), 0);
+  assert.ok(rank(["redness"].concat(f("Cells — 2+"), f("Flare — 1+")), 35, n) !== 0, "a red acute picture is not Fuchs");
+});
+
+test("iris atrophy and posterior synechiae no longer record a past episode", () => {
+  assert.ok(!f("Iris atrophy").includes("recurrent_episode"));
+  assert.ok(!f("Posterior synechiae").includes("recurrent_episode"));
+  const herp = ["redness", "high_iop"].concat(f("Cells — 1+"), f("Iris atrophy"), f("Transillumination defects"));
+  assert.strictEqual(rank(herp, 45, "Herpetic Anterior Uveitis"), 0);
+  assert.ok(rank(herp, 45, "Sarcoid Uveitis") < 0, "iris atrophy alone should not complete Sarcoid Uveitis");
+});
+
+test("Panuveitis counts a recorded retinochoroiditis lesion", () => {
+  assert.ok(Array.from(cond("Panuveitis").tests).includes("fundal_lesion"));
+});

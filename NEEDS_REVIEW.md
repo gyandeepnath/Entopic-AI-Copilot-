@@ -143,9 +143,17 @@ KP findings (fine, stellate, mutton-fat) and two chorioretinal findings added;
 both disc edema findings now record `disc_edema`. Stellate KPs moved to Fuchs
 Heterochromic Uveitis; Toxoplasma counts the lesion and the scar. Fuchs,
 Toxoplasma, Herpetic AU, Posterior Uveitis and both AION entries changed, so
-their sign-offs go stale. Still open: Fuchs requires blur + chronic irritation
-(SUN criteria rest on heterochromia or diffuse atrophy + stellate KPs); the
-mutton-fat type is not tied to Sarcoid Uveitis.
+their sign-offs go stale. KB 1.15.0: Fuchs now requires AC cells, with
+heterochromia, iris atrophy and stellate KPs counting for it (SUN 2021), and
+"Iris atrophy" / "Posterior synechiae" no longer record a past episode.
+
+**Still open, your call:**
+- **Panuveitis** is urgent and is named on pain + blur alone (60%), so it leads
+  many anterior uveitis pictures. SUN defines it by inflammation in the AC,
+  vitreous and retina/choroid. Requiring AC and vitreous cells would fix the
+  ranking but removes its urgent banner on symptoms alone, so I left it.
+- The mutton-fat KP type is not tied to Sarcoid Uveitis: the SUN sarcoid
+  criteria rest on biopsy or hilar adenopathy, not KP shape.
 
 **Sources checked in PubMed by Claude (2026-12-14):**
 - Jabs DA et al. (SUN Working Group). Am J Ophthalmol 2005;140(3):509-516. doi:10.1016/j.ajo.2005.03.057

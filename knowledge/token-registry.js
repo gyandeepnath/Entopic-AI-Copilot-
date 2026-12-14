@@ -629,8 +629,8 @@ var TOKEN_REGISTRY = {
       "free_text"
     ],
     "usage": {
-      "req": 2,
-      "sup": 28,
+      "req": 1,
+      "sup": 29,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -826,11 +826,11 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 3,
-      "sup": 7,
+      "req": 4,
+      "sup": 6,
       "con": 0,
       "temporal": 0,
-      "tests": 21
+      "tests": 20
     },
     "reachable": true
   },
@@ -1044,8 +1044,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 3,
-      "sup": 39,
+      "req": 2,
+      "sup": 40,
       "con": 11,
       "temporal": 0,
       "tests": 0
@@ -2899,18 +2899,6 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
-  "fundal_involvement": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
-  },
   "fundal_lesion": {
     "type_hint": "sign",
     "sources": [
@@ -2921,7 +2909,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 2
+      "tests": 3
     },
     "reachable": true
   },
@@ -3684,7 +3672,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -8112,10 +8100,10 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 564,
+  "total": 563,
   "reachable": 475,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 87,
+  "test_label_only": 86,
   "produced_never_consumed": 80
 };

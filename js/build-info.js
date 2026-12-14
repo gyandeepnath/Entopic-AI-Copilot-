@@ -85,9 +85,14 @@
    Stellate KPs moved from Herpetic Anterior Uveitis to Fuchs Heterochromic
    Uveitis (SUN 2021); Toxoplasma Retinochoroiditis counts the lesion and the
    scar; both AION entries go back to the general disc_edema token. Those six
-   sign-offs go stale. */
+   sign-offs go stale.
+   1.7.6 / KB 1.15.0 (2026-12-14): Fuchs Heterochromic Uveitis requires AC
+   cells (heterochromia, iris atrophy supportive; stellate KPs a test), per SUN
+   2021, instead of blur + chronic irritation. "Iris atrophy" and "Posterior
+   synechiae" no longer record a past episode. Panuveitis's dead exam test
+   replaced with the retinochoroiditis finding. Those two sign-offs go stale. */
 var APP_VERSION = "1.7.6";
-var KB_VERSION = "1.14.0";
+var KB_VERSION = "1.15.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

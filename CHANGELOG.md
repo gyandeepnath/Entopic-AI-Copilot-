@@ -6,6 +6,37 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Fuchs uveitis matches the SUN criteria; iris findings stop recording a past episode (KB 1.15.0)
+
+**Decision:** made by Claude under the founder's standing go-ahead ("No need
+to ask me"). Not a clinical sign-off.
+
+**What changed:**
+- Fuchs Heterochromic Uveitis required blur + chronic irritation. It now
+  requires AC cells, with heterochromia and iris atrophy supportive and
+  stellate KPs as the exam test (SUN 2021: unilateral anterior uveitis with
+  heterochromia, or diffuse iris atrophy with stellate KPs).
+- "Iris atrophy" and "Posterior synechiae" also recorded `recurrent_episode`.
+  Both occur in a first episode or without one (Fuchs), and the extra token
+  completed Sarcoid Uveitis (pain + past episode) on any eye with cells. They
+  now record only their own signs, as "Transillumination defects" already does.
+- Panuveitis listed `fundal_involvement`, which nothing records; it now lists
+  `fundal_lesion` (the new retinochoroiditis finding).
+
+**Measured (engine probe):** blur + cells + heterochromia, age 30: Fuchs 7th
+18% → 2nd 64% (Panuveitis 1st, see below). Cells + iris atrophy + stellate
+KPs: Fuchs not in the top 4 → 1st 73%. Herpetic picture (red, high IOP,
+cells, iris atrophy, TIDs): Sarcoid Uveitis 2nd 71% → not listed; Herpetic AU
+stays 1st. A red acute picture with 2+ cells: Fuchs 6th at 24%.
+
+**Noted, not changed:** Panuveitis is urgent and names on pain + blur alone
+(60%), so it leads many anterior uveitis pictures. Tightening it would change
+an urgent banner, so it is left for the founder.
+
+**Tests:** 3 appended to `tests/exam-findings-kp-chorioretinal.test.js`.
+
+---
+
 ## 2026-12-14 — Exam findings for KPs and chorioretinal lesions; disc edema records `disc_edema` (app 1.7.6, KB 1.14.0)
 
 **Decision:** made by Claude on the founder's "Do all three" (the open
