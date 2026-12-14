@@ -32,7 +32,7 @@ var KB_EXPANSION = [
   "con": ["pain", "redness", "gradual_onset", "field_loss"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Central Serous Chorioretinopathy (Chronic)", "domain": "Retina", "route": "retina",
   "req": ["distortion", "stress_history"], "sup": ["central_blur", "micropsia", "reduced_contrast", "reduced_vision", "steroid_history", "recurrent_episode"],
-  "con": ["older_age", "night_blindness", "pain", "sudden_vision_loss", "field_loss"], "temporal": ["chronic", "recurrent"], "tests": ["macular_screening_needed"], "exclusions": [] },
+  "con": ["night_blindness", "pain", "sudden_vision_loss", "field_loss"], "temporal": ["chronic", "recurrent"], "tests": ["macular_screening_needed"], "exclusions": [] },
 { "name": "Myopic Macular Degeneration", "domain": "Retina", "route": "retina",
   "req": ["central_blur", "myopia"], "sup": ["distortion", "reduced_vision", "progressive_blur", "central_scotoma", "reduced_contrast", "family_history"],
   "con": ["pain", "redness", "sudden_vision_loss", "hyperopia"], "temporal": ["chronic", "progressive"], "tests": [], "exclusions": [] },
@@ -585,7 +585,7 @@ var KB_EXPANSION = [
 /* Cornea — dystrophies & degenerations */
 { "name": "Corneal Hydrops (Acute)", "domain": "Cornea", "route": "anterior",
   "req": ["corneal_edema", "irregular_astigmatism"], "sup": ["pain", "photophobia", "reduced_vision", "watering", "young_age"],
-  "con": ["itching_dominant", "gradual_onset", "older_age", "purulent_discharge"], "temporal": ["acute"], "tests": [], "exclusions": [] },
+  "con": ["itching_dominant", "gradual_onset", "purulent_discharge"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Posterior Polymorphous Corneal Dystrophy", "domain": "Cornea", "route": "anterior",
   "req": ["guttata", "family_history"], "sup": ["corneal_edema", "reduced_vision", "glare", "morning_blur"],
   "con": ["pain_severe", "redness", "itching_dominant", "purulent_discharge"], "temporal": ["chronic", "progressive"], "tests": [], "exclusions": [] },

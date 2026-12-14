@@ -5104,7 +5104,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 7,
       "sup": 66,
-      "con": 63,
+      "con": 61,
       "temporal": 0,
       "tests": 0
     },

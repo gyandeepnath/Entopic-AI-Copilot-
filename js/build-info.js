@@ -50,9 +50,12 @@
    knowledge/clinical-thresholds.js only; no condition content changed.
    1.7.1 / KB 1.5.0 (2026-12-14): GCA age floor 50 (new age_over_50 token,
    used only by the two GCA entries). Condition content changed for those two
-   entries, so their sign-offs go stale and need re-signing. */
-var APP_VERSION = "1.7.1";
-var KB_VERSION = "1.5.0";
+   entries, so their sign-offs go stale and need re-signing.
+   1.7.2 / KB 1.6.0 (2026-12-14): older_age removed from the contradictions of
+   Central Serous Chorioretinopathy (Chronic) and Corneal Hydrops (Acute); those
+   two sign-offs go stale. */
+var APP_VERSION = "1.7.2";
+var KB_VERSION = "1.6.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

@@ -6,6 +6,32 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Older age no longer counts against chronic CSC or acute hydrops (app 1.7.2, KB 1.6.0)
+
+**Decision (founder, 2026-12-14):** Oct 27 review, age item part 2: stop the
+age penalty for both.
+
+**Why:** both entries listed `older_age` (60+) as a contradiction, which cuts
+a score by 45%. Chronic CSC is common, and more often chronic and diffuse, in
+patients over 50 (Spaide RF et al. Ophthalmology 1996;103(12):2070–2079,
+doi:10.1016/s0161-6420(96)30386-2), and hydrops does occur in older patients
+with ectasia; younger onset is a risk factor, not older age an exclusion.
+
+**What changed:** `older_age` removed from the `con` list of both entries.
+It was not added as supportive. No other condition changed.
+
+| Case | Before | After |
+|---|---|---|
+| Chronic CSC own picture, age 45 | 1st, 75% | 1st, 75% (unchanged) |
+| Same, age 60 or 70 | 8th, 41% | **1st, 75%** |
+| Acute hydrops own picture, age 30 | 1st, 77% | 1st, 77% (unchanged) |
+| Same, age 65 | not listed | **1st, 77%** |
+
+Tests: `tests/older-age-penalty.test.js` (6 tests). Both entries' sign-offs go
+stale because their content changed.
+
+---
+
 ## 2026-12-14 — GCA age floor: 50, for the two GCA entries only (app 1.7.1, KB 1.5.0)
 
 **Decision (founder, 2026-12-14):** from the October 27 review's age item,

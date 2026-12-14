@@ -262,7 +262,13 @@ entries.
 - Hunder GG et al. Arthritis Rheum. 1990;33(8):1122–1128. doi:10.1002/art.1780330810
 - Ponte C et al. Ann Rheum Dis. 2022;81(12):1647–1653. doi:10.1136/ard-2022-223480
 
-(2) chronic CSC and corneal hydrops: still open.
+**(2) DECIDED 2026-12-14 — older age no longer counts against either.**
+`older_age` removed from the contradictions of **Central Serous
+Chorioretinopathy (Chronic)** and **Corneal Hydrops (Acute)** (not added as
+supportive). At 60, chronic CSC on its own picture now leads at 75% (was 8th
+at 41%); acute hydrops at 65 now leads at 77% (was not listed). Still for
+you: re-sign those two entries. The other 61 conditions that list `older_age`
+against them were not reviewed and are unchanged.
 
 ### 🟦 New engine settings from the audit (engineering, not clinical) — 2026-10-27
 All are marked UNVERIFIED in `knowledge/clinical-thresholds.js`, each with the
