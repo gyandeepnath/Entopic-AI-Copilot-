@@ -81,6 +81,9 @@ var FINDING_TOKEN_MAP = {
   "Limbal nodule": ["limbal_nodule"],
   "Peripheral corneal ring (arcus)": ["peripheral_corneal_ring","peripheral_corneal_ring_arcus"],
   "Reduced corneal sensation": ["reduced_corneal_sensation"],
+  "Keratic precipitates — fine (non-granulomatous)": ["keratic_precipitates","kp_fine"],
+  "Keratic precipitates — stellate (diffuse)": ["keratic_precipitates","stellate_KPs"],
+  "Keratic precipitates — mutton-fat (granulomatous)": ["keratic_precipitates","kp_granulomatous"],
   "Shallow AC": ["shallow_ac"],
   "Cells — 0.5+": ["pain","photophobia","cells_present","cells_0_5"],
   "Cells — 1+": ["pain","photophobia","cells_present","cells_1"],
@@ -145,8 +148,8 @@ var FINDING_TOKEN_MAP = {
   "Disc hemorrhage": ["disc_hemorrhage","field_defect"],
   "Disc pallor — partial": ["pale_disc","vision_loss","disc_pallor_partial"],
   "Disc pallor — total": ["pale_disc","vision_loss","disc_pallor_total"],
-  "Disc edema — unilateral": ["vision_loss","disc_edema_unilateral"],
-  "Disc edema — bilateral": ["bilateral_disc_swelling","disc_edema_bilateral"],
+  "Disc edema — unilateral": ["vision_loss","disc_edema","disc_edema_unilateral"],
+  "Disc edema — bilateral": ["bilateral_disc_swelling","disc_edema","disc_edema_bilateral"],
   "NVD (neovascularization disc)": ["retinal_ischemia","nvd_neovascularization_disc"],
   "Peripapillary atrophy — alpha zone": ["peripapillary_atrophy_alpha_zone"],
   "Peripapillary atrophy — beta zone": ["field_defect","peripapillary_atrophy_beta_zone"],
@@ -213,5 +216,7 @@ var FINDING_TOKEN_MAP = {
   "Choroidal nevus — flat": ["pigmented_lesion","choroidal_nevus_flat"],
   "Choroidal lesion — elevated": ["elevated_mass","choroidal_lesion_elevated"],
   "Choroidal folds": ["distortion","choroidal_folds"],
-  "Choroidal rupture": ["trauma_history","choroidal_rupture"]
+  "Choroidal rupture": ["trauma_history","choroidal_rupture"],
+  "Focal retinochoroiditis (active white lesion)": ["fundal_lesion","retinochoroiditis_active"],
+  "Chorioretinal scar (pigmented / atrophic)": ["chorioretinal_scar"]
 };

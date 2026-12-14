@@ -5,7 +5,7 @@
 /*   1. Exam tokens in `tests` that no finding records are replaced */
 /*      with the tokens the exam map really emits.                  */
 /*   2. Unilateral disc edema now counts for arteritic and          */
-/*      non-arteritic AION alike.                                   */
+/*      non-arteritic AION alike (via disc_edema since KB 1.14.0).  */
 /*   3. Aniridia no longer counts older age or redness against it.  */
 /*   4. Chronic CSC no longer requires a stress history.            */
 /* ═══════════════════════════════════════════════════════════════ */
@@ -24,7 +24,7 @@ const prob = (s, a, n) => { const d = list(s, a).find((x) => x.n === n); return 
 const cond = (n) => Array.from(kb.KNOWLEDGE_ALL).find((c) => c.name === n);
 
 test("reviewed entries list only exam tokens that something records (known gaps aside)", () => {
-  const knownGaps = new Set(["stellate_KPs", "fundal_lesion"]); // no exam finding exists yet
+  const knownGaps = new Set(); // stellate_KPs and fundal_lesion gained exam findings in KB 1.14.0
   for (const n of ["Herpes Zoster Ophthalmicus (Corneal)", "Lens-induced Uveitis", "Microbial Keratitis",
     "Corneal Ulcer", "Corneal Edema", "Giant Cell Arteritis (Arteritic AION)", "Diabetic Retinopathy",
     "Herpetic Anterior Uveitis", "Posterior Uveitis", "Central Serous Chorioretinopathy (Chronic)"]) {
@@ -42,7 +42,7 @@ test("recorded exam findings now raise the entries that name them", () => {
 });
 
 test("unilateral disc edema: NAION leads on its own, GCA leads with GCA symptoms, both stay listed", () => {
-  const base = ["sudden_vision_loss", "disc_edema_unilateral"];
+  const base = ["sudden_vision_loss"].concat(Array.from(kb.FINDING_TOKEN_MAP["Disc edema — unilateral"]));
   assert.strictEqual(rank(base, 60, "Ischemic Optic Neuropathy (AION)"), 0);
   assert.ok(rank(base, 60, "Giant Cell Arteritis (Arteritic AION)") >= 0, "GCA must stay listed after 50");
   assert.strictEqual(rank(base.concat(["headache", "jaw_claudication"]), 72, "Giant Cell Arteritis (Arteritic AION)"), 0);

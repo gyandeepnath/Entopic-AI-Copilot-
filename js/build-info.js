@@ -78,9 +78,16 @@
    disc edema counts for both AION entries; DR counts hard exudates and cotton
    wool spots; Aniridia drops older age and redness as contradictions; Chronic
    CSC no longer requires stress; Punctal Stenosis duplicate removed. Those
-   eleven sign-offs go stale. */
-var APP_VERSION = "1.7.5";
-var KB_VERSION = "1.13.0";
+   eleven sign-offs go stale.
+   1.7.6 / KB 1.14.0 (2026-12-14): new exam findings for keratic precipitates
+   (fine, stellate, mutton-fat), active focal retinochoroiditis and a
+   chorioretinal scar; both disc edema findings also record disc_edema.
+   Stellate KPs moved from Herpetic Anterior Uveitis to Fuchs Heterochromic
+   Uveitis (SUN 2021); Toxoplasma Retinochoroiditis counts the lesion and the
+   scar; both AION entries go back to the general disc_edema token. Those six
+   sign-offs go stale. */
+var APP_VERSION = "1.7.6";
+var KB_VERSION = "1.14.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

@@ -937,6 +937,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "chorioretinal_scar": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
   "choroidal_folds": {
     "type_hint": "sign",
     "sources": [
@@ -1940,7 +1954,8 @@ var TOKEN_REGISTRY = {
   "disc_edema": {
     "type_hint": "sign",
     "sources": [
-      "exam_text"
+      "exam_text",
+      "finding_map"
     ],
     "usage": {
       "req": 4,
@@ -1975,7 +1990,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 2
+      "tests": 0
     },
     "reachable": true
   },
@@ -2897,16 +2912,18 @@ var TOKEN_REGISTRY = {
     "reachable": false
   },
   "fundal_lesion": {
-    "type_hint": "unknown",
-    "sources": [],
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
     "usage": {
       "req": 0,
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 1
+      "tests": 2
     },
-    "reachable": false
+    "reachable": true
   },
   "generalized_corneal_thinning": {
     "type_hint": "sign",
@@ -3824,7 +3841,8 @@ var TOKEN_REGISTRY = {
   "keratic_precipitates": {
     "type_hint": "sign",
     "sources": [
-      "exam_text"
+      "exam_text",
+      "finding_map"
     ],
     "usage": {
       "req": 0,
@@ -3836,6 +3854,34 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "koeppe_nodules": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "kp_fine": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "kp_granulomatous": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
@@ -6432,6 +6478,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "retinochoroiditis_active": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "retinoschisis": {
     "type_hint": "sign",
     "sources": [
@@ -6967,8 +7027,10 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "stellate_KPs": {
-    "type_hint": "unknown",
-    "sources": [],
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
     "usage": {
       "req": 0,
       "sup": 0,
@@ -6976,7 +7038,7 @@ var TOKEN_REGISTRY = {
       "temporal": 0,
       "tests": 1
     },
-    "reachable": false
+    "reachable": true
   },
   "steroid_history": {
     "type_hint": "risk_factor",
@@ -8050,10 +8112,10 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 560,
-  "reachable": 469,
+  "total": 564,
+  "reachable": 475,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 89,
-  "produced_never_consumed": 76
+  "test_label_only": 87,
+  "produced_never_consumed": 80
 };

@@ -127,8 +127,8 @@ below shipped in KB 1.13.0 (see CHANGELOG).
 | Lens-induced Uveitis | Fixed: dead token replaced with the Morgagnian cataract finding. |
 | Microbial Keratitis | Fixed: dead token replaced with AC cells. |
 | Corneal Ulcer | Fixed: dead token removed (epithelial defect already listed). |
-| Herpetic Anterior Uveitis | Sound. Gap: no keratic-precipitate finding, so `stellate_KPs` can't be recorded. |
-| Posterior Uveitis | Sound. Gap: no chorioretinal-lesion finding, so `fundal_lesion` can't be recorded (SUN classifies by location). |
+| Herpetic Anterior Uveitis | Sound. KB 1.14.0: stellate KPs removed; SUN 2021 HSV/VZV criteria don't use KP shape (they moved to Fuchs). |
+| Posterior Uveitis | Sound. KB 1.14.0: the new retinochoroiditis finding now records `fundal_lesion`. |
 | Central Retinal Vein Occlusion (CRVO) | Sound. No change. |
 | Corneal Edema | Fixed: dead token replaced with the bullae finding. |
 | Punctal Stenosis | Fixed: duplicate supportive token removed. |
@@ -138,14 +138,25 @@ below shipped in KB 1.13.0 (see CHANGELOG).
 Also changed: Ischemic Optic Neuropathy (AION) lists unilateral disc edema too,
 so the AION/GCA pair stays balanced. Its sign-off goes stale with the others.
 
-**Open questions for you:** should "Disc edema — unilateral" also emit
-`disc_edema` (several disc conditions require it)? Should keratic precipitates
-and chorioretinal lesions become exam findings?
+**Open questions — done by Claude in KB 1.14.0 on your "Do all three", please confirm:**
+KP findings (fine, stellate, mutton-fat) and two chorioretinal findings added;
+both disc edema findings now record `disc_edema`. Stellate KPs moved to Fuchs
+Heterochromic Uveitis; Toxoplasma counts the lesion and the scar. Fuchs,
+Toxoplasma, Herpetic AU, Posterior Uveitis and both AION entries changed, so
+their sign-offs go stale. Still open: Fuchs requires blur + chronic irritation
+(SUN criteria rest on heterochromia or diffuse atrophy + stellate KPs); the
+mutton-fat type is not tied to Sarcoid Uveitis.
 
 **Sources checked in PubMed by Claude (2026-12-14):**
 - Jabs DA et al. (SUN Working Group). Am J Ophthalmol 2005;140(3):509-516. doi:10.1016/j.ajo.2005.03.057
 - Liu B et al. Risk factors for central serous chorioretinopathy: a systematic review and meta-analysis. Retina 2016;36(1):9-19. doi:10.1097/IAE.0000000000000837
 - van Rijssen TJ et al. Central serous chorioretinopathy: towards an evidence-based treatment guideline. Prog Retin Eye Res 2019;73:100770. doi:10.1016/j.preteyeres.2019.07.003
+- SUN Working Group. Classification criteria for Fuchs uveitis syndrome. Am J Ophthalmol 2021;228:262-267. doi:10.1016/j.ajo.2021.03.052
+- SUN Working Group. Classification criteria for herpes simplex virus anterior uveitis. Am J Ophthalmol 2021;228:231-236. doi:10.1016/j.ajo.2021.03.053
+- SUN Working Group. Classification criteria for varicella zoster virus anterior uveitis. Am J Ophthalmol 2021;228:165-173. doi:10.1016/j.ajo.2021.03.037
+- SUN Working Group. Classification criteria for cytomegalovirus anterior uveitis. Am J Ophthalmol 2021;228:89-95. doi:10.1016/j.ajo.2021.03.060
+- SUN Working Group. Classification criteria for sarcoidosis-associated uveitis. Am J Ophthalmol 2021;228:220-230. doi:10.1016/j.ajo.2021.03.047
+- SUN Working Group. Classification criteria for toxoplasmic retinitis. Am J Ophthalmol 2021;228:134-141. doi:10.1016/j.ajo.2021.03.042
 - Vicente A et al. Aniridia-related keratopathy. IOVS 2018;59(13):5531-5541. doi:10.1167/iovs.18-25175
 
 ---

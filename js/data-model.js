@@ -636,7 +636,10 @@ var SL_FINDINGS = {
     "Bullae / blisters",
     "Limbal nodule",
     "Peripheral corneal ring (arcus)",
-    "Reduced corneal sensation"
+    "Reduced corneal sensation",
+    "Keratic precipitates — fine (non-granulomatous)",
+    "Keratic precipitates — stellate (diffuse)",
+    "Keratic precipitates — mutton-fat (granulomatous)"
   ],
 
   "Anterior Chamber": [
@@ -807,7 +810,9 @@ var FUN_FINDINGS = {
     "Choroidal nevus — flat",
     "Choroidal lesion — elevated",
     "Choroidal folds",
-    "Choroidal rupture"
+    "Choroidal rupture",
+    "Focal retinochoroiditis (active white lesion)",
+    "Chorioretinal scar (pigmented / atrophic)"
   ]
 };
 

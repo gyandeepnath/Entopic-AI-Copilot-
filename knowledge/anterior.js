@@ -79,7 +79,7 @@ var KB_ANTERIOR = [
   "sup": ["reduced_corneal_sensation", "high_iop", "iris_atrophy", "recurrent_episode"],
   "con": [],
   "temporal": ["recurrent"],
-  "tests": ["stellate_KPs", "transillumination_defects", "high_iop"],
+  "tests": ["transillumination_defects", "high_iop"],
   "exclusions": []
 },
 

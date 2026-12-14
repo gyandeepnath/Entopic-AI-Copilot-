@@ -6,6 +6,47 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — Exam findings for KPs and chorioretinal lesions; disc edema records `disc_edema` (app 1.7.6, KB 1.14.0)
+
+**Decision:** made by Claude on the founder's "Do all three" (the open
+questions left by the AI review). Not a clinical sign-off; entries stay
+NEEDS_CLINICAL_REVIEW.
+
+**What changed:**
+- New Cornea findings: "Keratic precipitates — fine (non-granulomatous)",
+  "— stellate (diffuse)" and "— mutton-fat (granulomatous)". Each records
+  `keratic_precipitates` (already an exam test of acute anterior uveitis) plus
+  its own type.
+- Stellate KPs now count for Fuchs Heterochromic Uveitis and no longer for
+  Herpetic Anterior Uveitis. The SUN 2021 criteria use diffuse iris atrophy
+  with stellate KPs for Fuchs uveitis syndrome; the HSV and VZV criteria use
+  sectoral iris atrophy, age and PCR, not KP shape.
+- New Choroid findings: "Focal retinochoroiditis (active white lesion)"
+  (records `fundal_lesion`, already a test of Posterior Uveitis) and
+  "Chorioretinal scar (pigmented / atrophic)". Toxoplasma Retinochoroiditis
+  counts both (SUN 2021: retinitis beside a chorioretinal scar).
+- "Disc edema — unilateral" and "— bilateral" also record `disc_edema`, which
+  nine conditions name (four require it). The two AION entries go back to
+  `disc_edema` alone, since the finding now records it.
+
+**Measured (engine probe, findings as the exam records them):** reduced vision
++ unilateral disc edema, age 30: nothing listed → Neuroretinitis 60%. Diabetes
++ bilateral disc edema: Diabetic Papillopathy now listed (62%). Bilateral disc
+edema + headache, age 28: Papilledema and IIH 73% → 80%. Toxoplasma picture:
+3rd 56% → 2nd 66%. Painful red eye with cells + fine KPs: acute AU stays 1st
+(76% → 78%). Sudden loss + unilateral disc edema at 60: AION and GCA tied at
+76%, both listed as before.
+
+**Not changed, noted:** Fuchs still requires blur + chronic irritation, so
+stellate KPs without heterochromia leave it low (20%); the mutton-fat type is
+not yet tied to Sarcoid Uveitis, since the SUN sarcoid criteria rest on
+systemic evidence.
+
+**Tests:** `tests/exam-findings-kp-chorioretinal.test.js` (5);
+`tests/ai-review-17.test.js` updated for the disc mapping.
+
+---
+
 ## 2026-12-14 — AI review of the 17 changed entries (KB 1.13.0)
 
 **Decision:** made by Claude under the founder's go-ahead of 2026-12-14 to
