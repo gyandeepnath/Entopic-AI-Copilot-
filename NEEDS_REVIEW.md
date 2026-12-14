@@ -296,6 +296,17 @@ claudication and scalp tenderness now leads with arteritic GCA (75%; it was
 entries.
 - Hunder GG et al. Arthritis Rheum. 1990;33(8):1122–1128. doi:10.1002/art.1780330810
 - Ponte C et al. Ann Rheum Dis. 2022;81(12):1647–1653. doi:10.1136/ard-2022-223480
+  (published jointly as Arthritis Rheumatol. 2022;74(12):1881–1889, doi:10.1002/art.42325)
+
+**Proposed source, checked by Claude in PubMed on 2026-12-14, not signed off:**
+the 2022 ACR/EULAR abstract states "Age ≥50 years at diagnosis was an absolute
+requirement for classification"; the 1990 ACR abstract lists "age greater than
+or equal to 50 years at disease onset" as a criterion. Both are classification
+criteria for research, not diagnostic rules. Proposed `src`: "Ponte C et al.
+Ann Rheum Dis 2022;81(12):1647-1653, doi:10.1136/ard-2022-223480; Hunder GG et
+al. Arthritis Rheum 1990;33(8):1122-1128, doi:10.1002/art.1780330810". Left
+empty in the code because the tests allow a source only with a VERIFIED status,
+which is your sign-off.
 
 **(2) DECIDED 2026-12-14 — older age no longer counts against either.**
 `older_age` removed from the contradictions of **Central Serous

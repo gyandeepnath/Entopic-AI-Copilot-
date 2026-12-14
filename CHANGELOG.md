@@ -6,6 +6,15 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-14 — GCA age 50: sources checked and proposed (docs only)
+
+The two sources for `age_gca_min` were checked in PubMed and the proposed
+`src` text added to NEEDS_REVIEW. The code is unchanged: `src` stays empty and
+the row UNVERIFIED until the founder signs it off, as the threshold tests
+require.
+
+---
+
 ## 2026-12-14 — "Transillumination defects" no longer records a past episode (KB 1.12.0)
 
 **Decision:** made by Claude under the founder's go-ahead of 2026-12-14 to
