@@ -1095,11 +1095,16 @@ function _deletePatientNow(patientId, label, auditNote) {
 
 function getStorageStats() {
   var total = 0;
+  var moved = typeof recordStoreState === "function" && recordStoreState() === "open";
   for (var key in localStorage) {
     if (key.startsWith(STORE_PREFIX)) {
+      /* Old copies of moved records are not the records; count those once,
+         from the record store, below. */
+      if (moved && recordStoreIsRecordKey(key.slice(STORE_PREFIX.length))) continue;
       total += localStorage.getItem(key).length;
     }
   }
+  if (moved) total += recordStoreBytes();
   return {
     bytes: total,
     kb: (total / 1024).toFixed(1),
