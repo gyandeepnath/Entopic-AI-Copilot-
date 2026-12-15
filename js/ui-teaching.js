@@ -20,6 +20,8 @@ function homeSecTeaching() {
   var classes = (typeof classesTaught === "function") ? classesTaught().length : 0;
   var reports = (typeof classReportsLoad === "function") ? classReportsLoad().length : 0;
   var head = (typeof studySectionHead === "function") ? studySectionHead : function (t) { return '<h3>' + escH(t) + '</h3>'; };
+  /* Online classes refresh quietly in the background (throttled). */
+  if (typeof eduAutoSync === "function") setTimeout(function () { eduAutoSync(false); }, 0);
 
   return '<div class="home-hd"><h1>Teaching</h1></div>' +
     '<div class="study-hero">Your teaching workspace: run classes and collect their work, follow the syllabus, ' +
@@ -64,13 +66,15 @@ function homeSecTeaching() {
       '<span id="kbEditorCardSlot"></span>' +
     '</div>' +
 
-    /* What still needs shared accounts, said plainly. */
+    /* Online classes: what they add over files, and what they need. */
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🎓 Live dashboards across devices</div>' +
-      '<div class="home-settings-desc">Classes, reports and logbook exports already move a cohort\'s work between devices as files. ' +
-        'Seeing students\' progress update live, without files, and signing off a logbook from another site, need ' +
-        'shared cloud accounts (backend Phase 2).</div>' +
-      '<span class="soon-badge">Coming with shared accounts</span>' +
+      '<div class="home-settings-title">🎓 Online classes</div>' +
+      '<div class="home-settings-desc">With your department\'s server connected (Account › Cloud Sync), put a class online from ' +
+        'My classes: students join with a code, new work reaches them without a new file, their progress fills your gradebook ' +
+        'live, and logbook claims are signed off by you or a co-tutor at another site, recorded on the server with the ' +
+        'signer\'s account. Class files keep working for anyone offline.</div>' +
+      ((typeof eduState === "function" && eduState() === "noserver")
+        ? '<div class="home-settings-status" style="color:var(--md)">No server connected on this device yet.</div>' : '') +
     '</div>';
 }
 

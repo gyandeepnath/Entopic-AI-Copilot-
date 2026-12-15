@@ -23,6 +23,8 @@
 "use strict";
 
 function homeSecStudy() {
+  /* Online classes: new work, sign-offs and progress sync in the background. */
+  if (typeof eduAutoSync === "function") setTimeout(function () { eduAutoSync(false); }, 0);
   /* My practice exams — resumable, uncapped, manageable (learning is free). */
   var practice = practicePatients().reverse();
   var pvisits = loadVisits();

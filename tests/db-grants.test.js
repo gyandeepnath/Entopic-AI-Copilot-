@@ -32,7 +32,10 @@ const HELPERS = [
   "private.is_clinic_member",
   "private.is_clinic_admin",
   "private.clinic_member_count",
-  "private.is_kb_editor"
+  "private.is_kb_editor",
+  "private.edu_is_owner",
+  "private.edu_is_tutor",
+  "private.edu_is_member"
 ];
 
 test("every RLS helper used by a policy is granted to authenticated", () => {
@@ -65,7 +68,8 @@ test("no RLS helper is granted to anon", () => {
 });
 
 test("row-level security is enabled on every table holding clinical data", () => {
-  for (const t of ["patients", "visits", "clinics", "clinic_members", "encounters", "audit_log", "profiles"]) {
+  for (const t of ["patients", "visits", "clinics", "clinic_members", "encounters", "audit_log", "profiles",
+                   "edu_classes", "edu_class_members", "edu_progress", "edu_logbook"]) {
     assert.ok(new RegExp("alter\\s+table\\s+(public\\.)?" + t + "\\s+enable\\s+row\\s+level\\s+security").test(SQL),
       t + " must have RLS enabled");
   }
@@ -115,4 +119,29 @@ test("a user cannot raise their own entitlement tier", () => {
   assert.match(SQL, /revoke update on public\.profiles from authenticated/);
   assert.doesNotMatch(SQL.split("revoke update on public.profiles from authenticated").pop(),
     /grant update \([^)]*\btier\b/, "tier must not be re-granted");
+});
+
+
+/* ═══ Online classes (007) ═══ */
+
+test("online classes never touch clinic membership or patient tables", () => {
+  const edu = fs.readFileSync(path.join(DIR, "007_education.sql"), "utf8").toLowerCase()
+    .replace(/--[^\n]*/g, "");   /* comments may name the tables they stay away from */
+  for (const t of ["clinic_members", "patients", "visits", "encounters"]) {
+    assert.ok(!new RegExp("\\b(public\\.)?" + t + "\\b").test(edu), "007 must not reference " + t);
+  }
+});
+
+test("a logbook claim can only change through the sign-off function", () => {
+  assert.ok(!/create\s+policy[^;]*on\s+public\.edu_logbook[^;]*for\s+(update|all)/.test(SQL),
+    "edu_logbook must carry no UPDATE policy");
+  assert.ok(/revoke\s+update\s+on\s+public\.edu_logbook\s+from\s+authenticated/.test(SQL),
+    "authenticated must hold no UPDATE right on edu_logbook");
+});
+
+test("class members join only through the code RPC", () => {
+  assert.ok(!/create\s+policy[^;]*on\s+public\.edu_class_members[^;]*for\s+(insert|all)/.test(SQL),
+    "edu_class_members must carry no INSERT policy");
+  assert.ok(/grant\s+execute\s+on\s+function\s+public\.edu_join_class\([^)]*\)\s+to\s+authenticated/.test(SQL));
+  assert.ok(!/grant\s+execute\s+on\s+function\s+public\.edu_join_class\([^)]*\)\s+to\s+[^;]*\banon\b/.test(SQL));
 });

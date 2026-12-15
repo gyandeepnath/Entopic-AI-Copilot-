@@ -78,15 +78,57 @@ ask, not as evidence of misconduct.
   (Settings → backup). A restore merges them, so restoring an old backup
   never drops a class created since.
 
-## What still needs shared accounts
+## Online classes (optional)
 
-Seeing progress update live without files, and signing off a student's
-logbook from another site, need shared cloud accounts (backend Phase 2).
-Everything in this guide works today without them.
+Everything above works with files alone. A department that runs its own
+Supabase project (the same one a clinic uses for Cloud Sync, or a separate
+one for teaching) can also put a class **online**:
+
+1. **Connect the server once.** An administrator enters the project's address
+   and public key under Account › Cloud Sync. Apply
+   `db/migrations/007_education.sql` to the project first (see For IT).
+2. **Put the class online.** On the tutor's class card: *Put this class
+   online*, then sign in or create an account. The card shows a 12-character
+   code, like `ABCD-EFGH-JKMN`. Share it the way you would share the class
+   file. *Code…* changes it if it leaks; students already in the class stay.
+3. **Students join with the code** from the Study tab (*Join with a code*). A
+   student who already has the class file sees *Go live*: the file carries the
+   server's address, so their device connects after they confirm. A device
+   already connected to a different project is never changed.
+4. **Work and progress move by themselves.** New or changed set work reaches
+   students the next time they open the app (about once a minute while it is
+   open). Each student's progress fills the gradebook, which refreshes every
+   20 seconds while it is open. Rows from the server show a dot and are keyed
+   to the student's account, so two students with the same name stay apart.
+5. **Logbook sign-off.** Students send waiting claims to the class with
+   *Send claims* (they are reminded to keep patient identifiers out of
+   reflections). The tutor sees *Sign-off (n)* on the class card, sets the
+   level, adds a comment, and accepts or declines. The server checks the
+   signer is a tutor of that class and not the student, and records the
+   signer's account and the time; the decision comes back to the student's
+   logbook as signed by that account.
+6. **Supervisors at other sites.** A supervisor joins with the same code; the
+   tutor opens *Students* and makes them a co-tutor. They can then see the
+   progress and sign off claims for that class from their own device.
+
+What goes to the server: the class file (set work, class name, tutor name),
+each member's name and optional student ID as they typed it, each student's
+progress report (simulated-case work only), and logbook claims **without**
+the visit or patient they came from. Students are never made members of a
+clinic, so an online class gives no access to patient records.
+
+Taking a class offline (or deleting it) removes it from the server with its
+members, reports and claims. Reports already in the tutor's gradebook stay on
+the tutor's device.
 
 ## For IT
 
-- Hosting is the same static site; no new service, port or database.
+- Hosting is the same static site. Files alone need no service, port or
+  database. Online classes need the department's Supabase project with
+  `db/migrations/007_education.sql` applied (additive: four `edu_*` tables,
+  row-level security on all of them, and three functions for joining,
+  sign-off and changing the code). `tools/db/verify-migrations.js` runs the
+  access rules against a real Postgres.
 - New on-device stores: `classes` and `class_reports` (classified in
   `js/data-classification.js` as assessment records, like the competency
   logbook; mirrored and backed up).

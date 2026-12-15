@@ -120,8 +120,15 @@
      cohorts. Classes move set work out to students' own devices as a class
      file and bring progress back as report files, with a gradebook and CSV;
      a syllabus arranges the KB as nine modules in Core, Red flags and
-     Extended stages; the Teaching tab moved out of app.js. No KB change. */
-var APP_VERSION = "1.9.0";
+     Extended stages; the Teaching tab moved out of app.js. No KB change.
+   1.10.0 / KB 1.19.1 (2026-12-15): online classes. With the department's
+     Supabase project connected, a tutor puts a class online; students join
+     with a 12-character code, new work reaches them without a file, progress
+     fills the gradebook live, and logbook claims are signed off by the tutor
+     or a co-tutor at another site, checked and stamped by the server
+     (db/migrations/007_education.sql). Students never become clinic members.
+     Class files keep working offline. No KB change. */
+var APP_VERSION = "1.10.0";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

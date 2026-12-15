@@ -9,6 +9,8 @@
 /* Every step is a file the department already knows how to move:   */
 /* the LMS, email, a shared drive, a USB stick in a lab. No server, */
 /* no accounts to create, nothing to buy, and it works offline.     */
+/* A department with its own server can also put a class online     */
+/* (js/class-cloud-ui.js adds that to these same cards).            */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -61,6 +63,7 @@ function classTeachingCard() {
         '<button class="btn btn-s" style="font-size:.56rem" onclick="classUiCreateForm(\'' + _clsJs(c.id) + '\')">Edit</button>' +
         '<button class="btn btn-s" style="font-size:.56rem" onclick="classUiDelete(\'' + _clsJs(c.id) + '\')">Delete</button>' +
       '</div>' +
+      (typeof eduTutorClassRow === "function" ? eduTutorClassRow(c) : "") +
     '</div>';
   });
   return h + '</div>';
@@ -119,6 +122,17 @@ function classUiDelete(id) {
   if (!window.confirm('Delete the class "' + c.name + '"?\n\nIts assignments stay on this device as ordinary assignments.' +
       (n ? "\nThe " + n + " imported student report(s) are kept unless you choose to remove them next." : ""))) return;
   var alsoReports = n ? window.confirm("Also remove the " + n + " imported student report(s) for this class?") : false;
+  if (c.online && typeof eduUnpublish === "function") {
+    /* An online class is taken offline first, so it does not live on in the
+       server with nobody on this device able to manage it. */
+    eduUnpublish(id, function (err) {
+      if (err && !window.confirm("The class could not be taken offline (" + err.message + "). Delete it on this device anyway? " +
+          "It would stay on the server until you delete it there.")) return;
+      classDelete(id, alsoReports);
+      _clsRefresh();
+    });
+    return;
+  }
   classDelete(id, alsoReports);
   _clsRefresh();
 }
@@ -181,7 +195,8 @@ function classUiGradebook(id) {
   var c = gb.cls;
   var h = '<div class="modal-title">Gradebook — ' + _clsEsc(c.name) + '</div>' +
     '<div class="modal-desc" style="font-size:.6rem">What each student has reported doing. It records activity, not a mark: ' +
-      'marking stays your judgement. Re-import reports at any time; the newest from each student is kept.</div>';
+      'marking stays your judgement. Re-import reports at any time; the newest from each student is kept.</div>' +
+    (typeof eduGradebookBanner === "function" ? eduGradebookBanner(id) : "");
 
   if (!gb.assignments.length) {
     h += '<div style="font-size:.6rem;color:var(--sv);margin:8px 0">No assignments are set for this class yet.</div>';
@@ -210,7 +225,9 @@ function classUiGradebook(id) {
       if (r.stale_class) flags.push('<span style="color:#b26a00" title="The student has an older copy of the class file">old class file</span>');
       if (r.kb_differs) flags.push('<span style="color:#b26a00" title="The student\'s app has a different knowledge base version">other KB</span>');
       h += '<tr style="border-top:1px solid var(--fg)">' +
-        '<td style="padding:3px">' + _clsEsc(r.name || "—") + (r.student_id ? '<div style="color:var(--sv)">' + _clsEsc(r.student_id) + '</div>' : '') + '</td>' +
+        '<td style="padding:3px">' + _clsEsc(r.name || "—") +
+          (r.online ? ' <span style="color:var(--sl)" title="Sent from the student\'s own account on the class server">●</span>' : '') +
+          (r.student_id ? '<div style="color:var(--sv)">' + _clsEsc(r.student_id) + '</div>' : '') + '</td>' +
         '<td>' + _clsEsc(_clsDate(r.generated_at)) + (flags.length ? '<div>' + flags.join(" ") + '</div>' : '') + '</td>' +
         r.cells.map(function (x) {
           if (!x) return '<td style="color:var(--sv)">—</td>';
@@ -263,8 +280,11 @@ function classStudentCard() {
   if (!list.length) {
     return h + '<div class="home-settings-desc">If your tutor uses Entopic, they will send you a class file. ' +
       'Join with it to get your set work and your course syllabus here. When you have done the work, send ' +
-      'your tutor a progress report file from this card.</div>' +
-      '<button class="btn btn-s" style="font-size:.62rem" onclick="classUiJoinForm()">Join a class</button></div>';
+      'your tutor a progress report file from this card. If your tutor runs the class online, join with their code instead.</div>' +
+      '<button class="btn btn-s" style="font-size:.62rem" onclick="classUiJoinForm()">Join with a class file</button> ' +
+      (typeof eduUiJoinCodeForm === "function"
+        ? '<button class="btn btn-s" style="font-size:.62rem" onclick="eduUiJoinCodeForm()">Join with a code</button>' : '') +
+      '</div>';
   }
   list.forEach(function (c) {
     var asg = classAssignments(c.id);
@@ -284,11 +304,16 @@ function classStudentCard() {
         '<button class="btn btn-p" style="font-size:.56rem" onclick="classUiExportReport(\'' + _clsJs(c.id) + '\')">Download my progress report</button>' +
         '<button class="btn btn-s" style="font-size:.56rem" onclick="classUiJoinForm(\'' + _clsJs(c.id) + '\')">Load an updated class file</button>' +
         '<button class="btn btn-s" style="font-size:.56rem" onclick="classUiLeave(\'' + _clsJs(c.id) + '\')">Leave</button>' +
-      '</div></div>';
+      '</div>' +
+      (typeof eduStudentClassRow === "function" ? eduStudentClassRow(c) : "") +
+    '</div>';
   });
   return h + '<div style="font-size:.54rem;color:var(--sv);margin-top:4px">Your set work is listed under Practise. ' +
     'The report holds your name, your practice results and nothing about any patient.</div>' +
-    '<a href="#" style="font-size:.56rem;color:var(--md)" onclick="classUiJoinForm();return false">Join another class</a></div>';
+    '<a href="#" style="font-size:.56rem;color:var(--md)" onclick="classUiJoinForm();return false">Join another class with a file</a>' +
+    (typeof eduUiJoinCodeForm === "function"
+      ? ' · <a href="#" style="font-size:.56rem;color:var(--md)" onclick="eduUiJoinCodeForm();return false">with a code</a>' : '') +
+    '</div>';
 }
 
 function classUiJoinForm(id) {
@@ -350,7 +375,15 @@ function classUiLeave(id) {
   var c = classFind(id);
   if (!c) return;
   if (!window.confirm('Leave "' + c.name + '"? Its set work disappears from your Study tab. ' +
-      "Your practice history stays, so rejoining later restores your progress.")) return;
+      "Your practice history stays, so rejoining later restores your progress." +
+      (c.online ? " You also leave the class online, and your report is removed from the server." : ""))) return;
+  if (c.online && typeof eduLeave === "function") {
+    eduLeave(id, function (err) {
+      if (err) { window.alert("Could not leave the class online: " + err.message + "\nTry again when you are connected."); return; }
+      _clsRefresh();
+    });
+    return;
+  }
   classLeave(id);
   _clsRefresh();
 }

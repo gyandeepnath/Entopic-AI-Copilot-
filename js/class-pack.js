@@ -34,6 +34,12 @@
 /* signature: anyone with the source can recompute it. Real         */
 /* tamper-proofing needs keys held by a server.                     */
 /*                                                                  */
+/* ONLINE OPTION: a class put online (js/class-cloud.js) keeps an   */
+/* "online" link here, and its class file then carries the server's */
+/* address, public key and join code ("online" offer) so a student  */
+/* device can go live. Online reports are keyed to the student's    */
+/* account by the server, not by the name typed in the file.        */
+/*                                                                  */
 /* Storage: "classes" (classes this device runs or has joined) and  */
 /* "class_reports" (reports a tutor has imported). Both classified  */
 /* in js/data-classification.js as assessment records, like the       */
@@ -173,6 +179,36 @@ function classCleanMeta(c) {
   };
 }
 
+/* ── Online classes (js/class-cloud.js) ──────────────────────────
+   A class put online carries, in its class file, where to find it: the
+   department's Supabase address, its public (anon) key and the class code.
+   The anon key is a public client credential by design (access is enforced
+   by row-level security), so it may travel in a file. Untrusted on entry:
+   only a *.supabase.co https address and a code of the server's alphabet
+   are accepted. */
+function classCleanOnlineOffer(o) {
+  if (!o || typeof o !== "object") return null;
+  var url = classText(classGet(o, "url"), 200).replace(/\/+$/, "");
+  var key = classText(classGet(o, "anon_key"), 2000);
+  var code = classText(classGet(o, "code"), 20).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^https:\/\/[a-z0-9-]{3,63}\.supabase\.co$/.test(url)) return null;
+  if (!/^[A-Za-z0-9._-]{20,2000}$/.test(key)) return null;
+  if (!/^[A-HJKMNP-Z2-9]{12}$/.test(code)) return null;
+  return { url: url, anon_key: key, code: code };
+}
+
+/* Record (or clear, with null) a class's online link on this device. */
+function classSetOnline(id, online) {
+  var list = classesLoad();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id !== id) continue;
+    if (online) list[i].online = online; else delete list[i].online;
+    if (online && list[i].online_offer) delete list[i].online_offer;
+    return classesSave(list) ? list[i] : null;
+  }
+  return null;
+}
+
 /* ── Tutor side: create and maintain a class ──────────────────── */
 
 function classCreate(spec) {
@@ -251,6 +287,8 @@ function classBuildFile(id) {
     app_version: (typeof APP_VERSION !== "undefined") ? APP_VERSION : "",
     kb_version: (typeof KB_VERSION !== "undefined") ? KB_VERSION : ""
   };
+  var on = c.online ? classCleanOnlineOffer(c.online) : null;
+  if (on) file.online = on;
   file.checksum = classChecksum(file);
   return file;
 }
@@ -329,6 +367,11 @@ function classJoin(file, member) {
     updated_at: new Date().toISOString(),
     kb_version: kbv
   };
+  /* Keep this device's online link across updates; remember an online offer
+     from the file until the student chooses to use it. */
+  if (existing && existing.online) cls.online = existing.online;
+  var offer = classCleanOnlineOffer(classGet(file, "online"));
+  if (offer && !cls.online) cls.online_offer = offer;
 
   var list = classesLoad().filter(function (x) { return x.id !== meta.id; });
   list.push(cls);
@@ -504,7 +547,8 @@ function classStudentKey(rep) {
 
 /* Import any number of parsed report files. Returns
    { added, updated, older, rejected: [{ index, reason }] }. */
-function classImportReports(files) {
+function classImportReports(files, opts) {
+  opts = opts || {};
   var out = { added: 0, updated: 0, older: 0, rejected: [] };
   var reports = classReportsLoad();
   var taught = Object.create(null);
@@ -516,6 +560,14 @@ function classImportReports(files) {
       out.rejected.push({ index: idx, reason: "made by a newer Entopic" }); return;
     }
     var rep = classCleanReport(f);
+    /* From an online class the server, not the file, says who sent it: the
+       row is keyed to the student's account, so two students who type the
+       same name cannot overwrite each other. */
+    var who = Array.isArray(opts.identity) ? opts.identity[idx] : null;
+    if (who && who.key) {
+      rep.student = { name: classText(who.name) || rep.student.name, student_id: classText(who.student_id, 40) };
+      rep.online = true;
+    }
     if (!rep.class_id || !taught[rep.class_id]) {
       out.rejected.push({ index: idx, reason: "for a class you don't run on this device" + (rep.class_name ? " (" + rep.class_name + ")" : "") });
       return;
@@ -524,7 +576,7 @@ function classImportReports(files) {
     if (!rep.generated_at) { out.rejected.push({ index: idx, reason: "has no date" }); return; }
     rep.intact = classGet(f, "checksum") === classChecksum(f);
     rep.imported_at = new Date().toISOString();
-    rep.key = classStudentKey(rep);
+    rep.key = (who && who.key) ? classText(who.key, 80) : classStudentKey(rep);
 
     var at = -1;
     for (var i = 0; i < reports.length; i++) {
@@ -572,7 +624,7 @@ function classGradebook(id) {
     });
     var completeCount = cells.filter(function (x) { return x && x.complete; }).length;
     return {
-      key: r.key, name: r.student.name, student_id: r.student.student_id,
+      key: r.key, name: r.student.name, student_id: r.student.student_id, online: !!r.online,
       generated_at: r.generated_at, intact: !!r.intact,
       kb_differs: !!(r.kb_version && kbv && r.kb_version !== kbv),
       stale_class: (r.class_revision || 1) < (c.revision || 1),
@@ -651,7 +703,8 @@ if (typeof module !== "undefined" && module.exports) {
     classRemoveReport: classRemoveReport, classGradebook: classGradebook,
     classGradebookCsv: classGradebookCsv, classChecksum: classChecksum, classCsvCell: classCsvCell,
     classCleanAssignment: classCleanAssignment, classFileSlug: classFileSlug,
-    classReportsLoad: classReportsLoad,
+    classReportsLoad: classReportsLoad, classSetOnline: classSetOnline,
+    classCleanOnlineOffer: classCleanOnlineOffer,
     _reset: function () { _classMem = { classes: [], class_reports: [] }; }
   };
 }

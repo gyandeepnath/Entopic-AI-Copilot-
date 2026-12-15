@@ -6,6 +6,41 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Online classes: live progress and cross-site sign-off (v1.10.0)
+
+**Why:** the founder asked to build the pieces the cohort rebuild left
+missing ("Build backend for all the things and build them properly"):
+progress that updates without files, and logbook sign-off from another site.
+
+**What changed:**
+- **Database** (`db/migrations/007_education.sql`, additive). Four tables,
+  `edu_classes`, `edu_class_members`, `edu_progress` and `edu_logbook`, with
+  row-level security on all four. A class needs an account on the project,
+  not a clinic: students are never made clinic members, so a class gives no
+  path to patient records (a test checks 007 never names a clinic or patient
+  table). Joining is by a server-made 12-character code, throttled with the
+  clinic codes. Sign-off is only through `edu_sign_claim()`: tutor of that
+  class, never the student, pending claims only, and the server stamps who
+  signed and when. Students cannot update their own claims at all.
+- **App** (`js/class-cloud.js`, `js/class-cloud-ui.js`). Put a class online,
+  share or change its code, join with a code, go live from a class file,
+  live gradebook (20 s while open), roster with co-tutors, sign-off queue,
+  student sync of new work, progress, claims and decisions. Claims leave the
+  device without their visit id or patient reference. Decisions only move a
+  claim from pending to signed. Background sync at most once a minute.
+- **Class files** carry an online offer (server address, public key, code)
+  when the class is online; a device already on another project is never
+  changed by it.
+- **Tests:** `tests/class-cloud.test.js` (14), three more in
+  `tests/db-grants.test.js`, and 50 new access checks in
+  `tools/db/verify-migrations.js` (75 hold, 0 broken, on Postgres 16).
+- **Docs:** `docs/EDUCATION_DEPLOYMENT.md` gains an Online classes section.
+
+**Divergence:** ADR-010's sign-off gap (any local supervisor can sign) is
+closed for online classes only; device-local sign-off is unchanged.
+
+---
+
 ## 2026-12-15 — Patient records moved to IndexedDB (v1.9.0)
 
 **Why:** patient records lived in `localStorage`, which holds about 9 MB per
