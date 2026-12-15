@@ -6,6 +6,38 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Entopic's own server built in (v1.11.0)
+
+**Why:** the founder asked to build the server into the app ("Build it in")
+so people can be given the app and only sign in. Before this, every user had
+to type a Supabase address and key, which was the main gap for wider sharing.
+
+**What:**
+- `js/cloud-config.js` now carries Entopic's own project (its public anon
+  key, never a service_role key). A fresh device uses it. A practice can
+  still connect its own project, which wins, or take the device fully
+  offline; both choices survive a reload (`entopic_cloud_off`).
+  `cloudUseBuiltIn()` and `cloudIsBuiltIn()` are new.
+- Cloud card and Deployment readiness show which server the device is on and
+  offer *Use Entopic's server* when it is offline (admins only, as for
+  Connect). The signed-out card says plainly that patient records go only
+  after sign-in, consent and the clinic passphrase, encrypted on the device.
+- `tests/cloud-config.test.js` (7 tests): built-in by default, key is the anon
+  role for that project, own project wins and persists, offline sticks,
+  switching back works.
+
+**What it changes on a device:** nothing is sent by being pointed at the
+server. Two reads now happen without sign-in: the knowledge-update check
+(published KB versions, none yet) and, for a class put online, the class
+screens. Clinic records sync only as before.
+
+**Divergence:** reverses the 2026-07 decision in `docs/BACKEND_OWNERSHIP.md`
+("no shared/default backend"), on the founder's word. The draft privacy
+notice still describes each clinic bringing its own project and needs
+updating with the founder's decisions.
+
+---
+
 ## 2026-12-15 — Online classes: live progress and cross-site sign-off (v1.10.0)
 
 **Why:** the founder asked to build the pieces the cohort rebuild left

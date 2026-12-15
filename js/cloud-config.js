@@ -1,40 +1,62 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /* ENTOPIC — CLOUD CONFIG                                          */
 /*                                                                  */
-/* The optional cloud backend is OFF by default. Entopic is         */
-/* offline-first: the exam, engine and knowledge base run entirely  */
-/* on the device and NEVER depend on the network.                   */
+/* Entopic is offline-first: the exam, engine and knowledge base    */
+/* run entirely on the device and NEVER depend on the network.      */
 /*                                                                  */
-/* No data leaves the device until YOU connect Entopic to YOUR OWN  */
-/* Supabase project (URL + anon key), entered in the app's Cloud    */
-/* card and stored locally on this device. There is no shared or    */
-/* default backend — nothing syncs to anyone else's account.        */
-/* See docs/BACKEND_OWNERSHIP.md for the one-time setup.            */
+/* BUILT-IN SERVER (v1.11.0). The founder asked on 2026-12-15 for   */
+/* Entopic's own Supabase project to be built in, so people only    */
+/* sign in instead of typing a server address and key. Being        */
+/* pointed at a server sends nothing by itself: clinic records sync */
+/* only after sign-in AND the explicit patient-data consent AND the */
+/* clinic passphrase (records are encrypted on the device first).   */
+/* The knowledge-update check (kb-remote.js) reads published KB     */
+/* versions anonymously and sends no clinical data.                 */
+/*                                                                  */
+/* A practice can still point the device at ITS OWN project         */
+/* (configureCloud), or go fully offline (disconnectCloud); both    */
+/* choices are kept on the device and survive reloads.              */
+/* (docs/BACKEND_OWNERSHIP.md has the history and the setup.)       */
 /*                                                                  */
 /* (The anon key is a PUBLIC client credential by design; access is */
 /* enforced by Row-Level Security in the database, not by hiding    */
-/* the key.)                                                        */
+/* the key. Never put a service_role key here.)                     */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
+/* Entopic's own server. Public client values only (see above). */
+var ENTOPIC_SERVER = {
+  url: "https://wguxwhovwgpbvhbxrfyg.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndndXh3aG92d2dwYnZoYnhyZnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMyMjU3NDUsImV4cCI6MjA5ODgwMTc0NX0.ej0dzTkxYy5rMWdyl2wkoJxdJ3Chxnv7zBP0kBug8Cw"
+};
+
 var CLOUD_CONFIG = {
-  enabled: false,   /* flips true only when a project is configured below */
+  enabled: false,
   url: "",
   anonKey: ""
 };
 
-/* Load a device-local cloud project, if the user connected one. */
+function _cloudCfgSet(url, key) {
+  CLOUD_CONFIG.url = url || "";
+  CLOUD_CONFIG.anonKey = key || "";
+  CLOUD_CONFIG.enabled = !!(CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey);
+}
+
+/* Which server this device uses: the practice's own project if one was
+   connected, nothing if the device was taken offline, else Entopic's server. */
 (function applyCloudOverrides() {
-  if (typeof localStorage === "undefined") return;
-  try {
-    var url = localStorage.getItem("entopic_cloud_url") ||
-              localStorage.getItem("entopic_cloud_url_override") || "";
-    var key = localStorage.getItem("entopic_cloud_key") || "";
-    if (url) CLOUD_CONFIG.url = url;
-    if (key) CLOUD_CONFIG.anonKey = key;
-    /* enable only when a real project (url + key) is present */
-    CLOUD_CONFIG.enabled = !!(CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey);
-  } catch (e) { /* no localStorage → stays offline */ }
+  var url = "", key = "", off = false;
+  if (typeof localStorage !== "undefined") {
+    try {
+      url = localStorage.getItem("entopic_cloud_url") ||
+            localStorage.getItem("entopic_cloud_url_override") || "";
+      key = localStorage.getItem("entopic_cloud_key") || "";
+      off = localStorage.getItem("entopic_cloud_off") === "1";
+    } catch (e) { /* unreadable storage → behave as a fresh device */ }
+  }
+  if (off) { _cloudCfgSet("", ""); return; }
+  if (url && key) { _cloudCfgSet(url, key); return; }
+  _cloudCfgSet(ENTOPIC_SERVER.url, ENTOPIC_SERVER.anonKey);
 })();
 
 /* Connect this device to YOUR Supabase project. Stored locally only. */
@@ -45,23 +67,40 @@ function configureCloud(url, anonKey) {
   try {
     localStorage.setItem("entopic_cloud_url", url);
     localStorage.setItem("entopic_cloud_key", anonKey);
+    localStorage.removeItem("entopic_cloud_off");
   } catch (e) { return false; }
-  CLOUD_CONFIG.url = url;
-  CLOUD_CONFIG.anonKey = anonKey;
-  CLOUD_CONFIG.enabled = true;
+  _cloudCfgSet(url, anonKey);
   return true;
 }
 
 function cloudConfigured() { return !!(CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey); }
 
-/* Forget the connected project (back to fully offline). */
+/* True when the device is on Entopic's built-in server. */
+function cloudIsBuiltIn() {
+  return cloudConfigured() &&
+    CLOUD_CONFIG.url.replace(/\/+$/, "") === ENTOPIC_SERVER.url;
+}
+
+/* Take the device fully offline: forget any project, and do not fall back to
+   the built-in server on the next load. */
 function disconnectCloud() {
   try {
     localStorage.removeItem("entopic_cloud_url");
     localStorage.removeItem("entopic_cloud_url_override");
     localStorage.removeItem("entopic_cloud_key");
+    localStorage.setItem("entopic_cloud_off", "1");
   } catch (e) {}
-  CLOUD_CONFIG.url = "";
-  CLOUD_CONFIG.anonKey = "";
-  CLOUD_CONFIG.enabled = false;
+  _cloudCfgSet("", "");
+}
+
+/* Go back to Entopic's built-in server (forgets a practice's own project). */
+function cloudUseBuiltIn() {
+  try {
+    localStorage.removeItem("entopic_cloud_url");
+    localStorage.removeItem("entopic_cloud_url_override");
+    localStorage.removeItem("entopic_cloud_key");
+    localStorage.removeItem("entopic_cloud_off");
+  } catch (e) {}
+  _cloudCfgSet(ENTOPIC_SERVER.url, ENTOPIC_SERVER.anonKey);
+  return true;
 }

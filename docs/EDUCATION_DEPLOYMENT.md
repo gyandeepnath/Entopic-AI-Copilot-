@@ -84,9 +84,10 @@ Everything above works with files alone. A department that runs its own
 Supabase project (the same one a clinic uses for Cloud Sync, or a separate
 one for teaching) can also put a class **online**:
 
-1. **Connect the server once.** An administrator enters the project's address
-   and public key under Account › Cloud Sync. Apply
-   `db/migrations/007_education.sql` to the project first (see For IT).
+1. **Server.** From v1.11.0 Entopic's own server is built in, so there is
+   nothing to enter. A department that runs its own project enters the
+   project's address and public key under Account › Cloud Sync instead, after
+   applying `db/migrations/007_education.sql` to it (see For IT).
 2. **Put the class online.** On the tutor's class card: *Put this class
    online*, then sign in or create an account. The card shows a 12-character
    code, like `ABCD-EFGH-JKMN`. Share it the way you would share the class

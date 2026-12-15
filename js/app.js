@@ -849,14 +849,16 @@ function renderCloudCard() {
        so it is an ADMIN action (audit B-2). Non-admins see the status only. */
     var mayConfigure = (typeof isAdmin === "function" && isAdmin());
     body =
-      '<div class="home-settings-status">Not connected. Entopic runs fully offline; nothing syncs anywhere until the practice connects <b>its own</b> Supabase project.</div>' +
+      '<div class="home-settings-status">Offline. This device is not connected to any server, so nothing syncs anywhere.</div>' +
       (mayConfigure
-        ? '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">' +
+        ? '<div style="margin-top:6px"><button class="btn btn-p" style="font-size:.6rem" onclick="cloudUiUseBuiltIn()">Use Entopic\'s server</button></div>' +
+          '<div class="home-settings-status" style="margin-top:6px">Or connect your practice\'s own Supabase project:</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">' +
             '<input id="cloudCfgUrl" placeholder="https://YOUR-PROJECT.supabase.co" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:220px">' +
             '<input id="cloudCfgKey" placeholder="anon public key" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:180px">' +
             '<button class="btn btn-p" style="font-size:.6rem" onclick="cloudUiConnect()">Connect</button>' +
           '</div>' +
-          '<div id="cloudMsg" class="home-settings-status" style="color:var(--md)">Free to set up (~10 min) — see docs/BACKEND_OWNERSHIP.md. Your patient data lives in an account you control.</div>'
+          '<div id="cloudMsg" class="home-settings-status" style="color:var(--md)">Your own project: free to set up (~10 min), see docs/BACKEND_OWNERSHIP.md.</div>'
         : '<div class="home-settings-status" style="color:var(--md)">Only the practice administrator can connect a backend project.</div>');
   } else if (s.state === "signedout") {
     body =
@@ -866,7 +868,10 @@ function renderCloudCard() {
         '<button class="btn btn-p" style="font-size:.6rem" onclick="cloudUiSignIn()">Sign in</button>' +
         '<button class="btn btn-s" style="font-size:.6rem" onclick="cloudUiSignUp()">Create account</button>' +
       '</div>' +
-      '<div id="cloudMsg" class="home-settings-status" style="color:var(--md)">Sign in to back up and sync across devices. Your exam works offline regardless.</div>';
+      '<div id="cloudMsg" class="home-settings-status" style="color:var(--md)">Sign in to back up and sync across devices. Your exam works offline regardless.</div>' +
+      '<div class="home-settings-status" style="color:var(--sv)">Server: ' +
+        ((typeof cloudIsBuiltIn === "function" && cloudIsBuiltIn()) ? "Entopic's server" : "your practice's own project") +
+        '. Patient records are only sent after you sign in, give consent and set a clinic passphrase, and they are encrypted on this device first.</div>';
   } else if (s.state === "noclinic") {
     body =
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
@@ -1009,9 +1014,20 @@ function cloudUiConnect() {
   renderHome();
 }
 function cloudUiDisconnect() {
-  if (!confirm("Disconnect from your Supabase project? Data on the device stays; syncing stops.")) return;
+  if (!confirm("Disconnect this device from the server? Data on the device stays; syncing stops.")) return;
   if (typeof cloudSignOut === "function") cloudSignOut();
   if (typeof disconnectCloud === "function") disconnectCloud();
+  renderHome();
+}
+/* Back to Entopic's built-in server from offline or a practice's own project.
+   Where records go is an admin decision (audit B-2), as for Connect. */
+function cloudUiUseBuiltIn() {
+  if (typeof isAdmin === "function" && !isAdmin()) return;
+  if (typeof cloudUseBuiltIn !== "function") return;
+  if (typeof cloudSignedIn === "function" && cloudSignedIn() &&
+      !confirm("Switch this device to Entopic's server? You will be signed out of the current one.")) return;
+  if (typeof cloudSignOut === "function") cloudSignOut();
+  cloudUseBuiltIn();
   renderHome();
 }
 function cloudUiShowJoinCode() {

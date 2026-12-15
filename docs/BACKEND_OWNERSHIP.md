@@ -1,5 +1,24 @@
 # Entopic — Owning the backend (read this first)
 
+## Update 2026-12-15: Entopic's own server is built in (v1.11.0)
+
+On 2026-12-15 the founder asked for Entopic's own Supabase project (`entopic`,
+region ap-south-1, on the free plan) to be built into the app, so people only
+sign in. It is the project the founder manages from their own Supabase
+dashboard, and all seven migrations are applied to it. This replaces the
+"no default backend" rule below for new devices:
+
+- A fresh device uses Entopic's server. A practice can still connect its own
+  project (it wins) or take the device fully offline; both choices stick.
+- Being pointed at a server sends no patient data. Records sync only after
+  sign-in, the patient-data consent and the clinic passphrase, and they are
+  encrypted on the device first.
+- Before wide distribution: the free plan pauses after about a week idle, and
+  Supabase's built-in email sender is for testing only, so set up your own
+  email sender (Authentication settings) before real users sign up.
+
+The rest of this page is the July history, kept as it was written.
+
 ## Straight answer to "how is Supabase integrated when I never set it up?"
 
 Honestly: in an **earlier build session**, a Supabase project was created and

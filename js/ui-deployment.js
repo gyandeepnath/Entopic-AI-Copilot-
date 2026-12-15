@@ -213,13 +213,16 @@ if (typeof document !== "undefined") {
     var connected = (typeof cloudConfigured === "function") && cloudConfigured();
     var cfg = (typeof CLOUD_CONFIG !== "undefined") ? CLOUD_CONFIG : { url: "", anonKey: "" };
     var backend = connected
-      ? '<div style="font-size:.6rem;color:var(--sl)">Project: <code style="font-size:.58rem">' + _de(cfg.url) + '</code><br>' +
+      ? '<div style="font-size:.6rem;color:var(--sl)">' +
+          ((typeof cloudIsBuiltIn === "function" && cloudIsBuiltIn()) ? "Entopic's built-in server<br>" : "Your practice's own project<br>") +
+          'Project: <code style="font-size:.58rem">' + _de(cfg.url) + '</code><br>' +
           'Anon key: <code style="font-size:.58rem">' + _de(deployMask(cfg.anonKey)) + '</code></div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
           '<button class="btn btn-s" style="font-size:.6rem" onclick="deployTestBackend()">Test connection</button>' +
           '<button class="btn btn-s" style="font-size:.6rem" onclick="cloudUiDisconnect()">Disconnect</button>' +
         '</div>'
-      : '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+      : '<div style="margin-bottom:6px"><button class="btn btn-p" style="font-size:.6rem" onclick="cloudUiUseBuiltIn()">Use Entopic\'s server</button></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
           '<input id="deployCfgUrl" placeholder="https://YOUR-PROJECT.supabase.co" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:230px">' +
           '<input id="deployCfgKey" placeholder="anon public key" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:190px">' +
           '<button class="btn btn-p" style="font-size:.6rem" onclick="deployConnectBackend()">Connect &amp; test</button>' +

@@ -127,8 +127,13 @@
      fills the gradebook live, and logbook claims are signed off by the tutor
      or a co-tutor at another site, checked and stamped by the server
      (db/migrations/007_education.sql). Students never become clinic members.
-     Class files keep working offline. No KB change. */
-var APP_VERSION = "1.10.0";
+     Class files keep working offline. No KB change.
+   1.11.0 / KB 1.19.1 (2026-12-15): Entopic's own server is built in, so
+     people sign in without typing a server address or key. A practice can
+     still use its own project or take a device fully offline, and patient
+     records still need sign-in, consent and the clinic passphrase before
+     anything leaves the device. No KB change. */
+var APP_VERSION = "1.11.0";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
