@@ -40,7 +40,12 @@ progress that updates without files, and logbook sign-off from another site.
 2026-12-15 (migration `education_online_classes`). The live project had only
 the core schema and 002, so 007 now defines the two pieces of 006 it uses
 (the code generator and the failed-join log) exactly as 006 does; 006 can
-still be applied later. 003 to 006 are still not on the live project.
+still be applied later. 003 to 006 were then applied to the live project the
+same day, in order (`integrity_and_audit`, `rls_function_grants`,
+`sync_integrity`, `security_hardening`), on an empty database. Checked on the
+live server inside a rolled-back block: new clinics get 12-character codes, a
+wrong code returns null, and the 11th wrong try in an hour is refused; anon
+cannot read `orphan_visits`; signed-in users cannot update `tier`.
 
 **Divergence:** ADR-010's sign-off gap (any local supervisor can sign) is
 closed for online classes only; device-local sign-off is unchanged.
