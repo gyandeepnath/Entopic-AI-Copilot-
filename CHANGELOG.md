@@ -36,6 +36,12 @@ progress that updates without files, and logbook sign-off from another site.
   `tools/db/verify-migrations.js` (75 hold, 0 broken, on Postgres 16).
 - **Docs:** `docs/EDUCATION_DEPLOYMENT.md` gains an Online classes section.
 
+**Live server:** 007 was applied to the live `entopic` project on
+2026-12-15 (migration `education_online_classes`). The live project had only
+the core schema and 002, so 007 now defines the two pieces of 006 it uses
+(the code generator and the failed-join log) exactly as 006 does; 006 can
+still be applied later. 003 to 006 are still not on the live project.
+
 **Divergence:** ADR-010's sign-off gap (any local supervisor can sign) is
 closed for online classes only; device-local sign-off is unchanged.
 

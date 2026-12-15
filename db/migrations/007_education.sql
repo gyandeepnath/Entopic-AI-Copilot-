@@ -1,7 +1,10 @@
 -- ═══════════════════════════════════════════════════════════════
 -- Entopic — 007: online classes (education backend)
 --
--- Run after 006. ADDITIVE and idempotent: creates four new tables and a few
+-- Runs after 002 (the profiles and join codes). It does not need 003-006:
+-- the two pieces of 006 it uses are defined in section 0 exactly as 006
+-- defines them, so 006 can be applied before or after it. ADDITIVE and
+-- idempotent: creates four new tables and a few
 -- functions; touches no existing table, row or policy.
 --
 -- WHAT IT ADDS
@@ -49,6 +52,43 @@
 --
 -- Free tier: plain tables, no extensions, no new paid resources.
 -- ═══════════════════════════════════════════════════════════════
+
+-- ── 0. Pieces shared with 006 ──────────────────────────────────────
+-- The live project may have 007 before 006. These two are copied from 006
+-- word for word (create or replace / if not exists), so whichever runs
+-- second changes nothing. The failed-join log is shared on purpose: ten
+-- wrong codes an hour, clinic or class, then the caller waits.
+create schema if not exists private;
+
+create or replace function private.new_join_code()
+returns text language plpgsql volatile set search_path = pg_catalog as $$
+declare
+  alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  hex  text := '';
+  code text := '';
+  b    int;
+  i    int;
+  u    text;
+begin
+  while length(hex) < 24 loop
+    u := replace(gen_random_uuid()::text, '-', '');
+    -- bytes 0-5 and 9-15 of each uuid (12 + 14 hex chars of full entropy)
+    hex := hex || substr(u, 1, 12) || substr(u, 19, 14);
+  end loop;
+  for i in 0..11 loop
+    b := ('x' || substr(hex, i * 2 + 1, 2))::bit(8)::int;
+    code := code || substr(alphabet, (b % 31) + 1, 1);
+  end loop;
+  return code;
+end;
+$$;
+revoke all on function private.new_join_code() from public, anon, authenticated;
+
+create table if not exists private.join_attempts (
+  user_id uuid not null,
+  at      timestamptz not null default now()
+);
+create index if not exists join_attempts_user_at_idx on private.join_attempts (user_id, at);
 
 -- ── 1. Tables ──────────────────────────────────────────────────────
 create table if not exists public.edu_classes (
