@@ -349,7 +349,8 @@ test("no NEW infrastructure module calls the rendering layer", () => {
   const RENDERERS = /\b(renderMain|renderAdvisory|renderSidebar|renderHome|renderChart)\s*\(/;
   const INFRA = ["js/engine.js", "js/local-vault.js", "js/cloud-sync.js",
                  "js/auth-crypto.js", "js/consent.js", "js/research-corpus.js",
-                 "js/insights.js", "js/browser-io.js", "js/storage-mirror.js"];
+                 "js/insights.js", "js/browser-io.js", "js/storage-mirror.js",
+                 "js/record-store.js"];
   const violations = INFRA.filter((f) => RENDERERS.test(strip(read(f))))
                           .filter((f) => !KNOWN_LAYER_VIOLATIONS[f]);
   assert.deepStrictEqual(violations, [],
@@ -503,8 +504,15 @@ test("no NEW module exceeds the size at which one file stops having one job", ()
        (opening with the stored count, upgrading on success), per-store damage
        isolation in hydrate, and the protected-prefix list. Two concerns were
        split out at the same time (vault-secrets.js, backup-crypto.js); what
-       remains is the key and the record stores, which belong together. */
-    "js/local-vault.js": 900
+       remains is the key and the record stores, which belong together.
+       900 -> 940 (2026-12-15, patient records moved to IndexedDB): the vault
+       now reads and writes records through the record store
+       (js/record-store.js) instead of localStorage, keeping a localStorage
+       fallback for browsers without IndexedDB, and waits until encrypted
+       records are actually on disk before it records "encryption is on".
+       Recording that state ahead of the data would leave records unreadable
+       after a crash. Wiring and a durability wait, not a new job. */
+    "js/local-vault.js": 940
   };
   const over = [];
   for (const f of fs.readdirSync(path.join(ROOT, "js")).filter((x) => x.endsWith(".js"))) {

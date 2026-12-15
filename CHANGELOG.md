@@ -6,6 +6,57 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Patient records moved to IndexedDB (v1.9.0)
+
+**Why:** patient records lived in `localStorage`, which holds about 9 MB per
+site. A device stopped saving at roughly 3,000 patients or 9,000 visits
+(ADR-003, scalability review P-1). The founder approved moving them.
+
+**What changed:**
+- **New `js/record-store.js`.** Patient records (`patients`, `visit_index`,
+  `visit_<id>`, `premigration_*`) are kept in an IndexedDB database,
+  `entopic_records`. They are loaded into memory as raw text at start-up and
+  read synchronously from there, so no screen changed and `loadStore()` still
+  returns a fresh parse on every call. Writes reach IndexedDB in one
+  transaction per moment; if IndexedDB refuses one, memory is put back to what
+  the disk holds and the red "stopped saving" banner is raised.
+- **One-time copy, verified.** On the first start each record is copied byte
+  for byte (encrypted records stay encrypted, damaged ones stay damaged), read
+  back and compared exactly. Only a perfect copy switches the device over;
+  otherwise the copy is discarded and nothing changes. The old copies are kept
+  for that session and removed at the next start, only if unchanged. A copy an
+  older tab changed after the move is taken in, or, if both changed, kept and
+  reported in the audit trail, never deleted.
+- **Start-up waits for the records.** `app.js` starts only once the record
+  store has opened, and sign-in and first-time setup wait while it opens.
+  Until then record reads return "nothing yet" and saves are refused, so an
+  empty list can never be written over the clinic. If IndexedDB cannot be
+  opened on a device whose records moved, a red banner says so and nothing is
+  shown as empty.
+- **Encryption, safety mirror, migrations and cloud sync** now reach records
+  through the record store (`storeRawGet/Set/Remove/Keys`). Turning encryption
+  on or off waits until the records are on disk before recording the new
+  state. If the record database disappears (cleared by the browser), it is
+  restored from the safety mirror, or flagged as damaged with saving blocked.
+- A second open tab picks up another tab's saves through `BroadcastChannel`.
+- Browsers without IndexedDB keep records in `localStorage`, as before.
+
+**Tests:** `tests/record-store.test.js` (28) with a small in-memory IndexedDB
+(`tests/support/fake-indexeddb.js`): byte-exact copy, a copy that reads back
+wrong or fails part-way, refused writes, start-up blocking, old-tab writes,
+deleted database, encryption on and off over the new store, two tabs, and
+10,000 patients with 30,000 visits (over 9 million characters) on a device
+with a 5 MB `localStorage`.
+
+**Not done:** asking the browser for persistent storage (a Firefox prompt;
+see NEEDS_REVIEW.md). `patients` is still one array parsed per read; fine at
+10,000, worth splitting per patient far beyond that. Not yet run in a real
+browser here; the unit tests use a simulated IndexedDB.
+
+**Divergence:** supersedes ADR-003 for patient records; see ADR-013.
+
+---
+
 ## 2026-12-15 — Privacy notice, record retention and breach plan (DPDP drafts)
 
 **Why:** the founder asked to start the privacy notice and retention rules

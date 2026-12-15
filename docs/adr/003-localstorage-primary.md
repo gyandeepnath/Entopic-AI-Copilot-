@@ -1,6 +1,6 @@
 # ADR-003 — `localStorage` is the primary record store
 
-**Status:** Accepted, **under strain**
+**Status:** Superseded for patient records by [ADR-013](013-indexeddb-record-store.md) (2026-12-15). Still in force for accounts, settings, secrets, the audit trail and the knowledge-base overlay.
 
 ## Context
 An offline-first app needs synchronous local persistence. `localStorage` is

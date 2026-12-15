@@ -317,9 +317,19 @@ function migrationsRollback(toId) {
    restores from when a migration went wrong in a way `down` cannot express. */
 function migrationSnapshots() {
   var out = [];
+  /* Snapshots are full copies of the records, so they live wherever the
+     records do (IndexedDB once moved; js/record-store.js). Listed through the
+     same router; the prefixed form is kept for callers that show it. */
   try {
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
+    var all;
+    if (typeof storeRawKeys === "function") {
+      all = storeRawKeys().map(function (b) { return STORE_PREFIX + b; });
+    } else {
+      all = [];
+      for (var i = 0; i < localStorage.length; i++) all.push(localStorage.key(i));
+    }
+    for (var j = 0; j < all.length; j++) {
+      var k = all[j];
       if (!k || k.indexOf(STORE_PREFIX + MIGRATION_SNAPSHOT_PREFIX) !== 0) continue;
       out.push({ key: k, at: k.slice((STORE_PREFIX + MIGRATION_SNAPSHOT_PREFIX).length) });
     }

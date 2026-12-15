@@ -128,6 +128,37 @@ function vaultIsProtected(storeKey) {
    So the set is now ENUMERATED from what is actually stored. Fails safe in
    the direction that matters: a key nobody remembered to declare is still
    caught by vaultIsProtected, and therefore still encrypted. */
+/* Raw bytes of a store, wherever it lives: patient records are in IndexedDB
+   once moved (js/record-store.js), everything else in localStorage. The vault
+   encrypts and decrypts the same text either way. */
+function _vaultRawGet(k) {
+  return (typeof storeRawGet === "function") ? storeRawGet(k) : localStorage.getItem(STORE_PREFIX + k);
+}
+function _vaultRawSet(k, text) {
+  if (typeof storeRawSet === "function") storeRawSet(k, text);
+  else localStorage.setItem(STORE_PREFIX + k, text);
+}
+function _vaultRawKeys() {
+  if (typeof storeRawKeys === "function") return storeRawKeys();
+  var out = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var full = localStorage.key(i);
+    if (full && full.indexOf(STORE_PREFIX) === 0) out.push(full.slice(STORE_PREFIX.length));
+  }
+  return out;
+}
+/* Wait until every record write made so far is on disk. A vault state change
+   (turning encryption on or off) must not be recorded before the records it
+   describes are actually stored: meta saying "encrypted" over plaintext
+   records, or the reverse, would make them unreadable. */
+function _vaultRawDurable() {
+  if (typeof storeRawFlush !== "function") return Promise.resolve(true);
+  return storeRawFlush().then(function (ok) {
+    if (!ok) throw new Error("the device refused to store the records");
+    return true;
+  });
+}
+
 function vaultProtectedKeys() {
   var out = [], seen = Object.create(null);
   /* The declared ones first, in their declared order — patients and visits
@@ -135,10 +166,9 @@ function vaultProtectedKeys() {
      recognisable stores done. */
   VAULT_PROTECTED.forEach(function (k) { if (!seen[k]) { seen[k] = true; out.push(k); } });
   try {
-    for (var i = 0; i < localStorage.length; i++) {
-      var full = localStorage.key(i);
-      if (!full || full.indexOf(STORE_PREFIX) !== 0) continue;
-      var k2 = full.slice(STORE_PREFIX.length);
+    var all = _vaultRawKeys();
+    for (var i = 0; i < all.length; i++) {
+      var k2 = all[i];
       /* Quarantined copies of damaged stores are deliberately left alone:
          they exist to be recovered by hand and must not be locked away
          behind the key of a vault that is being set up right now. */
@@ -529,7 +559,7 @@ function vaultHydrate(dekArg) {
   vaultProtectedKeys().forEach(function (k) {
     chain = chain.then(function () {
       var raw = null;
-      try { raw = localStorage.getItem(STORE_PREFIX + k); } catch (e) {}
+      try { raw = _vaultRawGet(k); } catch (e) {}
       if (raw === null) return;
       var parsed;
       try { parsed = JSON.parse(raw); } catch (e) {
@@ -597,7 +627,7 @@ function vaultFlush() {
       if (v === undefined) return;
       return vaultEncryptValue(v, dek).then(function (env) {
         try {
-          localStorage.setItem(STORE_PREFIX + k, JSON.stringify(env));
+          _vaultRawSet(k, JSON.stringify(env));
           /* The IndexedDB safety mirror must hold CIPHERTEXT too — mirroring
              plaintext would quietly undo the whole point of the vault. */
           if (typeof mirrorStore === "function") mirrorStore(k, env);
@@ -607,7 +637,13 @@ function vaultFlush() {
       });
     });
   });
-  return chain.then(function () { return true; });
+  /* Ciphertext of patient records goes to the IndexedDB record store, whose
+     own write follows a moment later; ask for it now, because this flush is
+     also what runs as the page closes. */
+  return chain.then(function () {
+    if (typeof storeRawFlush === "function") { try { storeRawFlush(); } catch (e) {} }
+    return true;
+  });
 }
 
 
@@ -661,15 +697,15 @@ function vaultEnable(passphrase) {
       vaultProtectedKeys().forEach(function (k) {
         chain = chain.then(function () {
           var raw = null;
-          try { raw = localStorage.getItem(STORE_PREFIX + k); } catch (e) {}
+          try { raw = _vaultRawGet(k); } catch (e) {}
           if (raw === null) return;
           var plain;
           try { plain = JSON.parse(raw); } catch (e) { return; }
           if (vaultIsEnvelope(plain)) return;      /* already encrypted */
           snapshot[k] = raw;
           return vaultEncryptValue(plain, dek).then(function (env) {
-            localStorage.setItem(STORE_PREFIX + k, JSON.stringify(env));
-            var back = JSON.parse(localStorage.getItem(STORE_PREFIX + k));
+            _vaultRawSet(k, JSON.stringify(env));
+            var back = JSON.parse(_vaultRawGet(k));
             return vaultDecryptValue(back, dek).then(function (rt) {
               if (JSON.stringify(rt) !== JSON.stringify(plain)) {
                 throw new Error("verification failed for " + k);
@@ -681,6 +717,7 @@ function vaultEnable(passphrase) {
       });
       return chain;
     })
+    .then(_vaultRawDurable)
     .then(function () {
       vaultSaveMeta(meta);
       return vaultHydrate(dek).then(function () {
@@ -699,7 +736,7 @@ function vaultEnable(passphrase) {
       /* Roll every store back to the plaintext we captured, so a failed
          migration leaves the clinic exactly where it started. */
       Object.keys(snapshot).forEach(function (k) {
-        try { localStorage.setItem(STORE_PREFIX + k, snapshot[k]); } catch (e) {}
+        try { _vaultRawSet(k, snapshot[k]); } catch (e) {}
       });
       try { localStorage.removeItem(VAULT_META_KEY); } catch (e) {}
       _vaultDek = null; _vaultCache = null; _vaultDirty = {};
@@ -800,7 +837,7 @@ function vaultDisable(passphrase) {
       vaultProtectedKeys().forEach(function (k) {
         chain = chain.then(function () {
           var raw = null;
-          try { raw = localStorage.getItem(STORE_PREFIX + k); } catch (e) {}
+          try { raw = _vaultRawGet(k); } catch (e) {}
           if (raw === null) return;
           var parsed;
           try { parsed = JSON.parse(raw); } catch (e) { return; }
@@ -812,7 +849,7 @@ function vaultDisable(passphrase) {
             throw new Error("the '" + k + "' record is damaged and could not be decrypted");
           }).then(function (plain) {
             done.push(k);
-            localStorage.setItem(STORE_PREFIX + k, JSON.stringify(plain));
+            _vaultRawSet(k, JSON.stringify(plain));
             if (typeof mirrorStore === "function") mirrorStore(k, plain);
           });
         });
@@ -842,6 +879,7 @@ function vaultDisable(passphrase) {
       });
       return chain;
     })
+    .then(_vaultRawDurable)
     .then(function () {
       try { localStorage.removeItem(VAULT_META_KEY); } catch (e) {}
       _vaultDek = null; _vaultCache = null; _vaultDirty = {};

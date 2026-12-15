@@ -118,10 +118,28 @@ function saveApiKeyFromModal() {
 /* AUTHENTICATION                                                  */
 /* ═══════════════════════════════════════════════════════════════ */
 
+/* While the record store is still opening (or could not open), a login would
+   read an empty patient list and a setup would write over nothing — neither is
+   safe. Returns a message to show, or "" when records are ready. */
+function recordsNotReadyMessage() {
+  if (typeof recordStoreReady !== "function" || recordStoreReady()) return "";
+  var st = (typeof recordStoreState === "function") ? recordStoreState() : "";
+  return st === "unavailable"
+    ? "This browser could not open its patient-record database. Close other Entopic tabs and reload; your records have not been changed."
+    : "Opening this device's patient records — try again in a moment.";
+}
+
 function doLogin() {
   var u = document.getElementById("inp_lu").value.trim();
   var p = document.getElementById("inp_lp").value;
   var errEl = document.getElementById("loginErr");
+
+  var notReady = recordsNotReadyMessage();
+  if (notReady) {
+    errEl.textContent = notReady;
+    errEl.style.display = "block";
+    return;
+  }
 
   if (!u || !p) {
     errEl.textContent = "Enter username and password";
@@ -233,6 +251,9 @@ function doSetup() {
     alert("Please fill all fields.");
     return;
   }
+
+  var recNotReady = recordsNotReadyMessage();
+  if (recNotReady) { alert(recNotReady); return; }
 
   var users = loadUsers();
 
@@ -1803,7 +1824,30 @@ function esc(s) { return escHtml(s); }
 /* Runs on page load — sets up event listeners, checks auth state  */
 /* ═══════════════════════════════════════════════════════════════ */
 
-(function init() {
+/* Patient records live in IndexedDB (js/record-store.js), which answers
+   asynchronously. Nothing below may read or write a record before it has
+   opened — on its first run it is also making the one-time copy out of
+   localStorage — so start-up waits for it. Where IndexedDB is missing the
+   wait is immediate and records stay in localStorage, as before. */
+var _ENTOPIC_BOOTED = false;
+function entopicStart() {
+  if (_ENTOPIC_BOOTED) return;
+  /* Scripts after this one (error-boundary.js) must have run first: the
+     browser may answer IndexedDB between two script tags. */
+  if (typeof document !== "undefined" && document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", entopicStart);
+    return;
+  }
+  _ENTOPIC_BOOTED = true;
+  entopicInit();
+}
+if (typeof recordStoreOpen === "function") {
+  recordStoreOpen().then(entopicStart, entopicStart);
+} else {
+  entopicStart();
+}
+
+function entopicInit() {
 
   /* Store migrations, before anything reads a record (backend audit BE-4).
      Runs once per device, snapshots every store it touches first, and rolls
@@ -1934,4 +1978,4 @@ function esc(s) { return escHtml(s); }
   console.log(((typeof buildLabel === "function") ? buildLabel() : "Entopic (version unknown)") +
               " — initialized");
 
-})();
+}

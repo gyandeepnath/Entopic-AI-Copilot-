@@ -99,7 +99,35 @@ function _perf(op, fn) {
    loadStore() therefore returns a FRESH parse on every call, and the whole
    codebase may go on assuming that reading tells you what is on disk. */
 
+/* ── Where the bytes live (js/record-store.js) ──
+   Patient records (patients, visits) live in IndexedDB once a device has
+   moved them; everything else stays in localStorage. storeRawGet/Set/Remove
+   route each key to its home and hand back the same RAW TEXT localStorage
+   would, so everything below — corruption checks, the vault, the fresh parse
+   on every read — is unchanged. Absent (several Node harnesses load this file
+   alone), the original localStorage calls are used. */
+function _rawGet(key) {
+  return (typeof storeRawGet === "function") ? storeRawGet(key)
+                                             : localStorage.getItem(STORE_PREFIX + key);
+}
+function _rawSet(key, text) {
+  if (typeof storeRawSet === "function") storeRawSet(key, text);
+  else localStorage.setItem(STORE_PREFIX + key, text);
+}
+function _rawRemove(key) {
+  if (typeof storeRawRemove === "function") storeRawRemove(key);
+  else localStorage.removeItem(STORE_PREFIX + key);
+}
+/* The records have moved but are not open (start-up still running, or
+   IndexedDB unavailable). Treated exactly like a locked vault: reads give the
+   fallback ("nothing available", not "empty") and writes are REFUSED, so the
+   empty fallback can never be saved over the real records. */
+function _recordsBlocked(key) {
+  return typeof storeRawBlocked === "function" && storeRawBlocked(key);
+}
+
 function loadStore(key, fallback) {
+  if (_recordsBlocked(key)) return fallback;
   if (_vaultOnFor(key)) {
     if (!vaultUnlocked()) {
       /* Locked: say "nothing available" rather than "empty". Callers get the
@@ -111,7 +139,7 @@ function loadStore(key, fallback) {
     return (cached === undefined) ? fallback : cached;
   }
   try {
-    var raw = localStorage.getItem(STORE_PREFIX + key);
+    var raw = _rawGet(key);
     if (raw === null) { storageNoteReadOk(key); return fallback; }
 
     var parsed = JSON.parse(raw);
@@ -173,10 +201,19 @@ function storageNoteCorrupt(key, raw, reason) {
 
   /* Quarantine the damaged bytes under a separate key so that even a
      later successful write cannot erase the only remaining copy. */
-  var qKey = STORE_PREFIX + "corrupt_" + key + "_" + Date.now();
+  var qBare = "corrupt_" + key + "_" + Date.now();
+  var qKey = STORE_PREFIX + qBare;
   var quarantined = false;
   if (typeof raw === "string" && raw.length) {
-    quarantined = (typeof lsSet === "function") ? lsSet(qKey, raw) : false;
+    /* A damaged PATIENT record is quarantined beside the records (in
+       IndexedDB once they have moved): it is as large as the record, and
+       localStorage may be exactly what ran out. */
+    if (typeof recordStoreIsRecordKey === "function" && recordStoreIsRecordKey(key) &&
+        typeof storeRawSet === "function") {
+      try { storeRawSet(qBare, raw); quarantined = true; } catch (e) { quarantined = false; }
+    } else {
+      quarantined = (typeof lsSet === "function") ? lsSet(qKey, raw) : false;
+    }
   }
 
   STORE_CORRUPT[key] = {
@@ -238,6 +275,12 @@ function saveStore(key, data) {
     return false;
   }
 
+  if (_recordsBlocked(key)) {
+    console.error("Storage write refused [" + key + "]: this device's patient records are not open.");
+    storageNoteWriteFailure(key, "records-unavailable");
+    return false;
+  }
+
   if (_vaultOnFor(key)) {
     if (!vaultUnlocked()) {
       /* Refusing is the safe answer: writing plaintext would defeat the vault,
@@ -277,7 +320,7 @@ function saveStore(key, data) {
   }
   try {
     var json = JSON.stringify(data);
-    localStorage.setItem(STORE_PREFIX + key, json);
+    _rawSet(key, json);
     /* Queue for cloud backup/sync when signed in (async, never blocks;
        see cloud-sync.js). No-op when offline/signed out/disabled. */
     if (typeof cloudEnqueue === "function") cloudEnqueue(key);
@@ -330,11 +373,12 @@ function storageNoteWriteOk(key) {
 function storageWriteFailure() { return STORAGE_FAILED; }
 
 /* ── Local storage headroom (DD M-4) ──────────────────────────────
-   localStorage is a hard 5–10 MB ceiling and is the system of record today.
-   The correct long-term fix is an async IndexedDB record store (a larger
-   migration — the IndexedDB MIRROR already exists in storage-mirror.js, but
-   the hot read path is still synchronous localStorage). Until then this gives
-   the clinic a graceful early warning instead of a wall at 100%. */
+   localStorage is a hard 5–10 MB ceiling. Patient records no longer count
+   against it once they have moved to the IndexedDB record store
+   (js/record-store.js); what remains there is accounts, settings, the audit
+   trail and the knowledge-base overlay. This still warns before that wall,
+   and on a browser without IndexedDB, where records stay in localStorage, it
+   is the same early warning it always was. */
 var STORAGE_BUDGET_BYTES = 5 * 1024 * 1024;   /* conservative floor across browsers */
 var _storageWarned = false;
 
@@ -389,7 +433,7 @@ function storageQuotaWatch(force) {
 
 function removeStore(key) {
   try {
-    localStorage.removeItem(STORE_PREFIX + key);
+    _rawRemove(key);
     if (typeof mirrorRemove === "function") mirrorRemove(key);
   } catch (e) {
     console.error("Storage remove error [" + key + "]:", e);

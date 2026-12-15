@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /* ENTOPIC — INDEXEDDB SAFETY MIRROR                               */
 /*                                                                  */
-/* localStorage is the primary store (unchanged), but it is small    */
-/* (~5 MB) and fragile: "clear browsing data", storage pressure      */
-/* eviction, or an aggressive cleaner can silently wipe the whole    */
-/* clinic. This module mirrors every clinic-data write into          */
-/* IndexedDB (hundreds of MB, separate eviction class) and, if       */
-/* localStorage is found EMPTY at boot while the mirror has data,    */
-/* restores everything and reloads once.                             */
+/* Patient records live in the IndexedDB record store               */
+/* (js/record-store.js); accounts, settings and the audit trail stay */
+/* in localStorage. Either can be wiped by "clear browsing data",    */
+/* storage pressure eviction, or an aggressive cleaner. This module  */
+/* keeps a second copy of every clinic-data write in a SEPARATE      */
+/* IndexedDB database and, if the device is found EMPTY at boot      */
+/* while the mirror has data, restores everything and reloads once.  */
 /*                                                                  */
 /* Properties:                                                       */
 /*  - Additive: no behavior change while localStorage is healthy.    */
@@ -246,7 +246,8 @@ function mirrorSeedFromLocalStorage() {
   for (var i = 0; i < MIRROR_KEYS.length; i++) {
     var key = MIRROR_KEYS[i];
     try {
-      var raw = localStorage.getItem("entopic_" + key);
+      var raw = (typeof storeRawGet === "function") ? storeRawGet(key)
+                                                   : localStorage.getItem("entopic_" + key);
       if (raw === null) continue;
       if (!mirrorRawLooksValid(key, raw)) {
         console.error("Entopic: refusing to mirror the damaged '" + key + "' store — " +
@@ -289,10 +290,13 @@ function mirrorRawLooksValid(key, raw) {
 }
 
 /* ── Boot-time recovery ──
-   If localStorage holds no clinic data but the mirror does, restore and
-   reload once. Runs immediately at script load (before app.js init reads
-   users), but recovery itself is async — hence the one-shot reload. */
-(function attemptMirrorRecovery() {
+   If the device holds no clinic data but the mirror does, restore and
+   reload once. Recovery itself is async — hence the one-shot reload. */
+/* Runs once the patient record store has opened (js/record-store.js), so
+   that "is there clinic data here?" is asked of where the records actually
+   live. Patient records found missing go back into the record store — NOT
+   into localStorage, which is exactly what may be too small to take them. */
+function mirrorBootCheck() {
   if (!mirrorSupported()) return;
   if (typeof localStorage === "undefined") return;
 
@@ -305,7 +309,8 @@ function mirrorRawLooksValid(key, raw) {
   try {
     hasLocalData =
       localStorage.getItem("entopic_users") !== null ||
-      localStorage.getItem("entopic_patients") !== null;
+      ((typeof storeRawGet === "function") ? storeRawGet("patients")
+                                           : localStorage.getItem("entopic_patients")) !== null;
   } catch (e) { return; }
 
   if (hasLocalData || alreadyRecovered) {
@@ -334,14 +339,25 @@ function mirrorRawLooksValid(key, raw) {
     if (!needsMirrorRecovery(hasLocalData, keys.length, alreadyRecovered)) return;
     try {
       for (var i = 0; i < keys.length; i++) {
-        localStorage.setItem("entopic_" + keys[i], mirrorData[keys[i]].json);
+        var isRecord = typeof recordStoreIsRecordKey === "function" && recordStoreIsRecordKey(keys[i]) &&
+                       typeof storeRawSet === "function";
+        if (isRecord) storeRawSet(keys[i], mirrorData[keys[i]].json);
+        else localStorage.setItem("entopic_" + keys[i], mirrorData[keys[i]].json);
       }
-      try { sessionStorage.setItem(MIRROR_BOOT_FLAG, "1"); } catch (e2) {}
-      console.warn("Entopic: localStorage was empty — restored " + keys.length +
-        " store(s) from the IndexedDB safety mirror. Reloading.");
-      location.reload();
     } catch (e) {
       console.error("Mirror recovery failed:", e);
+      return;
     }
+    var flushed = (typeof storeRawFlush === "function") ? storeRawFlush() : Promise.resolve(true);
+    flushed.then(function (ok) {
+      if (!ok) { console.error("Mirror recovery failed: the record store refused the restored records."); return; }
+      try { sessionStorage.setItem(MIRROR_BOOT_FLAG, "1"); } catch (e2) {}
+      console.warn("Entopic: this device's records were empty — restored " + keys.length +
+        " store(s) from the IndexedDB safety mirror. Reloading.");
+      location.reload();
+    });
   });
-})();
+}
+
+if (typeof recordStoreWhenReady === "function") recordStoreWhenReady(mirrorBootCheck);
+else mirrorBootCheck();

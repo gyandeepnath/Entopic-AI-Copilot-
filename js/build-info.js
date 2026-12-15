@@ -121,10 +121,10 @@
      file and bring progress back as report files, with a gradebook and CSV;
      a syllabus arranges the KB as nine modules in Core, Red flags and
      Extended stages; the Teaching tab moved out of app.js. No KB change. */
-var APP_VERSION = "1.8.0";
+var APP_VERSION = "1.9.0";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
-var BUILD_DATE = "2026-12-14";
+var BUILD_DATE = "2026-12-15";
 
 /* ONE knowledge-base version. knowledge/loader.js kept its own KB_META.version
    ("1.1.0", July) that nothing bumped, while KB_VERSION here moved on. The

@@ -7,6 +7,7 @@
 /*   storage:write-failed   this device has stopped saving          */
 /*   storage:corrupt        this device cannot READ what it has     */
 /*   visit:conflict         another window saved this visit too     */
+/*   records:unavailable    the patient-record database won't open  */
 /*                                                                  */
 /* This code used to live inside storage.js, which meant the        */
 /* persistence layer built DOM nodes and wrote copy. Storage now    */
@@ -198,11 +199,15 @@
       "background:#8a2318;color:#fff;padding:10px 14px;font-size:.72rem;line-height:1.45;" +
       "box-shadow:0 -2px 10px rgba(0,0,0,.25)");
     var full = state && state.reason === "quota";
+    var why = {
+      "indexeddb": "the browser's patient-record database refused the save",
+      "records-unavailable": "this device's patient records are not open yet, or could not be opened"
+    }[state && state.reason] || (state && state.reason);
     el.innerHTML =
       '<b>⚠ THIS DEVICE HAS STOPPED SAVING RECORDS.</b> ' +
       (full
         ? 'Its local storage is full. Work you do now may not be kept. '
-        : 'A save failed (' + escHtml(state && state.reason) + '). ') +
+        : 'A save failed (' + escHtml(why) + '). ') +
       'Your existing records are intact, and this device keeps a second copy, but ' +
       '<b>do not continue seeing patients on this device until it is resolved</b>.' +
       '<br>Fix now: Admin → Backup (download a backup), then connect cloud sync or archive older records. ' +
@@ -229,6 +234,24 @@
       '<b>their version was kept on the record</b> rather than discarded — ' +
       'but check the exam for anything they entered that is not showing here. ' +
       '<span style="opacity:.8">(Tap to dismiss.)</span>';
+  });
+
+  /* ── The patient-record database would not open ──
+     Records moved to IndexedDB (js/record-store.js). If the browser cannot
+     open it, the records are still on disk, but this session can neither
+     show nor save them. That must not look like an empty clinic. */
+  evOn("records:unavailable", function (ev) {
+    var el = banner("recordsUnavailableBanner",
+      "position:fixed;left:0;right:0;top:0;z-index:10000;" +
+      "background:#6b0f0f;color:#fff;padding:10px 14px;font-size:.72rem;line-height:1.45;" +
+      "box-shadow:0 2px 10px rgba(0,0,0,.3)");
+    el.innerHTML =
+      '<b>⚠ THIS BROWSER COULD NOT OPEN THIS DEVICE\'S PATIENT RECORDS.</b> ' +
+      'They have not been changed or deleted' +
+      (ev && ev.reason ? ' (' + escHtml(ev.reason) + ')' : '') + '.' +
+      '<br>Close other Entopic tabs and reload. A private or guest window, or a browser ' +
+      'setting that blocks site storage, can also cause this. ' +
+      '<b>Do not see patients on this device until the records are showing again.</b>';
   });
 
   /* ── This device cannot READ what it has ──

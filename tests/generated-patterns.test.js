@@ -60,7 +60,10 @@ const HOST_GLOBALS = new Set([
      restricted environment may not have them. MutationObserver drives the
      accessibility bridge (js/ui-a11y.js); without it the page still works,
      it simply does not re-wire controls added after load. */
-  "MutationObserver", "IntersectionObserver", "ResizeObserver"
+  "MutationObserver", "IntersectionObserver", "ResizeObserver",
+  /* Tells other open tabs that patient records changed (js/record-store.js).
+     Without it a second tab simply refreshes on its next load. */
+  "BroadcastChannel"
 ]);
 
 /* Every name defined at global scope anywhere in the load path. */

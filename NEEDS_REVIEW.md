@@ -565,6 +565,16 @@ period still cannot be deleted from any screen.
 
 ## For later (architecture — needs a decision + possibly spend)
 
+### 🟦 Ask the browser to keep patient records permanently? — 2026-12-15
+Patient records now live in IndexedDB (v1.9.0, ADR-013), which removes the
+~3,000-patient ceiling. Browsers can still clear a site's stored data when the
+disk runs low, unless the site asks for "persistent storage". Chrome and Edge
+usually grant that silently to a site used often; **Firefox shows the user a
+permission prompt.** Not turned on, because a prompt on a clinic computer is a
+product choice. The safety mirror, automatic backups and cloud sync still
+protect against loss either way. Options: ask once after sign-in, ask from the
+storage settings only, or leave as is.
+
 ### 🟥 Run db/migrations/006 on your Supabase project — 2026-10-27
 It closes the cross-clinic data leak in `orphan_visits`, the guessable join
 codes, unattributed audit rows, and self-granted paid tiers (CHANGELOG, part
