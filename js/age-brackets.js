@@ -92,6 +92,7 @@ function ageBracketSet(conditionName, token) {
 function ageBracketFor(conditionName) {
   var o = ageBracketOverrides();
   if (o[conditionName]) return o[conditionName];
+  if (typeof ageBracketSuggestion === "function") return ageBracketSuggestion(conditionName);
   return (typeof KB_AGE_BRACKET !== "undefined" && KB_AGE_BRACKET[conditionName]) || "";
 }
 

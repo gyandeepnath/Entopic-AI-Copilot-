@@ -83,7 +83,7 @@ var CLINICAL_THRESHOLDS = {
   age_young_adult_max: {
     v: 40, unit: "years", op: "<",
     what: "Upper edge of the young-adult bracket (lower edge is age_paediatric_max)",
-    emits: ["young_adult_age"],
+    emits: ["young_adult_age", "under_40_age"],
     where: "token derivation — age brackets",
     src: "", status: "UNVERIFIED"
   },

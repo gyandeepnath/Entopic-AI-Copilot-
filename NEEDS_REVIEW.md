@@ -379,22 +379,34 @@ at 41%); acute hydrops at 65 now leads at 77% (was not listed). Still for
 you: re-sign those two entries. The other 61 conditions that list `older_age`
 against them were not reviewed and are unchanged.
 
-### 🟧 17 conditions cannot appear for anyone aged 18 or over — found 2026-12-15
-These still list the deprecated `young_age` token (under 18) as a REQUIRED
-finding, so for an adult that requirement fails and the condition never
-reaches the differential, however typical the picture:
-Eyelid Capillary Hemangioma, Corneal Dermoid, Peters Anomaly, Stargardt
-Disease, Coats Disease, MEWDS, Retinoblastoma, Chorioretinal Coloboma,
-Spasmus Nutans, Papillophlebitis, Orbital Rhabdomyosarcoma, Duane Retraction
-Syndrome, Pseudostrabismus, Pars Planitis, Ocular Toxocariasis, Ectopia Lentis
-(Marfan), Microspherophakia. For most (infantile tumours, spasmus nutans,
-pseudostrabismus) that is right. For MEWDS and Papillophlebitis the usual
-patient is a young adult, and Stargardt, Pars Planitis, Duane, coloboma and
-the lens conditions are often first seen after 18. The reachability test does
-not catch this because it passes age tokens in directly instead of an age.
-Each one is a single choice on the Age Brackets review screen (paediatric,
-young adult, or remove the age requirement). Not changed: the bracket is a
-clinical classification and the file says nothing is guessed.
+### 🟧 Age groups proposed for 17 conditions — confirm or change — 2026-12-15
+These 17 required `young_age` (under 18) as a REQUIRED finding. Correction to
+the first report: an adult did not vanish entirely, but lost half the required
+evidence and was pushed down the list, and four (Peters Anomaly,
+Pseudostrabismus, Stargardt Disease, MEWDS) dropped off it.
+
+On your go-ahead, Claude proposed a group for each in
+`KB_AGE_BRACKET_PROPOSED` (knowledge/age-classification.js), from general
+clinical knowledge with no citation checked. Every one is NEEDS_CLINICAL_REVIEW
+and shows on the Age Brackets screen, where one press confirms or changes it:
+- **Paediatric (under 18):** Eyelid Capillary Hemangioma, Peters Anomaly,
+  Retinoblastoma, Spasmus Nutans, Orbital Rhabdomyosarcoma, Pseudostrabismus,
+  Coats Disease.
+- **Child or young adult (under 40, new):** Stargardt Disease, Pars Planitis,
+  Ocular Toxocariasis.
+- **Young adult (18 to 39):** MEWDS, Papillophlebitis. Papillophlebitis is
+  also described into the forties; if you want that, choose "Any age" or ask
+  for an under-50 group.
+- **Any age (new: the age requirement is removed):** Corneal Dermoid,
+  Chorioretinal Coloboma, Duane Retraction Syndrome, Ectopia Lentis (Marfan),
+  Microspherophakia. Their own "over 60" contradiction is unchanged.
+
+Found while doing this, and still yours to weigh: an age token in a
+condition's required list counts as a met requirement, so the rule "all
+required findings missing scores zero" never fires on age alone. Example: a
+five-year-old with red, itchy eyes and no discharge still lists Ophthalmia
+Neonatorum (score 0.17), because the child's age meets one of its two
+requirements. This holds for every condition with an age token in `req`.
 
 ### 🟦 New engine settings from the audit (engineering, not clinical) — 2026-10-27
 All are marked UNVERIFIED in `knowledge/clinical-thresholds.js`, each with the

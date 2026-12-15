@@ -6,6 +6,38 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Age groups proposed for the 17 under-18-only conditions (KB 1.18.0)
+
+**Decision:** the founder asked for an age group for each ("Set age groups").
+The groups are Claude's proposals from general clinical knowledge, with no
+citation checked, so every one stays NEEDS_CLINICAL_REVIEW. Not a clinical
+sign-off.
+
+**What changed:**
+- `KB_AGE_BRACKET_PROPOSED` in knowledge/age-classification.js gives each of
+  the 17 a group: 7 paediatric, 3 child or young adult, 2 young adult, 5 any
+  age. Kept apart from the name-based `KB_AGE_BRACKET`, whose guard test still
+  holds.
+- Two new groups: `under_40_age` (the engine emits it below 40) and `any_age`
+  (removes the age requirement). Both are on the Age Brackets screen.
+- `applyAgeBracket` replaces arrays instead of editing them, so a change made
+  from the review screen reaches the engine's evidence cache, and an any-age
+  condition can be moved back onto a group.
+- The review screen now lists suggested conditions too. Before, a suggestion
+  removed `young_age` at load, so it vanished from the screen and could not
+  be confirmed.
+- `paediatric_age`, `young_adult_age` and `under_40_age` are now demographic
+  tokens, like `young_age`, so age alone never counts as a clinical finding.
+- The case simulator draws an age inside the new groups instead of the adult
+  default.
+
+**Correction:** the earlier entry said these 17 could never appear for an
+adult. Most did appear, lower down; four did not. NEEDS_REVIEW.md is updated.
+
+**Tests:** tests/age-brackets-proposed.test.js (12).
+
+---
+
 ## 2026-12-15 — Full function and rule test; four exam findings now count (KB 1.17.0)
 
 **Decision:** made by Claude under the founder's standing go-ahead ("Do

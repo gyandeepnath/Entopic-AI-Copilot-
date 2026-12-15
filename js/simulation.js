@@ -130,6 +130,12 @@ function simBuildCase(condName, opts) {
      only picks which age inside the KB's own bracket to show. */
   var age = "";
   if (present.indexOf("young_age") >= 0) age = String(12 + Math.floor(Math.random() * 6));
+  /* The reclassified brackets (knowledge/age-classification.js). These were
+     missing, so a reclassified paediatric condition such as Congenital
+     Cataract fell through to the adult default below. */
+  else if (present.indexOf("paediatric_age") >= 0) age = String(1 + Math.floor(Math.random() * 15));
+  else if (present.indexOf("young_adult_age") >= 0) age = String(18 + Math.floor(Math.random() * 22));
+  else if (present.indexOf("under_40_age") >= 0) age = String(10 + Math.floor(Math.random() * 30));
   else if (present.indexOf("older_age") >= 0) age = String(62 + Math.floor(Math.random() * 20));
   else if (present.indexOf("age_over_50") >= 0) age = String(55 + Math.floor(Math.random() * 25));
   else age = String(24 + Math.floor(Math.random() * 35));

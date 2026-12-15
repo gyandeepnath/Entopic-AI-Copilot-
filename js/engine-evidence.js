@@ -40,6 +40,11 @@
 var CONTEXT_ONLY_TOKENS = {
   /* demographics */
   young_age: 1, older_age: 1, age_related: 1, age_over_40: 1, age_over_50: 1,
+  /* The newer age brackets are demographics too. They were missing here, so
+     a condition reclassified from young_age to paediatric_age could be put on
+     the list by the child's age alone: Ophthalmia Neonatorum showed for a
+     five-year-old with red, itchy eyes and no discharge (found 2026-12-15). */
+  paediatric_age: 1, young_adult_age: 1, under_40_age: 1,
   /* background / risk history */
   family_history: 1,
   diabetes_history: 1, hypertension_history: 1, autoimmune_history: 1,

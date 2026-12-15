@@ -15,6 +15,8 @@
 var AGE_BRACKET_OPTIONS = [
   { id: "paediatric_age",  label: "Paediatric",  hint: "presents under 18" },
   { id: "young_adult_age", label: "Young adult", hint: "presents 18–40" },
+  { id: "under_40_age",    label: "Child or young adult", hint: "presents under 40" },
+  { id: "any_age",         label: "Any age",     hint: "congenital or lifelong; age is no requirement" },
   { id: "",                label: "Leave as-is", hint: "keeps the old under-18 behaviour" }
 ];
 

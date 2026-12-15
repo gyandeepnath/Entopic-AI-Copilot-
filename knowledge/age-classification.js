@@ -12,6 +12,8 @@
 /*     paediatric_age     age < 18                                   */
 /*     young_adult_age    18 <= age < 40                             */
 /*     young_age          age < 18   (UNCHANGED — deprecated)        */
+/*     under_40_age       age < 40   (child or young adult)          */
+/*     any_age            no age requirement (token removed)         */
 /*                                                                  */
 /* `young_age` keeps its old rule exactly, so any condition not yet  */
 /* reclassified behaves precisely as it did before. There is no      */
@@ -66,6 +68,55 @@ var KB_AGE_BRACKET = {
   "Anisometropic Amblyopia":                                   "paediatric_age"
 };
 
+/* ── PROPOSED ON EPIDEMIOLOGY (Claude, 2026-12-15) ───────────────────
+   The 17 conditions below required `young_age` (under 18) as a REQUIRED
+   finding, so none of them could be suggested for anyone aged 18 or over.
+   The founder asked for an age group to be set for each (2026-12-15).
+
+   Unlike KB_AGE_BRACKET above, these are NOT read off the condition's name.
+   They are Claude's reading of the usual age at presentation, written from
+   general clinical knowledge with no citation checked, so every one stays
+   NEEDS_CLINICAL_REVIEW until the founder confirms it in the Age Brackets
+   screen. This is not a clinical sign-off.
+
+   Two brackets are new with this table:
+     under_40_age   child or young adult (age < 40)
+     any_age        no age requirement at all: the age token is REMOVED
+                    from the condition, for congenital or lifelong
+                    conditions that are often first seen in adults.
+   A condition's own `older_age` contradiction is left as it was. */
+var KB_AGE_BRACKET_PROPOSED = {
+  /* Presents in infancy or childhood */
+  "Eyelid Capillary Hemangioma":                     "paediatric_age",  /* appears in the first months, regresses in childhood */
+  "Peters Anomaly":                                  "paediatric_age",  /* congenital opacity, seen at birth */
+  "Retinoblastoma":                                  "paediatric_age",  /* nearly all diagnosed in early childhood */
+  "Spasmus Nutans":                                  "paediatric_age",  /* onset in infancy, resolves in early childhood */
+  "Orbital Rhabdomyosarcoma":                        "paediatric_age",  /* the orbital malignancy of childhood */
+  "Pseudostrabismus":                                "paediatric_age",  /* wide nasal bridge and epicanthus of infancy */
+  "Coats Disease":                                   "paediatric_age",  /* mostly boys in the first decade; adult onset is rare */
+
+  /* Child or young adult */
+  "Stargardt Disease":                               "under_40_age",    /* onset usually in the first two decades, often diagnosed in the twenties */
+  "Pars Planitis":                                   "under_40_age",    /* children, teenagers and young adults */
+  "Ocular Toxocariasis":                             "under_40_age",    /* mostly children, but adult cases are well described */
+
+  /* Young adult */
+  "Multiple Evanescent White Dot Syndrome (MEWDS)":  "young_adult_age", /* typically young adults, mostly women */
+  "Papillophlebitis":                                "young_adult_age", /* healthy young adults; the age edge is the founder's to set */
+
+  /* Congenital or lifelong, often first seen in adults */
+  "Corneal Dermoid":                                 "any_age",
+  "Chorioretinal Coloboma":                          "any_age",
+  "Duane Retraction Syndrome":                       "any_age",
+  "Ectopia Lentis (Marfan)":                         "any_age",
+  "Microspherophakia":                               "any_age"
+};
+
+/* The suggestion for a condition, from either table. */
+function ageBracketSuggestion(name) {
+  return KB_AGE_BRACKET[name] || KB_AGE_BRACKET_PROPOSED[name] || "";
+}
+
 /* The founder's overrides used to be read and written HERE, straight to
    localStorage under a raw key. That was wrong twice over:
 
@@ -87,10 +138,15 @@ var KB_AGE_BRACKET = {
    outstanding classification work. */
 function ageBracketPending() {
   if (typeof KNOWLEDGE_ALL === "undefined") return [];
+  /* A condition whose bracket is only a suggestion is outstanding work too.
+     The suggestion replaces young_age when the KB loads, so filtering on
+     young_age alone hid every suggested condition from the review screen and
+     left the founder no way to confirm one. */
   return KNOWLEDGE_ALL.filter(function (c) {
+    if (c.age_bracket_status === "NEEDS_CLINICAL_REVIEW") return true;
     return [].concat(c.req || [], c.sup || [], c.tests || []).indexOf("young_age") >= 0;
   }).map(function (c) {
-    return { name: c.name, domain: c.domain || "", suggested: KB_AGE_BRACKET[c.name] || "" };
+    return { name: c.name, domain: c.domain || "", suggested: ageBracketSuggestion(c.name) };
   });
 }
 
@@ -110,16 +166,30 @@ function ageBracketPending() {
    founder's confirmed bracket would never reach the engine. */
 function applyAgeBracket(cond, overrides) {
   var confirmed = (overrides && overrides[cond.name]) || "";
-  var bracket = confirmed || KB_AGE_BRACKET[cond.name] || "";
+  var bracket = confirmed || ageBracketSuggestion(cond.name);
   if (!bracket) return;
 
   var prev = cond.age_bracket || "";
   ["req", "sup", "tests"].forEach(function (key) {
     if (!cond[key]) return;
     var i = cond[key].indexOf("young_age");
-    if (i < 0 && prev) i = cond[key].indexOf(prev);
-    if (i >= 0) cond[key][i] = bracket;
+    if (i < 0 && prev && prev !== "any_age") i = cond[key].indexOf(prev);
+    if (i < 0) return;
+    /* A new array, not an edit in place: the engine caches each condition's
+       evidence classes against its arrays, and an in-place edit made from
+       the review screen would leave the old token in that cache. */
+    var next = cond[key].slice();
+    if (bracket === "any_age") next.splice(i, 1);
+    else next[i] = bracket;
+    cond[key] = next;
+    cond.age_bracket_slot = key;
   });
+  /* any_age removed the token, so a later pass has nothing to replace. Put
+     the new bracket back where the age token used to be. */
+  if (prev === "any_age" && bracket !== "any_age" && cond.age_bracket_slot &&
+      cond[cond.age_bracket_slot] && cond[cond.age_bracket_slot].indexOf(bracket) < 0) {
+    cond[cond.age_bracket_slot] = cond[cond.age_bracket_slot].concat([bracket]);
+  }
   cond.age_bracket = bracket;
   /* A bracket that has not been confirmed by the founder stays provisional. */
   cond.age_bracket_status = confirmed ? "VERIFIED_BY_CLINICIAN" : "NEEDS_CLINICAL_REVIEW";
@@ -128,6 +198,8 @@ function applyAgeBracket(cond, overrides) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     KB_AGE_BRACKET: KB_AGE_BRACKET,
+    KB_AGE_BRACKET_PROPOSED: KB_AGE_BRACKET_PROPOSED,
+    ageBracketSuggestion: ageBracketSuggestion,
     applyAgeBracket: applyAgeBracket,
     ageBracketPending: ageBracketPending
   };
