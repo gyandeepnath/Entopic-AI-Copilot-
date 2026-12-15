@@ -88,7 +88,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -113,11 +113,11 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 0,
-      "sup": 1,
-      "con": 0,
+      "req": 1,
+      "sup": 4,
+      "con": 4,
       "temporal": 0,
-      "tests": 2
+      "tests": 11
     },
     "reachable": true
   },
@@ -131,7 +131,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 2
+      "tests": 3
     },
     "reachable": true
   },
@@ -149,6 +149,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "a_pattern": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "abnormal_head_posture": {
     "type_hint": "symptom",
     "sources": [
@@ -156,7 +170,49 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 5,
+      "sup": 13,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "ac_iol": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "ac_microfilariae": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "acquired_conjunctival_melanosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -173,7 +229,7 @@ var TOKEN_REGISTRY = {
       "req": 0,
       "sup": 0,
       "con": 0,
-      "temporal": 98,
+      "temporal": 207,
       "tests": 0
     },
     "reachable": true
@@ -192,6 +248,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "acute_myopic_shift": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "add_required": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -199,7 +269,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -214,8 +284,22 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
+      "req": 2,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "adult_vitelliform_deposit": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -230,7 +314,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 17,
       "con": 1,
       "temporal": 0,
       "tests": 0
@@ -261,7 +345,35 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "alcohol_tobacco_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 6,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "alternate_day_squint": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -280,6 +392,62 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "amelanotic_iris_mass": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "aminoglycoside_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "amiodarone_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "amn_wedge_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "angle_closure_risk": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -295,16 +463,31 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "animal_contact_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 6,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "anisocoria": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived",
+      "finding_map",
       "symptom_chip"
     ],
     "usage": {
-      "req": 3,
-      "sup": 0,
-      "con": 3,
+      "req": 4,
+      "sup": 8,
+      "con": 10,
       "temporal": 0,
       "tests": 0
     },
@@ -322,7 +505,7 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
-  "anterior_polar_opacity": {
+  "anisocoria_equal_light_dark": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
@@ -330,6 +513,48 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "annular_corneal_staining": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "anterior_crocodile_shagreen": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "anterior_polar_opacity": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -343,7 +568,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -356,8 +581,50 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "anticholinergic_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "anticoagulant_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "anticonvulsant_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -371,8 +638,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
-      "con": 0,
+      "sup": 2,
+      "con": 2,
       "temporal": 0,
       "tests": 1
     },
@@ -390,6 +657,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "arteriolar_aneurysms": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "arteriolar_changes": {
     "type_hint": "sign",
     "sources": [
@@ -405,6 +686,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "arteriolar_crystals": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "arteriolar_narrowing": {
     "type_hint": "sign",
     "sources": [
@@ -413,10 +708,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "arthritis_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -429,7 +738,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 1
     },
@@ -444,7 +753,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 17,
+      "sup": 21,
       "con": 1,
       "temporal": 0,
       "tests": 0
@@ -458,7 +767,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
+      "sup": 7,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -471,8 +780,50 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 0,
-      "sup": 5,
+      "req": 1,
+      "sup": 13,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "ataxia": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 10,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "atopic_shield_cataract": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "atrophic_hole": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -486,8 +837,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 8,
-      "con": 0,
+      "sup": 18,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -520,6 +871,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "bdump_patches": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "better_near": {
     "type_hint": "symptom",
     "sources": [
@@ -542,9 +907,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 0,
-      "sup": 8,
-      "con": 3,
+      "req": 3,
+      "sup": 132,
+      "con": 29,
       "temporal": 0,
       "tests": 0
     },
@@ -557,9 +922,93 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
+      "req": 3,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bilateral_mydriasis": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bilateral_transient_dimming": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bisphosphonate_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "black_eschar": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bleb_infiltrate": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bleb_leak": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -609,6 +1058,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "blepharophimosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "blink_exam": {
     "type_hint": "unknown",
     "sources": [],
@@ -621,6 +1084,62 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "blood_in_schlemm_canal": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bloody_tears": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "blue_sclera": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bluish_canthal_swelling": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "blur": {
     "type_hint": "sign",
     "sources": [
@@ -630,7 +1149,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 29,
+      "sup": 36,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bone_fragility_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -648,6 +1181,160 @@ var TOKEN_REGISTRY = {
       "tests": 1
     },
     "reachable": false
+  },
+  "bowel_inflammation_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bowtie_atrophy": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "brainstem_symptoms": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "branching_crystalline_infiltrate": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "brimonidine_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "brisk_pupil_reactions": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "brisk_pupils_poor_vision": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "broken_uneven_lashes": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "brow_mass": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "brow_ptosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "bulbar_weakness": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
   },
   "bullae_blisters": {
     "type_hint": "sign",
@@ -670,7 +1357,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -687,7 +1374,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 17,
+      "sup": 22,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -701,6 +1388,20 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "butterfly_pigment_figure": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -722,6 +1423,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "cafe_au_lait_spots": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "calcium_deposition": {
     "type_hint": "unknown",
     "sources": [],
@@ -733,6 +1448,118 @@ var TOKEN_REGISTRY = {
       "tests": 1
     },
     "reachable": false
+  },
+  "canalicular_laceration": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cancer_therapy_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cannot_fuse_aligned": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cannot_open_eyes": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "capsular_bag_distension": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "capsular_plaque": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "capsule_phimosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "cardiovascular_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 9,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
   },
   "cd_asymmetry": {
     "type_hint": "derived_measurement_or_history",
@@ -813,9 +1640,9 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 2,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -826,9 +1653,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 4,
-      "sup": 6,
-      "con": 0,
+      "req": 10,
+      "sup": 28,
+      "con": 14,
       "temporal": 0,
       "tests": 20
     },
@@ -843,8 +1670,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 10,
-      "sup": 19,
-      "con": 2,
+      "sup": 35,
+      "con": 3,
       "temporal": 0,
       "tests": 0
     },
@@ -859,11 +1686,25 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 11,
-      "sup": 27,
-      "con": 3,
+      "req": 13,
+      "sup": 45,
+      "con": 6,
       "temporal": 0,
       "tests": 0
+    },
+    "reachable": true
+  },
+  "cerulean_opacities": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
     },
     "reachable": true
   },
@@ -873,7 +1714,21 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "chaotic_eye_movements": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -888,7 +1743,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -903,8 +1758,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
-      "con": 0,
+      "sup": 6,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -917,9 +1772,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 1,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 1
     },
@@ -937,14 +1792,42 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "childhood_head_tilt": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "chorioretinal_scar": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "choroidal_effusion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 4,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -957,8 +1840,36 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 4,
+      "req": 1,
+      "sup": 9,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "choroidal_granuloma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "choroidal_infiltrates": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -972,7 +1883,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 3
@@ -1007,6 +1918,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "choroidal_tubercles": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "chronic": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -1017,7 +1942,7 @@ var TOKEN_REGISTRY = {
       "req": 0,
       "sup": 0,
       "con": 0,
-      "temporal": 203,
+      "temporal": 412,
       "tests": 0
     },
     "reachable": true
@@ -1045,8 +1970,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 40,
-      "con": 11,
+      "sup": 44,
+      "con": 18,
       "temporal": 0,
       "tests": 0
     },
@@ -1060,8 +1985,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 5,
-      "con": 0,
+      "sup": 11,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -1075,6 +2000,20 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cilioretinal_whitening": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1104,7 +2043,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1131,7 +2070,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 6,
+      "sup": 7,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cluster_attacks": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1149,6 +2102,20 @@ var TOKEN_REGISTRY = {
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "coin_shaped_kps": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -1175,11 +2142,95 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 3,
-      "sup": 11,
-      "con": 0,
+      "req": 5,
+      "sup": 24,
+      "con": 2,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "coloured_circles": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "combined_hamartoma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "comitant_diplopia": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "confusion": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "congenital_night_blindness": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "conjunctival_amyloid_deposit": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -1203,7 +2254,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -1218,7 +2269,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 2
@@ -1239,6 +2290,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "conjunctival_granuloma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "conjunctival_growth_cornea": {
     "type_hint": "sign",
     "sources": [
@@ -1247,6 +2312,34 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "conjunctival_papilloma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "conjunctival_vascular_mass": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -1274,8 +2367,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 2,
-      "con": 13,
+      "sup": 5,
+      "con": 14,
       "temporal": 0,
       "tests": 0
     },
@@ -1289,7 +2382,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 6,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1304,7 +2397,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1320,7 +2413,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1334,9 +2427,51 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 5,
-      "sup": 3,
-      "con": 2,
+      "req": 13,
+      "sup": 5,
+      "con": 4,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "convergence_spasm": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "corectopia": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cornea_verticillata": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -1351,8 +2486,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 7,
-      "sup": 8,
-      "con": 0,
+      "sup": 26,
+      "con": 4,
       "temporal": 0,
       "tests": 1
     },
@@ -1366,7 +2501,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -1380,6 +2515,20 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "corneal_graft_edema": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -1411,7 +2560,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1426,7 +2575,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -1440,7 +2589,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1454,7 +2603,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1522,7 +2671,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1565,7 +2714,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -1579,8 +2728,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 3,
+      "req": 6,
+      "sup": 7,
       "con": 0,
       "temporal": 0,
       "tests": 2
@@ -1611,8 +2760,36 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 2,
+      "con": 8,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cuticular_drusen": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 1,
-      "con": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "cyclodialysis_cleft": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -1639,7 +2816,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 1,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -1677,7 +2854,21 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 3,
+      "sup": 6,
+      "con": 1,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "dacryops_cyst": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -1720,8 +2911,50 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 2,
+      "req": 4,
+      "sup": 6,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "deep_superior_sulcus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "deep_upper_lid_sulcus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "delayed_dye_disappearance": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1737,7 +2970,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 0,
+      "con": 5,
       "temporal": 0,
       "tests": 1
     },
@@ -1749,9 +2982,23 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "descemet_detachment": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 1
     },
@@ -1763,11 +3010,53 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 2
+    },
+    "reachable": true
+  },
+  "desferrioxamine_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 1
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "developmental_delay_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 10,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "dhd_drift": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -1779,9 +3068,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 4,
-      "sup": 10,
-      "con": 0,
+      "req": 5,
+      "sup": 21,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -1840,7 +3129,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 20,
+      "sup": 29,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1870,7 +3159,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1884,6 +3173,48 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "diffuse_retinal_whitening": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "diffuse_stromal_clouding": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "diffuse_stromal_crystals": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -1898,9 +3229,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 2,
-      "con": 0,
+      "req": 3,
+      "sup": 8,
+      "con": 1,
       "temporal": 0,
       "tests": 2
     },
@@ -1915,9 +3246,37 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 3,
-      "sup": 22,
-      "con": 17,
+      "req": 6,
+      "sup": 45,
+      "con": 39,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "diplopia_sustained_gaze": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "direction_changing_nystagmus": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -1958,11 +3317,11 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 4,
-      "sup": 1,
-      "con": 0,
+      "req": 6,
+      "sup": 7,
+      "con": 10,
       "temporal": 0,
-      "tests": 7
+      "tests": 8
     },
     "reachable": true
   },
@@ -2002,7 +3361,21 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 2,
-      "con": 1,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "disc_infiltration": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2045,7 +3418,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 7,
+      "sup": 15,
       "con": 2,
       "temporal": 0,
       "tests": 0
@@ -2064,6 +3437,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "disciform_edema": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "distance_blur": {
     "type_hint": "symptom",
     "sources": [
@@ -2073,8 +3460,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 8,
-      "con": 2,
+      "sup": 18,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "distance_blur_after_near": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2087,7 +3488,7 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 0,
       "con": 3,
       "temporal": 0,
@@ -2121,8 +3522,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 9,
-      "sup": 30,
-      "con": 32,
+      "sup": 55,
+      "con": 34,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "dome_shaped_macula": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2165,8 +3580,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
-      "con": 0,
+      "sup": 2,
+      "con": 3,
       "temporal": 0,
       "tests": 0
     },
@@ -2201,6 +3616,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "dry_mouth": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "dryness": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -2211,8 +3640,36 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 6,
-      "sup": 18,
+      "req": 8,
+      "sup": 29,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "ear_cartilage_inflammation": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "early_visual_deprivation": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2234,6 +3691,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "ectropion_uveae": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "eczema_history": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -2242,7 +3713,35 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 4,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "electric_face_pain": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "electrical_injury": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2269,8 +3768,78 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
+      "sup": 1,
+      "con": 4,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "elschnig_spots": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "emulsified_silicone_oil": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "encapsulated_bleb": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "endothelial_graft_detached": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "enophthalmos": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 3,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2285,6 +3854,76 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "epiblepharon_fold": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "epicanthal_fold": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "episcleral_nodule": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "episcleral_slate_pigment": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "episcleral_venous_dilation": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2310,9 +3949,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
+      "req": 1,
+      "sup": 1,
+      "con": 2,
       "temporal": 0,
       "tests": 3
     },
@@ -2338,7 +3977,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 4,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -2363,8 +4002,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 0,
-      "sup": 1,
+      "req": 1,
+      "sup": 5,
       "con": 1,
       "temporal": 0,
       "tests": 0
@@ -2389,8 +4028,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 2,
-      "sup": 0,
+      "req": 3,
+      "sup": 1,
       "con": 1,
       "temporal": 0,
       "tests": 0
@@ -2409,6 +4048,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "ethambutol_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "excess_lid_skin": {
     "type_hint": "sign",
     "sources": [
@@ -2416,10 +4069,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
-      "con": 0,
+      "sup": 3,
+      "con": 1,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "excessive_thirst": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -2431,7 +4098,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 3,
       "sup": 0,
-      "con": 3,
+      "con": 6,
       "temporal": 0,
       "tests": 0
     },
@@ -2457,7 +4124,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 1,
-      "con": 1,
+      "con": 2,
       "temporal": 0,
       "tests": 1
     },
@@ -2498,8 +4165,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
-      "con": 0,
+      "sup": 3,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -2512,8 +4179,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 2,
-      "sup": 4,
+      "req": 5,
+      "sup": 12,
       "con": 3,
       "temporal": 0,
       "tests": 0
@@ -2528,8 +4195,64 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 9,
+      "sup": 12,
       "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "eyes_fixed_downward": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "eyes_forced_upward": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "facial_numbness": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "facial_weakness": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2542,8 +4265,22 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 10,
-      "sup": 43,
+      "req": 11,
+      "sup": 94,
+      "con": 6,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "farinata_deep_dots": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2558,7 +4295,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 9,
+      "sup": 10,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2586,9 +4323,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
-      "sup": 5,
-      "con": 2,
+      "req": 2,
+      "sup": 17,
+      "con": 29,
       "temporal": 0,
       "tests": 0
     },
@@ -2602,7 +4339,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 0,
+      "con": 3,
       "temporal": 0,
       "tests": 1
     },
@@ -2616,8 +4353,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 19,
-      "con": 1,
+      "sup": 29,
+      "con": 4,
       "temporal": 0,
       "tests": 0
     },
@@ -2633,8 +4370,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 26,
-      "con": 40,
+      "sup": 38,
+      "con": 44,
       "temporal": 0,
       "tests": 0
     },
@@ -2647,9 +4384,37 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 2,
+      "req": 3,
+      "sup": 5,
+      "con": 5,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "filtering_bleb": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "fingolimod_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
-      "con": 4,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2662,11 +4427,25 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
-      "sup": 2,
+      "req": 3,
+      "sup": 10,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "flap_striae": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -2751,8 +4530,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 6,
-      "con": 23,
+      "sup": 8,
+      "con": 37,
       "temporal": 0,
       "tests": 0
     },
@@ -2766,7 +4545,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -2782,10 +4561,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 17,
-      "sup": 24,
-      "con": 7,
+      "sup": 39,
+      "con": 12,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "fluctuant_lid_swelling": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -2798,7 +4591,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 13,
+      "sup": 16,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2829,6 +4622,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "focal_choroidal_excavation": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "follicles": {
     "type_hint": "sign",
     "sources": [
@@ -2836,9 +4643,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 3,
-      "sup": 2,
-      "con": 0,
+      "req": 6,
+      "sup": 5,
+      "con": 6,
       "temporal": 0,
       "tests": 3
     },
@@ -2866,8 +4673,36 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 68,
+      "sup": 100,
       "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "formed_hallucinations": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "foveal_ez_loss": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -2881,6 +4716,34 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "foveal_schisis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "foveolitis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2901,6 +4764,48 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "fundus_white_dots": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "furrow_peripheral_thinning": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "gaze_evoked_nystagmus": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "generalized_corneal_thinning": {
     "type_hint": "sign",
     "sources": [
@@ -2908,7 +4813,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -2924,6 +4829,20 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "geographic_bowman_opacity": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -2940,7 +4859,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 15,
+      "sup": 20,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2955,7 +4874,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
+      "sup": 4,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "giant_retinal_tear": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2973,7 +4906,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
-      "sup": 38,
+      "sup": 66,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -2991,6 +4924,48 @@ var TOKEN_REGISTRY = {
       "tests": 1
     },
     "reachable": false
+  },
+  "globe_displacement": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 3,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "glucose_linked_blur": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "golden_sheen_fundus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
   },
   "gonioscopy_NVA": {
     "type_hint": "unknown",
@@ -3026,8 +5001,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 29,
-      "con": 10,
+      "sup": 34,
+      "con": 12,
       "temporal": 0,
       "tests": 0
     },
@@ -3041,8 +5016,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
-      "con": 75,
+      "sup": 2,
+      "con": 119,
+      "temporal": 6,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "granular_lattice_deposits": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -3057,7 +5046,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 6,
+      "sup": 9,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3087,7 +5076,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 2
     },
@@ -3102,9 +5091,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 0,
-      "sup": 24,
-      "con": 1,
+      "req": 1,
+      "sup": 41,
+      "con": 3,
       "temporal": 0,
       "tests": 0
     },
@@ -3118,10 +5107,38 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
-      "con": 0,
+      "sup": 6,
+      "con": 1,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "head_injury_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "head_thrusts": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -3133,8 +5150,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 6,
-      "con": 0,
+      "sup": 10,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -3148,9 +5165,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 5,
-      "sup": 31,
-      "con": 0,
+      "req": 7,
+      "sup": 59,
+      "con": 6,
       "temporal": 0,
       "tests": 0
     },
@@ -3164,8 +5181,50 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 7,
+      "sup": 9,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "hearing_loss_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 11,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "heat_induced_dimming": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "hemifacial_twitching": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -3178,7 +5237,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
+      "sup": 9,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3193,27 +5252,13 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 1
     },
     "reachable": true
   },
-  "high_iop": {
-    "type_hint": "derived_measurement_or_history",
-    "sources": [
-      "engine_derived"
-    ],
-    "usage": {
-      "req": 13,
-      "sup": 15,
-      "con": 2,
-      "temporal": 0,
-      "tests": 8
-    },
-    "reachable": true
-  },
-  "high_myopia": {
+  "high_astigmatism": {
     "type_hint": "symptom",
     "sources": [
       "symptom_chip"
@@ -3227,6 +5272,48 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "high_hyperopia": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "high_iop": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 19,
+      "sup": 43,
+      "con": 16,
+      "temporal": 0,
+      "tests": 17
+    },
+    "reachable": true
+  },
+  "high_myopia": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 6,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "high_speed_particle": {
     "type_hint": "symptom",
     "sources": [
@@ -3235,7 +5322,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 2,
       "sup": 3,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -3261,7 +5348,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 8,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3277,6 +5364,20 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "honeycomb_subepithelial_opacity": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3305,9 +5406,23 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
-      "sup": 1,
+      "req": 2,
+      "sup": 6,
       "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "horizontal_gaze_palsy": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -3320,8 +5435,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 7,
-      "con": 2,
+      "sup": 18,
+      "con": 6,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "hyperpurulent_discharge": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -3336,8 +5465,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 10,
-      "con": 0,
+      "sup": 21,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -3364,8 +5493,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 3,
-      "con": 0,
+      "sup": 6,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -3379,7 +5508,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 8,
       "temporal": 0,
       "tests": 2
     },
@@ -3392,8 +5521,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
-      "con": 0,
+      "sup": 8,
+      "con": 6,
       "temporal": 0,
       "tests": 0
     },
@@ -3427,6 +5556,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "immunosuppression_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 18,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "improves_with_correction": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -3437,7 +5580,7 @@ var TOKEN_REGISTRY = {
       "sup": 6,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 4
     },
     "reachable": true
   },
@@ -3461,7 +5604,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
+      "sup": 5,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3505,10 +5648,10 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 10,
-      "con": 0,
+      "sup": 17,
+      "con": 3,
       "temporal": 0,
-      "tests": 4
+      "tests": 5
     },
     "reachable": true
   },
@@ -3539,6 +5682,76 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "inferonasal_lens_subluxation": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "interface_epithelial_nests": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "interface_fluid_cleft": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "interface_granular_infiltrate": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "interferon_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "intermittent": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -3549,7 +5762,7 @@ var TOKEN_REGISTRY = {
       "req": 0,
       "sup": 1,
       "con": 0,
-      "temporal": 12,
+      "temporal": 36,
       "tests": 0
     },
     "reachable": true
@@ -3562,7 +5775,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 6,
+      "sup": 11,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3577,8 +5790,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 2,
-      "con": 2,
+      "sup": 5,
+      "con": 4,
       "temporal": 0,
       "tests": 0
     },
@@ -3596,6 +5809,62 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "intractable_hiccups": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "intraocular_cyst_scolex": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "intraocular_gas": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "intraocular_worm": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "inward_lid_turning": {
     "type_hint": "sign",
     "sources": [
@@ -3605,7 +5874,21 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "io_overaction": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -3618,7 +5901,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 2
@@ -3626,6 +5909,34 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "iol_in_bag": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 4,
+      "sup": 7,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "iol_multifocal": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iol_opacification": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
@@ -3646,7 +5957,63 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iol_tilt": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "iridociliary_cyst": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iridodialysis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iridoschisis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3660,7 +6027,35 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 2,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_bombe": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_coloboma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3688,10 +6083,94 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
+      "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "iris_naevus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_pearls": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_pigment_epithelial_cyst": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_prolapse": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "iris_stromal_cyst": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "iris_xanthogranuloma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -3717,7 +6196,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 6,
+      "sup": 12,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3747,7 +6226,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 18,
+      "sup": 29,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3778,8 +6257,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 5,
-      "sup": 3,
-      "con": 181,
+      "sup": 5,
+      "con": 344,
       "temporal": 0,
       "tests": 0
     },
@@ -3794,7 +6273,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 4,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -3814,6 +6293,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "jaw_winking": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "kayser_fleischer_ring": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "keratic_precipitates": {
     "type_hint": "sign",
     "sources": [
@@ -3822,10 +6329,52 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
-      "con": 0,
+      "sup": 4,
+      "con": 2,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "keratin_crater_nodule": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "keratotic_ulcerated_lid_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "kidney_disease_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 11,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -3836,7 +6385,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3863,9 +6412,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
+      "req": 2,
+      "sup": 1,
+      "con": 4,
       "temporal": 0,
       "tests": 0
     },
@@ -3878,7 +6427,49 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lacquer_cracks": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
       "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lacrimal_gland_mass": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 4,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lacrimal_gland_prolapse": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3916,10 +6507,80 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 5,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "lamellar_cataract": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "lamellar_hole": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "large_corneal_diameter": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "laser_exposure": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "laser_foveal_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -3961,6 +6622,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "lash_hypertrichosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "lash_lice": {
     "type_hint": "sign",
     "sources": [
@@ -3983,8 +6658,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 3,
-      "con": 0,
+      "sup": 6,
+      "con": 5,
       "temporal": 0,
       "tests": 0
     },
@@ -4001,6 +6676,34 @@ var TOKEN_REGISTRY = {
       "tests": 1
     },
     "reachable": false
+  },
+  "lash_pulling": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "latent_hyperopia_cycloplegia": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
   },
   "lateral_canthus_inflammation": {
     "type_hint": "sign",
@@ -4039,7 +6742,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -4058,6 +6761,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "lens_coloboma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "lens_deposits": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "lens_displacement": {
     "type_hint": "sign",
     "sources": [
@@ -4065,6 +6796,20 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lens_impression_ring": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -4083,6 +6828,20 @@ var TOKEN_REGISTRY = {
       "tests": 2
     },
     "reachable": false
+  },
+  "lens_particles_ac": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
   },
   "lenticonus": {
     "type_hint": "sign",
@@ -4106,9 +6865,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 3,
-      "sup": 4,
-      "con": 0,
+      "req": 4,
+      "sup": 6,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -4128,6 +6887,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "lichenified_lid_skin": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_coloboma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "lid_crusting": {
     "type_hint": "sign",
     "sources": [
@@ -4140,7 +6927,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 2,
-      "con": 0,
+      "con": 4,
       "temporal": 0,
       "tests": 0
     },
@@ -4153,7 +6940,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -4167,7 +6954,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -4181,7 +6968,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4202,6 +6989,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "lid_entry_wound": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "lid_eversion": {
     "type_hint": "unknown",
     "sources": [],
@@ -4214,6 +7015,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "lid_fat_prolapse": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_lifts_on_gaze": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "lid_margin_irregularity": {
     "type_hint": "sign",
     "sources": [
@@ -4222,7 +7051,49 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 9,
+      "sup": 11,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_margin_laceration": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_mass_ptosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_naevus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4263,7 +7134,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_skin_necrosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4295,6 +7180,104 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 3,
       "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_twitching": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_vesicles": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lid_wiper_staining": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "light_arcs_streaks": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "light_near_dissociation": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "limb_weakness": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "limbal_girdle_vogt": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4316,6 +7299,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "limbal_sparing_injection": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "limited_abduction": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -4324,11 +7321,53 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
-      "sup": 1,
-      "con": 0,
+      "req": 2,
+      "sup": 5,
+      "con": 4,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "limited_elevation": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "linear_chorioretinal_streaks": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lipaemia_retinalis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -4344,6 +7383,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "lisch_nodules": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "localized_conjunctival_elevation": {
     "type_hint": "sign",
     "sources": [
@@ -4352,7 +7405,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 6,
+      "sup": 11,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4381,7 +7434,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
-      "sup": 1,
+      "sup": 6,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4408,7 +7461,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
+      "sup": 7,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4423,7 +7476,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 4,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "lost_contact_lens": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4444,6 +7511,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "lymphangiectasia": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "macular_coloboma_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "macular_edema_clinical": {
     "type_hint": "sign",
     "sources": [
@@ -4452,7 +7547,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4467,10 +7562,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 1,
+      "con": 2,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "macular_pseudohole": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 1
+      "tests": 0
     },
     "reachable": true
   },
@@ -4496,7 +7605,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -4510,7 +7619,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4531,6 +7640,48 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "malar_festoons": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "malarial_retinal_whitening": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "malignancy_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 16,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "manifest_squint": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -4539,8 +7690,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 3,
-      "con": 1,
+      "sup": 18,
+      "con": 5,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "mass_above_medial_tendon": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -4555,7 +7720,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 2,
+      "sup": 5,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "megalopapilla": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4646,6 +7825,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "meridional_fold": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "methanol_exposure": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "microaneurysms": {
     "type_hint": "sign",
     "sources": [
@@ -4653,9 +7860,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
+      "req": 1,
+      "sup": 1,
+      "con": 2,
       "temporal": 0,
       "tests": 1
     },
@@ -4669,7 +7876,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 10,
+      "sup": 13,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4683,7 +7890,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 6,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "milia_white_cysts": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4710,7 +7931,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 4,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "monovision_intolerance": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4748,6 +7983,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "morning_glory_disc": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "morning_stickiness": {
     "type_hint": "symptom",
     "sources": [
@@ -4756,7 +8005,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 4,
+      "sup": 6,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4770,7 +8019,91 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 6,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "mucus_fishing": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "multifocal_serous_detachments": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "multilayer_retinal_hemorrhages": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "multiple_lid_papules": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "multiple_placoid_lesions": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "multiple_small_infiltrates": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -4791,15 +8124,71 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "myelitis_symptoms": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "myopia": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived"
     ],
     "usage": {
-      "req": 4,
-      "sup": 6,
-      "con": 2,
+      "req": 5,
+      "sup": 24,
+      "con": 4,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "myopic_cnv": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "myopic_foveoschisis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "myopic_shift": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -4811,11 +8200,39 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 2,
+      "req": 3,
       "sup": 2,
       "con": 2,
       "temporal": 0,
-      "tests": 2
+      "tests": 3
+    },
+    "reachable": true
+  },
+  "nasal_crusting_epistaxis": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "nasal_symptoms": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -4829,9 +8246,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 4,
-      "sup": 6,
-      "con": 2,
+      "req": 6,
+      "sup": 10,
+      "con": 4,
       "temporal": 0,
       "tests": 1
     },
@@ -4845,8 +8262,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 8,
+      "sup": 9,
       "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "neck_pain": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -4864,6 +8295,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "neurological_disease_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 9,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "new_glasses_intolerance": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "new_vessels_cornea": {
     "type_hint": "sign",
     "sources": [
@@ -4872,8 +8331,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 0,
-      "con": 0,
+      "sup": 2,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -4887,9 +8346,23 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 8,
-      "sup": 6,
-      "con": 16,
+      "req": 11,
+      "sup": 16,
+      "con": 29,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "night_distance_blur": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -4919,6 +8392,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "nonorganic_signs": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "normal_fundus": {
     "type_hint": "unknown",
     "sources": [],
@@ -4937,9 +8424,9 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 0,
-      "sup": 1,
-      "con": 17,
+      "req": 3,
+      "sup": 4,
+      "con": 22,
       "temporal": 0,
       "tests": 1
     },
@@ -4965,7 +8452,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -4979,8 +8466,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
-      "con": 1,
+      "sup": 4,
+      "con": 2,
       "temporal": 0,
       "tests": 1
     },
@@ -5007,7 +8494,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5021,7 +8508,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -5036,6 +8523,48 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "nummular_arcade_pigment": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "nummular_chorioretinal_atrophy": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "nutritional_deficiency_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5064,7 +8593,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 8,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "nystagmus_dampens_convergence": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5079,11 +8622,25 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 6,
-      "sup": 5,
-      "con": 0,
+      "req": 7,
+      "sup": 20,
+      "con": 3,
       "temporal": 0,
       "tests": 0
+    },
+    "reachable": true
+  },
+  "oil_droplet_cataract": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
     },
     "reachable": true
   },
@@ -5094,9 +8651,9 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 6,
-      "sup": 67,
-      "con": 60,
+      "req": 7,
+      "sup": 136,
+      "con": 116,
       "temporal": 0,
       "tests": 0
     },
@@ -5140,6 +8697,48 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "optociliary_shunt": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "orbital_crepitus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "orbital_fat_prolapse": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "oscillopsia": {
     "type_hint": "symptom",
     "sources": [
@@ -5147,7 +8746,35 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 4,
+      "sup": 12,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "oscillopsia_head_movement": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "outer_retinal_necrosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5158,6 +8785,34 @@ var TOKEN_REGISTRY = {
     "type_hint": "sign",
     "sources": [
       "dictionary",
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "overhanging_bleb": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pachychoroid_rpe_changes": {
+    "type_hint": "sign",
+    "sources": [
       "finding_map"
     ],
     "usage": {
@@ -5175,9 +8830,9 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 16,
-      "sup": 6,
-      "con": 0,
+      "req": 19,
+      "sup": 95,
+      "con": 55,
       "temporal": 0,
       "tests": 0
     },
@@ -5192,9 +8847,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 11,
-      "sup": 35,
-      "con": 106,
+      "req": 12,
+      "sup": 81,
+      "con": 248,
       "temporal": 0,
       "tests": 0
     },
@@ -5209,7 +8864,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 2,
+      "sup": 3,
       "con": 3,
       "temporal": 0,
       "tests": 0
@@ -5224,9 +8879,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 3,
-      "sup": 3,
-      "con": 3,
+      "req": 8,
+      "sup": 4,
+      "con": 29,
       "temporal": 0,
       "tests": 0
     },
@@ -5272,8 +8927,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 10,
-      "sup": 5,
-      "con": 110,
+      "sup": 15,
+      "con": 217,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pain_with_normal_looking_eye": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -5286,7 +8955,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 4,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5304,7 +8973,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 4,
       "sup": 1,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -5318,11 +8987,53 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
-      "sup": 2,
-      "con": 0,
+      "req": 2,
+      "sup": 9,
+      "con": 5,
       "temporal": 0,
       "tests": 4
+    },
+    "reachable": true
+  },
+  "pale_fundus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "palinopsia_afterimages": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pamm_band": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -5349,10 +9060,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "pattern_glare": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -5362,7 +9087,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -5381,6 +9106,118 @@ var TOKEN_REGISTRY = {
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "pcv_polyps": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "peaked_pupil": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pentosan_pigment_spots": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pentosan_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "perifoveal_crystals": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "perilimbal_pigmentation_bilateral": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "periocular_numbness": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "periorbital_ecchymosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -5406,6 +9243,48 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 2,
       "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "peripapillary_staphyloma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "peripheral_avascular_retina": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "peripheral_corneal_edema": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5434,7 +9313,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5463,7 +9342,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 4,
+      "sup": 9,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5477,9 +9356,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
-      "sup": 10,
-      "con": 1,
+      "req": 3,
+      "sup": 16,
+      "con": 4,
       "temporal": 0,
       "tests": 0
     },
@@ -5492,7 +9371,21 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 3,
+      "req": 4,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "peripheral_subretinal_hemorrhage": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -5512,6 +9405,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "persistent_hyaloid": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "persistent_pupillary_membrane": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "phacodonesis": {
     "type_hint": "sign",
     "sources": [
@@ -5523,6 +9444,20 @@ var TOKEN_REGISTRY = {
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "phenothiazine_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -5560,8 +9495,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 8,
-      "sup": 49,
-      "con": 10,
+      "sup": 73,
+      "con": 28,
       "temporal": 0,
       "tests": 0
     },
@@ -5575,7 +9510,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 20,
+      "sup": 34,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5589,9 +9524,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 1,
-      "con": 2,
+      "con": 6,
       "temporal": 0,
       "tests": 1
     },
@@ -5605,7 +9540,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 1,
+      "sup": 4,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pilocarpine_unresponsive_pupil": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5618,7 +9567,35 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "placoid_macular_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "plexiform_lid_thickening": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -5652,6 +9629,76 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "polydactyly_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "polymorphic_refractile_filaments": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "poor_fixation_infant": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "port_wine_stain": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "positional_vertigo": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 6,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "post_cataract_surgery_blur": {
     "type_hint": "sign",
     "sources": [
@@ -5673,11 +9720,67 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 10,
-      "sup": 7,
+      "req": 15,
+      "sup": 52,
+      "con": 8,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "posterior_corneal_excavation": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
+    },
+    "reachable": true
+  },
+  "posterior_crocodile_shagreen": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "posterior_embryotoxon": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "posterior_lenticonus": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
     },
     "reachable": true
   },
@@ -5687,8 +9790,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 0,
+      "req": 1,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -5715,9 +9818,37 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
+      "req": 1,
+      "sup": 8,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pregnancy_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 4,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "premature_birth_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
       "req": 0,
       "sup": 2,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -5731,9 +9862,9 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 2,
       "con": 0,
-      "temporal": 81,
+      "temporal": 206,
       "tests": 0
     },
     "reachable": true
@@ -5747,7 +9878,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 5,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -5760,9 +9891,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 1,
-      "sup": 2,
-      "con": 0,
+      "req": 2,
+      "sup": 4,
+      "con": 7,
       "temporal": 0,
       "tests": 0
     },
@@ -5775,11 +9906,39 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 6,
-      "sup": 3,
-      "con": 15,
+      "req": 12,
+      "sup": 21,
+      "con": 29,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "proptosis_on_straining": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "prostaglandin_drop_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -5790,11 +9949,53 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 3
+    },
+    "reachable": true
+  },
+  "pseudohypopyon": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 2
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pseudomembrane": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "pseudopterygium": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -5823,9 +10024,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 6,
-      "sup": 8,
-      "con": 2,
+      "req": 11,
+      "sup": 29,
+      "con": 18,
       "temporal": 0,
       "tests": 1
     },
@@ -5839,7 +10040,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -5868,8 +10069,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 0,
-      "con": 0,
+      "sup": 5,
+      "con": 2,
       "temporal": 0,
       "tests": 4
     },
@@ -5908,8 +10109,22 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 0,
-      "sup": 1,
+      "req": 1,
+      "sup": 4,
+      "con": 6,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "purple_vascular_lid_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -5925,8 +10140,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 1,
-      "con": 100,
+      "sup": 4,
+      "con": 228,
       "temporal": 0,
       "tests": 0
     },
@@ -5954,8 +10169,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 0,
-      "con": 1,
+      "sup": 2,
+      "con": 3,
       "temporal": 0,
       "tests": 2
     },
@@ -5976,6 +10191,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "quinine_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "ra_history": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -5983,7 +10212,35 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "radial_honeycomb_drusen": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "radiation_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6016,6 +10273,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "raised_multifocal_epithelial_lesions": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "rap_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "rapid_change": {
     "type_hint": "sign",
     "sources": [
@@ -6024,8 +10309,36 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "rapid_myopia_progression": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "rapidly_growing_lump": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 3,
+      "con": 7,
       "temporal": 0,
       "tests": 0
     },
@@ -6037,8 +10350,36 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 9,
-      "sup": 15,
+      "req": 11,
+      "sup": 30,
+      "con": 10,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "recent_fever_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "recent_major_surgery_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6053,7 +10394,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 6,
+      "sup": 14,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "rectus_insertion_injection": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6070,7 +10425,7 @@ var TOKEN_REGISTRY = {
       "req": 0,
       "sup": 1,
       "con": 0,
-      "temporal": 33,
+      "temporal": 68,
       "tests": 0
     },
     "reachable": true
@@ -6084,8 +10439,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 8,
-      "sup": 30,
-      "con": 0,
+      "sup": 50,
+      "con": 4,
       "temporal": 0,
       "tests": 0
     },
@@ -6099,8 +10454,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 4,
+      "req": 3,
+      "sup": 8,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6118,8 +10473,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
-      "sup": 89,
-      "con": 158,
+      "sup": 137,
+      "con": 307,
       "temporal": 0,
       "tests": 0
     },
@@ -6148,7 +10503,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6163,7 +10518,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 28,
+      "sup": 36,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6177,9 +10532,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
-      "sup": 3,
-      "con": 1,
+      "req": 2,
+      "sup": 6,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -6214,6 +10569,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "reduced_stereopsis": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "reduced_tearing": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -6224,7 +10593,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 7,
+      "sup": 10,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6254,9 +10623,9 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 16,
-      "sup": 196,
-      "con": 101,
+      "req": 25,
+      "sup": 425,
+      "con": 161,
       "temporal": 0,
       "tests": 1
     },
@@ -6270,7 +10639,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 6,
+      "sup": 12,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6289,17 +10658,87 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "refractive_surprise": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "residual_eso_with_glasses": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "restricted_motility": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived"
     ],
     "usage": {
-      "req": 2,
-      "sup": 11,
-      "con": 6,
+      "req": 6,
+      "sup": 25,
+      "con": 9,
       "temporal": 0,
       "tests": 8
+    },
+    "reachable": true
+  },
+  "retained_lens_fragment": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "reticular_pseudodrusen": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "reticular_tentacle_infiltrate": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -6317,6 +10756,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "retinal_avm": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "retinal_break": {
     "type_hint": "sign",
     "sources": [
@@ -6326,7 +10779,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 1,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 1
     },
@@ -6340,7 +10793,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -6354,6 +10807,20 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "retinal_dialysis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -6375,6 +10842,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "retinal_haemangioblastoma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "retinal_ischemia": {
     "type_hint": "sign",
     "sources": [
@@ -6383,7 +10864,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 8,
+      "sup": 13,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6430,6 +10911,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "retinal_tuft": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "retinitis_patches": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "retinochoroiditis_active": {
     "type_hint": "sign",
     "sources": [
@@ -6438,7 +10947,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -6452,6 +10961,48 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "retrocorneal_membrane": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "rifabutin_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "ring_infiltrate": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -6468,7 +11019,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "rop_ridge": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6496,8 +11061,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
-      "sup": 0,
+      "req": 2,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -6510,8 +11075,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 0,
+      "req": 1,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -6525,7 +11090,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -6546,6 +11111,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "rpe_tear": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "rubeosis_iridis": {
     "type_hint": "sign",
     "sources": [
@@ -6553,9 +11132,37 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 1,
+      "req": 3,
+      "sup": 2,
+      "con": 6,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "s_shaped_lid": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sac_pressure_reflux": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -6568,7 +11175,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scaly_lid_patch": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6625,6 +11246,20 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 1,
       "sup": 0,
+      "con": 3,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_brown_pigment": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6643,6 +11278,132 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "scleral_explant": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_necrosis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 3,
+      "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_nodule": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_plaque": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_staphyloma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_suppuration": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleral_thinning": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "scleralised_cornea": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sclopetaria": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "screen_use_exacerbation": {
     "type_hint": "symptom",
     "sources": [
@@ -6652,7 +11413,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 3,
+      "sup": 6,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6668,7 +11429,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 2,
-      "con": 1,
+      "con": 2,
       "temporal": 2,
       "tests": 0
     },
@@ -6710,8 +11471,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
-      "sup": 0,
+      "req": 1,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6725,7 +11486,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
+      "sup": 6,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6746,6 +11507,76 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "seesaw_nystagmus": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "seidel_positive": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "seizure": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sentinel_vessels": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "serpiginoid_choroiditis": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "shadowing": {
     "type_hint": "symptom",
     "sources": [
@@ -6754,7 +11585,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 4,
+      "sup": 5,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6769,7 +11600,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6783,11 +11614,39 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 1,
-      "con": 1,
+      "req": 6,
+      "sup": 15,
+      "con": 3,
       "temporal": 0,
       "tests": 3
+    },
+    "reachable": true
+  },
+  "shifting_subretinal_fluid": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "silicone_oil_ac": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
     },
     "reachable": true
   },
@@ -6798,6 +11657,34 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sinus_disease_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "size_distortion_episodes": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -6817,13 +11704,27 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "skin_disease_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 4,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "sle_history": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -6887,7 +11788,49 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "small_angle_deviation": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "small_corneal_diameter": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "small_irregular_pupils": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6934,6 +11877,48 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "so_overaction": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sore_throat": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sorsby_deposits": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "spasm": {
     "type_hint": "symptom",
     "sources": [
@@ -6942,8 +11927,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 2,
-      "con": 0,
+      "sup": 4,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -6957,7 +11942,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 8,
+      "sup": 10,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -6974,6 +11959,20 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 1,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "star_folds": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
       "tests": 0
     },
     "reachable": true
@@ -7000,8 +11999,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 2,
+      "sup": 5,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sti_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 6,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -7015,7 +12028,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 8,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7030,7 +12043,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 1,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "stromal_flecks": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7045,8 +12072,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
-      "con": 0,
+      "sup": 4,
+      "con": 2,
       "temporal": 0,
       "tests": 4
     },
@@ -7057,6 +12084,20 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "symptom_chip"
+    ],
+    "usage": {
+      "req": 3,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "stromal_lipid_deposit": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
     ],
     "usage": {
       "req": 1,
@@ -7079,6 +12120,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "stuck_on_lid_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sub_rpe_infiltrates": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "subacute": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -7089,7 +12158,7 @@ var TOKEN_REGISTRY = {
       "req": 0,
       "sup": 0,
       "con": 0,
-      "temporal": 48,
+      "temporal": 151,
       "tests": 0
     },
     "reachable": true
@@ -7101,6 +12170,34 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "subepithelial_haze": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "subepithelial_infiltrates": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -7143,9 +12240,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 0,
-      "con": 0,
+      "req": 3,
+      "sup": 12,
+      "con": 1,
       "temporal": 0,
       "tests": 4
     },
@@ -7159,6 +12256,34 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
+      "sup": 3,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "subretinal_tracks": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "subretinal_worm": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -7175,7 +12300,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 4,
+      "sup": 5,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sudden_lid_lip_swelling": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7191,9 +12330,23 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 17,
-      "con": 34,
-      "temporal": 2,
+      "sup": 42,
+      "con": 99,
+      "temporal": 8,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sudden_severe_headache": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
       "tests": 0
     },
     "reachable": true
@@ -7208,7 +12361,35 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 3,
       "sup": 2,
-      "con": 92,
+      "con": 127,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sunflower_cataract": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "superior_arcuate_staining": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -7226,6 +12407,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "superior_segmental_hypoplasia": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "suppression": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -7235,14 +12430,28 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 11,
+      "sup": 15,
       "con": 0,
       "temporal": 0,
       "tests": 0
     },
     "reachable": true
   },
-  "symblepharon": {
+  "suprachoroidal_hemorrhage": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "sutural_cataract": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
@@ -7256,6 +12465,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "symblepharon": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "synchysis_scintillans": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "synechiae": {
     "type_hint": "sign",
     "sources": [
@@ -7263,8 +12500,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 2,
-      "con": 1,
+      "sup": 3,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7281,6 +12518,104 @@ var TOKEN_REGISTRY = {
       "tests": 1
     },
     "reachable": false
+  },
+  "syringing_patent": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "syringing_regurg_opposite": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "syringing_regurg_same": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "systemic_infection_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "tadpole_pupil": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "tamoxifen_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "tb_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
   },
   "tbut_reduced_10s": {
     "type_hint": "sign",
@@ -7380,6 +12715,48 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "tears_when_eating": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "temporal_dark_crescent": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "temporal_disc_pallor": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "temporal_field_loss": {
     "type_hint": "symptom",
     "sources": [
@@ -7387,9 +12764,23 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 2,
-      "sup": 1,
-      "con": 1,
+      "req": 3,
+      "sup": 4,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "temporal_fullness": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -7404,7 +12795,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 8,
+      "sup": 13,
+      "con": 9,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "tense_orbit": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7418,10 +12823,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 2,
+      "sup": 3,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "three_nine_staining": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -7444,8 +12863,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
-      "con": 1,
+      "sup": 3,
+      "con": 5,
       "temporal": 0,
       "tests": 0
     },
@@ -7460,6 +12879,34 @@ var TOKEN_REGISTRY = {
       "req": 1,
       "sup": 0,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "topical_anaesthetic_abuse": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "topiramate_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -7513,6 +12960,20 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "tractional_detachment": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
       "tests": 0
     },
     "reachable": true
@@ -7525,8 +12986,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 8,
-      "con": 0,
+      "sup": 10,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -7539,10 +13000,24 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
+      "sup": 4,
       "con": 0,
       "temporal": 0,
       "tests": 1
+    },
+    "reachable": true
+  },
+  "translucent_lid_cyst": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -7556,8 +13031,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 11,
-      "con": 0,
+      "sup": 23,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7577,6 +13052,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "trichomegaly": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "tube_exposure": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "tunnel_vision": {
     "type_hint": "symptom",
     "sources": [
@@ -7585,8 +13088,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 3,
-      "con": 0,
+      "sup": 5,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7599,7 +13102,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 0,
+      "sup": 14,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7614,8 +13117,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
-      "sup": 0,
-      "con": 0,
+      "sup": 3,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7629,7 +13132,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 6,
+      "sup": 15,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "upbeat_nystagmus": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7645,6 +13162,20 @@ var TOKEN_REGISTRY = {
       "req": 1,
       "sup": 0,
       "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "v_pattern": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7672,7 +13203,21 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 3,
+      "sup": 5,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "varifocal_difficulty": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7703,6 +13248,34 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "vasoproliferative_mass": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "vegetative_trauma_history": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 3,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "venous_beading": {
     "type_hint": "sign",
     "sources": [
@@ -7732,6 +13305,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "venous_sausaging": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "vertical_diplopia": {
     "type_hint": "symptom",
     "sources": [
@@ -7739,15 +13326,29 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 6,
-      "sup": 3,
-      "con": 1,
+      "req": 7,
+      "sup": 8,
+      "con": 3,
       "temporal": 0,
       "tests": 0
     },
     "reachable": true
   },
   "vertical_eye_drift": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "vertical_gaze_palsy": {
     "type_hint": "symptom",
     "sources": [
       "symptom_chip"
@@ -7761,6 +13362,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "vertigo": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 1,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "very_high_iop": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -7769,9 +13384,51 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 0,
-      "con": 2,
+      "con": 3,
       "temporal": 0,
-      "tests": 10
+      "tests": 17
+    },
+    "reachable": true
+  },
+  "vestibuloauditory_symptoms": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "vigabatrin_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "violaceous_lid_nodule": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -7784,8 +13441,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 7,
-      "con": 0,
+      "sup": 16,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7799,7 +13456,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 8,
+      "sup": 12,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -7816,7 +13473,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 6
+      "tests": 9
     },
     "reachable": true
   },
@@ -7844,6 +13501,62 @@ var TOKEN_REGISTRY = {
     },
     "reachable": false
   },
+  "visual_motion_sensitivity": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "visual_static": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "visuospatial_difficulty": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "vitreous_base_avulsion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "vitreous_cells": {
     "type_hint": "sign",
     "sources": [
@@ -7851,9 +13564,9 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 2,
-      "sup": 4,
-      "con": 0,
+      "req": 6,
+      "sup": 23,
+      "con": 6,
       "temporal": 0,
       "tests": 4
     },
@@ -7874,7 +13587,7 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
-  "vitreous_opacity": {
+  "vitreous_in_ac": {
     "type_hint": "sign",
     "sources": [
       "finding_map"
@@ -7884,7 +13597,49 @@ var TOKEN_REGISTRY = {
       "sup": 1,
       "con": 0,
       "temporal": 0,
+      "tests": 1
+    },
+    "reachable": true
+  },
+  "vitreous_membranes": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "vitreous_opacity": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
       "tests": 2
+    },
+    "reachable": true
+  },
+  "vitreous_puffballs": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 2,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
     },
     "reachable": true
   },
@@ -7902,6 +13657,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "voluntary_eye_shaking": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "vomiting": {
     "type_hint": "symptom",
     "sources": [
@@ -7910,8 +13679,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 7,
-      "con": 0,
+      "sup": 22,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -7927,8 +13696,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 6,
-      "sup": 50,
-      "con": 1,
+      "sup": 76,
+      "con": 3,
       "temporal": 0,
       "tests": 0
     },
@@ -7942,8 +13711,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 1,
-      "con": 0,
+      "sup": 6,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -7969,7 +13738,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 0,
+      "req": 1,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -8001,8 +13770,22 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 19,
-      "con": 1,
+      "sup": 21,
+      "con": 8,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "wreath_pattern_infiltrate": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -8015,7 +13798,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -8029,8 +13812,8 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 0,
-      "con": 0,
+      "sup": 30,
+      "con": 6,
       "temporal": 0,
       "tests": 0
     },
@@ -8066,10 +13849,10 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 560,
-  "reachable": 476,
+  "total": 973,
+  "reachable": 889,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,
-  "produced_never_consumed": 76
+  "produced_never_consumed": 52
 };

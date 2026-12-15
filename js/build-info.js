@@ -101,6 +101,11 @@
    1.7.7 / KB 1.18.0 (2026-12-15): age groups proposed for the 17
      conditions that required young_age; two new groups (under 40, any age);
      newer age tokens counted as demographics. All NEEDS_CLINICAL_REVIEW.
+   1.7.7 / KB 1.19.0 (2026-12-15): clinic expansion, 394 -> 818 conditions.
+     424 new entries across 13 subspecialty batches, each with a PubMed
+     source and all NEEDS_CLINICAL_REVIEW; about 260 new exam findings and
+     90 new symptom and history chips. No existing condition loses its
+     top-3 place or an alert on its own presentation.
    1.7.7 / KB 1.17.0 (2026-12-15): four objective tests were spelled
    differently from the exam finding that records them, so recording the sign
    changed nothing. Allergic Conjunctivitis now takes "Papillae", evaporative
@@ -108,7 +113,7 @@
    gland plugging" and Bullous Keratopathy "Bullae / blisters". Those four
    sign-offs go stale. */
 var APP_VERSION = "1.7.7";
-var KB_VERSION = "1.18.0";
+var KB_VERSION = "1.19.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

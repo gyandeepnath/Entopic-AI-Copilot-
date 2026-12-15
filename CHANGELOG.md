@@ -6,6 +6,58 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Clinic expansion: 394 → 818 conditions (KB 1.19.0)
+
+**Why:** the founder asked for at least double the 394 conditions, because
+394 is not enough for a hospital or clinic ("Increase it accordingly, and
+properly").
+
+**What changed:**
+- 424 new conditions in `knowledge/expansion.js`, in 13 subspecialty batches
+  (Batch 20A–20M): eyelids and tear drainage 41, orbit 27, cornea 37,
+  conjunctiva and contact lenses 27, glaucoma 28, lens and after cataract
+  surgery 27, uveitis and infection 34, sclera, iris and systemic 26, macula
+  and inherited or drug-related retina 39, retinal vessels, periphery,
+  tumours, children and trauma 40, optic nerve and pathway 31, eye movements,
+  pupils and nystagmus 31, strabismus, binocular vision and refraction 36.
+  66 are flagged urgent.
+- Each new entry carries a `src` field with a PubMed PMID and citation read
+  back from PubMed when it was written, and an About text in
+  `knowledge/condition-info.js`. All are NEEDS_CLINICAL_REVIEW.
+- About 260 new exam findings (`js/data-model.js`, mapped in
+  `knowledge/finding-token-map.js`) and about 90 symptom and history chips,
+  so each new condition can be recorded. New history tokens are context only
+  (`js/engine-evidence.js`). Token registry regenerated.
+- New gate `tests/kb-clinic-expansion.test.js`: at least 788 conditions, a
+  PMID and citation on every new entry, the review flag at runtime, no
+  duplicate names, no `young_age`, every domain grown.
+- `js/data-model.js` line cap raised 1320 → 1760 in
+  `tests/architecture.test.js`, with the reason written there.
+- Full review list with sources and what to check first:
+  `docs/CLINIC_EXPANSION_2026-12-15.md`.
+
+**Behaviour of existing conditions:** every one of the 394 still ranks where
+it did on its own presentation, and no urgent alert is lost. Five
+presentations gain a real differential in their top 3: Cerebral Venous Sinus
+Thrombosis in Papilledema and IIH (with an urgent alert), One-and-a-Half
+Syndrome in INO, Painful Horner (carotid dissection) in Horner Syndrome, and
+Consecutive Esotropia in Esotropia. Buried and cross-domain counts stay at 0.
+
+**Kept rare on purpose:** the engine fires a partial-match urgent alert only
+when the matched required finding is used by 5 conditions or fewer. Tokens
+such as `sudden_vision_loss`, `vitreous_hemorrhage`, `lid_swelling_diffuse`,
+`painless_lid_nodule`, `narrow_angle` and `age_over_50` were left out of new
+entries where adding them would have silenced an existing alert (for example
+Phacomorphic Angle Closure from Acute Angle Closure Crisis, and Arteritic
+AION from occult GCA). A clinician may want some back; that needs a decision
+on the alert threshold, listed in NEEDS_REVIEW.md.
+
+**Not done:** no ICD-10 codes for the new entries (none guessed). Overlaps
+between batches were merged (for example one Kawasaki, one Radiation
+Retinopathy, one Optic Nerve Sheath Meningioma).
+
+---
+
 ## 2026-12-15 — Age groups proposed for the 17 under-18-only conditions (KB 1.18.0)
 
 **Decision:** the founder asked for an age group for each ("Set age groups").

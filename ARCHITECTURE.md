@@ -1,8 +1,9 @@
 # Entopic — System Architecture & Scaling Blueprint
 
 **Document version:** 1.1
-**Covers build:** Entopic v1.7.7, KB v1.18.0 — 132 loaded files (109 in `js/`, 23 in
-`knowledge/`), 394 conditions across 9 domains, 123 test files.
+**Covers build:** Entopic v1.7.7, KB v1.19.0 — 132 loaded files (109 in `js/`, 23 in
+`knowledge/`), 818 conditions across 9 domains (394 before the 2026-12-15 clinic
+expansion), 124 test files.
 **Counts last verified:** 2026-10-27, regenerated from `index.html` and the repo.
 **Purpose:** A ground-truth teardown of everything in the current system, followed by a target architecture that keeps the same UI and concept but rebuilds the foundations for scale, onboarding, a stable backend, an independent continuously-looping diagnostic engine, and a trustworthy evidence-based knowledge base.
 **Standing constraint:** Entopic is advisory decision-support. Every diagnostic output requires clinical correlation. Nothing here changes that contract.
@@ -212,6 +213,8 @@ Every condition is a plain object. Example (POAG, from `glaucoma.js`):
 The **`req`/`sup`/`con`** triad — required / supportive / contradicting tokens, updated continuously with a visible evidence trail — is the genuine novelty and the heart of the patent. It stays. Everything in Part II is about making it rigorous, coded, and evidence-graded.
 
 **Domain counts (verified 2026-07-26):** Retina 93, Surface & Lids 72, Cornea 61, Neuro-Ophthalmic 55, Anterior/Uveitis 29, Binocular Vision 26, Lens 24, Glaucoma 23, Refractive 11 — **394 conditions**, of which **63** are flagged `urgent`, and **394/394** carry an ICD-10 code.
+
+**Domain counts after the clinic expansion (KB 1.19.0, 2026-12-15):** Retina 174, Surface & Lids 137, Neuro-Ophthalmic 141, Cornea 108, Anterior/Uveitis 88, Glaucoma 52, Binocular Vision 50, Lens 45, Refractive 23 — **818 conditions**, of which **128** are flagged `urgent`. The 424 new entries carry a PubMed source (`src`) but no ICD-10 code yet; see `docs/CLINIC_EXPANSION_2026-12-15.md`.
 
 ### 5.2 The three token layers
 

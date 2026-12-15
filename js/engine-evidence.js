@@ -52,7 +52,20 @@ var CONTEXT_ONLY_TOKENS = {
   ms_history: 1, migraine_history: 1,
   blepharitis_history: 1, contact_lens_history: 1, trauma_history: 1,
   steroid_history: 1, stress_history: 1,
-  recent_viral_history: 1, history_trauma_or_infection: 1
+  recent_viral_history: 1, history_trauma_or_infection: 1,
+  /* 2026-12-15 clinic expansion: systemic, medicine and exposure history */
+  alcohol_tobacco_history: 1, aminoglycoside_use: 1, amiodarone_use: 1, animal_contact_history: 1,
+  anticholinergic_use: 1, anticoagulant_use: 1, anticonvulsant_use: 1, arthritis_history: 1,
+  bisphosphonate_use: 1, bone_fragility_history: 1, bowel_inflammation_history: 1, brimonidine_use: 1,
+  cancer_therapy_use: 1, cardiovascular_history: 1, desferrioxamine_use: 1, developmental_delay_history: 1,
+  ethambutol_use: 1, fingolimod_use: 1, head_injury_history: 1, hearing_loss_history: 1,
+  immunosuppression_history: 1, interferon_use: 1, kidney_disease_history: 1, malignancy_history: 1,
+  methanol_exposure: 1, neurological_disease_history: 1, nutritional_deficiency_history: 1, pentosan_use: 1,
+  phenothiazine_use: 1, polydactyly_history: 1, pregnancy_history: 1, premature_birth_history: 1,
+  prostaglandin_drop_use: 1, quinine_use: 1, radiation_history: 1, recent_fever_history: 1,
+  recent_major_surgery_history: 1, rifabutin_use: 1, sinus_disease_history: 1, skin_disease_history: 1,
+  sti_history: 1, systemic_infection_history: 1, tamoxifen_use: 1, tb_history: 1,
+  topical_anaesthetic_abuse: 1, topiramate_use: 1, vegetative_trauma_history: 1, vigabatrin_use: 1
 };
 
 /* Own property only — an inherited one answering here would make EVERY token

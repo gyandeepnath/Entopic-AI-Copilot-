@@ -1,0 +1,71 @@
+/* ═══════════════════════════════════════════════════════════════ */
+/* CLINIC EXPANSION GATE (KB 1.19.0, 2026-12-15)                    */
+/* The founder asked for at least double the 394 conditions, so the */
+/* KB covers what a hospital or clinic sees. 424 entries were added */
+/* across 13 subspecialty batches. Each one must carry a PubMed     */
+/* source that was checked when it was written, must stay flagged   */
+/* for clinical review, and must not duplicate a condition that     */
+/* already exists. The general expansion gate (kb-expansion.test.js)*/
+/* still applies to every one of them as well.                      */
+/* ═══════════════════════════════════════════════════════════════ */
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const path = require("node:path");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const { loadKnowledgeBase } = require("../tools/lib/load-kb");
+
+const kb = loadKnowledgeBase();
+const ALL = kb.KNOWLEDGE_ALL;
+
+function loadExpansionArray() {
+  const src = fs.readFileSync(path.resolve(__dirname, "..", "knowledge", "expansion.js"), "utf8");
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(src + "\nthis.__x = KB_EXPANSION;", sandbox);
+  return sandbox.__x;
+}
+/* The clinic expansion is the set of entries that carry a `src` field. */
+const SOURCED = Array.from(loadExpansionArray()).filter((c) => c.src);
+const SOURCED_NAMES = new Set(SOURCED.map((c) => c.name));
+
+test("the knowledge base holds at least double the 394 conditions it had before", () => {
+  assert.ok(ALL.length >= 788, "only " + ALL.length + " conditions");
+  assert.ok(SOURCED.length >= 400, "only " + SOURCED.length + " clinic-expansion entries");
+});
+
+test("every clinic-expansion entry names a PubMed source (PMID and citation)", () => {
+  const bad = SOURCED.filter((c) => !/^\d{6,9}$/.test(String(c.src.pmid || "")) || !(c.src.cite || "").trim());
+  assert.deepStrictEqual(bad.map((c) => c.name), [], "entries without a checked source");
+});
+
+test("every clinic-expansion entry stays flagged for clinical review at runtime", () => {
+  const loaded = Array.from(ALL).filter((c) => SOURCED_NAMES.has(c.name));
+  assert.strictEqual(loaded.length, SOURCED.length, "some sourced entries did not load");
+  const unflagged = loaded.filter((c) => c.review_status !== "NEEDS_CLINICAL_REVIEW");
+  assert.deepStrictEqual(unflagged.map((c) => c.name), []);
+});
+
+test("no condition name appears twice in the whole knowledge base", () => {
+  const seen = new Map(), dup = [];
+  for (const c of ALL) {
+    const k = c.name.trim().toLowerCase();
+    if (seen.has(k)) dup.push(c.name); else seen.set(k, true);
+  }
+  assert.deepStrictEqual(dup, []);
+});
+
+test("clinic-expansion entries use the current age tokens, never the deprecated young_age", () => {
+  const bad = SOURCED.filter((c) => ["req", "sup", "con", "temporal"].some((k) => (c[k] || []).indexOf("young_age") >= 0));
+  assert.deepStrictEqual(bad.map((c) => c.name), []);
+});
+
+test("every subspecialty domain gained conditions in the clinic expansion", () => {
+  const byDomain = {};
+  for (const c of SOURCED) byDomain[c.domain] = (byDomain[c.domain] || 0) + 1;
+  for (const d of Object.keys(kb.KNOWLEDGE_DOMAINS || {})) {
+    assert.ok((byDomain[d] || 0) > 0, "no new conditions in " + d);
+  }
+});

@@ -470,8 +470,14 @@ test("no NEW module exceeds the size at which one file stops having one job", ()
        moved here out of inline <option> markup so the research corpus has a
        list to validate a stored referral against — without it, a value that
        never passed through the dropdown reached a de-identified export as
-       free text (tools/stress/privacy.js, P12). */
-    "js/data-model.js": 1320,
+       free text (tools/stress/privacy.js, P12).
+       1320 -> 1760 (KB 1.19.0, 2026-12-15): the clinic expansion added about
+       260 exam findings and 90 symptom and history chips, so the 424 new
+       conditions can be recorded at all. They are more entries in the same
+       controlled vocabularies, not a new job. Splitting the vocabularies out
+       would touch every loader that reads this file (index.html, the engine
+       sandbox, the registry generator and about 15 tests). */
+    "js/data-model.js": 1760,
     /* app.js raised 1950 -> 2000 for the stepHasData extraction, which made
        markDone reusable for any visit rather than only the open one. It is the
        known god module (Top-100 item 4); the cap exists to stop it growing

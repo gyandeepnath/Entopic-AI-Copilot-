@@ -11,6 +11,25 @@ Legend: 🟥 clinical-safety-adjacent · 🟧 clinical accuracy · 🟦 product/
 
 ## Clinical content to verify
 
+### 🟧 Clinic expansion: 424 new conditions (KB 1.19.0) — 2026-12-15
+The KB grew from 394 to **818** conditions at the founder's request. Every new
+entry is AI-drafted, has a PubMed source read back from PubMed, and is
+NEEDS_CLINICAL_REVIEW. The full list, by subspecialty, with each source and
+what to check first, is in **`docs/CLINIC_EXPANSION_2026-12-15.md`**.
+Decisions that are yours:
+1. **Urgent flags.** 66 are flagged urgent. Several cancers (eyelid SCC,
+   Merkel cell, Kaposi, lacrimal sac tumour) and several CNV-type macular
+   conditions (PCV, myopic CNV, RAP) are *not* flagged, unlike their existing
+   neighbours (eyelid BCC, wet AMD). Confirm or change each.
+2. **Alert threshold.** A partial-match urgent alert fires only when the
+   matched required finding is used by 5 conditions or fewer. To keep every
+   existing alert, common signs such as sudden loss of vision and vitreous
+   haemorrhage were left out of new entries where they are clinically true.
+   Either accept that, or change the threshold rule so those signs can go back.
+3. **Weaker sources.** Some entries cite a case report, an image article or an
+   older paper. The review list names them; swap in a review where you prefer.
+4. **ICD-10 codes.** None were added for the new entries.
+
 ### 🟧 Expansion batches (88 provisional conditions) — review via the editor
 `knowledge/expansion.js` holds **88 AI-drafted conditions** (batches 1 & 2)
 that grew the KB from 137 → **225**. Every one is structurally valid, can
