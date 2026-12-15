@@ -80,6 +80,10 @@ const DATA_CLASSIFICATION = {
      boolean, but restoring a student's evidence without it re-scores them
      against a different rule than the one they were assessed under. */
   competency_sim_policy: { class: "legal", encrypt: false, mirror: true, backup: true },
+  /* Classes and imported student reports (js/class-pack.js). Learner names
+     and simulated-work progress only; assessment evidence like the logbook. */
+  classes:         { class: "legal",       encrypt: false, mirror: true,  backup: true  },
+  class_reports:   { class: "legal",       encrypt: false, mirror: true,  backup: true  },
   /* The per-visit index (js/visit-store.js). PHI even though it carries no
      examination content: a list of who attended on which date identifies
      people by itself, so encrypting the records and leaving the attendance

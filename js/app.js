@@ -523,78 +523,8 @@ function homeSecPatients() {
 /* homeSecStudy(), studySectionHead() and clearPracticeExams() moved to
    js/ui-study.js (loaded before app.js) so this file keeps one job. */
 
-function homeSecTeaching() {
-  var cases = (typeof casebookLoad === "function") ? casebookLoad() : [];
-  var reviewed = cases.filter(function (e) { return e.reviewed; }).length;
-  var conds = (typeof casebookGroupByCondition === "function") ? casebookGroupByCondition(cases).length : 0;
-
-  return '<div class="home-hd"><h1>Teaching</h1></div>' +
-    '<div class="study-hero">Your educator workspace — build and curate a casebook, sign off cases, refine the knowledge base your students learn from, and track teaching coverage.</div>' +
-
-    /* teaching snapshot */
-    '<div class="stats">' +
-      '<div class="stat"><div class="v">' + cases.length + '</div><div class="l">Teaching cases</div></div>' +
-      '<div class="stat"><div class="v">' + reviewed + '</div><div class="l">Reviewed ✓</div></div>' +
-      '<div class="stat"><div class="v">' + conds + '</div><div class="l">Conditions covered</div></div>' +
-    '</div>' +
-
-    /* build the casebook */
-    '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📚 Build the casebook</div>' +
-      '<div class="home-settings-desc">Run an exemplar exam through the engine and save it as a de-identified teaching case (annotate it with the learning point). Or curate what\'s there.</div>' +
-      '<button class="btn btn-p" onclick="newTeachingExam()" style="font-size:.62rem">New exemplar case</button> ' +
-      '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Open &amp; curate casebook</button>' +
-    '</div>' +
-
-    reviewQueueCard() +
-
-    /* set practice work + watch the cohort's progress */
-    ((typeof assignFacultyCard === "function") ? assignFacultyCard() : "") +
-
-    /* KB authoring */
-    '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">✎ Knowledge base</div>' +
-      '<div class="home-settings-desc">Browse conditions students study; editors can refine evidence and About notes, and publish updates to all devices.</div>' +
-      '<button class="btn btn-s" onclick="showKBInfo()" style="font-size:.62rem">Browse conditions</button>' +
-      '<span id="kbEditorCardSlot"></span>' +
-    '</div>' +
-
-    /* teaching analytics */
-    (typeof analyticsRoleCard === "function" ? analyticsRoleCard() : "") +
-
-    /* Competency framework + the at-the-chair sign-off queue. Reviewing across
-       ACCOUNTS still needs the backend; supervising a student on this device
-       never did, which is why this stopped being a "coming soon" badge. */
-    ((typeof competencyTeachingCard === "function") ? competencyTeachingCard() : "") +
-
-    /* cross-account logbooks — honest about the dependency that is real */
-    '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🎓 Logbooks across accounts</div>' +
-      '<div class="home-settings-desc">Sign-off on this device works now (above). Following trainees\' logbooks across separate accounts and sites needs shared cloud accounts (backend Phase 2).</div>' +
-      '<span class="soon-badge">Coming with shared accounts</span>' +
-    '</div>';
-}
-
-/* Faculty: start an exemplar exam intended for the casebook (a normal exam;
-   the faculty saves it as a teaching case from the report). Not a practice
-   record — faculty build real reasoned exemplars. */
-function newTeachingExam() { newPatient(); }
-
-/* Faculty review queue: how many saved cases still lack a reviewed sign-off. */
-function reviewQueueCard() {
-  var list = (typeof casebookLoad === "function") ? casebookLoad() : [];
-  var pending = list.filter(function (e) { return !e.reviewed; }).length;
-  var desc = list.length === 0
-    ? "No cases saved yet. Cases you or trainees save appear here for annotation and sign-off."
-    : (pending === 0
-        ? "All " + list.length + " cases reviewed ✓"
-        : pending + " of " + list.length + " case" + (list.length === 1 ? "" : "s") + " awaiting your review — open the casebook to annotate and sign off.");
-  return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🗂 Case review</div>' +
-    '<div class="home-settings-desc">' + escH(desc) + '</div>' +
-    '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Review cases</button>' +
-  '</div>';
-}
+/* homeSecTeaching(), teachingCurriculumCard(), newTeachingExam() and
+   reviewQueueCard() moved to js/ui-teaching.js (loaded before app.js). */
 
 function homeSecCasebook() { return '<div class="home-hd"><h1>Casebook</h1></div>' + homeCardCasebook(); }
 function homeSecKB()       { return '<div class="home-hd"><h1>Reference</h1></div>' + homeCardKB(); }

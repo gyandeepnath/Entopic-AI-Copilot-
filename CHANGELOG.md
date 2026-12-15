@@ -6,6 +6,56 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Academic and student sections rebuilt for cohorts (v1.8.0)
+
+**Why:** the founder asked for the academic and student sections, "in very
+initial and weak stages", to be properly rethought and rebuilt so they suit
+bulk distribution and use by the right groups of people.
+
+**What was wrong:** assignments, progress and sign-off lived in one browser's
+storage. A tutor could set work only for students who signed in on the same
+device, and could not collect anything from students on their own phones. The
+Study tab offered random draws from 818 conditions with no syllabus, did not
+tell students the content is provisional, and the Teaching tab was a pile of
+cards inside `app.js`.
+
+**What changed:**
+- **Classes, by file** (`js/class-pack.js`, `js/class-ui.js`). A tutor makes a
+  class, sets its work and downloads a class file; students join with it on
+  their own devices; students send back a progress-report file; the tutor
+  imports any number at once into a gradebook with CSV export (with or
+  without names). No server. Files are validated field by field, capped in
+  size, safe against prototype pollution, numbered so an older class file
+  cannot roll work back, and fingerprinted so an edited report shows as
+  "edited". Only simulated-case progress travels; there is no code path from
+  patient storage into either file.
+- **Syllabus** (`js/curriculum.js`). The KB arranged as nine modules in
+  teaching order, each in Core (common), Red flags (the KB's urgent set) and
+  Extended stages, with per-stage mastery and one "next step". Derived from
+  the KB; adds no clinical content. A class can limit it to clinician-reviewed
+  conditions.
+- **Study tab** (`js/ui-study.js`): a new *My course* section (My class, My
+  syllabus) above Practise, and a line telling students how much of the
+  content is still awaiting clinical review.
+- **Teaching tab** moved out of `app.js` into `js/ui-teaching.js` and
+  regrouped: Classes & set work, Syllabus (coverage and reviewed counts),
+  Supervision & assessment, Teaching material. `app.js` is 70 lines shorter.
+- **Assignments** can belong to a class (`class_id`); the form has a Class
+  choice.
+- New stores `classes` and `class_reports` (assessment records, mirrored and
+  backed up; restore merges them).
+- Rollout guide for departments: `docs/EDUCATION_DEPLOYMENT.md`.
+- Tests: `tests/curriculum-classes.test.js` (16).
+
+**Founder decisions left open:** the module order and the 80% "stage done"
+mark are teaching defaults, not a published curriculum; whether classes
+should later move onto the backend (live dashboards) is a Phase 2 choice.
+
+**Divergence from ARCHITECTURE.md:** none. Classes are file-based on purpose
+and do not pre-empt the backend design.
+
+---
+
 ## 2026-12-15 — Every condition can be triggered from the app (KB 1.19.1)
 
 **Why:** the founder asked whether all the conditions would be triggered

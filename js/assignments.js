@@ -52,6 +52,9 @@ function assignCreate(spec) {
     due: spec.due || "",
     note: spec.note || "",
     assignedTo: spec.assignedTo || [],
+    /* Set when the assignment belongs to a class (js/class-pack.js); the class
+       file carries it to students' own devices. */
+    class_id: spec.class_id || "",
     created_by: (typeof CU !== "undefined" && CU) ? (CU.username || "") : "",
     created_at: new Date().toISOString(),
     active: true

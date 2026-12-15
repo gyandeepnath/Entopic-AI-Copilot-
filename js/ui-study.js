@@ -8,6 +8,12 @@
 /* one clear "start here" to a brand-new student that disappears    */
 /* the moment they have any history.                                */
 /*                                                                  */
+/* 2026-12 rebuild, for cohorts rather than one student on one PC:  */
+/* "My class" (join from a tutor's file, send a progress report)    */
+/* and "My syllabus" (the KB arranged as modules and stages, with   */
+/* one next step) sit above Practise, and the tab says plainly that */
+/* the clinical content is still awaiting clinical review.           */
+/*                                                                  */
 /* Renders whatever the other modules provide (simLauncherCard,     */
 /* competencyStudyCard, analyticsRoleCard, homeCardKB, …); it owns  */
 /* the LAYOUT of the Study tab, not the cards themselves. All its   */
@@ -67,7 +73,13 @@ function homeSecStudy() {
 
   return '<div class="home-hd"><h1>Study</h1></div>' +
     '<div class="study-hero">Learn by reasoning. The full diagnostic engine, glass-box "why", knowledge base and casebook are open and free — no restrictions on learning.</div>' +
+    studyProvisionalNotice() +
     startHere +
+
+    /* ── MY COURSE ── the class (if any) and the syllabus: what to do, in order. */
+    studySectionHead("My course", "Your class's set work and the syllabus, in teaching order") +
+    ((typeof classStudentCard === "function") ? classStudentCard() : "") +
+    studySyllabusCard() +
 
     /* ── GROUP 1: PRACTISE ── the "do" cards, together and first. */
     studySectionHead("Practise", "Work through cases and get instant feedback") +
@@ -101,6 +113,114 @@ function homeSecStudy() {
       '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Open casebook</button>' +
     '</div>' +
     homeCardKB();
+}
+
+/* One honest line about the content. Every condition in the knowledge base
+   is still awaiting a clinician's review; a student revising for an exam must
+   know that before treating a case as the textbook answer. Counts are read
+   live, so the line changes by itself as review progresses. */
+function studyProvisionalNotice() {
+  if (typeof KNOWLEDGE_ALL === "undefined" || !KNOWLEDGE_ALL.length) return "";
+  var reviewed = KNOWLEDGE_ALL.filter(function (k) { return k.review_status === "VERIFIED_BY_CLINICIAN"; }).length;
+  var total = KNOWLEDGE_ALL.length;
+  if (reviewed >= total) return "";
+  return '<div style="font-size:.58rem;color:var(--sl);border-left:3px solid #b26a00;padding:4px 8px;margin:6px 0">' +
+    (reviewed
+      ? reviewed + ' of ' + total + ' conditions have been reviewed by a clinician. The rest are provisional'
+      : 'All ' + total + ' conditions are still awaiting clinical review, so treat them as provisional') +
+    ': check anything you will rely on in an exam or a clinic against your course texts and your tutor.</div>';
+}
+
+/* ── My syllabus ─────────────────────────────────────────────────
+   The knowledge base arranged as nine modules in teaching order, each in
+   three stages (Core, Red flags, Extended), built by js/curriculum.js. The
+   card leads with ONE next step, because a list of 800 conditions is not a
+   plan. A class the student has joined can limit it to reviewed conditions. */
+var STUDY_CURR_CACHE = null;
+
+function studyCurriculum() {
+  if (typeof curriculumBuild !== "function" || typeof KNOWLEDGE_ALL === "undefined") return null;
+  var reviewedOnly = false;
+  if (typeof classesJoined === "function") {
+    classesJoined().forEach(function (c) { if (c.reviewedOnly) reviewedOnly = true; });
+  }
+  var key = KNOWLEDGE_ALL.length + "|" + reviewedOnly + "|" + (typeof KB_VERSION !== "undefined" ? KB_VERSION : "");
+  if (!STUDY_CURR_CACHE || STUDY_CURR_CACHE.key !== key) {
+    STUDY_CURR_CACHE = { key: key, curr: curriculumBuild(KNOWLEDGE_ALL,
+      (typeof KB_COMMON_SET !== "undefined") ? KB_COMMON_SET : {}, { reviewedOnly: reviewedOnly }) };
+  }
+  return STUDY_CURR_CACHE.curr;
+}
+
+function studyBar(pct, colour) {
+  return '<div style="flex:1;min-width:40px;height:5px;background:var(--gr);border-radius:3px;overflow:hidden">' +
+    '<div style="width:' + Math.max(0, Math.min(100, pct)) + '%;height:100%;background:' + (colour || "var(--ink)") + '"></div></div>';
+}
+
+function studySyllabusCard() {
+  var curr = studyCurriculum();
+  if (!curr) return "";
+  var h = '<div class="home-settings" style="margin-top:8px">' +
+    '<div class="home-settings-title">🗺 My syllabus</div>';
+  if (!curr.total) {
+    return h + '<div class="home-settings-desc">Your class is limited to clinician-reviewed conditions, and none ' +
+      'have been reviewed yet. Your set work and free practice still work as normal.</div></div>';
+  }
+  var progress = (typeof simLoadProgress === "function") ? simLoadProgress() : { conditions: {} };
+  var prog = curriculumProgress(curr, progress);
+  var next = curriculumNext(curr, prog);
+  h += '<div class="home-settings-desc">' + curr.modules.length + ' modules in teaching order, each in three stages: ' +
+    '<b>Core</b> (the common presentations), <b>Red flags</b> (where a miss matters most) and <b>Extended</b>. ' +
+    'A stage is done when you have mastered ' + Math.round(100 * CURRICULUM_COMPLETE_AT.core) + '% of it; mastering a ' +
+    'condition means getting it right at least twice, mostly right.</div>' +
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.62rem;margin:6px 0">' +
+      '<div><b>' + prog.mastered + '</b> of ' + prog.total + ' conditions mastered</div>' +
+      '<div><b>' + prog.stagesComplete + '</b> of ' + prog.stagesWithTarget + ' stages done</div>' +
+    '</div>';
+  if (next) {
+    var sd = curriculumStageDef(next.stage);
+    h += '<div style="border:1px solid var(--ink);border-radius:var(--r);padding:6px 8px;margin:6px 0">' +
+      '<div style="font-size:.56rem;color:var(--sl);text-transform:uppercase;letter-spacing:.05em">Next step</div>' +
+      '<div style="font-size:.64rem;margin:2px 0 5px">' + escH(next.reason) + '</div>' +
+      '<button class="btn btn-p" style="font-size:.6rem" onclick="studyStartStage(\'' + escAttrJs(next.module) +
+        '\',\'' + escAttrJs(next.stage) + '\')">▶ ' + escH(next.domain) + ' · ' + escH(sd ? sd.label : next.stage) + ' case</button>' +
+    '</div>';
+  } else {
+    h += '<div style="font-size:.62rem;margin:6px 0">Every condition in the syllabus is mastered. Keep them fresh with the OSCE circuit.</div>';
+  }
+  h += '<details style="margin-top:4px"><summary style="font-size:.6rem;cursor:pointer">All modules</summary>';
+  prog.modules.forEach(function (mp) {
+    h += '<div style="border-top:1px solid var(--fg);padding:5px 0">' +
+      '<div style="display:flex;justify-content:space-between;font-size:.6rem"><b>' + escH(mp.domain) + '</b>' +
+        '<span style="font-family:var(--mono);color:var(--sv)">' + mp.mastered + '/' + mp.total + '</span></div>';
+    CURRICULUM_STAGES.forEach(function (s) {
+      var sp = mp.stages[s.id];
+      if (!sp.total) return;
+      h += '<div style="display:flex;align-items:center;gap:8px;font-size:.56rem;margin:2px 0">' +
+        '<div style="width:70px">' + escH(s.label) + (sp.complete ? ' ✓' : '') + '</div>' +
+        studyBar(sp.pct, sp.complete ? "#2e7d32" : null) +
+        '<div style="width:52px;text-align:right;font-family:var(--mono)">' + sp.mastered + '/' + sp.total + '</div>' +
+        '<a href="#" style="color:var(--md)" onclick="studyStartStage(\'' + escAttrJs(mp.id) + '\',\'' + escAttrJs(s.id) + '\');return false">practise</a>' +
+      '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</details></div>';
+}
+
+/* Start a simulated case from one stage of one module: an unseen condition
+   first, then one not yet mastered. Free practice, so it is never credited to
+   an assignment the student had open earlier. */
+function studyStartStage(moduleId, stageId) {
+  var curr = studyCurriculum();
+  if (!curr || typeof simBuildRealisticCase !== "function" || typeof simStart !== "function") return;
+  var progress = (typeof simLoadProgress === "function") ? simLoadProgress() : { conditions: {} };
+  var name = curriculumPickCondition(curr, moduleId, stageId, progress);
+  var tier = (typeof SIM !== "undefined" && SIM.tier) ? SIM.tier : "standard";
+  var c = name ? simBuildRealisticCase(name, tier) : null;
+  if (!c) { if (typeof toast === "function") toast("No case available for that stage."); return; }
+  if (typeof ASSIGN_ACTIVE !== "undefined") ASSIGN_ACTIVE = null;
+  simStart(c, tier);
 }
 
 /* A lightweight section divider for the Study tab. The tab grew to nine cards

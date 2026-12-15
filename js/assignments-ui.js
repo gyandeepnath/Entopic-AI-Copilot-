@@ -79,6 +79,7 @@ function assignFacultyCard() {
         '<button class="btn btn-s" style="font-size:.54rem" onclick="assignRemove(\'' + escAttrJs(a.id) + '\')">Delete</button>' +
       '</div>' +
       '<div style="font-size:.56rem;color:var(--sl)">' +
+        (a.class_id ? 'Class: ' + esc(assignClassName(a.class_id)) + ' · progress arrives in its gradebook · ' : '') +
         (a.assignedTo && a.assignedTo.length
           ? a.assignedTo.length + ' student(s) assigned'
           : 'Whole cohort') +
@@ -106,6 +107,11 @@ function assignFacultyCard() {
   return h + '</div>';
 }
 
+function assignClassName(id) {
+  var c = (typeof classFind === "function") ? classFind(id) : null;
+  return c ? c.name : "removed class";
+}
+
 function assignRemove(id) {
   var a = assignFind(id);
   if (!a) return;
@@ -116,9 +122,11 @@ function assignRemove(id) {
 
 /* ── The create form ─────────────────────────────────────────────── */
 
-function assignOpenForm() {
+function assignOpenForm(classId) {
   var students = assignStudentList();
   var doms = assignDomainList();
+  var classes = (typeof classesTaught === "function") ? classesTaught() : [];
+  if (typeof classId !== "string") classId = "";
 
   var h = '<div class="modal-title">New assignment</div>' +
     '<div class="modal-desc" style="font-size:.66rem">Cases are generated from the knowledge base when a student starts, ' +
@@ -127,6 +135,15 @@ function assignOpenForm() {
 
     '<div class="fi full"><label>Title</label>' +
       '<input id="asTitle" class="e-in" placeholder="e.g. Red eye — week 3"></div>' +
+
+    (classes.length
+      ? '<div class="fi full"><label>Class</label><select id="asClass" oninput="assignFormClassChanged()">' +
+          '<option value="">None: students who sign in on this device</option>' +
+          classes.map(function (c) {
+            return '<option value="' + esc(c.id) + '"' + (c.id === classId ? " selected" : "") + '>' + esc(c.name) + '</option>';
+          }).join("") +
+        '</select></div>'
+      : '') +
 
     '<div class="fi"><label>Format</label><select id="asMode">' +
       '<option value="simulation">Simulation cases</option>' +
@@ -161,6 +178,9 @@ function assignOpenForm() {
       '<textarea id="asNote" placeholder="What you want them to focus on."></textarea></div>' +
     '</div>';
 
+  h += '<div id="asClassNote" style="font-size:.58rem;color:var(--sl);margin-top:8px;' + (classId ? '' : 'display:none') + '">' +
+    'Everyone who joins the class gets this. Download the class file again afterwards so students receive it.</div>';
+  h += '<div id="asWhoWrap"' + (classId ? ' style="display:none"' : '') + '>';
   h += '<div style="font-size:.56rem;color:var(--sl);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 3px">Assign to</div>';
   if (!students.length) {
     h += '<div style="font-size:.58rem;color:var(--sv)">No student accounts on this device yet — ' +
@@ -176,8 +196,9 @@ function assignOpenForm() {
   }
 
   h += '<div style="font-size:.54rem;color:var(--sv);margin-top:8px">' +
-    'Assignments are stored on this device with the rest of your offline data. Sharing them across a real ' +
-    'multi-device cohort needs the cloud backend switched on.</div>';
+    'Without a class, this assignment stays on this device. To set work for students on their own devices, ' +
+    'make a class under My classes and choose it above.</div>';
+  h += '</div>';
 
   h += '<div class="btn-g" style="margin-top:10px">' +
       '<button class="btn btn-p" onclick="assignSubmitForm()">Create</button>' +
@@ -190,6 +211,15 @@ function assignFormScopeChanged() {
   var sc = document.getElementById("asScope");
   var wrap = document.getElementById("asDomainWrap");
   if (sc && wrap) wrap.style.display = (sc.value === "domain") ? "" : "none";
+}
+
+function assignFormClassChanged() {
+  var sel = document.getElementById("asClass");
+  var on = !!(sel && sel.value);
+  var who = document.getElementById("asWhoWrap");
+  var note = document.getElementById("asClassNote");
+  if (who) who.style.display = on ? "none" : "";
+  if (note) note.style.display = on ? "" : "none";
 }
 
 function assignSubmitForm() {
@@ -206,7 +236,10 @@ function assignSubmitForm() {
   for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) picked.push(boxes[i].value);
 
   var scope = val("asScope") || "common";
+  var classId = val("asClass") || "";
+  if (classId) picked = [];   /* class work goes to everyone who joins */
   assignCreate({
+    class_id: classId,
     title: title,
     mode: val("asMode") || "simulation",
     tier: val("asTier") || "standard",
@@ -218,6 +251,8 @@ function assignSubmitForm() {
     assignedTo: picked
   });
   simCloseModal();
-  if (typeof toast === "function") toast("Assignment created.");
+  if (typeof toast === "function") toast(classId
+    ? "Assignment added to the class. Download the class file again to send it."
+    : "Assignment created.");
   if (typeof renderHome === "function") renderHome();
 }

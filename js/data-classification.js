@@ -191,6 +191,20 @@ var DATA_STORES = {
          "Restoring the evidence without it would silently re-score every student against a " +
          "different rule than the one they were assessed under."
   },
+  /* Classes a tutor runs or a student has joined (js/class-pack.js). Holds
+     learner names and the assignment rules; never patient data. Classified
+     with competency_log: assessment records, kept readable while locked. */
+  classes: {
+    class: "legal", encrypt: false, mirror: true, backup: true, shape: "array",
+    why: "The classes a tutor runs and the students' membership of them. Losing it detaches " +
+         "every set assignment and imported report from the class it belonged to."
+  },
+  /* Progress reports a tutor imported from students' own devices. */
+  class_reports: {
+    class: "legal", encrypt: false, mirror: true, backup: true, shape: "array",
+    why: "Students' submitted progress on set work. Assessment evidence the tutor collected " +
+         "and cannot regenerate without asking every student again; simulated work only."
+  },
   age_brackets: {
     class: "legal", encrypt: false, mirror: true, backup: true, shape: "object",
     why: "The founder's per-condition decisions about which age band a condition belongs to. " +

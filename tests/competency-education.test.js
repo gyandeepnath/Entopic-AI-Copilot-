@@ -438,11 +438,11 @@ test("the competency logic is actually reachable from the app", () => {
   assert.ok(html.indexOf("js/competency.js") < html.indexOf("js/ui-competency.js"),
     "the logic must load before its interface");
 
-  /* The student surface is rendered from ui-study.js (the Study tab was split
-     out of app.js); the teaching surface stays in app.js. Search both, so the
+  /* The student surface is rendered from ui-study.js and the teaching surface
+     from ui-teaching.js (both tabs were split out of app.js). Search all, so the
      assertion tracks "is it called from the real UI" rather than "is it in one
      specific file" — the latter breaks on a refactor without a real regression. */
-  const ui = read("js/app.js") + read("js/ui-study.js");
+  const ui = read("js/app.js") + read("js/ui-study.js") + read("js/ui-teaching.js");
   assert.match(ui, /competencyStudyCard\(\)/, "the student surface must be rendered");
   assert.match(ui, /competencyTeachingCard\(\)/, "the supervisor surface must be rendered");
   assert.match(read("js/ui-chart.js"), /competencyClaimCard\(/,

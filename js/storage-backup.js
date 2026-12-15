@@ -624,6 +624,39 @@ function _importDecoded(data) {
       }
     });
 
+    /* Classes and imported reports (js/class-pack.js): merged, never replaced,
+       so restoring an old backup cannot drop a class created since. A report
+       already present is kept when it is the newer of the two. */
+    part("classes", function () {
+      if (Array.isArray(data.classes)) {
+        var haveCls = loadStore("classes", []) || [];
+        var clsIds = Object.create(null);
+        for (var ci = 0; ci < haveCls.length; ci++) if (haveCls[ci] && haveCls[ci].id) clsIds[haveCls[ci].id] = true;
+        for (var cj = 0; cj < data.classes.length; cj++) {
+          var ic = data.classes[cj];
+          if (ic && typeof ic === "object" && ic.id && !clsIds[ic.id]) { haveCls.push(ic); clsIds[ic.id] = true; }
+        }
+        _put("classes", haveCls);
+      }
+    });
+    part("class reports", function () {
+      if (Array.isArray(data.class_reports)) {
+        var haveRep = loadStore("class_reports", []) || [];
+        var repAt = Object.create(null);
+        for (var ri = 0; ri < haveRep.length; ri++) {
+          if (haveRep[ri] && haveRep[ri].class_id) repAt[haveRep[ri].class_id + "|" + haveRep[ri].key] = ri;
+        }
+        for (var rj = 0; rj < data.class_reports.length; rj++) {
+          var ir = data.class_reports[rj];
+          if (!ir || typeof ir !== "object" || !ir.class_id) continue;
+          var rk = ir.class_id + "|" + ir.key;
+          if (repAt[rk] === undefined) { repAt[rk] = haveRep.length; haveRep.push(ir); }
+          else if (String(ir.generated_at || "") > String(haveRep[repAt[rk]].generated_at || "")) haveRep[repAt[rk]] = ir;
+        }
+        _put("class_reports", haveRep);
+      }
+    });
+
     part("consents", function () { if (data.consents && typeof data.consents === "object") _put("consents", data.consents); });
     part("research key", function () {
       if (typeof data.research_salt === "string" && data.research_salt) {
