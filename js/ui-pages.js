@@ -163,6 +163,10 @@ function pgDemo() {
   /* Data-use consent lives on the registration step, where identity is
      already being discussed and the answer can be asked for once. It is
      explicitly optional and separate from care — see js/consent.js. */
+  /* DPDP Act s.5: the privacy notice, given and recorded here (js/privacy.js).
+     Not shown for practice exams, which have no real patient to tell. */
+  (typeof privacyRegistrationHtml === "function" && typeof P !== "undefined" && P && !P.practice
+    ? privacyRegistrationHtml(P) : "") +
   (typeof consentCardHtml === "function" && typeof CP !== "undefined" && CP
     ? consentCardHtml(CP) : "");
 }

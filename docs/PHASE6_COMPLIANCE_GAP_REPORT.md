@@ -14,17 +14,17 @@ Legend: ✅ present · ◐ partial · ❌ absent · ⚠ founder decision
 | requirement | status | note |
 |---|---|---|
 | Lawful basis / consent for processing | ◐ | Per-patient consent exists for **research**. Consent for *care* is assumed by the treatment relationship, which is normal, but it is not written down anywhere. |
-| Notice at collection | ❌ | No privacy notice exists in the product at all. |
+| Notice at collection | ◐ | **Draft notice added 2026-12-15** (`js/privacy.js`, `docs/DPDP_PRIVACY_NOTICE.md`): shown and recorded at registration, built from what the installation actually does. Awaits legal review and translation. |
 | Purpose limitation | ✅ | Research corpus is separated from PII and separately consented. |
 | Data minimisation | ◐ | Clinically justified fields; never formally reviewed. |
 | Accuracy / correction | ✅ | Records are editable, amendments are trailed, and changes are now audited. |
-| **Storage limitation** | ❌ | No retention period, no disposal. Records are kept forever. |
+| **Storage limitation** | ◐ | **Draft schedule added 2026-12-15** (`docs/DPDP_RETENTION_SCHEDULE.md`): admin-set period (default 3 years after last visit, children from 18), review list, holds, erasure with a disposal record. The period itself awaits a legal decision. |
 | Security safeguards | ◐ | Strong when the vault is on; **off by default**. |
-| **Breach notification** | ❌ | No detection, so no notification is possible. |
+| **Breach notification** | ◐ | **Draft plan added 2026-12-15** (`docs/DPDP_BREACH_RESPONSE_PLAN.md`): who to tell, by when (Rules r.7, CERT-In 6 h), templates. Still no automatic detection. |
 | Right of access | ◐ | Export exists; it is whole-clinic, not per-patient. |
 | Right to correction | ✅ | |
 | Right to erasure | ◐ | Delete exists with a forced snapshot; no propagation guarantee to backups. |
-| Grievance redress | ❌ | No contact point in the product. |
+| Grievance redress | ◐ | Contact person set in Admin and shown in the notice (Rules r.9); 90-day reply stated (r.14(3)). No in-app request log. |
 | Consent manager readiness | ❌ | Not applicable yet. |
 | Children's data | ❌ | Paediatric patients are handled clinically; no verifiable parental consent flow. |
 
@@ -81,13 +81,13 @@ are *documents and a small amount of code*, not architecture.
 
 | requirement | status |
 |---|---|
-| Minimum retention period | ❌ not implemented or documented |
+| Minimum retention period | ◐ draft, admin-set, default 3 years (2026-12-15) |
 | Retention beyond a patient's death | ❌ |
-| Paediatric records to majority + N | ❌ |
+| Paediatric records to majority + N | ✅ 18 + N years (2026-12-15) |
 | Immutability of the signed record | ◐ amendments trailed and now audited; original not cryptographically sealed |
 | Legible reproduction years later | ✅ **replay does exactly this** and labels drift honestly |
-| Disposal record | ❌ |
-| Legal hold | ❌ |
+| Disposal record | ✅ kept for every retention erasure, no name (2026-12-15) |
+| Legal hold | ✅ hold with a reason, audited (2026-12-15) |
 
 **Replay is a genuine and unusual strength here.** Most EMRs cannot tell you
 what the system actually said on the day; Entopic can, and says plainly when

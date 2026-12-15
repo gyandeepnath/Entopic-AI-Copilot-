@@ -555,6 +555,7 @@ function homeSecAccount() {
       '<button class="btn btn-s" onclick="openModal(\'modalApiKey\')" style="font-size:.62rem">' + ((API_KEY || viaProxy) ? "Update AI connection" : "Configure AI connection") + '</button>' +
       apiStatus +
     '</div>' +
+    (typeof privacyAccountCard === "function" ? privacyAccountCard() : "") +
     (typeof dataExportCard === "function" ? dataExportCard() : "") +
     /* Restoring a backup REPLACES every patient record, and the Supabase
        credentials decide where this clinic's data goes. Both are practice-wide,
@@ -634,6 +635,8 @@ function homeSecAdmin() {
       ((typeof ageBracketScreen === "function") ? ageBracketScreen() : "") +
       ((typeof performanceScreen === "function") ? performanceScreen() : "") +
       ((typeof archiveScreen === "function") ? archiveScreen() : "") +
+      /* DPDP: notice contact, retention period and the review list (js/privacy.js). */
+      ((typeof privacyAdminScreen === "function") ? privacyAdminScreen() : "") +
       ((typeof redFlagScreen === "function") ? redFlagScreen() : "") +
       ((typeof thresholdScreen === "function") ? thresholdScreen() : "") +
       ((typeof replayScreen === "function") ? replayScreen() : "") +

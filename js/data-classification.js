@@ -213,6 +213,17 @@ var DATA_STORES = {
          "no protection at all."
   },
 
+  /* Retention holds and disposal records (js/privacy.js). Evidence that a
+     record was kept for a reason, or erased on schedule, under DPDP Act s.8(7).
+     Holds no clinical content: record ids, the clinic's record number, dates
+     and the staff member's stated reason. Not vault-encrypted, like consents,
+     so the retention review still works while the vault is locked. */
+  retention: {
+    class: "legal", encrypt: false, mirror: true, backup: true, shape: "object",
+    why: "Which records the clinic chose to keep past their retention period and why, and which " +
+         "it erased and when. Losing it removes the clinic's evidence that erasure followed its own rule."
+  },
+
   /* ── De-identified clinical ── */
   research_corpus: {
     class: "clinical", encrypt: false, mirror: true, backup: true, shape: "object",

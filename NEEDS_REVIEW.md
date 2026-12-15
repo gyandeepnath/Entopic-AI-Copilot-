@@ -527,6 +527,28 @@ and the option is now "optional … not shown to reduce digital eye strain". The
 "Anti-fatigue / blue light lens" suggestion (≥6 h/day) no longer promises
 strain reduction. Confirm, reword, or remove.
 
+### 🟦 Privacy notice, retention period and breach plan — DRAFTS, 2026-12-15
+Added at your request ("Start them"). All three are drafts for you and a
+lawyer, not legal advice: `docs/DPDP_PRIVACY_NOTICE.md`,
+`docs/DPDP_RETENTION_SCHEDULE.md`, `docs/DPDP_BREACH_RESPONSE_PLAN.md`.
+Decisions that are yours:
+1. **Retention period.** Default 3 years after the last visit (children: 3
+   years after turning 18), allowed 3 to 30. Three years borrows the IMC 2002
+   rule for physicians by analogy; there may be no statutory number for
+   optometry, and negligence limitation periods may argue for longer.
+2. **Who the contact person is**, and their details (Admin → Privacy).
+3. **Consent or legitimate use for care** (Act s.6 vs s.7(a)), which decides
+   whether the notice is legally required for care or only good practice.
+4. **Whether CERT-In's 6-hour reporting applies** to the clinic (body
+   corporate or not), and the Board's reporting route once it exists.
+5. **Translations** of the notice (Hindi, Assamese) by a qualified translator.
+6. **Disposal records keep the MRN** (no name), and hold reasons are free
+   text; neither store is vault-encrypted, so it works while locked. Confirm.
+7. **Restoring an old backup brings erased records back.** The review list
+   flags them; there is no automatic re-erasure.
+8. The notice tells patients old backups are destroyed on the same schedule;
+   that is a clinic process the app cannot enforce.
+
 ### 🟦 No way to delete a patient record in the app — found 2026-09-24
 `deletePatient()` exists (typed-name confirmation, snapshot first, tombstones to
 other devices; hardened in this audit) but **no screen calls it**. A clinic that
@@ -535,6 +557,9 @@ Adding it is a product decision (who may delete; admin only?; retention rules
 for clinical records differ by jurisdiction and may *forbid* deletion for a
 number of years). Recommendation: admin-only, with the jurisdiction's retention
 rule shown in the confirmation.
+*Update 2026-12-15:* records past the retention period can now be erased by an
+administrator from Admin → Privacy and record retention. Records inside the
+period still cannot be deleted from any screen.
 
 ---
 

@@ -64,6 +64,8 @@ const DATA_CLASSIFICATION = {
   competencies:    { class: "legal",       encrypt: false, mirror: true,  backup: true  },
   competency_log:  { class: "legal",       encrypt: false, mirror: true,  backup: true  },
   age_brackets:    { class: "legal",       encrypt: false, mirror: true,  backup: true  },
+  /* retention holds + disposal log: ids, record numbers, dates, reasons */
+  retention:       { class: "legal",       encrypt: false, mirror: true,  backup: true  },
   /* backup:true — a restore that brought back records WITHOUT the migration
      ledger would look like an unmigrated device and re-run every migration
      over already-migrated data. */

@@ -6,6 +6,40 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Privacy notice, record retention and breach plan (DPDP drafts)
+
+**Why:** the founder asked to start the privacy notice and retention rules
+(India's Digital Personal Data Protection Act 2023 and Rules 2025). The gap
+report listed notice, storage limitation and breach notification as the
+three biggest DPDP gaps.
+
+**What changed:**
+- `js/privacy.js` (new): the privacy notice, built from what this
+  installation does (mentions the clinic's Supabase copy and the AI service
+  only when they are on); a *Privacy notice* card at registration that
+  records when it was given; the notice under Account; and an Admin section
+  for the clinic's contact person and the retention period.
+- **Retention review:** records past the period (default 3 years after the
+  last visit; children 3 years after turning 18) are listed for an
+  administrator, who can put a record on hold with a reason or erase it by
+  typing the patient's name. Nothing is erased automatically. Each erasure
+  leaves a disposal record with no name. Records erased earlier that come
+  back with an old backup are flagged.
+- New store `retention` (holds and disposal records), classified, mirrored
+  and backed up; restore merges it so erasure evidence is never lost.
+- `_deletePatientNow()` takes an optional audit note, so a retention erasure
+  (which deliberately keeps no snapshot) does not claim one was downloaded.
+- Docs: `docs/DPDP_PRIVACY_NOTICE.md` (data inventory, data flows, legal
+  mapping), `docs/DPDP_RETENTION_SCHEDULE.md`, `docs/DPDP_BREACH_RESPONSE_PLAN.md`
+  (Board without delay and within 72 hours, CERT-In 6 hours, templates).
+  Gap report updated. All are drafts for legal review, not legal advice.
+- Tests: `tests/privacy-retention.test.js` (17).
+
+**Divergence from ARCHITECTURE.md:** one new module and one new store; the
+inventory is regenerated. Most DPDP rules apply from about May 2027.
+
+---
+
 ## 2026-12-15 — Academic and student sections rebuilt for cohorts (v1.8.0)
 
 **Why:** the founder asked for the academic and student sections, "in very

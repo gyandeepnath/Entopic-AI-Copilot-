@@ -657,6 +657,34 @@ function _importDecoded(data) {
       }
     });
 
+    /* Retention ledger (js/privacy.js). MERGED: a hold set on this device
+       since the backup stays (local wins), and disposal records are a union,
+       because a restore must never erase the evidence that a record was erased.
+       NOTE: restoring a backup taken BEFORE an erasure brings that patient
+       back. The retention review lists them again as due; see NEEDS_REVIEW. */
+    part("retention ledger", function () {
+      if (data.retention && typeof data.retention === "object") {
+        var rl = loadStore("retention", null) || {};
+        var rh = (rl.holds && typeof rl.holds === "object") ? rl.holds : {};
+        var rd = Array.isArray(rl.disposals) ? rl.disposals.slice() : [];
+        var ih = (data.retention.holds && typeof data.retention.holds === "object") ? data.retention.holds : {};
+        for (var hk in ih) {
+          if (!Object.prototype.hasOwnProperty.call(ih, hk) || hk === "__proto__") continue;
+          if (!Object.prototype.hasOwnProperty.call(rh, hk) && ih[hk] && typeof ih[hk] === "object") rh[hk] = ih[hk];
+        }
+        var seenD = Object.create(null);
+        for (var di = 0; di < rd.length; di++) if (rd[di]) seenD[rd[di].patient_id + "|" + rd[di].disposed_at] = true;
+        var idd = Array.isArray(data.retention.disposals) ? data.retention.disposals : [];
+        for (var dj = 0; dj < idd.length; dj++) {
+          var d = idd[dj];
+          if (!d || typeof d !== "object") continue;
+          var dk = d.patient_id + "|" + d.disposed_at;
+          if (!seenD[dk]) { seenD[dk] = true; rd.push(d); }
+        }
+        _put("retention", { holds: rh, disposals: rd });
+      }
+    });
+
     part("consents", function () { if (data.consents && typeof data.consents === "object") _put("consents", data.consents); });
     part("research key", function () {
       if (typeof data.research_salt === "string" && data.research_salt) {

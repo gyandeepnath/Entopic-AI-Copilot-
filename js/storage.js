@@ -1005,7 +1005,7 @@ function deletePatient(patientId) {
    removed anyway — leaving orphaned visits, an audit entry saying
    "deleted", and deletion notices already sent to the clinic's other
    devices. */
-function _deletePatientNow(patientId, label) {
+function _deletePatientNow(patientId, label, auditNote) {
   var visits = loadVisits();
   var goneVisits = visits.filter(function (v) { return v.patient_id === patientId; }).map(function (v) { return v.id; });
   var kept = visits.filter(function (v) { return v.patient_id !== patientId; });
@@ -1029,7 +1029,9 @@ function _deletePatientNow(patientId, label) {
     cloudEnqueueDelete("patients", patientId);
     goneVisits.forEach(function (vid) { cloudEnqueueDelete("visits", vid); });
   }
-  if (typeof logAudit === "function") logAudit("patient_deleted", "Patient \"" + label + "\" and " + goneVisits.length + " visit(s) deleted (snapshot downloaded first)", { patient_id: patientId });
+  /* `auditNote` lets the retention schedule (js/privacy.js), which erases
+     WITHOUT a snapshot on purpose, say so instead of claiming one exists. */
+  if (typeof logAudit === "function") logAudit("patient_deleted", "Patient \"" + label + "\" and " + goneVisits.length + " visit(s) deleted (" + (auditNote || "snapshot downloaded first") + ")", { patient_id: patientId });
   return { ok: true, visits_deleted: goneVisits.length };
 }
 
