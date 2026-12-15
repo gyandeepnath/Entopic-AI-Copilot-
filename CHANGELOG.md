@@ -6,6 +6,46 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Every condition can be triggered from the app (KB 1.19.1)
+
+**Why:** the founder asked whether all the conditions would be triggered
+with the relevant information.
+
+**How it was checked:** `tools/lib/ui-presentation.js` enters each of the
+818 conditions the way a clinician would: symptom chips, slit-lamp and
+fundus findings, the patient's age, history ticks, measurements and the
+onset selector, never by injecting tokens. It then runs the real engine.
+
+**Found, before the fixes:**
+- Every required and supporting finding of all 818 could be recorded.
+- Choosing **Recurrent** as onset recorded only `recurrent`, never
+  `recurrent_episode`, which 8 conditions require and 62 read. So
+  Posner-Schlossman Syndrome, Behcet Disease, Sarcoid Uveitis and Toxoplasma
+  Retinochoroiditis were not suggested at all, and Canaliculitis, Sebaceous
+  Gland Carcinoma, Ligneous Conjunctivitis and Blepharochalasis fell to
+  rank 4 to 6.
+- Conjunctival Lymphoma could record its defining sign only as
+  "Pinguecula", and its red patch only as a subconjunctival haemorrhage,
+  which also records a sudden onset that it contraindicates (rank 4).
+  Sclerochoroidal Calcification listed choroidal folds as support, but that
+  finding records distortion, which it contraindicates (rank 8).
+
+**What changed:**
+- `js/engine.js`: onset Recurrent also records `recurrent_episode`.
+- New findings "Salmon-pink conjunctival mass" and "Yellow-white plaques
+  along vascular arcades", each the condition's own appearance. Conjunctival
+  Lymphoma's supporting `red_patch` and Sclerochoroidal Calcification's
+  `choroidal_folds` are replaced by these (`knowledge/expansion.js`).
+- `tests/kb-input-presentation.test.js` (6 tests) keeps all of this true.
+
+**Result:** all 818 reach the top 3 from their required findings, three
+supporting ones and a fitting age; 800 rank first on their full
+presentation. Six conditions are not suggested from their required finding
+alone, by design, because that finding by itself is non-specific (for
+example Optic Neuritis requires only reduced vision).
+
+---
+
 ## 2026-12-15 — Clinic expansion: 394 → 818 conditions (KB 1.19.0)
 
 **Why:** the founder asked for at least double the 394 conditions, because

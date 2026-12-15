@@ -106,6 +106,10 @@
      source and all NEEDS_CLINICAL_REVIEW; about 260 new exam findings and
      90 new symptom and history chips. No existing condition loses its
      top-3 place or an alert on its own presentation.
+   1.7.7 / KB 1.19.1 (2026-12-15): every condition entered through the
+     app's own inputs reaches the top 3. Onset "Recurrent" now records a
+     recurrent history (needed by 8 conditions, read by 62); two new exam
+     findings for Conjunctival Lymphoma and Sclerochoroidal Calcification.
    1.7.7 / KB 1.17.0 (2026-12-15): four objective tests were spelled
    differently from the exam finding that records them, so recording the sign
    changed nothing. Allergic Conjunctivitis now takes "Papillae", evaporative
@@ -113,7 +117,7 @@
    gland plugging" and Bullous Keratopathy "Bullae / blisters". Those four
    sign-offs go stale. */
 var APP_VERSION = "1.7.7";
-var KB_VERSION = "1.19.0";
+var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

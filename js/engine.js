@@ -234,9 +234,9 @@ function collectTokens(visit, patient) {
          but many conditions carry the onset signal in their req/sup/con lists
          under sudden_onset / gradual_onset. Bridge the two so that explicitly
          recording onset from the UI actually feeds those matches — otherwise the
-         signal is only reachable via free text. */
+         signal is only reachable via free text. Recurrent → recurrent_episode, needed by 8. */
       addFact([V.temporal.onset].concat(V.temporal.onset === "acute" ? ["sudden_onset"] :
-                                        V.temporal.onset === "gradual" ? ["gradual_onset"] : []));
+        V.temporal.onset === "gradual" ? ["gradual_onset"] : V.temporal.onset === "recurrent" ? ["recurrent_episode"] : []));
     }
     if (V.temporal.duration) {
       /* Map duration to temporal categories */

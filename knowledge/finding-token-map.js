@@ -313,6 +313,10 @@ var FINDING_TOKEN_MAP = {
   "Chemosis": ["redness","chemosis"],
   "Subconjunctival hemorrhage": ["red_patch","sudden_onset","subconjunctival_hemorrhage"],
   "Pinguecula": ["localized_conjunctival_elevation","pinguecula"],
+  /* Conjunctival Lymphoma's own sign. Its only route was "Pinguecula", and
+     its supporting red patch could be recorded only as a subconjunctival
+     haemorrhage, which also records a sudden onset — a contraindication. */
+  "Salmon-pink conjunctival mass": ["localized_conjunctival_elevation","salmon_patch_conjunctival"],
   "Pterygium": ["conjunctival_growth_cornea","pterygium"],
   "Conjunctival cyst": ["clear_bubble","conjunctival_cyst"],
   "Conjunctival foreign body": ["foreign_body_sensation","conjunctival_foreign_body"],
@@ -479,6 +483,9 @@ var FINDING_TOKEN_MAP = {
   "Vitreous opacity": ["blur","floaters","vitreous_opacity"],
   "Choroidal nevus — flat": ["pigmented_lesion","choroidal_nevus_flat"],
   "Choroidal lesion — elevated": ["elevated_mass","choroidal_lesion_elevated"],
+  /* Sclerochoroidal Calcification's own appearance. Its listed supporting
+     sign, choroidal folds, records distortion, which it contraindicates. */
+  "Yellow-white plaques along vascular arcades": ["choroidal_lesion_elevated","yellow_white_arcade_plaques"],
   "Choroidal folds": ["distortion","choroidal_folds"],
   "Choroidal rupture": ["trauma_history","choroidal_rupture"],
   "Focal retinochoroiditis (active white lesion)": ["fundal_lesion","retinochoroiditis_active"],

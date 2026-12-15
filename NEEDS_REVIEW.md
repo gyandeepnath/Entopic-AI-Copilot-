@@ -11,6 +11,14 @@ Legend: 🟥 clinical-safety-adjacent · 🟧 clinical accuracy · 🟦 product/
 
 ## Clinical content to verify
 
+### 🟧 Two supporting signs replaced (KB 1.19.1) — 2026-12-15
+Conjunctival Lymphoma now takes "Salmon-pink conjunctival mass" in place of
+a red patch, and Sclerochoroidal Calcification "Yellow-white plaques along
+vascular arcades" in place of choroidal folds, because each old sign could
+only be recorded through a finding that also recorded the condition's own
+contraindication. Onset "Recurrent" now counts as a recurrent history.
+Please confirm both descriptions.
+
 ### 🟧 Clinic expansion: 424 new conditions (KB 1.19.0) — 2026-12-15
 The KB grew from 394 to **818** conditions at the founder's request. Every new
 entry is AI-drafted, has a PubMed source read back from PubMed, and is

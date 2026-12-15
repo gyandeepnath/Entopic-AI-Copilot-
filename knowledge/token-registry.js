@@ -1841,7 +1841,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 9,
+      "sup": 8,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -10455,7 +10455,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 8,
+      "sup": 7,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -11163,6 +11163,20 @@ var TOKEN_REGISTRY = {
       "req": 1,
       "sup": 0,
       "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "salmon_patch_conjunctival": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -13805,6 +13819,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "yellow_white_arcade_plaques": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "young_adult_age": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -13849,8 +13877,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 973,
-  "reachable": 889,
+  "total": 975,
+  "reachable": 891,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,
