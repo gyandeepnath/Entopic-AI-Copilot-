@@ -19,9 +19,9 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 test("token-registry.js is up to date with the sources", () => {
   /* gen-token-registry --check exits non-zero when the generated file
      no longer matches what the sources produce. */
-  execFileSync(process.execPath, [path.join(REPO_ROOT, "tools", "gen-token-registry.js"), "--check"], {
-    stdio: "pipe"
-  });
+  assert.doesNotThrow(() => execFileSync(process.execPath,
+    [path.join(REPO_ROOT, "tools", "gen-token-registry.js"), "--check"], { stdio: "pipe" }),
+    "token-registry.js is stale: run `npm run registry`");
 });
 
 const kb = loadKnowledgeBase();
@@ -41,15 +41,30 @@ test("every REQUIRED token is reachable by at least one input source", () => {
     "required tokens with no producer make their conditions permanently unreachable");
 });
 
-test("unreachable supportive/contradicting tokens do not grow (frozen at 70)", () => {
-  /* These are evidence tokens that can never accrue — known debt, not yet
-     fixed. New KB work must not add more; reducing the number is welcome
-     (update the bound downward when it drops). */
+test("unreachable supportive/contradicting tokens do not grow (frozen at 0)", () => {
+  /* These are evidence tokens that can never accrue. The debt this bound
+     was written for (70 on first count) has been paid off: on 2026-12-15
+     every supportive and contradicting token had a producer, so the bound
+     now holds at zero. */
   const count = Object.entries(REG)
     .filter(([, e]) => !e.reachable && e.usage.req === 0 &&
       (e.usage.sup > 0 || e.usage.con > 0))
     .length;
-  assert.ok(count <= 70, `unreachable sup/con tokens grew to ${count} (bound: 70)`);
+  assert.ok(count <= 0, `unreachable sup/con tokens grew to ${count} (bound: 0)`);
+});
+
+test("unreachable objective-test tokens do not grow (frozen at 82)", () => {
+  /* A condition's `tests` carry 15% of its score, but only when some input
+     emits the token. 82 test tokens have no producer, so that share can
+     never be earned for the conditions that use them; most are names of
+     investigations (neuro_imaging, B_scan_ultrasound) that double as the
+     suggested next test. Four that were misspellings of an existing exam
+     finding were replaced on 2026-12-15. New KB work must not add more;
+     lower the bound when the number drops. */
+  const count = Object.entries(REG)
+    .filter(([, e]) => !e.reachable && e.usage.tests > 0)
+    .length;
+  assert.ok(count <= 82, `unreachable test tokens grew to ${count} (bound: 82)`);
 });
 
 test("every token the KB matches on (req/sup/con) is declared in the registry", () => {

@@ -244,8 +244,12 @@ test("systemic steroid use → steroid_history token → steroid cataract reacha
 });
 
 test("engine still runs when medication module data is absent", () => {
-  const out = eng.runCase({ symptoms: ["glare"] });
-  assert.ok(out.dxList.length >= 0, "no crash without medications");
+  /* No medications recorded at all: the engine must still rank a differential
+     from the symptoms alone, not crash or return nothing. */
+  const out = eng.runCase({ symptoms: ["glare"], medications: [] });
+  assert.ok(Array.isArray(out.dxList), "dxList is an array");
+  assert.ok(out.dxList.length > 0, "glare alone still names at least one condition");
+  assert.ok(out.tokens.indexOf("steroid_history") === -1, "no medication token appears from nowhere");
 });
 
 /* ═══ Output contract: dxList shape the UI depends on ═══ */

@@ -63,7 +63,8 @@ const TARGETS = {
             "tests/common-conditions.test.js", "tests/derived-alerts.test.js",
             "tests/clinical-contradictions.test.js", "tests/evidence-gate.test.js",
             "tests/red-flags.test.js", "tests/red-flag-wording.test.js",
-            "tests/alert-specificity.test.js", "tests/engine-history.test.js"]
+            "tests/alert-specificity.test.js", "tests/engine-history.test.js",
+            "tests/engine-mutation-holes.test.js"]
   },
   storage: {
     files: ["js/storage.js", "js/visit-store.js"],

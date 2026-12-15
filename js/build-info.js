@@ -97,9 +97,15 @@
    default password is no longer printed anywhere in the repo.
    1.7.7 / KB 1.16.0 (2026-12-14): Panuveitis is no longer flagged urgent, by
    the founder's decision; it moves from the urgent route to the anterior route
-   with the other uveitis entries. Its sign-off goes stale. */
+   with the other uveitis entries. Its sign-off goes stale.
+   1.7.7 / KB 1.17.0 (2026-12-15): four objective tests were spelled
+   differently from the exam finding that records them, so recording the sign
+   changed nothing. Allergic Conjunctivitis now takes "Papillae", evaporative
+   dry eye (MGD) "Meibum quality poor — thick/paste", Chalazion "Meibomian
+   gland plugging" and Bullous Keratopathy "Bullae / blisters". Those four
+   sign-offs go stale. */
 var APP_VERSION = "1.7.7";
-var KB_VERSION = "1.16.0";
+var KB_VERSION = "1.17.0";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-14";
 

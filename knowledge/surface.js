@@ -20,7 +20,7 @@ var KB_SURFACE = [
   "sup": ["burning", "fluctuating_blur", "worse_evening", "screen_use_exacerbation", "contact_lens_intolerance", "lid_margin_irregularity", "grittiness", "foreign_body_sensation", "redness"],
   "con": ["itching_dominant", "pain_severe", "purulent_discharge", "sudden_vision_loss", "reduced_vision"],
   "temporal": ["chronic", "progressive"],
-  "tests": ["TBUT_reduced", "meibomian_gland_dropout", "thick_meibum", "tear_film_instability"],
+  "tests": ["TBUT_reduced", "meibomian_gland_dropout", "meibum_quality_poor_thick_paste", "tear_film_instability"],
   "exclusions": ["allergic_conjunctivitis", "bacterial_conjunctivitis"]
 },
 
@@ -42,7 +42,7 @@ var KB_SURFACE = [
   "sup": ["redness", "watering", "bilateral", "seasonal", "recurrent", "itching_lashes", "chemosis", "eczema_history", "asthma_atopy"],
   "con": ["pain_severe", "photophobia", "purulent_discharge", "reduced_vision"],
   "temporal": ["intermittent", "seasonal"],
-  "tests": ["papillae_present", "conjunctival_edema"],
+  "tests": ["papillae", "conjunctival_edema"],
   /* Exact conditions, not the fragments "uveitis" / "keratitis" (2026-12-14).
      The fragments reached 30 entries; in practice they demoted Fuchs, syphilitic
      and multifocal choroiditis uveitis and filamentary keratitis, which an itchy
@@ -214,7 +214,7 @@ var KB_SURFACE = [
   "sup": ["localized_swelling", "chronic_irritation", "meibomian_dysfunction", "redness"],
   "con": ["pain", "proptosis", "restricted_motility", "reduced_vision", "fever", "diplopia"],
   "temporal": ["chronic"],
-  "tests": ["meibomian_blockage"],
+  "tests": ["meibomian_gland_plugging"],
   "exclusions": []
 },
 

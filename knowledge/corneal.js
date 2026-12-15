@@ -208,7 +208,7 @@ var KB_CORNEAL = [
   "sup": ["pain", "reduced_vision", "morning_blur", "glare"],
   "con": ["itching_dominant"],
   "temporal": ["chronic"],
-  "tests": ["epithelial_bullae"],
+  "tests": ["bullae_blisters"],
   "exclusions": []
 },
 

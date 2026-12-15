@@ -6,6 +6,52 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-15 — Full function and rule test; four exam findings now count (KB 1.17.0)
+
+**Decision:** made by Claude under the founder's standing go-ahead ("Do
+everything"). Not a clinical sign-off: the four changed entries' sign-offs go
+stale and are the founder's to re-sign.
+
+**What was tested:** every one of the 394 conditions run through the engine
+on its own full picture (no crash; every urgent condition raises an urgent
+alert; every contradiction lowers its score); every token in every condition
+checked for a producer; all 1,290 functions inventoried for callers and tests;
+the six Node stress suites; the eight browser journeys and three browser
+stress checks, run on a jsdom stand-in because this machine has no Chromium
+(no layout, CSS or canvas, so these prove behaviour and wiring, not pixels);
+and mutation testing of the engine, storage and archive.
+
+**What changed:**
+- Four objective tests that no input could ever produce were the same sign
+  as an existing exam finding under another spelling: Allergic Conjunctivitis
+  `papillae_present` → `papillae`, Dry Eye Disease - Evaporative (MGD)
+  `thick_meibum` → `meibum_quality_poor_thick_paste`, Chalazion
+  `meibomian_blockage` → `meibomian_gland_plugging`, Bullous Keratopathy
+  `epithelial_bullae` → `bullae_blisters`. Recording the finding now raises
+  the condition (`tests/exam-finding-test-tokens.test.js`).
+- Mutation testing found four engine changes that alter clinical output with
+  the suite still green (a blank accommodation amplitude read as 0 D; the
+  one-symptom confidence penalty; the Van Herick left-eye warning; duplicate
+  tokens counting twice). Each is now pinned
+  (`tests/engine-mutation-holes.test.js`, added to the mutation subset).
+  Engine score with equivalent mutants excluded: 83% → 100%.
+- Archive verification and the retention floor gained eight tests; archive
+  mutation score 72% → 87%.
+- Two tests that could pass with the feature broken were tightened
+  (`engine-golden`: the no-medication-module case; `token-registry`: the
+  stale-registry check).
+- The frozen bound on unreachable supportive/contradicting tokens drops from
+  70 to 0 (the count is already zero); a new bound freezes the 82 objective
+  tests with no producer.
+
+**Found, not changed (see NEEDS_REVIEW.md):** 17 conditions require the
+deprecated under-18 age token, so they cannot appear for an adult at all
+(MEWDS and Papillophlebitis included, whose usual patient is a young adult).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-14 — Panuveitis is no longer flagged urgent (KB 1.16.0)
 
 **Decision:** the founder's ("No need to mark panuveitis as urgent").

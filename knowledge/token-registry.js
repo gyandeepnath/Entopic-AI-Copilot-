@@ -659,7 +659,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 1
+      "tests": 2
     },
     "reachable": true
   },
@@ -2300,18 +2300,6 @@ var TOKEN_REGISTRY = {
       "con": 0,
       "temporal": 1,
       "tests": 0
-    },
-    "reachable": false
-  },
-  "epithelial_bullae": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
     },
     "reachable": false
   },
@@ -4574,18 +4562,6 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
-  "meibomian_blockage": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
-  },
   "meibomian_dysfunction": {
     "type_hint": "sign",
     "sources": [
@@ -4626,7 +4602,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -4666,7 +4642,7 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
+      "tests": 1
     },
     "reachable": true
   },
@@ -5376,21 +5352,9 @@ var TOKEN_REGISTRY = {
       "sup": 0,
       "con": 0,
       "temporal": 0,
-      "tests": 0
-    },
-    "reachable": true
-  },
-  "papillae_present": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
       "tests": 1
     },
-    "reachable": false
+    "reachable": true
   },
   "pavingstone_degeneration": {
     "type_hint": "sign",
@@ -7447,18 +7411,6 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
-  "thick_meibum": {
-    "type_hint": "unknown",
-    "sources": [],
-    "usage": {
-      "req": 0,
-      "sup": 0,
-      "con": 0,
-      "temporal": 0,
-      "tests": 1
-    },
-    "reachable": false
-  },
   "thin_cornea": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -8100,10 +8052,10 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 563,
+  "total": 559,
   "reachable": 475,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 86,
-  "produced_never_consumed": 80
+  "test_label_only": 82,
+  "produced_never_consumed": 77
 };

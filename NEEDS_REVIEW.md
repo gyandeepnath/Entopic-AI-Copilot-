@@ -379,6 +379,23 @@ at 41%); acute hydrops at 65 now leads at 77% (was not listed). Still for
 you: re-sign those two entries. The other 61 conditions that list `older_age`
 against them were not reviewed and are unchanged.
 
+### 🟧 17 conditions cannot appear for anyone aged 18 or over — found 2026-12-15
+These still list the deprecated `young_age` token (under 18) as a REQUIRED
+finding, so for an adult that requirement fails and the condition never
+reaches the differential, however typical the picture:
+Eyelid Capillary Hemangioma, Corneal Dermoid, Peters Anomaly, Stargardt
+Disease, Coats Disease, MEWDS, Retinoblastoma, Chorioretinal Coloboma,
+Spasmus Nutans, Papillophlebitis, Orbital Rhabdomyosarcoma, Duane Retraction
+Syndrome, Pseudostrabismus, Pars Planitis, Ocular Toxocariasis, Ectopia Lentis
+(Marfan), Microspherophakia. For most (infantile tumours, spasmus nutans,
+pseudostrabismus) that is right. For MEWDS and Papillophlebitis the usual
+patient is a young adult, and Stargardt, Pars Planitis, Duane, coloboma and
+the lens conditions are often first seen after 18. The reachability test does
+not catch this because it passes age tokens in directly instead of an age.
+Each one is a single choice on the Age Brackets review screen (paediatric,
+young adult, or remove the age requirement). Not changed: the bracket is a
+clinical classification and the file says nothing is guessed.
+
 ### 🟦 New engine settings from the audit (engineering, not clinical) — 2026-10-27
 All are marked UNVERIFIED in `knowledge/clinical-thresholds.js`, each with the
 measurement behind it:

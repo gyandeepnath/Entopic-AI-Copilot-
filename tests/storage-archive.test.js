@@ -485,3 +485,71 @@ test("a visit whose id is an Object.prototype name is not pruned unless it was a
   assert.strictEqual(call('loadVisits().filter(function (v) { return v.id === "toString"; })[0].data.cc'), "keep me",
     "a visit that was never in the archive was replaced by a stub");
 });
+
+/* ═══ Mutation run, 2026-12-15: verification and the retention floor ═══
+   `node tools/mutation-test.js --target archive` showed that the checks
+   below could be weakened with the suite still green. Archiving removes
+   records from active storage, so each failure path is pinned. */
+
+test("verification refuses a file with no visits array, without throwing", () => {
+  const ctx = sandbox();
+  const r = call(ctx, `archiveVerify({ visits: [{ id: "v1" }] }, { __entopic_archive: ARCHIVE_TAG })`);
+  assert.strictEqual(r.ok, false);
+  assert.match(r.reason, /no visits array/);
+});
+
+test("verification refuses a file with the wrong number of visits", () => {
+  const ctx = sandbox();
+  const r = call(ctx, `archiveVerify({ visits: [{ id: "v1" }, { id: "v2" }] },
+                                    { __entopic_archive: ARCHIVE_TAG, visits: [{ id: "v1" }] })`);
+  assert.strictEqual(r.ok, false);
+  assert.match(r.reason, /holds 1 visit\(s\); 2 were written/);
+});
+
+test("verification names the visit that is missing from the file", () => {
+  const ctx = sandbox();
+  const r = call(ctx, `archiveVerify({ visits: [{ id: "v1" }, { id: "v2" }] },
+                                    { __entopic_archive: ARCHIVE_TAG, visits: [{ id: "v1" }, { id: "v9" }] })`);
+  assert.strictEqual(r.ok, false);
+  assert.match(r.reason, /visit v2 is missing/);
+});
+
+test("verification survives an empty entry in the file and still refuses it", () => {
+  const ctx = sandbox();
+  const r = call(ctx, `archiveVerify({ visits: [{ id: "v1" }] },
+                                    { __entopic_archive: ARCHIVE_TAG, visits: [null] })`);
+  assert.strictEqual(r.ok, false);
+});
+
+test("a stored retention floor below one year is ignored, not obeyed", () => {
+  const ctx = sandbox();
+  call(ctx, `saveStore(ARCHIVE_META, { archives: [], years: 0 })`);
+  assert.strictEqual(call(ctx, "archiveState().years"), call(ctx, "ARCHIVE_DEFAULT_YEARS"),
+    "0 years would make every record eligible at once");
+  call(ctx, `saveStore(ARCHIVE_META, { archives: [], years: 5 })`);
+  assert.strictEqual(call(ctx, "archiveState().years"), 5, "a valid floor is kept");
+});
+
+test("with no policy stored, the retention floor is three years", () => {
+  const ctx = sandbox();
+  assert.strictEqual(call(ctx, "archiveState().years"), 3);
+});
+
+test("pruning visits that are not in active storage reports failure", () => {
+  const ctx = sandbox();
+  clinic(ctx, [{ id: "a", pid: "p1", date: iso(365 * 9) }, { id: "b", pid: "p1", date: iso(5) }]);
+  const r = call(ctx, `archivePrune("arc-x", ["nope"])`);
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(r.pruned, 0);
+});
+
+test("a verified archive whose stubs cannot be written is reported as a failure and not indexed", async () => {
+  const ctx = sandbox();
+  clinic(ctx, [{ id: "a", pid: "p1", date: iso(365 * 9) }, { id: "b", pid: "p1", date: iso(5) }]);
+  const io = goodIO(ctx);
+  call(ctx, "saveVisits = function () { return false; }");
+  const r = await call(ctx, `archiveRun(Object.assign({ years: 3 }, ${io}))`);
+  assert.strictEqual(r.ok, false, "the run must not claim success: " + JSON.stringify(r));
+  assert.strictEqual(call(ctx, "archiveState().archives.length"), 0, "no archive is listed");
+  assert.ok(audited(ctx, "archive_aborted").length >= 1, "the abort is in the audit trail");
+});
