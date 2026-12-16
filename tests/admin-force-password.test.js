@@ -56,6 +56,10 @@ function harness() {
 
 async function signedInOnDefault() {
   const h = harness();
+  /* A device that already signed in with the default under an older version
+     holds it as a PBKDF2 credential flagged is_default. Since v1.12.0 that is
+     the only way the default can still open the panel, and it must be changed. */
+  await h.c.run(`adminSetPassword(${JSON.stringify(TEST_DEFAULT)}, { isDefault: true, quiet: true })`);
   assert.strictEqual(await h.c.run(`adminVerify("entopic-admin", ${JSON.stringify(TEST_DEFAULT)})`), true);
   assert.strictEqual(h.c.run("adminUsingLegacyCredential()"), true);
   h.c.run("adminRequireNewPassword()");

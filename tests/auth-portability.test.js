@@ -167,6 +167,9 @@ test("the default admin password stays flagged after its first use, until it is 
   /* The warning used to switch itself off at the first sign-in, because the
      default was stored as an ordinary PBKDF2 credential. */
   const c = withTestDefault(ctx({ files: ["js/auth-crypto.js", "js/roles.js"] }));
+  /* A device that kept the default from an older version (v1.12.0 no longer
+     accepts it where no admin credential exists). */
+  await c.run(`adminSetPassword("${TEST_DEFAULT}", { isDefault: true, quiet: true })`);
   assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), true);
   assert.strictEqual(c.run("adminUsingLegacyCredential()"), true, "still the published default");
   assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), true);
@@ -188,13 +191,23 @@ test("the admin credential is verified under its own stored algorithm too", asyn
     "adminVerify is still re-hashing with the strongest available algorithm");
 });
 
-test("the built-in admin password still opens the panel", async () => {
-  /* A regression here locks the founder out of their own Admin tab. */
+test("the published default no longer opens the panel where no admin password exists (v1.12.0)", async () => {
+  /* Its djb2 hash is public and 32 bits, so a look-alike string opened the
+     Admin panel on any device with accounts and no admin password, and the
+     forced change then let that person lock the real admin out. */
   assert.match(read("js/roles.js"), /var ADMIN_PASS_HASH_DEFAULT = "h11mpz38";/,
-    "the hash of the published default must not change");
+    "the hash of the published default must not change (it is still refused by name)");
   const c = withTestDefault(ctx({ files: ["js/auth-crypto.js", "js/roles.js"] }));
-  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), true);
+  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "${TEST_DEFAULT}")`), false);
+  assert.strictEqual(c.run("adminStoredCred()"), null, "and nothing was stored");
+});
+
+test("a legacy admin password the admin chose on an older version still opens the panel, once upgraded", async () => {
+  const c = withTestDefault(ctx({ files: ["js/auth-crypto.js", "js/roles.js"] }));
+  c.run(`localStorage.setItem("entopic_adminhash", adminHash("my-old-chosen-pass"))`);
+  assert.strictEqual(await c.run(`adminVerify("entopic-admin", "my-old-chosen-pass")`), true);
   assert.strictEqual(await c.run(`adminVerify("entopic-admin", "wrong")`), false);
-  assert.strictEqual(await c.run(`adminVerify("someone-else", "${TEST_DEFAULT}")`), false,
+  assert.strictEqual(await c.run(`adminVerify("someone-else", "my-old-chosen-pass")`), false,
     "the username must be checked too");
+  assert.ok(c.run("adminStoredCred()"), "upgraded to a PBKDF2 credential");
 });

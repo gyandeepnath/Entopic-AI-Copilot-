@@ -142,9 +142,15 @@
    1.11.3 / KB 1.19.1 (2026-12-16): the admin password comes with a recovery
      code, and Admin sign-in has "Forgot admin password?". No KB change.
    1.11.4 / KB 1.19.1 (2026-12-16): on a fresh device the first Admin
-     sign-in sets the admin password instead of using the default. */
-var APP_VERSION = "1.11.4";
-var KB_VERSION = "1.19.1";
+     sign-in sets the admin password instead of using the default.
+   1.11.4 / KB 1.19.2 (2026-12-16): the founder's sign-offs committed in
+     knowledge/verified.js (817 conditions). Review flags only.
+   1.12.0 / KB 1.19.2 (2026-12-16): ready to hand out. The web link installs
+     as an app and works offline after the first visit (manifest.webmanifest,
+     sw.js); the published default admin password no longer opens the Admin
+     panel on a device that has no admin password. */
+var APP_VERSION = "1.12.0";
+var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 
@@ -184,6 +190,26 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
   else buildShowVersion();
 }
 
+/* ── Offline + install from the web link (v1.12.0) ───────────────
+   Registers sw.js when the app is served over https (or localhost), so the
+   hosted link keeps working offline after the first visit and can be added
+   to a phone's home screen or installed on a computer. Opened from a folder
+   (file://) there is nothing to register and nothing changes. */
+function buildRegisterServiceWorker() {
+  if (typeof navigator === "undefined" || !navigator.serviceWorker) return false;
+  if (typeof location === "undefined") return false;
+  var secure = location.protocol === "https:" ||
+    location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (!secure) return false;
+  try {
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    return true;
+  } catch (e) { return false; }
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("load", buildRegisterServiceWorker);
+}
+
 /* Structured form for the deployment panel and for diagnostics. */
 function buildInfo() {
   return {
@@ -206,6 +232,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     APP_VERSION: APP_VERSION, KB_VERSION: KB_VERSION,
     BUILD_COMMIT: BUILD_COMMIT, BUILD_DATE: BUILD_DATE,
-    buildLabel: buildLabel, buildInfo: buildInfo, buildShowVersion: buildShowVersion
+    buildLabel: buildLabel, buildInfo: buildInfo, buildShowVersion: buildShowVersion,
+    buildRegisterServiceWorker: buildRegisterServiceWorker
   };
 }

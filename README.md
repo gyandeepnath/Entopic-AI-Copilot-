@@ -2,7 +2,7 @@
 
 **Entopic** is a browser-based clinical copilot for optometrists and
 ophthalmologists. It documents the full eye exam, runs a **deterministic,
-inspectable diagnostic engine** over a **282-condition knowledge base**, tells
+inspectable diagnostic engine** over a **818-condition knowledge base**, tells
 the clinician **what to check next** to narrow the differential, and produces
 print-ready reports and prescriptions — all **offline, with no server and no
 build step**.
@@ -62,24 +62,25 @@ build step**.
 
 ## Quick start (2 minutes)
 
-Entopic is a static web app — there is nothing to install or compile.
+**Use the link (recommended).** Open
+<https://gyandeepnath.github.io/Entopic-AI-Copilot-/> in Chrome, Edge or
+Safari. After the first visit it works with no internet.
 
-1. Keep the folder structure intact (see [Project layout](#project-layout)).
-2. Open **`index.html`** in **Google Chrome** (recommended) or any modern
-   Chromium/Firefox/Safari browser.
-3. On first launch, choose **Create new account** and enter your name,
-   credentials, clinic name, and a username/password. This account lives in
-   your browser only.
-4. You land on the Dashboard. Click **+ New Patient** to start an exam.
+- **Install it as an app:** Android/Chrome, menu → *Install app* or *Add to
+  Home screen*. iPhone/Safari, Share → *Add to Home Screen*. Computer/Chrome or
+  Edge, the install icon in the address bar.
+- **First launch:** choose **Create new account**, pick what you use Entopic as
+  (Clinician, Student, Faculty, Researcher, Investigation unit) and set a
+  username and password. The account lives on that device.
+- Click **+ New Patient** to start an exam.
 
-That's it — no server, no internet, no dependencies. To run it from a simple
-local server instead of `file://` (optional, avoids some browser file-URL
-restrictions):
+The full guide for new users is [`START-HERE.md`](START-HERE.md).
+
+**Or run it from a folder.** Download the repository and open **`index.html`**;
+no server or build step. A local server avoids some browser `file://` limits:
 
 ```bash
-# from the project root, any one of:
 python3 -m http.server 8080      # then open http://localhost:8080
-npx serve .                      # or any static file server
 ```
 
 ---
@@ -202,19 +203,23 @@ un-suppressibility under heavy noise, determinism, LLM-privacy, etc.).
 
 ## Knowledge base & the founder review flow
 
-The KB holds **282 conditions across 9 domains** (58 flagged urgent):
+The KB holds **818 conditions across 9 domains** (128 flagged urgent):
 
 | Domain | Conditions |
 |--------|-----------:|
-| Retina | 58 |
-| Surface & Lids | 51 |
-| Cornea | 49 |
-| Neuro-Ophthalmic | 42 |
-| Anterior / Uveitis | 23 |
-| Binocular Vision | 20 |
-| Glaucoma | 19 |
-| Lens | 12 |
-| Refractive | 8 |
+| Retina | 174 |
+| Neuro-Ophthalmic | 141 |
+| Surface & Lids | 137 |
+| Cornea | 108 |
+| Anterior / Uveitis | 88 |
+| Glaucoma | 52 |
+| Binocular Vision | 50 |
+| Lens | 45 |
+| Refractive | 23 |
+
+As of KB 1.19.2 (2026-12-16) the founder has signed off **817** of them
+(`knowledge/verified.js`); each sign-off carries a fingerprint of the content it
+vouches for and drops back to provisional by itself if that content changes.
 
 Curated conditions live in `knowledge/<domain>.js`; the AI-drafted expansion
 lives separately in `knowledge/expansion.js` so it's easy to audit.
@@ -364,18 +369,16 @@ is ~5 MB per origin.
 
 ## Build facts
 
-- **282 conditions**, 9 domains, **58 urgent**; deterministic **12-stage**
-  engine.
-- **529 registry tokens** (428 reachable), **185** symptom-dictionary entries,
-  **172** finding→token mappings.
-- **155 automated tests** across 23 files; ~26k lines across app, KB, tests and
-  tooling.
-- **Zero runtime dependencies**, no build step, works fully offline.
-- Browser: Chrome recommended; any modern browser supported.
+- **818 conditions**, 9 domains, **128 urgent**; 817 signed off by the founder.
+- **133 automated test files** (about 1,690 tests), run on every push.
+- **Zero runtime dependencies**, no build step; works fully offline, from a
+  folder or (after the first visit) from the web link.
+- Installable as an app on phones and computers.
+- Browser: Chrome or Edge recommended; any modern browser supported.
 
 ---
 
-**Version:** Entopic v1.1.0 · Knowledge Base v1.1.0
+**Version:** Entopic v1.12.0 · Knowledge Base v1.19.2
 
 *Advisory clinical decision support. All diagnoses require clinical
 correlation. Red-flag alerts are un-suppressible.*

@@ -6,6 +6,37 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Ready to hand out (v1.12.0, KB 1.19.2)
+
+**Why:** the founder asked to prepare Entopic for distribution.
+
+**What:**
+- **Install and offline from the link.** `manifest.webmanifest`, icons in
+  `icons/`, and `sw.js`. The hosted link installs as an app on phones and
+  computers and works offline after the first visit. The worker is network
+  first and touches only same-origin GETs, so a new release is never hidden
+  behind an old cache and Supabase, the Claude API and fonts are untouched.
+  It is registered from `js/build-info.js` only over https or localhost.
+  Divergence: PHASE7_TOP200 #160 planned a precaching worker (40 h); a
+  network-first runtime cache gives the same offline result with no list of
+  files to keep in step.
+- **Admin loophole closed.** The published default admin password's djb2 hash
+  is in the public source and djb2 is 32 bits, so a look-alike string opened
+  the Admin panel on any device with accounts and no admin password, and the
+  forced change then let that person lock out the real admin. The default is
+  no longer accepted where no admin credential exists. A fresh device still
+  lets the founder set his own; a device with accounts and no admin now says
+  admin is not set up there. Devices that already hold the default as a
+  credential keep the forced change.
+- **KB 1.19.2:** version bump for the founder's sign-offs (817 conditions).
+- **Docs:** `START-HERE.md` rewritten as the guide for new users (the old
+  package notes moved to `docs/PACKAGE_NOTES_2026.md`); README facts brought
+  up to date (818 conditions, 128 urgent); `docs/DISTRIBUTION.md` lists what is
+  ready and the decisions that are the founder's (licence, public source,
+  medical device rules, privacy notice).
+
+---
+
 ## 2026-12-16 — Founder sign-offs extended to 817 conditions
 
 **What:** `knowledge/verified.js` replaced with the founder's second Admin

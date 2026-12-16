@@ -221,10 +221,20 @@ function adminCanClaim() {
   try { return loadUsers().length === 0; } catch (e) { return false; }
 }
 
+/* True when this device has accounts but no admin password of any kind, so
+   no admin sign-in can succeed here (the published default is not accepted). */
+function adminNotSetUp() {
+  if (adminStoredCred()) return false;
+  if (typeof localStorage !== "undefined") {
+    try { if (localStorage.getItem("entopic_adminhash")) return false; } catch (e) { return false; }
+  }
+  return !adminCanClaim();
+}
+
 /* Async: resolves true iff the credentials are the admin's. */
 function adminVerify(username, password) {
   if (username !== ADMIN_USERNAME) return Promise.resolve(false);
-  if (adminCanClaim() && adminHash(password) !== ADMIN_PASS_HASH_DEFAULT) {
+  if (adminCanClaim()) {
     if (!password || String(password).length < 8) return Promise.resolve(false);
     return adminSetPassword(password).then(function () {
       if (typeof logAudit === "function") logAudit("admin_password_first_set", "First admin password set on a fresh device", {});
@@ -258,10 +268,17 @@ function adminVerify(username, password) {
       return true;
     });
   }
-  /* No modern credential yet → verify against the legacy djb2, then upgrade. */
-  if (adminHash(password) === adminPassHash()) {
-    var wasDefault = adminPassHash() === ADMIN_PASS_HASH_DEFAULT;
-    return adminSetPassword(password, { isDefault: wasDefault, quiet: true })
+  /* No modern credential yet → verify against a legacy djb2 password the
+     admin CHOSE on an older version, then upgrade it. The published default
+     is no longer accepted here (v1.12.0, before distribution): its hash is in
+     the public source, djb2 is 32 bits, so any string with the same hash
+     opened the Admin panel on every device with accounts and no admin
+     password yet, and the forced change then let that person lock the real
+     admin out. Such a device has no admin until its data is cleared; a fresh
+     device lets the founder set his own (adminCanClaim). */
+  var legacy = adminPassHash();
+  if (legacy !== ADMIN_PASS_HASH_DEFAULT && adminHash(password) === legacy) {
+    return adminSetPassword(password, { isDefault: false, quiet: true })
       .then(function () { return true; }).catch(function () { return true; });
   }
   return Promise.resolve(false);
@@ -523,10 +540,13 @@ function loginAdminMode(on) {
   show("loginAdminRecoverBox", false);
   var claim = LOGIN_ADMIN_MODE && adminCanClaim();
   var note = g("loginAdminNote");
+  var noAdmin = LOGIN_ADMIN_MODE && !claim && adminNotSetUp();
   if (note) note.textContent = claim
     ? "This device has no admin password yet. Type the one you want (at least 8 characters). A recovery code follows."
-    : "Administrator sign-in";
-  show("loginAdminForgotLink", LOGIN_ADMIN_MODE && !claim);
+    : noAdmin
+      ? "Admin is not set up on this device. Staff accounts work as normal. The admin panel is for the person who runs Entopic, on their own device."
+      : "Administrator sign-in";
+  show("loginAdminForgotLink", LOGIN_ADMIN_MODE && !claim && !noAdmin);
   var btn = g("btnLogin");
   if (btn && !btn.disabled) btn.textContent = !LOGIN_ADMIN_MODE ? "Sign In" : (claim ? "Set admin password" : "Sign in as admin");
   var pw = g("inp_lp"); if (pw) pw.value = "";
@@ -657,6 +677,7 @@ function adminNewRecoveryCode() {
 /* Node test harness hook (no-op in browser). */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    adminNotSetUp: adminNotSetUp,
     ENTOPIC_ROLES: ENTOPIC_ROLES, roleDef: roleDef, activeRoleCatalogue: activeRoleCatalogue,
     getActiveRole: getActiveRole, effectiveRole: effectiveRole, setActiveRole: setActiveRole,
     roleSessionReset: roleSessionReset,

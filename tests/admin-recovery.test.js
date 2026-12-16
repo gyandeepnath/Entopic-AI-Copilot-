@@ -114,6 +114,7 @@ test("the Admin sign-in screen offers Forgot admin password, and the page has th
   assert.match(html, /id="modalAdminRecovery"/);
   assert.match(read("js/app.js"), /adminRecoveryButtonHtml\(\)/);
   const h = harness();
+  h.c.run(`localStorage.setItem("entopic_admin_cred", JSON.stringify({ salt: "s", hash: "h", algo: "pbkdf2-sha256-v2" }))`);
   h.c.run("loginAdminMode(true)");
   assert.strictEqual(h.el("loginAdminForgotLink").style.display, "");
   h.c.run("loginAdminMode(false)");
@@ -150,4 +151,13 @@ test("a device with encrypted records cannot be claimed", () => {
   const h = harness();
   h.c.run("function loadUsers(){ return []; } vaultEnabled = function(){ return true; };");
   assert.strictEqual(h.c.run("adminCanClaim()"), false);
+});
+
+test("a device with accounts but no admin password says so, and offers no recovery", () => {
+  const h = harness();
+  h.c.run("function loadUsers(){ return [{ username: 'staff1' }]; }");
+  assert.strictEqual(h.c.run("adminNotSetUp()"), true);
+  h.c.run("loginAdminMode(true)");
+  assert.match(h.el("loginAdminNote").textContent, /not set up on this device/);
+  assert.strictEqual(h.el("loginAdminForgotLink").style.display, "none");
 });
