@@ -6,6 +6,25 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Version on screen and a separate Admin sign-in (v1.11.2)
+
+**Why:** the founder asked where the version number is and asked for a
+separate admin login button. The version was only in the Admin tab's
+deployment card and the browser console, and the admin had to type
+`entopic-admin` into the same boxes as everyone else.
+
+**What:** `buildShowVersion()` (`js/build-info.js`) writes "Version x · Knowledge
+base y" at the foot of the sign-in screen and "vx" beside the logo after
+sign-in (hover shows both). The sign-in screen has an **Admin sign-in** button:
+it hides the username box, labels the form "Administrator sign-in", and
+`doLogin` then uses `ADMIN_USERNAME` (`loginAdminMode`, `loginUsername` in
+`js/roles.js`). "Back to normal sign-in" returns, and signing out always
+returns to normal mode. The admin check itself is unchanged, and typing
+`entopic-admin` in the normal form still works. Tests added to
+`tests/auth-busy.test.js`.
+
+---
+
 ## 2026-12-16 — Sign-in shows that it is working (v1.11.1)
 
 **Why:** the founder asked why so much time passes after pressing Create

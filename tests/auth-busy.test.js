@@ -60,6 +60,8 @@ function harness() {
   };
   vm.createContext(c);
   vm.runInContext(read("js/auth-crypto.js"), c, { filename: "js/auth-crypto.js" });
+  vm.runInContext(read("js/roles.js"), c, { filename: "js/roles.js" });
+  vm.runInContext(read("js/build-info.js"), c, { filename: "js/build-info.js" });
   c.users = [];
   vm.runInContext(
     "function loadUsers(){ return JSON.parse(JSON.stringify(users)); }" +
@@ -133,4 +135,57 @@ test("a wrong password restores the button and shows the error", async () => {
   assert.strictEqual(h.el("btnLogin").disabled, false);
   assert.strictEqual(h.c.run("AUTH_BUSY"), false, "the next attempt is not ignored");
   assert.strictEqual(h.calls.home, 0);
+});
+
+/* ── v1.11.2: a separate Admin sign-in, and the version on screen ── */
+
+test("the start screen has its own Admin sign-in button and a version line", () => {
+  const html = read("index.html");
+  assert.match(html, /<button id="btnAdminMode"[^>]*onclick="loginAdminMode\(true\)"/);
+  assert.match(html, /id="loginStaffLink"[^>]*onclick="loginAdminMode\(false\)"/);
+  assert.match(html, /id="loginUserField"/);
+  assert.match(html, /id="loginVersion"/);
+  assert.match(html, /id="homeVersion"/);
+});
+
+test("the version line shows the build the page is running", () => {
+  const h = harness();
+  h.c.run("buildShowVersion()");
+  const v = h.c.run("APP_VERSION"), kb = h.c.run("KB_VERSION");
+  assert.strictEqual(h.el("loginVersion").textContent, "Version " + v + " \u00b7 Knowledge base " + kb);
+  assert.strictEqual(h.el("homeVersion").textContent, "v" + v);
+});
+
+test("Admin sign-in hides the username box and signs in as the admin", async () => {
+  const h = harness();
+  await h.c.run('adminSetPassword("my-own-admin-pass")');
+  h.el("inp_lu").value = "someone-else";          /* left over in the box */
+  h.el("btnLogin").innerHTML = "Sign In";
+  h.c.run("loginAdminMode(true)");
+  assert.strictEqual(h.el("loginUserField").style.display, "none");
+  assert.strictEqual(h.el("btnAdminMode").style.display, "none");
+  assert.strictEqual(h.el("loginAdminNote").style.display, "");
+  assert.strictEqual(h.el("btnLogin").textContent, "Sign in as admin");
+  assert.strictEqual(h.c.run("loginUsername()"), "entopic-admin");
+  h.el("inp_lp").value = "my-own-admin-pass";
+  h.el("btnLogin").innerHTML = "Sign in as admin";
+  h.c.run("doLogin()");
+  await until(() => h.calls.home === 1);
+  assert.strictEqual(h.c.run("isAdmin()"), true);
+});
+
+test("a wrong admin password is refused and normal sign-in comes back", async () => {
+  const h = harness();
+  await h.c.run('adminSetPassword("my-own-admin-pass")');
+  h.c.run("loginAdminMode(true)");
+  h.el("inp_lp").value = "not-it";
+  h.c.run("doLogin()");
+  await until(() => h.el("loginErr").style.display === "block");
+  assert.strictEqual(h.calls.home, 0);
+  h.c.run("loginAdminMode(false)");
+  assert.strictEqual(h.el("loginUserField").style.display, "");
+  assert.strictEqual(h.el("btnLogin").textContent, "Sign In");
+  assert.strictEqual(h.el("inp_lp").value, "", "the typed password is cleared");
+  h.el("inp_lu").value = "  drtest ";
+  assert.strictEqual(h.c.run("loginUsername()"), "drtest");
 });

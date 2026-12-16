@@ -472,6 +472,37 @@ function tierUnlocksCap(cap) {
 function can(cap) { return roleShowsCap(cap) && tierUnlocksCap(cap); }
 
 
+/* ── Separate Admin sign-in on the start screen (v1.11.2) ───────────
+   The founder asked for an admin login button of its own instead of typing
+   the admin username into the staff form. "Admin sign-in" switches the same
+   form into administrator mode: the username box is hidden and doLogin uses
+   ADMIN_USERNAME. The check itself is unchanged (adminVerify, PBKDF2), and
+   typing entopic-admin in the normal form still works. */
+var LOGIN_ADMIN_MODE = false;
+function loginAdminMode(on) {
+  LOGIN_ADMIN_MODE = !!on;
+  if (typeof document === "undefined") return;
+  var g = function (id) { return document.getElementById(id); };
+  var show = function (id, yes) { var e = g(id); if (e) e.style.display = yes ? "" : "none"; };
+  show("loginAdminNote", LOGIN_ADMIN_MODE);
+  show("loginStaffLink", LOGIN_ADMIN_MODE);
+  show("loginUserField", !LOGIN_ADMIN_MODE);
+  show("loginSetupLink", !LOGIN_ADMIN_MODE);
+  show("btnAdminMode", !LOGIN_ADMIN_MODE);
+  var btn = g("btnLogin");
+  if (btn && !btn.disabled) btn.textContent = LOGIN_ADMIN_MODE ? "Sign in as admin" : "Sign In";
+  var pw = g("inp_lp"); if (pw) pw.value = "";
+  var err = g("loginErr"); if (err) { err.textContent = ""; err.style.display = "none"; }
+  if (pw && LOGIN_ADMIN_MODE && typeof pw.focus === "function") pw.focus();
+}
+/* The username doLogin should use: the admin's in admin mode, else the box. */
+function loginUsername() {
+  if (LOGIN_ADMIN_MODE) return ADMIN_USERNAME;
+  var e = (typeof document !== "undefined") ? document.getElementById("inp_lu") : null;
+  return e ? String(e.value || "").trim() : "";
+}
+
+
 /* Node test harness hook (no-op in browser). */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -486,6 +517,7 @@ if (typeof module !== "undefined" && module.exports) {
     adminUsingLegacyCredential: adminUsingLegacyCredential,
     adminSessionUser: adminSessionUser, isAdmin: isAdmin,
     ADMIN_USERNAME: ADMIN_USERNAME,
+    loginAdminMode: loginAdminMode, loginUsername: loginUsername,
     _reset: function () { _roleState = { active: null, tier: null }; }
   };
 }

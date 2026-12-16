@@ -130,7 +130,7 @@ function recordsNotReadyMessage() {
 }
 
 function doLogin() {
-  var u = document.getElementById("inp_lu").value.trim();
+  var u = (typeof loginUsername === "function") ? loginUsername() : document.getElementById("inp_lu").value.trim();
   var p = document.getElementById("inp_lp").value;
   var errEl = document.getElementById("loginErr");
 
@@ -349,6 +349,7 @@ function doLogout() {
      used to drop the user back onto "Create new account" with the sign-in
      fields hidden. */
   if (typeof showView === "function") showView("loginView", "setupView");
+  if (typeof loginAdminMode === "function") loginAdminMode(false);
   /* Never leave the previous person's credentials in the fields. */
   ["inp_lu", "inp_lp"].forEach(function (id) {
     var el = document.getElementById(id);

@@ -135,8 +135,11 @@
      anything leaves the device. No KB change.
    1.11.1 / KB 1.19.1 (2026-12-16): Sign In and Create Account now say
      "Signing in…" / "Creating account…" at once and ignore repeat taps
-     while the password check runs. No KB change. */
-var APP_VERSION = "1.11.1";
+     while the password check runs. No KB change.
+   1.11.2 / KB 1.19.1 (2026-12-16): the version is shown on the sign-in
+     screen and beside the logo, and the sign-in screen has its own
+     Admin sign-in button. No KB change. */
+var APP_VERSION = "1.11.2";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
@@ -162,6 +165,21 @@ function buildLabel() {
          " · " + BUILD_COMMIT + " · " + BUILD_DATE;
 }
 
+/* Shows the version on the sign-in screen and beside the logo after sign-in,
+   so anyone can tell which build they are on without opening the Admin tab. */
+function buildShowVersion() {
+  if (typeof document === "undefined" || !document.getElementById) return;
+  var text = "Version " + APP_VERSION + " \u00b7 Knowledge base " + KB_VERSION;
+  var a = document.getElementById("loginVersion");
+  if (a) a.textContent = text;
+  var b = document.getElementById("homeVersion");
+  if (b) { b.textContent = "v" + APP_VERSION; b.title = text; }
+}
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildShowVersion);
+  else buildShowVersion();
+}
+
 /* Structured form for the deployment panel and for diagnostics. */
 function buildInfo() {
   return {
@@ -184,6 +202,6 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     APP_VERSION: APP_VERSION, KB_VERSION: KB_VERSION,
     BUILD_COMMIT: BUILD_COMMIT, BUILD_DATE: BUILD_DATE,
-    buildLabel: buildLabel, buildInfo: buildInfo
+    buildLabel: buildLabel, buildInfo: buildInfo, buildShowVersion: buildShowVersion
   };
 }

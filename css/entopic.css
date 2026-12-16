@@ -1223,6 +1223,25 @@ input, select, textarea, button {
   color: var(--ink);
 }
 
+/* Version line on the sign-in screen and beside the logo after sign-in. */
+.login-ver {
+  font-size: .6rem;
+  color: var(--sv);
+  text-align: center;
+  margin-top: 22px;
+}
+.home-bar-ver {
+  font-size: .58rem;
+  color: var(--sv);
+  margin-left: 6px;
+}
+.login-admin-note {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--bk);
+  margin-bottom: 10px;
+}
+
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* HOME / DASHBOARD                                                */

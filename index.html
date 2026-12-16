@@ -121,9 +121,11 @@
         </div>
       </div>
 
-      <!-- Login Form -->
+      <!-- Login Form. "Admin sign-in" switches it to administrator mode:
+           the username box is hidden and entopic-admin is used. -->
       <div id="loginView">
-        <div class="fi" style="margin-bottom:10px">
+        <div id="loginAdminNote" class="login-admin-note" style="display:none">Administrator sign-in</div>
+        <div class="fi" id="loginUserField" style="margin-bottom:10px">
           <label>Username</label>
           <input id="inp_lu" placeholder="Username" autocomplete="username">
         </div>
@@ -135,7 +137,11 @@
         <button id="btnLogin" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()">
           Sign In
         </button>
-        <div class="alt-link" onclick="showView('setupView','loginView')">Create new account</div>
+        <div class="alt-link" id="loginSetupLink" onclick="showView('setupView','loginView')">Create new account</div>
+        <button id="btnAdminMode" class="btn btn-s" style="width:100%;justify-content:center;margin-top:14px" onclick="loginAdminMode(true)">
+          Admin sign-in
+        </button>
+        <div class="alt-link" id="loginStaffLink" style="display:none" onclick="loginAdminMode(false)">Back to normal sign-in</div>
       </div>
 
       <!-- Setup Form (hidden by default) -->
@@ -182,6 +188,8 @@
         <div class="alt-link" onclick="showView('loginView','setupView')">Back to sign in</div>
       </div>
 
+      <div class="login-ver" id="loginVersion"></div>
+
     </div>
   </div>
 </div>
@@ -195,6 +203,7 @@
   <!-- Home Header Bar -->
   <div class="home-bar">
     <span class="home-bar-logo">Entopic</span>
+    <span id="homeVersion" class="home-bar-ver"></span>
     <span id="homeClinic" class="home-bar-clinic"></span>
     <span class="home-bar-spacer"></span>
     <span id="homeUser" class="home-bar-user"></span>
