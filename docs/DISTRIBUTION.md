@@ -31,11 +31,9 @@ These are not engineering choices, so nothing has been decided for you.
    redistribute or sell the code or knowledge base without written
    permission. If you later want explicit terms of use for clinics, a lawyer
    can write them on top of this.
-2. **Public source.** The repository is public, including internal audit and
-   review documents in `docs/`. Users only need the link. If you would rather
-   the code and documents were private, the app can be hosted from a private
-   repository on a paid GitHub plan or another static host. That costs money,
-   so it is your call.
+2. **Public source.** Decided 2026-12-16: the repository stays public and
+   free. Anyone can read the code and the documents in `docs/`, but the
+   `LICENSE` bars copying, changing or redistributing them.
 3. **Medical device rules.** Software that suggests diagnoses to clinicians
    can count as a medical device. In India that is the CDSCO's Medical
    Devices Rules, 2017; other countries have their own. Entopic is framed as
@@ -43,9 +41,13 @@ These are not engineering choices, so nothing has been decided for you.
    clinical use is a regulatory question for you and, ideally, a regulatory
    adviser. Teaching use with simulated patients is a different situation
    from use on real patients.
-4. **Privacy notice.** `docs/DPDP_PRIVACY_NOTICE.md` is a draft. Before clinics
-   store real patient data, the notice that users see should name you (or
-   your organisation) as the responsible party and give a contact.
+4. **Privacy notice.** `docs/DPDP_PRIVACY_NOTICE.md` is a draft written
+   before v1.11.0, when every clinic ran its own server. Since v1.11.0 a fresh
+   device signs in to Entopic's own server, which you run, so for accounts,
+   classes and anything synced there you are likely the responsible party
+   rather than each clinic. Before wide use, the notice needs your name (or
+   your organisation's) and a contact for data questions, and a lawyer's
+   read of who is responsible for what.
 5. **One condition to re-sign.** Blepharochalasis was left out of the
    sign-offs because the content signed on the phone did not match the
    repository; it shows as Provisional until signed again.
