@@ -132,8 +132,11 @@
      people sign in without typing a server address or key. A practice can
      still use its own project or take a device fully offline, and patient
      records still need sign-in, consent and the clinic passphrase before
-     anything leaves the device. No KB change. */
-var APP_VERSION = "1.11.0";
+     anything leaves the device. No KB change.
+   1.11.1 / KB 1.19.1 (2026-12-16): Sign In and Create Account now say
+     "Signing in…" / "Creating account…" at once and ignore repeat taps
+     while the password check runs. No KB change. */
+var APP_VERSION = "1.11.1";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

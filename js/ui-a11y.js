@@ -189,3 +189,35 @@
      rather than waiting on the observer. */
   if (typeof window !== "undefined") window.a11yPass = runAll;
 })();
+
+/* ── Busy state for Sign In / Create Account (WCAG 4.1.3) ───────── */
+/* Sign-in feedback (v1.11.1). Checking a password runs PBKDF2-SHA-256 at
+   600,000 rounds on this device, which takes a second or more on a modest
+   phone. The buttons used to show nothing while that ran, so the screen looked
+   frozen and a second tap started the whole check again. The button now says
+   what is happening, ignores repeat taps, and the check starts only after the
+   browser has painted that message. Returns a function that restores the
+   button. */
+var AUTH_BUSY = false;
+function authBusyStart(btnId, text) {
+  AUTH_BUSY = true;
+  var b = (typeof document !== "undefined") ? document.getElementById(btnId) : null;
+  if (!b) return function () { AUTH_BUSY = false; };
+  var old = b.innerHTML;
+  b.disabled = true;
+  b.textContent = text;
+  b.setAttribute("aria-busy", "true");
+  return function () {
+    AUTH_BUSY = false;
+    b.disabled = false;
+    b.innerHTML = old;
+    b.removeAttribute("aria-busy");
+  };
+}
+function authAfterPaint(fn) {
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(function () { setTimeout(fn, 0); });
+  } else {
+    setTimeout(fn, 0);
+  }
+}

@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Sign-in shows that it is working (v1.11.1)
+
+**Why:** the founder asked why so much time passes after pressing Create
+account or Sign in. The server logs show no sign-in requests reached
+Entopic's server, so the wait is on the device: the start-screen account is
+local, and its password is checked with PBKDF2-SHA-256 at 600,000 rounds
+(`js/auth-crypto.js`). That takes a second or more on a modest phone. The
+buttons showed nothing meanwhile, so the screen looked frozen, and a second
+tap queued the whole check again.
+
+**What:** `doLogin` / `doSetup` (`js/app.js`) now change the button to
+"Signing in…" / "Creating account…", disable it, ignore repeat taps or Enter
+presses, and start the check only after the browser has drawn that message
+(`authBusyStart`, `authAfterPaint`, in `js/ui-a11y.js`, loaded
+just before `app.js`). The button is restored on every outcome. `index.html`
+gives the two buttons ids (`btnLogin`, `btnSetup`). New
+`tests/auth-busy.test.js` runs the real functions against the real
+credential code.
+
+**Unchanged:** the round count. 600,000 is the current recommendation for
+PBKDF2-SHA-256 and lowering it would weaken every stored password.
+
+---
+
 ## 2026-12-15 — Entopic's own server built in (v1.11.0)
 
 **Why:** the founder asked to build the server into the app ("Build it in")

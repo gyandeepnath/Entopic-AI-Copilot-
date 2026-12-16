@@ -160,6 +160,11 @@ function doLogin() {
     }
   }
 
+  /* A check is already running: a second tap would only start it again. */
+  if (AUTH_BUSY) return;
+  var authDone = authBusyStart("btnLogin", "Signing in\u2026");
+  errEl.style.display = "none";
+
   /* Shared by both sign-in paths so a failure is counted exactly once. */
   var noteFailure = function () {
     if (typeof loginRecordFailure === "function") loginRecordFailure(u);
@@ -173,7 +178,9 @@ function doLogin() {
      username is the admin username, this path owns the outcome (success or
      failure) and never falls through to the user lookup. */
   if (typeof adminVerify === "function" && u === (typeof ADMIN_USERNAME !== "undefined" ? ADMIN_USERNAME : "entopic-admin")) {
+    authAfterPaint(function () {
     adminVerify(u, p).then(function (ok) {
+      authDone();
       if (!ok) {
         noteFailure();
         errEl.textContent = "Invalid credentials"; errEl.style.display = "block"; return;
@@ -192,8 +199,10 @@ function doLogin() {
         adminRequireNewPassword();
       }
     }).catch(function () {
+      authDone();
       noteFailure();
       errEl.textContent = "Invalid credentials"; errEl.style.display = "block";
+    });
     });
     return;
   }
@@ -210,6 +219,7 @@ function doLogin() {
   }
 
   var fail = function () {
+    authDone();
     noteFailure();
     errEl.textContent = "Invalid credentials";
     errEl.style.display = "block";
@@ -217,8 +227,10 @@ function doLogin() {
 
   if (!candidate || typeof authVerifyUser !== "function") { fail(); return; }
 
+  authAfterPaint(function () {
   authVerifyUser(candidate, p).then(function (res) {
     if (!res.ok) { fail(); return; }
+    authDone();
     /* A legacy plaintext record was just upgraded in place — persist it so the
        password is erased from storage for good. */
     if (res.migrated) {
@@ -238,6 +250,7 @@ function doLogin() {
     /* An exam the idle lock could not save comes back to its own clinician. */
     if (typeof clinicRestoreHeld === "function") clinicRestoreHeld(CU.username);
   }).catch(function () { fail(); });
+  });
 }
 
 function doSetup() {
@@ -294,8 +307,13 @@ function doSetup() {
     created: new Date().toISOString()
   };
 
+  if (AUTH_BUSY) return;
+  var setupDone = authBusyStart("btnSetup", "Creating account\u2026");
+
   /* The password is never stored — only a salted PBKDF2 hash of it. */
+  authAfterPaint(function () {
   authMakeCredentials(pw).then(function (credFields) {
+    setupDone();
     user.pw_salt = credFields.pw_salt;
     user.pw_hash = credFields.pw_hash;
     user.pw_algo = credFields.pw_algo;
@@ -313,7 +331,9 @@ function doSetup() {
       ? vaultUiOfferAtSetup() : Promise.resolve(false);
     offer.catch(function () { return false; }).then(function () { showHomePage(); });
   }).catch(function () {
+    setupDone();
     alert("Could not create the account on this browser.");
+  });
   });
 }
 

@@ -132,7 +132,7 @@
           <input type="password" id="inp_lp" placeholder="Password" autocomplete="current-password">
         </div>
         <div class="login-err" id="loginErr"></div>
-        <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()">
+        <button id="btnLogin" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()">
           Sign In
         </button>
         <div class="alt-link" onclick="showView('setupView','loginView')">Create new account</div>
@@ -176,7 +176,7 @@
           <label>Password</label>
           <input type="password" id="inp_sp" placeholder="Choose a password" autocomplete="new-password">
         </div>
-        <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doSetup()">
+        <button id="btnSetup" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doSetup()">
           Create Account
         </button>
         <div class="alt-link" onclick="showView('loginView','setupView')">Back to sign in</div>
