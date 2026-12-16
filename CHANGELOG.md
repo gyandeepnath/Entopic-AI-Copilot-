@@ -6,6 +6,14 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Licence: all rights reserved
+
+The founder chose to keep all rights. Added `LICENSE` (use of the hosted app
+allowed; no copying, changing, redistribution or sale of the code or
+knowledge base without written permission; no warranty), `"license":
+"UNLICENSED"` in package.json, a line in README, and the decision recorded in
+docs/DISTRIBUTION.md. No app code changed.
+
 ## 2026-12-16 — Ready to hand out (v1.12.0, KB 1.19.2)
 
 **Why:** the founder asked to prepare Entopic for distribution.

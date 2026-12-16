@@ -74,3 +74,10 @@ device. Clinic staff, students and teachers never need it.
 - **Works online but not offline:** open it once with internet so it can save
   itself, then try again.
 - Report problems to the person who gave you the link.
+
+## Terms
+
+You may use Entopic through the link for your own clinical, teaching or study
+work. The code and knowledge base are not yours to copy, change or share
+(see `LICENSE`). Entopic is advisory: every suggestion needs your clinical
+judgement.

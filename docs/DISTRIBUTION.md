@@ -26,11 +26,11 @@ written for them). Tutors also need
 
 These are not engineering choices, so nothing has been decided for you.
 
-1. **Licence.** The repository has no licence file. Without one, the code is
-   "all rights reserved": people may use the hosted app, but may not copy,
-   change or redistribute the code. If you want others to build on it, or want
-   explicit terms of use for clinics, choose a licence (or ask a lawyer to
-   write terms) and it can be added.
+1. **Licence.** Decided 2026-12-16: all rights reserved. The `LICENSE`
+   file says people may use the hosted app but may not copy, change,
+   redistribute or sell the code or knowledge base without written
+   permission. If you later want explicit terms of use for clinics, a lawyer
+   can write them on top of this.
 2. **Public source.** The repository is public, including internal audit and
    review documents in `docs/`. Users only need the link. If you would rather
    the code and documents were private, the app can be hosted from a private

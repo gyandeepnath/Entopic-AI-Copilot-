@@ -2,6 +2,7 @@
   "name": "entopic",
   "version": "1.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Entopic — offline-first ophthalmic exam copilot and clinical decision-support tool. The app itself is browser-only (open index.html); this package.json exists only to run dev tooling and tests in Node.",
   "scripts": {
     "audit": "node tools/kb-audit.js",

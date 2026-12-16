@@ -380,5 +380,7 @@ is ~5 MB per origin.
 
 **Version:** Entopic v1.12.0 · Knowledge Base v1.19.2
 
+*Copyright (c) 2026 Gyandeep. All rights reserved; see `LICENSE`.*
+
 *Advisory clinical decision support. All diagnoses require clinical
 correlation. Red-flag alerts are un-suppressible.*
