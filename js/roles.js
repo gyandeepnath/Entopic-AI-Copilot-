@@ -260,7 +260,13 @@ function adminSetPassword(newPass, opts) {
       localStorage.removeItem("entopic_adminhash");   /* erase any legacy djb2 hash */
     } catch (e) { throw e; }
     if (!opts.quiet && typeof logAudit === "function") logAudit("admin_password_changed", "Admin password updated (PBKDF2)", {});
-    return true;
+    if (opts.quiet) return true;
+    /* A password the person chose gets a fresh recovery code, shown once.
+       A failure here must not undo the password change. */
+    return adminIssueRecoveryCode().then(function (code) {
+      if (typeof adminShowRecoveryCode === "function") adminShowRecoveryCode(code);
+      return true;
+    }, function () { return true; });
   });
 }
 
@@ -489,6 +495,8 @@ function loginAdminMode(on) {
   show("loginUserField", !LOGIN_ADMIN_MODE);
   show("loginSetupLink", !LOGIN_ADMIN_MODE);
   show("btnAdminMode", !LOGIN_ADMIN_MODE);
+  show("loginAdminForgotLink", LOGIN_ADMIN_MODE);
+  show("loginAdminRecoverBox", false);
   var btn = g("btnLogin");
   if (btn && !btn.disabled) btn.textContent = LOGIN_ADMIN_MODE ? "Sign in as admin" : "Sign In";
   var pw = g("inp_lp"); if (pw) pw.value = "";
@@ -500,6 +508,119 @@ function loginUsername() {
   if (LOGIN_ADMIN_MODE) return ADMIN_USERNAME;
   var e = (typeof document !== "undefined") ? document.getElementById("inp_lu") : null;
   return e ? String(e.value || "").trim() : "";
+}
+
+
+/* ── Admin recovery code (v1.11.3) ──────────────────────────────────
+   The founder forgot the admin password, and the only way back in was to
+   clear the browser's data for the site, which erases every account and
+   record on the device. Now each password the admin chooses comes with a
+   recovery code, shown once, to be written down. On the Admin sign-in
+   screen, "Forgot admin password?" takes the code and a new password. The
+   code is stored only as a salted PBKDF2 hash (like a password), wrong codes
+   are slowed down like wrong passwords, and a used code is replaced. */
+var ADMIN_RECOVERY_KEY = "entopic_admin_recovery";
+var ADMIN_RECOVERY_THROTTLE = "entopic-admin#recovery";
+function adminRecoveryStored() {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    var r = JSON.parse(localStorage.getItem(ADMIN_RECOVERY_KEY) || "null");
+    return (r && r.hash && r.salt) ? r : null;
+  } catch (e) { return null; }
+}
+function adminHasRecoveryCode() { return !!adminRecoveryStored(); }
+function adminIssueRecoveryCode() {
+  if (typeof vaultGenerateRecoveryCode !== "function" || typeof authMakeCredentials !== "function") {
+    return Promise.reject(new Error("This browser cannot make a recovery code."));
+  }
+  var code;
+  try { code = vaultGenerateRecoveryCode(); } catch (e) { return Promise.reject(e); }
+  return authMakeCredentials(vaultNormalizeRecoveryCode(code)).then(function (c) {
+    localStorage.setItem(ADMIN_RECOVERY_KEY, JSON.stringify({
+      salt: c.pw_salt, hash: c.pw_hash, algo: c.pw_algo, made: new Date().toISOString()
+    }));
+    if (typeof logAudit === "function") logAudit("admin_recovery_code_issued", "A new admin recovery code was issued (any earlier one no longer works)", {});
+    return code;
+  });
+}
+/* Resolves true once the new password is set; rejects with a message to show. */
+function adminRecoverWithCode(code, newPass) {
+  var rec = adminRecoveryStored();
+  if (!rec) {
+    return Promise.reject(new Error("No recovery code was set up on this device. The only way back in is to " +
+      "delete Entopic's data for this site in the browser's site settings, which also erases the accounts and records on it."));
+  }
+  if (typeof loginBlockedFor === "function") {
+    var waitMs = loginBlockedFor(ADMIN_RECOVERY_THROTTLE);
+    if (waitMs > 0) {
+      var secs = Math.ceil(waitMs / 1000);
+      return Promise.reject(new Error("Too many wrong codes. Wait " +
+        (secs >= 60 ? Math.ceil(secs / 60) + " min" : secs + "s") + " and try again."));
+    }
+  }
+  if (!newPass || String(newPass).length < 8) return Promise.reject(new Error("The new password needs at least 8 characters."));
+  var algo = (typeof authCredentialAlgo === "function")
+    ? authCredentialAlgo({ pw_algo: rec.algo, pw_hash: rec.hash }) : rec.algo;
+  return authHashPasswordAs(vaultNormalizeRecoveryCode(code), rec.salt, algo).then(function (r) {
+    if (!authSafeEqual(r.hash, rec.hash)) {
+      if (typeof loginRecordFailure === "function") loginRecordFailure(ADMIN_RECOVERY_THROTTLE);
+      if (typeof logAudit === "function") logAudit("admin_recovery_failed", "A wrong admin recovery code was entered", {});
+      throw new Error("That recovery code is not right.");
+    }
+    if (typeof loginClearFailures === "function") loginClearFailures(ADMIN_RECOVERY_THROTTLE);
+    return adminSetPassword(newPass).then(function () {
+      if (typeof logAudit === "function") logAudit("admin_password_recovered", "Admin password reset with the recovery code", {});
+      return true;
+    });
+  });
+}
+function adminShowRecoveryCode(code) {
+  if (typeof document === "undefined") return;
+  var el = document.getElementById("admRecCode");
+  if (el) el.textContent = code;
+  if (typeof openModal === "function") openModal("modalAdminRecovery");
+}
+function adminRecoveryDone() {
+  var el = (typeof document !== "undefined") ? document.getElementById("admRecCode") : null;
+  if (el) el.textContent = "";
+  if (typeof closeModal === "function") closeModal("modalAdminRecovery");
+}
+/* "Forgot admin password?" on the Admin sign-in screen. */
+function adminRecoverToggle() {
+  var box = document.getElementById("loginAdminRecoverBox");
+  if (box) box.style.display = (box.style.display === "none") ? "" : "none";
+}
+function adminRecoverSubmit() {
+  var v = function (id) { return (document.getElementById(id) || {}).value || ""; };
+  var msg = document.getElementById("admRecMsg");
+  var say = function (t) { if (msg) msg.textContent = t; };
+  if (v("inp_arn") !== v("inp_arn2")) { say("The new passwords don't match."); return Promise.resolve(false); }
+  say("Checking\u2026");
+  return adminRecoverWithCode(v("inp_arc"), v("inp_arn")).then(function () {
+    ["inp_arc", "inp_arn", "inp_arn2"].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ""; });
+    var box = document.getElementById("loginAdminRecoverBox");
+    if (box) box.style.display = "none";
+    say("");
+    var err = document.getElementById("loginErr");
+    if (err) { err.textContent = "Admin password reset. Write down the new recovery code, then sign in."; err.style.display = "block"; }
+    return true;
+  }).catch(function (e) { say((e && e.message) || "Could not reset the password."); return false; });
+}
+/* Admin tab: whether a code exists, and a button to replace it. */
+function adminRecoveryButtonHtml() {
+  return '<div style="margin-top:8px;font-size:.6rem;color:var(--sv)">' +
+    (adminHasRecoveryCode() ? "A recovery code is set up for this password. "
+      : "<b>No recovery code yet.</b> Without one, a forgotten admin password means erasing this device's data. ") +
+    '<button class="btn btn-s" style="font-size:.6rem" onclick="adminNewRecoveryCode()">Make a new recovery code</button></div>';
+}
+function adminNewRecoveryCode() {
+  if (adminHasRecoveryCode() && typeof confirm === "function" &&
+      !confirm("Make a new recovery code? The old one will stop working.")) return Promise.resolve(false);
+  return adminIssueRecoveryCode().then(function (code) {
+    adminShowRecoveryCode(code);
+    if (typeof renderHome === "function") renderHome();
+    return true;
+  }, function (e) { if (typeof alert === "function") alert((e && e.message) || "Could not make a code."); return false; });
 }
 
 
@@ -518,6 +639,8 @@ if (typeof module !== "undefined" && module.exports) {
     adminSessionUser: adminSessionUser, isAdmin: isAdmin,
     ADMIN_USERNAME: ADMIN_USERNAME,
     loginAdminMode: loginAdminMode, loginUsername: loginUsername,
+    adminIssueRecoveryCode: adminIssueRecoveryCode, adminRecoverWithCode: adminRecoverWithCode,
+    adminHasRecoveryCode: adminHasRecoveryCode,
     _reset: function () { _roleState = { active: null, tier: null }; }
   };
 }

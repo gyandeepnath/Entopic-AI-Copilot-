@@ -691,7 +691,7 @@ function homeSecAdmin() {
         '<input id="admNewPass" type="password" placeholder="new password" style="font-size:.62rem;padding:3px 6px;border:1px solid var(--fg);border-radius:2px">' +
         '<input id="admNewPass2" type="password" placeholder="repeat" style="font-size:.62rem;padding:3px 6px;border:1px solid var(--fg);border-radius:2px">' +
         '<button class="btn btn-p" style="font-size:.6rem" onclick="adminChangePassword()">Update</button>' +
-        '<span id="admPassMsg" style="font-size:.58rem;color:var(--sv)"></span>' +
+        '<span id="admPassMsg" style="font-size:.58rem;color:var(--sv)"></span>' + (typeof adminRecoveryButtonHtml === "function" ? adminRecoveryButtonHtml() : "") +
       '</div>' +
     '</div>' +
 

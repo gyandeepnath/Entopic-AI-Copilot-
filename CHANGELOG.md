@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Admin recovery code (v1.11.3)
+
+**Why:** the founder forgot the admin password. The only way back in was to
+delete the site's data in the browser, which erases every account and record
+on the device. He chose to add a recovery code.
+
+**What:** each admin password the person chooses (the required change from
+the default, the Admin tab's change, or a reset) now comes with a recovery
+code in the `XXXXX-…` format the vault already uses, shown once in a dialog
+to be written down (`adminIssueRecoveryCode`, `adminShowRecoveryCode` in
+`js/roles.js`). On the Admin sign-in screen, **Forgot admin password? Use the
+recovery code** takes the code and a new password (`adminRecoverWithCode`).
+The code is stored only as a salted PBKDF2 hash under
+`entopic_admin_recovery`, wrong codes are slowed down by the same throttle as
+wrong passwords, and a used code is replaced by a new one. The Admin tab says
+whether a code exists and has **Make a new recovery code**. New
+`tests/admin-recovery.test.js`.
+
+**Limits:** a device whose admin password was set before this version has no
+code until the admin makes one in the Admin tab or chooses a new password.
+The code works only on the device it was made on.
+
+---
+
 ## 2026-12-16 — Version on screen and a separate Admin sign-in (v1.11.2)
 
 **Why:** the founder asked where the version number is and asked for a

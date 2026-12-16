@@ -138,8 +138,10 @@
      while the password check runs. No KB change.
    1.11.2 / KB 1.19.1 (2026-12-16): the version is shown on the sign-in
      screen and beside the logo, and the sign-in screen has its own
-     Admin sign-in button. No KB change. */
-var APP_VERSION = "1.11.2";
+     Admin sign-in button. No KB change.
+   1.11.3 / KB 1.19.1 (2026-12-16): the admin password comes with a recovery
+     code, and Admin sign-in has "Forgot admin password?". No KB change. */
+var APP_VERSION = "1.11.3";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

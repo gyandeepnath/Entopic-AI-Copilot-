@@ -141,6 +141,25 @@
         <button id="btnAdminMode" class="btn btn-s" style="width:100%;justify-content:center;margin-top:14px" onclick="loginAdminMode(true)">
           Admin sign-in
         </button>
+        <div class="alt-link" id="loginAdminForgotLink" style="display:none" onclick="adminRecoverToggle()">Forgot admin password? Use the recovery code</div>
+        <div id="loginAdminRecoverBox" style="display:none;margin-top:10px">
+          <div class="fi" style="margin-bottom:8px">
+            <label>Recovery code</label>
+            <input id="inp_arc" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off">
+          </div>
+          <div class="fi" style="margin-bottom:8px">
+            <label>New admin password</label>
+            <input type="password" id="inp_arn" placeholder="At least 8 characters" autocomplete="new-password">
+          </div>
+          <div class="fi" style="margin-bottom:8px">
+            <label>Type it again</label>
+            <input type="password" id="inp_arn2" autocomplete="new-password">
+          </div>
+          <button class="btn btn-s" style="width:100%;justify-content:center" onclick="adminRecoverSubmit()">
+            Reset admin password
+          </button>
+          <div id="admRecMsg" style="font-size:.6rem;color:var(--sv);margin-top:6px"></div>
+        </div>
         <div class="alt-link" id="loginStaffLink" style="display:none" onclick="loginAdminMode(false)">Back to normal sign-in</div>
       </div>
 
@@ -368,6 +387,24 @@
       <button class="btn btn-s" onclick="adminForceChangeSignOut()">Sign out instead</button>
     </div>
     <div id="admForceMsg" style="font-size:.6rem;color:var(--sv);margin-top:6px"></div>
+  </div>
+</div>
+
+
+<!-- Admin recovery code, shown once after the admin chooses a password. -->
+<div class="modal-overlay" id="modalAdminRecovery" style="display:none" role="dialog" aria-modal="true" aria-labelledby="admRecTitle">
+  <div class="modal-box">
+    <div class="modal-title" id="admRecTitle">Write down your admin recovery code</div>
+    <div class="modal-desc">
+      If you forget the admin password, tap <b>Admin sign-in</b>, then
+      <b>Forgot admin password?</b>, and enter this code to set a new one.
+      It is shown only now. Keep it somewhere safe, not on this phone.
+      Making a new code, or using this one, replaces it.
+    </div>
+    <div id="admRecCode" style="font-family:monospace;font-size:1rem;letter-spacing:.04em;text-align:center;padding:12px;margin:10px 0;border:1px solid var(--fg);border-radius:3px;user-select:all"></div>
+    <div class="btn-g">
+      <button class="btn btn-p" onclick="adminRecoveryDone()">I've written it down</button>
+    </div>
   </div>
 </div>
 
