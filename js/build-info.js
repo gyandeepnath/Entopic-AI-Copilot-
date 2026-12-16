@@ -140,8 +140,10 @@
      screen and beside the logo, and the sign-in screen has its own
      Admin sign-in button. No KB change.
    1.11.3 / KB 1.19.1 (2026-12-16): the admin password comes with a recovery
-     code, and Admin sign-in has "Forgot admin password?". No KB change. */
-var APP_VERSION = "1.11.3";
+     code, and Admin sign-in has "Forgot admin password?". No KB change.
+   1.11.4 / KB 1.19.1 (2026-12-16): on a fresh device the first Admin
+     sign-in sets the admin password instead of using the default. */
+var APP_VERSION = "1.11.4";
 var KB_VERSION = "1.19.1";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

@@ -203,9 +203,34 @@ function adminStoredCred() {
   try { return JSON.parse(localStorage.getItem(ADMIN_CRED_KEY) || "null"); } catch (e) { return null; }
 }
 
+/* ── First admin password on a fresh device (v1.11.4) ─────────────
+   A device with no admin password, no accounts and no encrypted records has
+   nothing to protect yet, so the first Admin sign-in there SETS the admin
+   password instead of asking for the published default. The founder needed
+   this after clearing a phone, and it means the default no longer has to be
+   handed to anyone. The password must be at least 8 characters and not the
+   default; a recovery code is shown straight after. A device that already has
+   accounts keeps the old rule (default, then a required change). */
+function adminCanClaim() {
+  if (adminStoredCred()) return false;
+  if (typeof localStorage !== "undefined") {
+    try { if (localStorage.getItem("entopic_adminhash")) return false; } catch (e) { return false; }
+  }
+  if (typeof vaultEnabled === "function" && vaultEnabled()) return false;
+  if (typeof loadUsers !== "function") return false;
+  try { return loadUsers().length === 0; } catch (e) { return false; }
+}
+
 /* Async: resolves true iff the credentials are the admin's. */
 function adminVerify(username, password) {
   if (username !== ADMIN_USERNAME) return Promise.resolve(false);
+  if (adminCanClaim() && adminHash(password) !== ADMIN_PASS_HASH_DEFAULT) {
+    if (!password || String(password).length < 8) return Promise.resolve(false);
+    return adminSetPassword(password).then(function () {
+      if (typeof logAudit === "function") logAudit("admin_password_first_set", "First admin password set on a fresh device", {});
+      return true;
+    }, function () { return false; });
+  }
   var cred = adminStoredCred();
   if (cred && cred.hash && cred.salt && typeof authHashPasswordAs === "function") {
     /* Hash under the algorithm the credential was STORED with, not the
@@ -495,10 +520,15 @@ function loginAdminMode(on) {
   show("loginUserField", !LOGIN_ADMIN_MODE);
   show("loginSetupLink", !LOGIN_ADMIN_MODE);
   show("btnAdminMode", !LOGIN_ADMIN_MODE);
-  show("loginAdminForgotLink", LOGIN_ADMIN_MODE);
   show("loginAdminRecoverBox", false);
+  var claim = LOGIN_ADMIN_MODE && adminCanClaim();
+  var note = g("loginAdminNote");
+  if (note) note.textContent = claim
+    ? "This device has no admin password yet. Type the one you want (at least 8 characters). A recovery code follows."
+    : "Administrator sign-in";
+  show("loginAdminForgotLink", LOGIN_ADMIN_MODE && !claim);
   var btn = g("btnLogin");
-  if (btn && !btn.disabled) btn.textContent = LOGIN_ADMIN_MODE ? "Sign in as admin" : "Sign In";
+  if (btn && !btn.disabled) btn.textContent = !LOGIN_ADMIN_MODE ? "Sign In" : (claim ? "Set admin password" : "Sign in as admin");
   var pw = g("inp_lp"); if (pw) pw.value = "";
   var err = g("loginErr"); if (err) { err.textContent = ""; err.style.display = "none"; }
   if (pw && LOGIN_ADMIN_MODE && typeof pw.focus === "function") pw.focus();
@@ -640,7 +670,7 @@ if (typeof module !== "undefined" && module.exports) {
     ADMIN_USERNAME: ADMIN_USERNAME,
     loginAdminMode: loginAdminMode, loginUsername: loginUsername,
     adminIssueRecoveryCode: adminIssueRecoveryCode, adminRecoverWithCode: adminRecoverWithCode,
-    adminHasRecoveryCode: adminHasRecoveryCode,
+    adminHasRecoveryCode: adminHasRecoveryCode, adminCanClaim: adminCanClaim,
     _reset: function () { _roleState = { active: null, tier: null }; }
   };
 }

@@ -119,3 +119,35 @@ test("the Admin sign-in screen offers Forgot admin password, and the page has th
   h.c.run("loginAdminMode(false)");
   assert.strictEqual(h.el("loginAdminForgotLink").style.display, "none");
 });
+
+/* ── v1.11.4: first admin password on a fresh device ── */
+
+test("on a fresh device the first Admin sign-in sets the password and shows a code", async () => {
+  const h = harness();
+  h.c.run("function loadUsers(){ return []; }");
+  assert.strictEqual(h.c.run("adminCanClaim()"), true);
+  h.c.run("loginAdminMode(true)");
+  assert.match(h.el("loginAdminNote").textContent, /no admin password yet/);
+  assert.strictEqual(h.el("loginAdminForgotLink").style.display, "none");
+  assert.strictEqual(await h.c.run('adminVerify("entopic-admin", "short")'), false, "too short is refused");
+  assert.strictEqual(h.c.run("adminCanClaim()"), true, "a refused attempt claims nothing");
+  assert.strictEqual(await h.c.run('adminVerify("entopic-admin", "my-first-admin-pass")'), true);
+  assert.match(h.el("admRecCode").textContent, /^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$/);
+  assert.strictEqual(h.c.run("adminCanClaim()"), false, "once set, it is never claimable again");
+  assert.strictEqual(h.c.run("adminUsingLegacyCredential()"), false);
+  assert.strictEqual(await h.c.run('adminVerify("entopic-admin", "someone-elses-pass")'), false);
+  assert.strictEqual(await h.c.run('adminVerify("entopic-admin", "my-first-admin-pass")'), true);
+});
+
+test("a device that already has accounts cannot be claimed", async () => {
+  const h = harness();
+  h.c.run('function loadUsers(){ return [{ username: "drtest" }]; }');
+  assert.strictEqual(h.c.run("adminCanClaim()"), false);
+  assert.strictEqual(await h.c.run('adminVerify("entopic-admin", "my-first-admin-pass")'), false);
+});
+
+test("a device with encrypted records cannot be claimed", () => {
+  const h = harness();
+  h.c.run("function loadUsers(){ return []; } vaultEnabled = function(){ return true; };");
+  assert.strictEqual(h.c.run("adminCanClaim()"), false);
+});

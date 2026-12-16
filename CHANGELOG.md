@@ -6,6 +6,23 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — First admin password on a fresh device (v1.11.4)
+
+**Why:** after clearing a phone to recover from a forgotten admin password,
+the founder asked for the default password. Handing out a published default
+is the weakness the v1.7.7 forced change exists to close, so the fresh device
+now lets him choose his own instead.
+
+**What:** `adminCanClaim()` (`js/roles.js`) is true only when the device has
+no admin credential, no legacy admin hash, no encrypted vault and no
+accounts. Then the Admin sign-in form says so, its button reads "Set admin
+password", and `adminVerify` stores the typed password (at least 8
+characters, not the default) and shows a recovery code. The default still
+works there and still forces a change. A device with accounts keeps the old
+rule. Tests added to `tests/admin-recovery.test.js`.
+
+---
+
 ## 2026-12-16 — Admin recovery code (v1.11.3)
 
 **Why:** the founder forgot the admin password. The only way back in was to
