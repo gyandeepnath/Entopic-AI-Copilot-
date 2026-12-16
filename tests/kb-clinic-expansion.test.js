@@ -15,7 +15,7 @@ const assert = require("node:assert");
 const path = require("node:path");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const { loadKnowledgeBase } = require("../tools/lib/load-kb");
+const { loadKnowledgeBase, signoffStateOf } = require("../tools/lib/load-kb");
 
 const kb = loadKnowledgeBase();
 const ALL = kb.KNOWLEDGE_ALL;
@@ -41,10 +41,13 @@ test("every clinic-expansion entry names a PubMed source (PMID and citation)", (
   assert.deepStrictEqual(bad.map((c) => c.name), [], "entries without a checked source");
 });
 
-test("every clinic-expansion entry stays flagged for clinical review at runtime", () => {
+test("every clinic-expansion entry stays flagged for clinical review until the founder signs it off", () => {
+  /* A sign-off counts only when knowledge/verified.js holds it AND its content
+     fingerprint still matches the entry; anything else must stay flagged. */
   const loaded = Array.from(ALL).filter((c) => SOURCED_NAMES.has(c.name));
   assert.strictEqual(loaded.length, SOURCED.length, "some sourced entries did not load");
-  const unflagged = loaded.filter((c) => c.review_status !== "NEEDS_CLINICAL_REVIEW");
+  const unflagged = loaded.filter((c) => c.review_status !== "NEEDS_CLINICAL_REVIEW" &&
+    signoffStateOf(kb, c) !== "verified");
   assert.deepStrictEqual(unflagged.map((c) => c.name), []);
 });
 

@@ -346,3 +346,19 @@ test("boot applies sign-offs to the knowledge base", () => {
   assert.ok(/signoffApplyAll\(KNOWLEDGE_ALL\)/.test(app),
     "init() must apply sign-offs, or every verified condition returns to the queue on reload");
 });
+
+/* The founder's committed sign-offs (knowledge/verified.js) must each still
+   match the condition they vouch for. A stale one would quietly drop back to
+   "needs review" on every device, so catch it here instead. */
+test("every sign-off committed in knowledge/verified.js matches its condition's current content", () => {
+  const { loadKnowledgeBase, signoffStateOf } = require("../tools/lib/load-kb");
+  const kbx = loadKnowledgeBase();
+  const names = Object.keys(kbx.KB_VERIFIED || {});
+  const bad = [];
+  for (const n of names) {
+    const c = Array.from(kbx.KNOWLEDGE_ALL).find((x) => x.name === n);
+    if (!c) { bad.push(n + " (no such condition)"); continue; }
+    if (signoffStateOf(kbx, c) !== "verified") bad.push(n + " (content changed since sign-off)");
+  }
+  assert.deepStrictEqual(bad, []);
+});

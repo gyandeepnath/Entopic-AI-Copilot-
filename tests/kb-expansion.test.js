@@ -16,7 +16,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const path = require("node:path");
 const A = require("../js/kb-authoring");
-const { loadKnowledgeBase } = require("../tools/lib/load-kb");
+const { loadKnowledgeBase, signoffStateOf } = require("../tools/lib/load-kb");
 const { createEngine } = require("../tools/lib/load-engine");
 const { resolveConditionInfo } = require("../knowledge/condition-info.js");
 
@@ -115,7 +115,9 @@ test("every expansion condition carries a RUNTIME review flag (founder review qu
      and the founder's "mark verified" flips it (persisted as a local edit). */
   const unflagged = [];
   for (const c of ALL) {
-    if (isExpansion(c) && c.review_status !== "NEEDS_CLINICAL_REVIEW") unflagged.push(c.name);
+    /* A founder sign-off whose fingerprint still matches lifts the flag. */
+    if (isExpansion(c) && c.review_status !== "NEEDS_CLINICAL_REVIEW" &&
+        signoffStateOf(kb, c) !== "verified") unflagged.push(c.name);
   }
   assert.deepStrictEqual(unflagged, [], "expansion conditions missing runtime review flag:\n" + unflagged.join("\n"));
 });

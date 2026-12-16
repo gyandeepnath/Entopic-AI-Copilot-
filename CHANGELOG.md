@@ -6,6 +6,23 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Founder sign-offs committed (319 conditions)
+
+**What:** `knowledge/verified.js` now holds the founder's own sign-offs,
+exported from the Admin panel on 2026-12-16: 319 conditions. Every entry's
+content fingerprint was checked against the current knowledge base before
+commit, and all 319 match, so they show as verified on every device.
+
+**Tests:** the two expansion review-flag gates now accept a condition the
+founder has signed off, but only when its fingerprint still matches; every
+other expansion entry must still carry the review flag. A new test fails if
+any committed sign-off no longer matches its condition's content.
+
+No clinical content changed. The sign-offs are the founder's; nothing was
+signed on his behalf.
+
+---
+
 ## 2026-12-16 — First admin password on a fresh device (v1.11.4)
 
 **Why:** after clearing a phone to recover from a forgotten admin password,

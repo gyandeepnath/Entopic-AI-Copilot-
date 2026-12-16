@@ -38,4 +38,17 @@ function loadKnowledgeBase(options) {
   return sandbox;
 }
 
-module.exports = { loadKnowledgeBase, REPO_ROOT, KNOWLEDGE_DIR, LOAD_ORDER };
+/* The founder's sign-off state of one condition, as the app itself works it
+   out at boot (js/kb-signoffs.js): "verified" only when knowledge/verified.js
+   holds a sign-off whose content fingerprint still matches the condition.
+   Tests use it so a condition the founder has signed off is not reported as
+   missing its review flag, while any other condition still must carry it. */
+function signoffStateOf(sandbox, cond) {
+  if (typeof sandbox.signoffState !== "function") {
+    const src = fs.readFileSync(path.join(REPO_ROOT, "js", "kb-signoffs.js"), "utf8");
+    vm.runInContext(src, sandbox, { filename: "kb-signoffs.js" });
+  }
+  return sandbox.signoffState(cond).state;
+}
+
+module.exports = { loadKnowledgeBase, signoffStateOf, REPO_ROOT, KNOWLEDGE_DIR, LOAD_ORDER };
