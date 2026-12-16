@@ -39,6 +39,15 @@ eng.context.__disk = _disk;
 });
 function evalIn(expr) { return vm.runInContext(expr, eng.context); }
 
+/* These tests exercise the review MECHANISM, so they start from a knowledge
+   base with nothing signed off. The founder's real sign-offs in
+   knowledge/verified.js cover nearly every condition, which would otherwise
+   leave the queue empty here. tests/kb-signoffs.test.js checks those. */
+evalIn("KB_VERIFIED = {};" +
+  "KNOWLEDGE_ALL.forEach(function(c){c.review_status='NEEDS_CLINICAL_REVIEW';" +
+  "if(c.icd)c.icd_status='NEEDS_CLINICAL_REVIEW';" +
+  "delete c.review_verified_on;delete c.review_verified_by;});");
+
 
 test("queue lists exactly the provisional conditions, with attestation fields", () => {
   const items = evalIn("kbReviewItems()");

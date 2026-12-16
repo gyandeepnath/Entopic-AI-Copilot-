@@ -90,7 +90,9 @@ test("every CURATED condition carries an ICD code (expansion is coded during rev
 test("codes backfill onto conditions with review status attached", () => {
   const poag = byName.get("Primary Open Angle Glaucoma (POAG)");
   assert.strictEqual(poag.icd, "H40.1190");
-  assert.strictEqual(poag.icd_status, "NEEDS_CLINICAL_REVIEW");
+  /* Provisional until the founder signs it off, verified after. */
+  assert.ok(["NEEDS_CLINICAL_REVIEW", "VERIFIED_BY_CLINICIAN"].indexOf(poag.icd_status) >= 0,
+    "unexpected icd_status " + poag.icd_status);
 });
 
 test("ICD code propagates into the engine's dxList", () => {

@@ -6,6 +6,24 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-16 — Founder sign-offs extended to 817 conditions
+
+**What:** `knowledge/verified.js` replaced with the founder's second Admin
+panel export of 2026-12-16 (818 entries). 817 fingerprints match the current
+knowledge base and are committed. The entry for Blepharochalasis was left
+out: its fingerprint does not match the condition as it stands in the
+repository (most likely a local edit on the signing device), so it would
+only have shown as needing re-review. It stays provisional until re-signed.
+
+**Tests:** the review-queue tests (kb-review.test.js) now start from a knowledge
+base with nothing signed off, because they test the mechanism and the real
+sign-offs left the queue empty. The ICD backfill test accepts either review
+status on POAG.
+
+No clinical content changed. The sign-offs are the founder's own.
+
+---
+
 ## 2026-12-16 — Founder sign-offs committed (319 conditions)
 
 **What:** `knowledge/verified.js` now holds the founder's own sign-offs,
