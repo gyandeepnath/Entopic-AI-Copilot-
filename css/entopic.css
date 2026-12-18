@@ -2873,3 +2873,12 @@ body.tour-lock { overflow: hidden; }
 @media (max-width: 1000px) {
   .adv-close { display: inline-block; margin-left: auto; border: 1px solid var(--fg, #ddd); background: var(--wh, #fff); border-radius: 999px; padding: 4px 12px; font-size: .7rem; cursor: pointer; }
 }
+
+/* Text boxes in forms (v1.14.0): .e-in is centred monospace for exam
+   values like 6/9 or 15 mmHg, which made names and notes in dialogs look
+   like codes. Free text in a dialog reads left-aligned in the body font. */
+.modal-box input.e-in:not([type]), .modal-box input.e-in[type="text"], .modal-box input.e-in[type="email"], .modal-box textarea.e-in {
+  text-align: left; font-family: inherit; font-size: .8rem; padding: 8px 10px;
+}
+/* Four figures on a phone sit two by two, not three and one left over. */
+@media (max-width: 640px) { .stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, 1fr) !important; } }

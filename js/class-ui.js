@@ -84,7 +84,7 @@ function classUiCreateForm(id) {
       '<div class="fi"><label>Term (optional)</label><input id="clsTerm" class="e-in" maxlength="60" value="' + v("term") + '" placeholder="e.g. Spring 2027"></div>' +
       '<div class="fi full"><label>Institution (optional)</label><input id="clsInst" class="e-in" maxlength="120" value="' + v("institution") + '"></div>' +
       '<div class="fi full"><label>Tutor name shown to students</label><input id="clsTutor" class="e-in" maxlength="120" value="' +
-        (c ? v("tutor") : _clsEsc((typeof CU !== "undefined" && CU) ? (CU.name || CU.username || "") : "")) + '"></div>' +
+        (c ? v("tutor") : _clsEsc((typeof CU !== "undefined" && CU && !(typeof isGuest === "function" && isGuest())) ? (CU.name || CU.username || "") : "")) + '"></div>' +
     '</div>' +
     '<label style="display:block;font-size:.6rem;margin-top:8px"><input type="checkbox" id="clsReviewed"' +
       (c && c.reviewedOnly ? " checked" : "") + '> Limit the syllabus to conditions a clinician has reviewed</label>' +
