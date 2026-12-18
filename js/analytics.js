@@ -344,8 +344,17 @@ if (typeof document !== "undefined") {
 var DAY_MS = 864e5;
 function anFollowupDays(text) {
   var t = String(text || "").toLowerCase();
+  /* Clinic shorthand (v1.14.0): 3/7 days, 2/52 weeks, 6/12 months. A range
+     such as "2-3 weeks" takes its earlier end, so nobody is recalled late. */
+  /* A written unit wins, since "6/12" can also be a visual acuity. */
+  var f = /(?:^|[^\d\/])(\d{1,2})\s*\/\s*(7|52|12)(?![\d\/])/.exec(t);
+  f = f && +f[1] > 0 ? Math.round(+f[1] * (f[2] === "7" ? 1 : f[2] === "52" ? 7 : 30)) : null;
+  var W = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, nine: 9, ten: 10, twelve: 12, eighteen: 18 };
+  t = t.replace(/\b(one|two|three|four|five|six|eight|nine|ten|twelve|eighteen)\b/g, function (w) { return W[w]; })
+       .replace(/\bfortnight\b/g, "2 weeks").replace(/\bnext week\b/g, "1 week").replace(/(\d+)\s*(?:-|to)\s*\d+/g, "$1");
   var m = /(\d+(?:\.\d+)?)\s*(d|day|days|w|wk|wks|week|weeks|m|mo|mos|month|months|y|yr|yrs|year|years)\b/.exec(t);
   if (!m) {
+    if (f) return f;
     if (/\b(a|one)\s+week\b/.test(t)) return 7;
     if (/\b(a|one)\s+month\b/.test(t)) return 30;
     if (/\b(a|one)\s+year\b|\bannual|\byearly\b/.test(t)) return 365;

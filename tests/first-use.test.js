@@ -62,6 +62,15 @@ test("follow-up text becomes a due date only when it can be read", () => {
   assert.strictEqual(an.anFollowupDays("PRN"), null);
   assert.strictEqual(an.anFollowupDays("as needed"), null);
   assert.strictEqual(an.anFollowupDays("0 days"), null);
+  /* Clinic shorthand and plain words (v1.14.0). */
+  assert.strictEqual(an.anFollowupDays("review 6/12"), 180);
+  assert.strictEqual(an.anFollowupDays("2/52"), 14);
+  assert.strictEqual(an.anFollowupDays("3/7"), 3);
+  assert.strictEqual(an.anFollowupDays("VA 6/12, review 3 months"), 90, "a written unit wins over an acuity");
+  assert.strictEqual(an.anFollowupDays("6/9"), null, "an acuity alone is not a follow-up");
+  assert.strictEqual(an.anFollowupDays("2-3 weeks"), 14, "a range takes its earlier end");
+  assert.strictEqual(an.anFollowupDays("in a fortnight"), 14);
+  assert.strictEqual(an.anFollowupDays("six months"), 180);
 });
 
 test("the practice dashboard lists who is due, unfinished exams, urgent cases and referrals, and leaves practice out", () => {
