@@ -304,3 +304,11 @@ test("the continuous record shows VA, add, TBUT, Schirmer and C:D as recorded", 
   assert.strictEqual(byLabel["Schirmer"], "OD 4 / OS — mm");
   assert.strictEqual(byLabel["Cup:disc (vertical)"], "OD 0.7 / OS 0.4");
 });
+
+test("a practice case is never offered as a duplicate of another practice case", () => {
+  const find = R.recFindDuplicates;
+  assert.strictEqual(typeof find, "function");
+  const a = { id: "s1", first_name: "Simulated", last_name: "Patient", age: "60", practice: true };
+  const b = { id: "s2", first_name: "Simulated", last_name: "Patient", age: "60", practice: true };
+  assert.deepStrictEqual(find(b, [a]), []);
+});

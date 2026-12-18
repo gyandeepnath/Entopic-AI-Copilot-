@@ -235,6 +235,10 @@ function recComparePatients(cand, other) {
 function recFindDuplicates(cand, patients) {
   var out = [];
   if (!cand || !patients) return out;
+  /* A practice case is a made-up patient: many share the name "Simulated
+     Patient", and asking whether one is already registered interrupted
+     every practice case after the first (v1.14.0). */
+  if (cand.practice) return out;
   var rank = { certain: 0, likely: 1, possible: 2 };
   for (var i = 0; i < patients.length; i++) {
     var o = patients[i];

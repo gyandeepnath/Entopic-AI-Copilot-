@@ -544,7 +544,7 @@ function homeSecPatients() {
   }
 
   var cap = (typeof saveCap === "function") ? saveCap("patients") : Infinity;
-  var capNote = (cap !== Infinity)
+  var capNote = (typeof isGuest === "function" && isGuest()) ? '<span style="font-size:.58rem;color:var(--sv)">Practice only until you create an account</span>' : (cap !== Infinity)
     ? '<span style="font-size:.58rem;color:var(--sv)">' + patients.length + ' / ' + cap + ' saved (Free)</span>'
     : '<span style="font-size:.58rem;color:var(--sv)">' + getStorageStats().kb + ' KB used</span>';
 
