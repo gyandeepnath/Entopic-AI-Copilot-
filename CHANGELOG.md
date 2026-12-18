@@ -24,7 +24,7 @@ once.
 - `#pgWelcome`, an introduction page: what Entopic does, who it is for, how it
   works, what is inside, install steps, questions people ask, and three ways in.
   New devices open on it; "What is Entopic?" and Help reopen it.
-- Help: `HELP_TOPICS` in js/ui-a11y.js (29 topics). An "i" appears beside sign-in
+- Help: `HELP_TOPICS` in js/ui-a11y.js (31 topics). An "i" appears beside sign-in
   fields, card titles, page headings and the role switch; it opens a panel (a
   bottom sheet on a phone) with a short answer, more detail and related topics.
   Help in the top bar and on the sign-in screen lists them all.
@@ -50,6 +50,30 @@ once.
   introduction's dark brand; stats sit three across on phones.
 - First-use code moved from roles.js to ui-a11y.js to keep roles.js under its
   size budget.
+- Overnight review rounds (clinician, student, tutor, stress, laptop and
+  tablet), each found and fixed:
+  - Practice cases stopped on "This may already be a registered patient"
+    from the second case on, since every one is called Simulated Patient.
+    Practice cases are no longer checked for duplicates.
+  - A practice case could show "Cells 2+" while the AC cells grade read 0.
+    A revealed cells or flare finding now sets the grade box too.
+  - The "due back" list missed clinic shorthand: "review 6/12", "2/52",
+    "3/7", "fortnight", "six months". A written unit still wins, since 6/12
+    can also be an acuity, and a range such as "2-3 weeks" takes its earlier
+    end. The dashboard was run with 20,000 patients (0.2 s).
+  - The engine panel on a phone had no close button; it has one now.
+  - "What changed" repeated its cause on every line; the cause is said once.
+  - The mode picker kept a hover outline on phones that looked like a second
+    selection; it now marks the current mode, and the investigation unit has
+    its own icon.
+  - Help: practice cases and the quiz have their own topics (31 in all);
+    buttons read "About ..."; the role strip's "i" sits beside the role name.
+  - Names and notes typed in dialogs were centred in the code font meant for
+    exam values; they are left-aligned in the body font.
+  - Four figures sit in one row on tablets and laptops and two by two on
+    phones; the home screen uses more width on laptops; a guest sees
+    "Practice only until you create an account" instead of a save count and
+    no longer fills "Guest" as a class's tutor; the debrief shows minutes.
 
 **Tests:** 7 new in tests/first-use.test.js.
 

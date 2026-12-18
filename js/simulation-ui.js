@@ -425,7 +425,7 @@ function simDebriefHtml(s) {
       '<div>' + simTier(s.tier).icon + ' <b>' + esc(simTier(s.tier).label) + '</b></div>' +
       '<div><b>' + s.stepsExamined + '</b> sections examined</div>' +
       '<div><b>' + s.decisiveFound.length + '/' + s.decisive.length + '</b> key findings uncovered</div>' +
-      '<div><b>' + s.seconds + 's</b> taken</div>' +
+      '<div><b>' + (s.seconds >= 60 ? Math.floor(s.seconds / 60) + ' min ' + (s.seconds % 60) + ' s' : s.seconds + ' s') + '</b> taken</div>' +
       (s.timedOut ? '<div style="color:#c0392b"><b>timed out</b></div>' : '') +
     '</div>';
 
