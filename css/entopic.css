@@ -2882,3 +2882,10 @@ body.tour-lock { overflow: hidden; }
 }
 /* Four figures on a phone sit two by two, not three and one left over. */
 @media (max-width: 640px) { .stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, 1fr) !important; } }
+/* Four figures sit in one row where there is room. */
+.stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns: repeat(4, 1fr); }
+/* The figures band keeps a margin from the screen edge below its full width. */
+@media (min-width: 641px) and (max-width: 1200px) { .wl-band { margin-left: 20px; margin-right: 20px; } }
+/* Laptops and large screens use more of the width for the home screen. */
+@media (min-width: 1280px) { .home-wrap { max-width: 1040px; } }
+@media (min-width: 1600px) { .home-wrap { max-width: 1160px; } }
