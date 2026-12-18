@@ -277,3 +277,21 @@ test("text size scales the whole page from one setting", () => {
 test("the backup warning waits until there are real records to lose", () => {
   assert.match(read("js/ui-storage-banners.js"), /Nothing to lose yet[\s\S]{0,300}if \(!real\.length\) return;/);
 });
+
+test("index.html opens and closes every <div> it uses (one stray close broke the sign-in layout)", () => {
+  const html = read("index.html").replace(/<!--[\s\S]*?-->/g, "");
+  const open = (html.match(/<div\b/g) || []).length;
+  const close = (html.match(/<\/div>/g) || []).length;
+  assert.strictEqual(open, close);
+  /* And the sign-in form's parts stay inside the sign-in box. */
+  const box = html.slice(html.indexOf('<div class="login-box">'));
+  let depth = 0, end = -1;
+  const re = /<div\b|<\/div>/g; let m;
+  while ((m = re.exec(box))) { depth += m[0] === "</div>" ? -1 : 1; if (depth === 0) { end = m.index; break; } }
+  const inside = box.slice(0, end);
+  for (const id of ["loginView", "setupView", "btnAdminMode", "loginVersion"]) assert.ok(inside.includes('id="' + id + '"'), id + " is inside the sign-in box");
+});
+
+test("the service worker revalidates every file, so a release never mixes old and new code", () => {
+  assert.match(read("sw.js"), /fetch\(req, \{ cache: "no-cache" \}\)/);
+});

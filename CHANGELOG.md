@@ -24,7 +24,7 @@ once.
 - `#pgWelcome`, an introduction page: what Entopic does, who it is for, how it
   works, what is inside, install steps, questions people ask, and three ways in.
   New devices open on it; "What is Entopic?" and Help reopen it.
-- Help: `HELP_TOPICS` in js/ui-a11y.js (31 topics). An "i" appears beside sign-in
+- Help: `HELP_TOPICS` in js/ui-a11y.js (29 topics). An "i" appears beside sign-in
   fields, card titles, page headings and the role switch; it opens a panel (a
   bottom sheet on a phone) with a short answer, more detail and related topics.
   Help in the top bar and on the sign-in screen lists them all.
@@ -35,6 +35,10 @@ once.
 - Sign-in: the first admin password is typed twice; the no-accounts message is
   honest that accounts live on the device where they were made.
 - The backup warning waits until there are real patient records.
+- Fixed after checking the live build: a stray closing tag pushed the sign-in
+  form's parts side by side; and right after a release the browser's own cache
+  could run old scripts beside the new page (it showed version 1.13.0 on the
+  1.14.0 page). sw.js now revalidates every file ("no-cache"), cache v2.
 - First-use code moved from roles.js to ui-a11y.js to keep roles.js under its
   size budget.
 

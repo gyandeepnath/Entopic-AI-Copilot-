@@ -16,7 +16,13 @@
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
-var SW_CACHE = "entopic-shell-v1";
+/* v2 (1.14.0): every file is fetched with cache "no-cache", which asks the
+   server whether the browser's own copy is still current. Without it, the
+   browser's HTTP cache (GitHub Pages allows ten minutes) could hand back an
+   OLD script beside a NEW page right after a release: the page then ran
+   half one version and half the other. A check costs a tiny "not
+   modified" reply when nothing changed. */
+var SW_CACHE = "entopic-shell-v2";
 
 self.addEventListener("install", function (event) {
   /* Save the page itself at once, so even a visit that ends early can
@@ -48,7 +54,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: "no-cache" }).then(function (res) {
       if (res && res.ok && res.type === "basic") {
         var copy = res.clone();
         caches.open(SW_CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});

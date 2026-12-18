@@ -163,7 +163,8 @@
      part opens a help panel, and Help lists every topic; text follows the
      screen size and each person can choose a text size; the first admin
      password is asked for twice; the backup warning waits until there are
-     real records. No KB change. */
+     real records; the service worker revalidates every file so a release
+     never runs old scripts beside a new page. No KB change. */
 var APP_VERSION = "1.14.0";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
