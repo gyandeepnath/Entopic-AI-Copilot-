@@ -399,9 +399,16 @@ var HELP_TOPICS = {
     m: ["817 conditions are signed off by a clinician. Any not yet signed off are marked Provisional."] },
   account: { t: "Account", match: ["Account"],
     s: "Your settings: role, text size, backups, privacy, invites and problem reports." },
-  study: { t: "Study", match: ["Study", "Clinical simulation", "Quiz"],
+  study: { t: "Study", match: ["Study"],
     s: "Practice cases with made-up patients, quizzes and your syllabus. Everything for learning is free.",
-    see: ["classes"] },
+    see: ["simulation", "quiz", "classes"] },
+  simulation: { t: "Practice cases", match: ["Clinical simulation", "OSCE circuit"],
+    s: "A made-up patient whose findings stay hidden until you examine. You choose what to check, commit to an answer, and see how close you were.",
+    m: ["Guided gives hints, Standard shows the engine without hints, and Challenge hides it. The OSCE circuit times five stations and marks safety apart from the diagnosis."],
+    see: ["study", "alerts"] },
+  quiz: { t: "Quiz", match: ["Quiz"],
+    s: "Quick questions from the condition library or your own casebook. Answer with the keys 1 to 4 and press Enter for the next one.",
+    see: ["study", "reference"] },
   classes: { t: "Classes", match: ["My class", "My classes", "Online classes"],
     s: "A tutor puts a class online and gives students a code or an invite link. New work reaches students without files.",
     m: ["Students join from their own phones. Progress fills the tutor's gradebook, and logbook claims are signed off by the tutor."],
@@ -510,8 +517,8 @@ function helpCenter() {
   box.classList.add("help-open");
 }
 function helpButtonHtml(key) {
-  return '<button type="button" class="help-i" aria-label="What is ' + _helpEsc(HELP_TOPICS[key] ? HELP_TOPICS[key].t : "this") +
-    '?" onclick="event.stopPropagation();helpOpen(\'' + key + '\')">i</button>';
+  return '<button type="button" class="help-i" aria-label="About ' + _helpEsc(HELP_TOPICS[key] ? HELP_TOPICS[key].t : "this") +
+    '" onclick="event.stopPropagation();helpOpen(\'' + key + '\')">i</button>';
 }
 /* Adds the "i" where it is needed. Idempotent: marks what it has seen. */
 function helpPass(root) {

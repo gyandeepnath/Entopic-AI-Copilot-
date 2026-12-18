@@ -83,7 +83,7 @@ var ENTOPIC_ROLES = [
   {
     id: "technician",
     label: "Investigation unit",
-    icon: "🔬",
+    icon: "🧪",
     blurb: "Perform ordered investigations, record the values and upload the reports back to the clinician.",
     landing: "investigations",
     tabs: [

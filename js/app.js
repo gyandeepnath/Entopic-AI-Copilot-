@@ -822,7 +822,7 @@ function showRolePicker() {
     var r = live[i];
     h += '<div class="role-card' + (r.id === cur ? ' role-card-on' : '') + '" onclick="pickRole(\'' + escAttrJs(r.id) + '\')">' +
       '<div class="role-card-icon">' + (r.icon || "") + '</div>' +
-      '<div class="role-card-label">' + escH(r.label) + '</div>' +
+      '<div class="role-card-label">' + escH(r.label) + (r.id === cur ? ' <span class="role-card-now">Current</span>' : '') + '</div>' +
       '<div class="role-card-blurb">' + escH(r.blurb || "") + '</div>' +
     '</div>';
   }

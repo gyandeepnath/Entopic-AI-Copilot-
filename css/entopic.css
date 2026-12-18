@@ -1534,7 +1534,8 @@ input, select, textarea, button {
   background: var(--wh);
   transition: border-color .12s, box-shadow .12s;
 }
-.role-card:hover { border-color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+@media (hover: hover) { .role-card:hover { border-color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.06); } }
+.role-card-now { font-size: .55rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: var(--ink); color: var(--wh); border-radius: 999px; padding: 1px 7px; vertical-align: 2px; }
 .role-card-on { border-color: var(--ink); border-width: 2px; }
 .role-card-icon { font-size: 1.8rem; line-height: 1; margin-bottom: 6px; }
 .role-card-label { font-size: .82rem; font-weight: 600; margin-bottom: 4px; }
