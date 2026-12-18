@@ -211,3 +211,11 @@ test("the commonest measured findings are all covered", () => {
   const missing = must.filter((t) => !evalIn(`!!SIM_MEASURED[${JSON.stringify(t)}]`));
   assert.deepStrictEqual(missing, [], `no presentation rule for: ${missing}`);
 });
+
+test("a revealed 'Cells' or 'Flare' finding also sets the grade box, so the chart does not contradict itself", () => {
+  evalIn('V = blankVisit(); V.sl.od.cells = "0"; V.sl.od.flare = "0";');
+  const label = evalIn('simPresentToken("cells_2", "slit_lamp")');
+  assert.strictEqual(label, "Cells — 2+");
+  assert.strictEqual(evalIn("V.sl.od.cells"), "2+");
+  assert.strictEqual(evalIn("V.sl.od.flare"), "0", "only the graded item changes");
+});

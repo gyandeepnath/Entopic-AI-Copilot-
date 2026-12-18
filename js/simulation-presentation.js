@@ -340,6 +340,13 @@ function simPresentToken(tok, step) {
     } else {
       if (!V.sl.findings) V.sl.findings = [];
       if (!_simHasFinding(V.sl.findings, label)) V.sl.findings.push(label);
+      /* The grading box says the same as the chip (v1.14.0): a case showed
+         "Cells — 2+" beside an AC cells grade of 0. */
+      var _g = /^(Cells|Flare) — (\d(?:\.5)?\+)$/.exec(label);
+      if (_g && V.sl.od) {
+        var _k = _g[1] === "Cells" ? "cells" : "flare";
+        if (!V.sl.od[_k] || V.sl.od[_k] === "0") V.sl.od[_k] = _g[2];
+      }
     }
     return label;
   }
