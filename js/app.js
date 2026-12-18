@@ -404,7 +404,7 @@ function renderHome() {
   if (!HOME_TAB || !homeTabsInclude(tabs, HOME_TAB)) HOME_TAB = tabs[0].id;
 
   document.getElementById("homeContent").innerHTML =
-    roleSwitcherStrip(role) +
+    ((typeof firstUseBannerHtml === "function") ? firstUseBannerHtml(role) : "") + roleSwitcherStrip(role) +
     homeTabStrip(tabs, HOME_TAB) +
     '<div class="home-tabbody">' + renderHomeTab(role, HOME_TAB) + '</div>';
 
@@ -558,7 +558,7 @@ function homeSecPatients() {
       '<div class="stat"><div class="v">' + todayV.length + '</div><div class="l">Today</div></div>' +
       '<div class="stat"><div class="v">' + inProg.length + '</div><div class="l">In Progress</div></div>' +
     '</div>' +
-    '<div class="p-list"><div class="p-list-h"><span>Patients</span>' + capNote + '</div>' + rows + '</div>' +
+    (typeof practiceAttentionHtml === "function" ? practiceAttentionHtml() : "") + '<div class="p-list"><div class="p-list-h"><span>Patients</span>' + capNote + '</div>' + rows + '</div>' +
     (typeof analyticsRoleCard === "function" ? analyticsRoleCard() : "");
 }
 
@@ -587,7 +587,7 @@ function homeSecAccount() {
       ? '<div class="home-settings" style="margin-top:8px">' +
           '<div class="home-settings-title">Report a problem or suggestion</div>' +
           '<div class="home-settings-desc">Something wrong with the clinical content, a bug, or an idea. ' +
-            'Goes to your administrator. Works offline — patient details are never sent.</div>' +
+            'Goes to the Entopic team. Works offline and sends when online. Patient details are never sent.</div>' +
           feedbackButtonHtml("account") +
         '</div>'
       : "") +
@@ -597,7 +597,7 @@ function homeSecAccount() {
       '<button class="btn btn-s" onclick="openModal(\'modalApiKey\')" style="font-size:.62rem">' + ((API_KEY || viaProxy) ? "Update AI connection" : "Configure AI connection") + '</button>' +
       apiStatus +
     '</div>' +
-    (typeof privacyAccountCard === "function" ? privacyAccountCard() : "") +
+    (typeof privacyAccountCard === "function" ? privacyAccountCard() : "") + (typeof inviteCardHtml === "function" ? inviteCardHtml() : "") + (typeof usageAccountCardHtml === "function" ? usageAccountCardHtml() : "") +
     (typeof dataExportCard === "function" ? dataExportCard() : "") +
     /* Restoring a backup REPLACES every patient record, and the Supabase
        credentials decide where this clinic's data goes. Both are practice-wide,
@@ -1056,7 +1056,7 @@ function cloudUiShowJoinCode() {
   cloudUiMsg("Fetching the clinic's join code…", true);
   cloudFetchJoinCode(function (err, code) {
     if (err) { cloudUiMsg("Couldn't get the join code: " + err.message, false); return; }
-    cloudUiMsg("Join code: " + code + " — give it only to staff of this clinic. Anyone holding it can " +
+    cloudUiMsg("Join code: " + code + ". Invite link: " + (typeof inviteLink === "function" ? inviteLink("clinic", code) : "") + " Give it only to staff of this clinic. Anyone holding it can " +
       "join and see the clinic's (encrypted) records; they will still need the clinic passphrase to read them.", true);
   });
 }
@@ -1303,7 +1303,7 @@ function newPatient() {
      never capped and never count against the real-record limit. Real records
      keep the free-tier SAVE limit (honest message, no paywall; export/delete
      frees space). */
-  var isPractice = (typeof effectiveRole === "function" && effectiveRole() === "student");
+  var isPractice = (typeof effectiveRole === "function" && effectiveRole() === "student") || (typeof isGuest === "function" && isGuest());
   if (!isPractice && typeof canSave === "function") {
     var realCount = loadPatients().filter(function (p) { return !p.practice; }).length;
     var chk = canSave("patients", realCount);

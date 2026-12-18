@@ -400,7 +400,8 @@ function privacyContactLine(c) {
 function privacyStaffSection() {
   return { h: "If you use Entopic (staff and students)",
     p: ["We keep your name, qualification, role, username and a stored form of your password that cannot be turned back into the password. We record what you open and change in patient records, for security and so the clinic can answer for its records.",
-        "For students: practice-case progress, competency sign-offs and class reports are kept for supervision and assessment by your tutor and department."] };
+        "For students: practice-case progress, competency sign-offs and class reports are kept for supervision and assessment by your tutor and department.",
+        "Problem reports you send go to the Entopic team, with your email only if you type one for a reply. Unless you switch it off under Account, the app also sends the Entopic team anonymous daily counts (how many exams and practice cases, minutes per exam, phone or computer) and short notes when something crashes. These carry no names, no patient records and no results."] };
 }
 
 function _privEsc(s) {

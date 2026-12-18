@@ -1,6 +1,6 @@
 # Getting started with Entopic
 
-*Entopic v1.12.0 · Knowledge base v1.19.2 · December 2026*
+*Entopic v1.13.0 · Knowledge base v1.19.2 · December 2026*
 
 Entopic is an eye exam copilot for optometrists, ophthalmologists, students
 and teachers. It records the exam, suggests a ranked list of possible
@@ -24,9 +24,13 @@ working with no internet.
 
 It then opens like any other app, in its own window.
 
+**Just looking?** Tap **Look around first, no account**. Nothing you try is
+kept as a real record. If someone sent you an invite link for a class or a
+clinic, open that link instead: the code fills itself in after you sign up.
+
 ## 2. Create your account
 
-1. Tap **Create new account**.
+1. Tap **Create my account**.
 2. Choose what you use Entopic as. This sets what you see:
    - **Clinician / Doctor:** patients, the full 22-step exam, reports and prescriptions.
    - **Student / Trainee:** study, practice cases, quizzes, your logbook.
@@ -67,13 +71,18 @@ until it is reviewed again.
 The **Admin sign-in** button is for the person who runs Entopic, on their own
 device. Clinic staff, students and teachers never need it.
 
+## Bringing others in
+
+Account → **Invite a colleague** sends a link ready for their role. Tutors
+share a class with **Share invite link** on the class code screen.
+
 ## Problems?
 
 - **Blank page or old version:** reload the page. The version is shown at the
   bottom of the sign-in screen and beside the logo.
 - **Works online but not offline:** open it once with internet so it can save
   itself, then try again.
-- Report problems to the person who gave you the link.
+- Account → **Report a problem** reaches the Entopic team. Add your email if you would like a reply.
 
 ## Terms
 

@@ -176,6 +176,9 @@ test("Admin sign-in hides the username box and signs in as the admin", async () 
 
 test("a wrong admin password is refused and normal sign-in comes back", async () => {
   const h = harness();
+  /* A device with staff accounts: with none, the first-use intro (v1.13.0)
+     stands in for the sign-in fields. */
+  h.c.run('saveUsers([{ id: "u1", username: "drtest", name: "Dr Test" }])');
   await h.c.run('adminSetPassword("my-own-admin-pass")');
   h.c.run("loginAdminMode(true)");
   h.el("inp_lp").value = "not-it";

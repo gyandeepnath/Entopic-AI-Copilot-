@@ -1,6 +1,6 @@
 # Handing out Entopic — distribution checklist
 
-*Written 2026-12-16 for Entopic v1.12.0, KB v1.19.2.*
+*Written 2026-12-16 for Entopic v1.12.0, updated 2026-12-18 for v1.13.0, KB v1.19.2.*
 
 ## The link to share
 
@@ -21,6 +21,10 @@ written for them). Tutors also need
 | Admin | Only on the founder's device; the published default no longer opens it anywhere |
 | Knowledge base | 818 conditions; 817 signed off by the founder with content fingerprints |
 | Tests | Full suite and repository audit run on every push |
+| First use | Intro, "Look around first" guest session, first steps per role (v1.13.0) |
+| Invite links | Colleagues, classes and clinics, each opening Entopic ready for them |
+| Updates | Open tabs offered a reload within 30 minutes of a new version |
+| Reports and figures | Problem reports, crash notes and anonymous counts reach your server; see docs/PRODUCT_READINESS.md |
 
 ## Decisions that are yours
 

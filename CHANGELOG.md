@@ -6,6 +6,40 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-18 — Easy to try with nobody showing how (v1.13.0)
+
+**Why:** the founder asked that people should be able to use Entopic without
+being shown individually, that the server side cover sign-in, updates, problem
+reporting, data and onboarding, that clinicians get trend and monitoring
+views, and that it be built for the routes it will be handed out by.
+
+**Found:** problem reports never left the reporter's device; a first-time
+visitor saw only username and password boxes; nothing told an open tab a new
+version was out; the founder had no figures at all; clinicians had per-patient
+trends but nothing across patients (who is due back, what was left unfinished).
+
+**What:**
+- First use: intro on a device with no accounts, guest session ("Look around
+  first", practice records only), sign-up with the role first and clinic
+  optional, three role-specific first steps on Home (roles.js).
+- Updates: open tabs check the published version and offer a reload (build-info.js).
+- Invite links for colleagues, classes and clinics, prefilled join forms, and
+  the first route each device arrived by (analytics.js).
+- Practice dashboard: due back (from the follow-up text, unreadable text is
+  counted not guessed), unfinished exams, urgent signs, referrals, weekly
+  volume; spreadsheet download and print (analytics.js). A one-line summary on
+  the Patients tab.
+- Team channel: reports, crash notes (3 a day) and anonymous daily counts to
+  Entopic's server through `submit_report` / `record_usage`
+  (db/migrations/008_reports_and_usage.sql, applied live, tested as the
+  anonymous role; private schema, no read grants). Off for devices taken
+  offline or on a practice's own server; counts and crash notes switchable
+  under Account. Staff privacy text says so.
+- docs/PRODUCT_READINESS.md maps each area to what exists and what only a
+  trial can answer.
+
+**Tests:** tests/first-use.test.js (12). Full suite 1701 pass.
+
 ## 2026-12-16 — Licence: all rights reserved
 
 The founder chose to keep all rights. Added `LICENSE` (use of the hosted app

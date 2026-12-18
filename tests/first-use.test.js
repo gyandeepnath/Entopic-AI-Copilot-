@@ -1,0 +1,204 @@
+/* ═══════════════════════════════════════════════════════════════ */
+/* FIRST USE, INVITES, PRACTICE DASHBOARD AND THE TEAM CHANNEL      */
+/* (v1.13.0)                                                        */
+/*                                                                  */
+/* Entopic has to be tried, understood and supported with nobody    */
+/* showing anyone how. These tests pin: invite links survive the    */
+/* round trip; follow-up text becomes a due date only when it can   */
+/* be read; the practice dashboard leaves practice records out; the */
+/* guest session is never an account; and what is sent to Entopic's */
+/* server carries no names and no records.                          */
+/* ═══════════════════════════════════════════════════════════════ */
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ROOT = path.resolve(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const an = require("../js/analytics.js");
+const bi = require("../js/build-info.js");
+
+function store() {
+  const m = {};
+  return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, _m: m };
+}
+
+test("invite links round-trip for colleagues, classes and clinics", () => {
+  const cls = an.inviteLink("class", "abcd-efgh-jkmn");
+  assert.match(cls, /\?join=class&code=ABCDEFGHJKMN$/);
+  assert.deepStrictEqual(an.inviteParse(cls.slice(cls.indexOf("?"))),
+    { join: "class", code: "ABCDEFGHJKMN", role: "student", source: "class_invite" });
+  const cli = an.inviteParse("?join=clinic&code=WXYZ-1234");
+  assert.strictEqual(cli.role, "clinician");
+  assert.strictEqual(cli.source, "clinic_invite");
+  assert.deepStrictEqual(an.inviteParse("?for=faculty&ref=invite"), { role: "faculty", source: "shared_link" });
+  assert.strictEqual(an.inviteParse("?for=admin"), null, "no invite can ask for an admin role");
+  assert.deepStrictEqual(an.inviteParse("?join=class&code=<script>"), an.inviteParse("?join=class&code=SCRIPT"),
+    "a code is letters and digits only");
+  assert.strictEqual(an.inviteParse(""), null);
+});
+
+test("opening an invite remembers it, records the route once, and cleans the address bar", () => {
+  const ls = store();
+  const ctx = { localStorage: ls, history: { replaceState: (a, b, url) => { ctx.replaced = url; } } };
+  vm.createContext(ctx);
+  vm.runInContext(read("js/analytics.js"), ctx);
+  const inv = vm.runInContext('inviteCapture({ search: "?join=class&code=ABCDEFGHJKMN", pathname: "/Entopic-AI-Copilot-/" }, history)', ctx);
+  assert.strictEqual(inv.code, "ABCDEFGHJKMN");
+  assert.strictEqual(ctx.replaced, "/Entopic-AI-Copilot-/");
+  assert.strictEqual(ls.getItem("entopic_source"), "class_invite");
+  vm.runInContext('inviteCapture({ search: "?for=student", pathname: "/" }, history)', ctx);
+  assert.strictEqual(ls.getItem("entopic_source"), "class_invite", "the FIRST route a device arrived by is kept");
+});
+
+test("follow-up text becomes a due date only when it can be read", () => {
+  assert.strictEqual(an.anFollowupDays("2 weeks"), 14);
+  assert.strictEqual(an.anFollowupDays("Review in 3 months"), 90);
+  assert.strictEqual(an.anFollowupDays("annual review"), 365);
+  assert.strictEqual(an.anFollowupDays("PRN"), null);
+  assert.strictEqual(an.anFollowupDays("as needed"), null);
+  assert.strictEqual(an.anFollowupDays("0 days"), null);
+});
+
+test("the practice dashboard lists who is due, unfinished exams, urgent cases and referrals, and leaves practice out", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const P = [{ id: "p1", first_name: "Asha", last_name: "Rao" }, { id: "p2", first_name: "Ben" },
+             { id: "p3", first_name: "Practice", practice: true }];
+  const V = [
+    { id: "v1", patient_id: "p1", status: "completed", completed_at: "2026-11-01T10:00:00Z",
+      data: { plan: { followup: "4 weeks", ref_to: "Retina clinic", ref_urgency: "Soon (within 2 weeks)" },
+              alerts: [{ l: "urgent" }], dxList: [{ n: "Retinal Detachment" }] } },
+    { id: "v2", patient_id: "p2", status: "in_progress", date: "2026-12-10T10:00:00Z", data: {} },
+    { id: "v3", patient_id: "p3", status: "in_progress", date: "2026-12-01T10:00:00Z", data: { alerts: [{ l: "urgent" }] } },
+    { id: "v4", patient_id: "p2", status: "completed", completed_at: "2026-12-15T10:00:00Z", data: { plan: { followup: "PRN" } } }
+  ];
+  const d = an.practiceDashboard(P, V, now);
+  assert.strictEqual(d.due.length, 1);
+  assert.strictEqual(d.due[0].name, "Asha Rao");
+  assert.strictEqual(d.due[0].overdue, true);
+  assert.strictEqual(d.dueNoDate, 1, "an unreadable plan is counted, not guessed");
+  assert.deepStrictEqual(d.unfinished.map((x) => x.pid), ["p2"], "practice records are not the clinician's caseload");
+  assert.strictEqual(d.urgent.length, 0, "an urgent case older than 30 days drops off that list");
+  assert.strictEqual(d.referrals.total, 1);
+  assert.strictEqual(d.weeks.length, 12);
+  const csv = an.practiceDashboardCsv(d);
+  assert.match(csv, /^List,Patient,Date,Detail/);
+  assert.ok(!/Practice/.test(csv));
+});
+
+test("a spreadsheet cell can never start a formula", () => {
+  const csv = an.practiceDashboardCsv({ due: [{ name: "=HYPERLINK(\"x\")", due: "2026-12-20", plan: "+1", overdue: false }],
+    unfinished: [], urgent: [], referrals: { list: [] } });
+  assert.ok(csv.includes("'=HYPERLINK"));
+  assert.ok(csv.includes(",'+1"));
+});
+
+test("a newer published version is recognised, an older or equal one is not", () => {
+  assert.strictEqual(bi.buildVersionNewer("1.13.1", "1.13.0"), true);
+  assert.strictEqual(bi.buildVersionNewer("1.10.0", "1.9.9"), true);
+  assert.strictEqual(bi.buildVersionNewer("1.13.0", "1.13.0"), false);
+  assert.strictEqual(bi.buildVersionNewer("1.9.0", "1.13.0"), false);
+  const fake = (body) => () => Promise.resolve({ ok: true, text: () => Promise.resolve(body) });
+  return Promise.all([
+    bi.buildCheckForUpdate(fake('var APP_VERSION = "99.0.0";')).then((v) => assert.strictEqual(v, "99.0.0")),
+    bi.buildCheckForUpdate(fake('var APP_VERSION = "' + bi.APP_VERSION + '";')).then((v) => assert.strictEqual(v, null)),
+    bi.buildCheckForUpdate(() => Promise.reject(new Error("offline"))).then((v) => assert.strictEqual(v, null))
+  ]);
+});
+
+/* The team channel, in a sandbox with a recording fetch. */
+function channel(opts) {
+  opts = opts || {};
+  const ls = store();
+  if (opts.off) ls.setItem("entopic_usage_off", "1");
+  if (opts.cloudOff) ls.setItem("entopic_cloud_off", "1");
+  const sent = [];
+  const ctx = {
+    localStorage: ls, navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14)" },
+    ENTOPIC_SERVER: { url: "https://example.supabase.co", anonKey: "anon" },
+    APP_VERSION: "1.13.0", KB_VERSION: "1.19.2",
+    cloudIsBuiltIn: () => opts.ownServer ? false : true,
+    effectiveRole: () => "clinician",
+    setTimeout: () => 0, clearTimeout: () => {},
+    fetch: (url, init) => { sent.push({ url, body: JSON.parse(init.body) }); return Promise.resolve({ ok: true, json: () => Promise.resolve("ok") }); }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(read("js/analytics.js"), ctx);
+  return { ctx, ls, sent, run: (c) => vm.runInContext(c, ctx) };
+}
+
+test("daily usage counts carry a random id, the role and counts, and nothing that names anyone", async () => {
+  const h = channel();
+  h.run('usageBump("exams_completed"); usageBump("exam_minutes", 12); usageBump("not_a_counter")');
+  await h.run("usageFlush()");
+  assert.strictEqual(h.sent.length, 1);
+  assert.match(h.sent[0].url, /\/rest\/v1\/rpc\/record_usage$/);
+  const p = h.sent[0].body.p;
+  assert.strictEqual(JSON.stringify(Object.keys(p).sort()),
+    JSON.stringify(["app_version", "counts", "install_id", "installed", "kb_version", "platform", "role", "source"]));
+  assert.match(p.install_id, /^[a-z0-9]{24}$/);
+  assert.strictEqual(JSON.stringify(p.counts), JSON.stringify({ exams_completed: 1, exam_minutes: 12 }));
+  assert.strictEqual(p.platform, "phone");
+});
+
+test("nothing is sent when switched off, when the device is offline, or on a practice's own server", async () => {
+  for (const o of [{ off: true }, { cloudOff: true }, { ownServer: true }]) {
+    const h = channel(o);
+    h.run('usageBump("sessions")');
+    assert.strictEqual(await h.run("usageFlush()"), "off");
+    assert.strictEqual(await h.run('usageNoteCrash("render", "boom")'), "off");
+  }
+  /* A report the user wrote still goes when only usage counts are off. */
+  const h = channel({ off: true });
+  h.ctx.feedbackUnsynced = () => [{ id: "fb1", category: "bug", severity: "minor", subject: "s", body: "it broke here", by: "Dr Name" }];
+  let marked = null; h.ctx.feedbackMarkSynced = (ids) => { marked = ids; };
+  assert.strictEqual(await h.run("feedbackPushToServer()"), 1);
+  assert.strictEqual(JSON.stringify(marked), '["fb1"]');
+  assert.ok(!JSON.stringify(h.sent[0].body).includes("Dr Name"), "the reporter's name is not sent");
+});
+
+test("crash notes stop at three a day", async () => {
+  const h = channel();
+  const r = [];
+  for (let i = 0; i < 5; i++) r.push(await h.run('usageNoteCrash("render", "boom")'));
+  assert.deepStrictEqual(r, ["ok", "ok", "ok", "limit", "limit"]);
+  assert.strictEqual(h.sent[0].body.p.category, "crash");
+});
+
+test("the guest session is never an account, and its exams are practice", () => {
+  const roles = require("../js/roles.js");
+  const g = roles.guestSessionUser();
+  assert.strictEqual(g.guest, true);
+  assert.ok(!("admin" in g), "a guest is never an administrator");
+  assert.ok(!g.pw_hash && !g.pw_salt, "no credential: it cannot be signed into again");
+  assert.match(read("js/app.js"), /isPractice = [^\n]*isGuest\(\)/, "newPatient makes a guest's exam a practice record");
+  assert.match(read("js/roles.js"), /function guestStart\(\) \{\s*CU = guestSessionUser\(\);/,
+    "starting a guest session never calls saveUsers");
+});
+
+test("the welcome steps call functions that exist, and every role has some", () => {
+  const roles = require("../js/roles.js");
+  const all = fs.readdirSync(path.join(ROOT, "js")).map((f) => read("js/" + f)).join("\n");
+  for (const r of ["clinician", "student", "faculty", "researcher", "technician"]) {
+    const steps = roles.WELCOME_STEPS[r];
+    assert.ok(steps && steps.length >= 2, r);
+    for (const s of steps) {
+      for (const fn of s[1].match(/[A-Za-z_]+(?=\()/g)) {
+        assert.ok(new RegExp("function " + fn + "\\b|window\\." + fn + " = ").test(all), r + ": " + fn + " exists");
+      }
+    }
+  }
+});
+
+test("the server keeps reports and counts where the app cannot read them back", () => {
+  const sql = read("db/migrations/008_reports_and_usage.sql");
+  assert.match(sql, /create table if not exists private\.app_reports/);
+  assert.match(sql, /create table if not exists private\.app_usage/);
+  assert.match(sql, /revoke all on private\.app_reports, private\.app_usage from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.submit_report\(jsonb\) to anon, authenticated/);
+  assert.ok(!/grant select/i.test(sql), "nothing grants read access");
+});

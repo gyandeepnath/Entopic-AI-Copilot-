@@ -148,8 +148,16 @@
    1.12.0 / KB 1.19.2 (2026-12-16): ready to hand out. The web link installs
      as an app and works offline after the first visit (manifest.webmanifest,
      sw.js); the published default admin password no longer opens the Admin
-     panel on a device that has no admin password. */
-var APP_VERSION = "1.12.0";
+     panel on a device that has no admin password.
+   1.13.0 / KB 1.19.2 (2026-12-18): easy to try with nobody showing how. A
+     device with no accounts opens on a short intro with "Look around first"
+     (a guest session whose exams are practice records); new accounts get
+     three first steps for their role; open tabs offer a reload when a new
+     version is published; invite links for colleagues, classes and clinics;
+     a practice dashboard (who is due back, unfinished exams, urgent cases,
+     referrals, weekly volume); problem reports, crash notes and anonymous
+     daily counts reach Entopic's server (db/migrations/008). No KB change. */
+var APP_VERSION = "1.13.0";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
@@ -210,6 +218,53 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   window.addEventListener("load", buildRegisterServiceWorker);
 }
 
+/* ── Updates reach everyone (v1.13.0) ────────────────────────────
+   Publishing a new version on the link updates every device: sw.js fetches
+   from the network first. A tab left open for days would still run the old
+   code, so the app checks the published build-info.js on load, every 30
+   minutes and when the tab comes back, and offers a one-tap reload. */
+function buildVersionNewer(a, b) {
+  var x = String(a || "").split("."), y = String(b || "").split(".");
+  for (var i = 0; i < 3; i++) {
+    var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0);
+    if (d) return d > 0;
+  }
+  return false;
+}
+function buildCheckForUpdate(fetchFn) {
+  var f = fetchFn || (typeof fetch === "function" ? fetch : null);
+  if (!f) return Promise.resolve(null);
+  return f("js/build-info.js?check=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r && r.ok ? r.text() : ""; })
+    .then(function (t) {
+      var m = /var APP_VERSION = "([0-9.]+)"/.exec(t || "");
+      return (m && buildVersionNewer(m[1], APP_VERSION)) ? m[1] : null;
+    })
+    .catch(function () { return null; });
+}
+function buildShowUpdateBar(v) {
+  if (typeof document === "undefined" || !v || document.getElementById("updateBar")) return;
+  var d = document.createElement("div");
+  d.id = "updateBar"; d.className = "update-bar";
+  d.innerHTML = '<span>Entopic ' + String(v).replace(/[^0-9.]/g, "") +
+    ' is ready. Save what you are doing, then reload.</span>' +
+    '<button class="btn btn-p" onclick="location.reload()">Reload</button>';
+  document.body.appendChild(d);
+}
+function buildWatchForUpdates() {
+  if (typeof location === "undefined" || !/^https?:$/.test(location.protocol)) return false;
+  var run = function () { buildCheckForUpdate().then(buildShowUpdateBar); };
+  setTimeout(run, 15000);
+  setInterval(run, 30 * 60 * 1000);
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) run(); });
+  }
+  return true;
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("load", buildWatchForUpdates);
+}
+
 /* Structured form for the deployment panel and for diagnostics. */
 function buildInfo() {
   return {
@@ -233,6 +288,7 @@ if (typeof module !== "undefined" && module.exports) {
     APP_VERSION: APP_VERSION, KB_VERSION: KB_VERSION,
     BUILD_COMMIT: BUILD_COMMIT, BUILD_DATE: BUILD_DATE,
     buildLabel: buildLabel, buildInfo: buildInfo, buildShowVersion: buildShowVersion,
-    buildRegisterServiceWorker: buildRegisterServiceWorker
+    buildRegisterServiceWorker: buildRegisterServiceWorker,
+    buildVersionNewer: buildVersionNewer, buildCheckForUpdate: buildCheckForUpdate
   };
 }

@@ -78,6 +78,13 @@ function errRecord(where, err) {
   };
   ERR_LOG.push(entry);
   if (ERR_LOG.length > ERR_LOG_MAX) ERR_LOG.shift();
+  /* A scrubbed crash note to the Entopic team (js/analytics.js, at most 3 a
+     day, off when the user turned usage counts off). */
+  try {
+    if (typeof usageNoteCrash === "function") {
+      usageNoteCrash(entry.where, entry.message + (entry.stack ? " | " + entry.stack : ""));
+    }
+  } catch (e) {}
   try {
     if (typeof logAudit === "function") logAudit("app_error", entry.where + ": " + entry.message, {});
   } catch (e) {}

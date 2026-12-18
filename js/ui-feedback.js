@@ -69,7 +69,7 @@ if (typeof document !== "undefined") {
       '<div class="fb-card">' +
         '<div class="fb-head"><b>Report a problem or suggestion</b>' +
           '<button class="fb-x" onclick="feedbackClose()">✕</button></div>' +
-        '<div class="fb-sub">Goes to your administrator. Works offline — it is kept on this ' +
+        '<div class="fb-sub">Goes to the Entopic team. Works offline: it is kept on this ' +
           'device and sent when there is a connection.</div>' +
 
         '<div class="fb-label">What kind of report is this?</div>' +
@@ -90,6 +90,9 @@ if (typeof document !== "undefined") {
             ? "Describe the finding pattern and what you expected — not the patient."
             : "What were you doing, and what happened?") + '"></textarea>' +
 
+        '<div class="fb-label">Your email, if you would like a reply (optional)</div>' +
+        '<input id="fbEmail" class="fb-input" maxlength="254" type="email" placeholder="you@example.com">' +
+
         '<div class="fb-note">Your Entopic version and browser are attached automatically. ' +
           '<b>Patient details are never sent</b> — anything that looks like a name, MRN, date of ' +
           'birth or phone number is removed before the report is stored.</div>' +
@@ -109,16 +112,17 @@ if (typeof document !== "undefined") {
   window.feedbackSend = function () {
     var subject = (document.getElementById("fbSubject") || {}).value || "";
     var body = (document.getElementById("fbBody") || {}).value || "";
+    var email = (document.getElementById("fbEmail") || {}).value || "";
     var res = feedbackSubmit({
       category: FB_UI.category, severity: FB_UI.severity,
-      subject: subject, body: body, context: FB_UI.context
+      subject: subject, body: body, context: FB_UI.context, reply_email: email
     }, (typeof CU !== "undefined" ? CU : null));
 
     if (!res.ok) { feedbackRenderForm(res.error); return; }
     feedbackClose();
     if (typeof toast === "function") {
       toast(res.report.category === "clinical"
-        ? "Clinical concern sent — it goes to the top of the administrator's queue."
+        ? "Clinical concern sent. It goes to the top of the queue."
         : "Report sent. Thank you.");
     }
     if (typeof renderMain === "function") renderMain();

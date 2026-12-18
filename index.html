@@ -133,11 +133,23 @@
            the username box is hidden and entopic-admin is used. -->
       <div id="loginView">
         <div id="loginAdminNote" class="login-admin-note" style="display:none">Administrator sign-in</div>
+        <!-- First use (v1.13.0): a device with no accounts opens here. -->
+        <div id="loginIntro" class="login-intro" style="display:none">
+          <div class="login-intro-t">An eye exam assistant that suggests likely conditions and flags urgent signs</div>
+          <ul class="login-intro-list">
+            <li><b>Clinicians:</b> a guided exam with suggestions as you go.</li>
+            <li><b>Students:</b> practice cases and 818 conditions to study.</li>
+            <li><b>Educators:</b> run classes online with a join code.</li>
+          </ul>
+          <button class="btn btn-p" style="width:100%;justify-content:center" onclick="showView('setupView','loginView')">Create my account (1 minute)</button>
+          <button class="btn btn-s" style="width:100%;justify-content:center;margin-top:8px" onclick="guestStart()">Look around first, no account</button>
+          <div class="login-intro-note">Free for learning. Your records stay on this device. Advisory only: every suggestion needs your clinical judgement.</div>
+        </div>
         <div class="fi" id="loginUserField" style="margin-bottom:10px">
           <label>Username</label>
           <input id="inp_lu" placeholder="Username" autocomplete="username">
         </div>
-        <div class="fi" style="margin-bottom:10px">
+        <div class="fi" id="loginPassField" style="margin-bottom:10px">
           <label>Password</label>
           <input type="password" id="inp_lp" placeholder="Password" autocomplete="current-password">
         </div>
@@ -174,6 +186,16 @@
       <!-- Setup Form (hidden by default) -->
       <div id="setupView" style="display:none">
         <div class="fi" style="margin-bottom:8px">
+          <label>Using Entopic as</label>
+          <select id="inp_sr">
+            <option value="clinician">Clinician / Doctor</option>
+            <option value="student">Student / Trainee — learning is free</option>
+            <option value="faculty">Faculty / Educator</option>
+            <option value="researcher">Researcher</option>
+            <option value="technician">Investigation unit</option>
+          </select>
+        </div>
+        <div class="fi" style="margin-bottom:8px">
           <label>Display Name</label>
           <input id="inp_sn" placeholder="Dr. Smith">
         </div>
@@ -188,17 +210,7 @@
           </select>
         </div>
         <div class="fi" style="margin-bottom:8px">
-          <label>Using Entopic as</label>
-          <select id="inp_sr">
-            <option value="clinician">Clinician / Doctor</option>
-            <option value="student">Student / Trainee — learning is free</option>
-            <option value="faculty">Faculty / Educator</option>
-            <option value="researcher">Researcher</option>
-            <option value="technician">Investigation unit</option>
-          </select>
-        </div>
-        <div class="fi" style="margin-bottom:8px">
-          <label>Clinic Name</label>
+          <label>Clinic or college (optional)</label>
           <input id="inp_scl" placeholder="Vision Care Clinic">
         </div>
         <div class="fi" style="margin-bottom:8px">
@@ -207,7 +219,7 @@
         </div>
         <div class="fi" style="margin-bottom:8px">
           <label>Password</label>
-          <input type="password" id="inp_sp" placeholder="Choose a password" autocomplete="new-password">
+          <input type="password" id="inp_sp" placeholder="At least 6 characters. Write it down: there is no reset" autocomplete="new-password">
         </div>
         <button id="btnSetup" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doSetup()">
           Create Account

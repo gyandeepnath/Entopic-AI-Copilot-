@@ -120,6 +120,10 @@ function feedbackSubmit(input, user, nowIso) {
     by: (user && (user.name || user.username)) || "",
     by_role: (user && user.role) || (typeof effectiveRole === "function" ? effectiveRole() : "") || "",
 
+    /* The reporter's own email, only if they typed one to get a reply. */
+    reply_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(input.reply_email || "").trim())
+      ? String(input.reply_email).trim().slice(0, 254) : "",
+
     /* Build context, attached automatically (see js/build-info.js). */
     build: (typeof buildInfo === "function") ? (function () {
       var b = buildInfo();

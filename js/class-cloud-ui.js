@@ -97,12 +97,13 @@ function eduUiShowCode(id) {
   _eduModal('<div class="modal-title">' + _eduEsc(c.name) + ' is online</div>' +
     '<div style="font-family:var(--mono);font-size:1.3rem;letter-spacing:.08em;text-align:center;margin:12px 0">' + _eduEsc(code) + '</div>' +
     '<div class="modal-desc" style="font-size:.62rem">Give students this code with your usual course message. They open ' +
-      'Study › My class › <b>Join with a code</b>. Students whose app is not yet connected to ' + _eduEsc(eduServerHost()) +
+      'Study › My class › <b>Join with a code</b>, or send them the invite link, which fills in the code. Students whose app is not yet connected to ' + _eduEsc(eduServerHost()) +
       ' should use the class file instead: download it from My classes, and it connects them to the server and the class.</div>' +
     '<div style="font-size:.56rem;color:var(--sv);margin-top:6px">Anyone with the code can join as a student, so share it only with the class. ' +
       'If it spreads further, change it under Code…; students already in stay in.</div>' +
     '<div class="btn-g" style="margin-top:10px">' +
       '<button class="btn btn-p" onclick="eduUiCopy(\'' + _eduJs(code) + '\')">Copy code</button>' +
+      (typeof inviteShareClass === "function" ? '<button class="btn btn-s" onclick="inviteShareClass(\'' + _eduJs(code) + '\',\'' + _eduJs(c.name) + '\')">Share invite link</button>' : '') +
       '<button class="btn btn-s" onclick="simCloseModal()">Done</button></div>');
 }
 
