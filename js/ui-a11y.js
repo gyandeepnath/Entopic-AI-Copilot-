@@ -525,7 +525,18 @@ function helpPass(root) {
   };
   root.querySelectorAll("[data-help]:not([data-help-done])").forEach(function (el) { add(el, el.getAttribute("data-help")); });
   root.querySelectorAll(".home-settings-title:not([data-help-done]),.home-hd h1:not([data-help-done]),.role-switch-btn:not([data-help-done])").forEach(function (el) {
-    add(el, helpTopicFor(el.textContent));
+    var key = helpTopicFor(el.textContent);
+    /* The role strip spreads its parts apart, so an "i" after the button
+       floated to the far edge; it sits beside the role's name instead. */
+    var lab = el.classList && el.classList.contains("role-switch-btn") && el.closest && el.closest(".role-strip");
+    lab = lab && lab.querySelector(".role-strip-label");
+    if (lab && key && !el.getAttribute("data-help-done")) {
+      el.setAttribute("data-help-done", "1");
+      lab.insertAdjacentHTML("beforeend", " " + helpButtonHtml(key));
+      n++;
+      return;
+    }
+    add(el, key);
   });
   return n;
 }
