@@ -50,6 +50,8 @@ function renderAdvisory() {
   h += '<div class="adv-h">';
   h += '<h3>Advisory</h3>';
   h += '<span class="adv-badge">Evidence-Based</span>';
+  /* Closes the slide-over panel on a phone or tablet (hidden on wide screens). */
+  h += '<button class="adv-close" aria-label="Close the engine panel" onclick="document.body.classList.remove(\'engine-open\')">Close</button>';
   h += '</div>';
 
 

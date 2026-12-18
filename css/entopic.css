@@ -2868,3 +2868,7 @@ body.tour-lock { overflow: hidden; }
   .page-exam .hdr-logo { font-size: 1.05rem; }
   .hdr-engine { padding: 6px 10px; font-size: .7rem; }
 }
+.adv-close { display: none; }
+@media (max-width: 1000px) {
+  .adv-close { display: inline-block; margin-left: auto; border: 1px solid var(--fg, #ddd); background: var(--wh, #fff); border-radius: 999px; padding: 4px 12px; font-size: .7rem; cursor: pointer; }
+}
