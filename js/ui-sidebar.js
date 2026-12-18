@@ -146,4 +146,35 @@ function renderSidebar() {
   }
 
   el.innerHTML = h;
+  renderMobileSteps(groups, completedCount, totalSteps);
+}
+
+/* On a phone the sidebar is hidden, and before v1.14.0 nothing took its
+   place: you could only press Continue, never see where you were or jump
+   to a step. This bar shows the step and progress, with back and forward
+   buttons and a list of every step grouped by stage. CSS hides it on wider
+   screens, where the sidebar does the same job. */
+function renderMobileSteps(groups, done, total) {
+  var el = document.getElementById("mstepEl");
+  if (!el) return;
+  var flat = [];
+  groups.forEach(function (g) { g.steps.forEach(function (st) { flat.push(st); }); });
+  var at = 0;
+  for (var i = 0; i < flat.length; i++) if (flat[i].id === V.step) at = i;
+  var opts = "";
+  groups.forEach(function (g) {
+    opts += '<optgroup label="' + escHtml(g.cat) + '">';
+    g.steps.forEach(function (st) {
+      var ok = V.completed && V.completed.indexOf(st.id) >= 0;
+      opts += '<option value="' + escHtml(st.id) + '"' + (st.id === V.step ? " selected" : "") + '>' +
+        escHtml(st.n + ". " + st.l + (ok ? "  \u2713" : "")) + '</option>';
+    });
+    opts += '</optgroup>';
+  });
+  var prev = flat[at - 1], next = flat[at + 1];
+  el.innerHTML =
+    '<button class="mstep-arrow" aria-label="Previous step"' + (prev ? ' onclick="nav(\'' + escAttrJs(prev.id) + '\')"' : ' disabled') + '>\u2039</button>' +
+    '<label class="mstep-pick"><span class="mstep-of">Step ' + (at + 1) + ' of ' + flat.length + ' \u00b7 ' + done + ' done</span>' +
+      '<select aria-label="Go to step" onchange="nav(this.value)">' + opts + '</select></label>' +
+    '<button class="mstep-arrow" aria-label="Next step"' + (next ? ' onclick="nav(\'' + escAttrJs(next.id) + '\')"' : ' disabled') + '>\u203a</button>';
 }

@@ -291,19 +291,19 @@ function welcomeDue(nowMs) {
 /* Drawn at the top of the home screen (renderHome). */
 function firstUseBannerHtml(role) {
   var e = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
-  if (isGuest()) {
-    return '<div class="first-use first-use-guest"><b>You are looking around.</b> Anything you start here is kept only as practice on this device. ' +
-      '<button class="btn btn-p" style="font-size:.6rem;margin-left:6px" onclick="guestCreateAccount()">Create my account</button></div>';
-  }
-  if (!welcomeDue()) return "";
+  var guest = isGuest();
+  if (!guest && !welcomeDue()) return "";
   var steps = WELCOME_STEPS[role] || WELCOME_STEPS.clinician;
-  var h = '<div class="first-use"><div class="first-use-t">Welcome to Entopic. Three ways to start:</div>';
+  var h = '<div class="first-use' + (guest ? " first-use-guest" : "") + '">' +
+    (guest ? '<div class="first-use-t">You are looking around. Anything you start is kept only as practice.</div>'
+           : '<div class="first-use-t">Welcome to Entopic. Ways to start:</div>');
   for (var i = 0; i < steps.length; i++) {
-    h += '<div class="first-use-step"><button class="btn btn-s" style="font-size:.6rem" onclick="' + steps[i][1] + '">' +
-      e(steps[i][0]) + '</button> <span>' + e(steps[i][2]) + '</span></div>';
+    h += '<button class="first-use-step" onclick="' + steps[i][1] + '"><b>' + e(steps[i][0]) + '</b><span>' + e(steps[i][2]) + '</span><i aria-hidden="true">\u203a</i></button>';
   }
-  return h + '<div class="first-use-foot">Something not working? Account → Report a problem reaches the people who run Entopic. ' +
-    '<a href="#" onclick="welcomeDismiss();return false">Hide this</a></div></div>';
+  return h + (guest
+    ? '<div class="first-use-foot"><button class="btn btn-p" onclick="guestCreateAccount()">Create my account to keep my work</button></div></div>'
+    : '<div class="first-use-foot">Something not working? Account, then Report a problem, reaches the Entopic team. ' +
+      '<a href="#" onclick="welcomeDismiss();return false">Hide this</a></div></div>');
 }
 if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("load", function () { try { loginIntroRefresh(); } catch (e) {} });
@@ -638,7 +638,7 @@ function wlScroll(id) {
     document.documentElement.classList.add("wl-anim");
     var io = new IntersectionObserver(function (ents) {
       ents.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("wl-in"); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.01, rootMargin: "0px 0px -4% 0px" });
     for (var j = 0; j < els.length; j++) io.observe(els[j]);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
