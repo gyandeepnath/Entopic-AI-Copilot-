@@ -156,8 +156,15 @@
      version is published; invite links for colleagues, classes and clinics;
      a practice dashboard (who is due back, unfinished exams, urgent cases,
      referrals, weekly volume); problem reports, crash notes and anonymous
-     daily counts reach Entopic's server (db/migrations/008). No KB change. */
-var APP_VERSION = "1.13.0";
+     daily counts reach Entopic's server (db/migrations/008). No KB change.
+   1.14.0 / KB 1.19.2 (2026-12-18): a new device opens on an introduction
+     page (who Entopic is for, how it works, what is inside, how to install,
+     questions people ask) instead of the sign-up form; an "i" beside each
+     part opens a help panel, and Help lists every topic; text follows the
+     screen size and each person can choose a text size; the first admin
+     password is asked for twice; the backup warning waits until there are
+     real records. No KB change. */
+var APP_VERSION = "1.14.0";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

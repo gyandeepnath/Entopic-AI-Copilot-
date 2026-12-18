@@ -109,6 +109,12 @@
      device is lost, stolen or dropped, and that distinction is the whole
      reason this banner exists rather than a reassuring green tick. */
   evOn("backup:export-stale", function (ev) {
+    /* Nothing to lose yet, nothing to say: a new device, or one with only
+       practice records, showed this on its very first screen. (v1.14.0) */
+    try {
+      var real = (typeof loadPatients === "function") ? loadPatients().filter(function (p) { return p && !p.practice; }) : [];
+      if (!real.length) return;
+    } catch (e) { return; }
     var days = ev && ev.days;
     var el = banner("backupStaleBanner",
       "position:fixed;left:0;right:0;bottom:0;z-index:9998;" +

@@ -6,6 +6,40 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-18 — Introduction page, help beside everything, screens that fit (v1.14.0)
+
+**Why:** the founder tried 1.13.0 on an Android phone: the sign-in and admin
+screens looked wrong, there was no introduction for new users or clients,
+text was not sized for a phone, and nothing explained what each part is for.
+
+**Found in a real browser (phone and laptop widths):** a new device opened
+straight on the sign-up form, because the boot code chose it before the 1.13.0
+intro could show; a "No backup has left this device, ever" warning covered the
+bottom of the very first screen of an empty device; the root font was 13px, so
+much of the text was 8 to 9px on a phone; on a laptop the sign-in form was a
+narrow column in an empty page; setting the first admin password asked for it
+once.
+
+**What:**
+- `#pgWelcome`, an introduction page: what Entopic does, who it is for, how it
+  works, what is inside, install steps, questions people ask, and three ways in.
+  New devices open on it; "What is Entopic?" and Help reopen it.
+- Help: `HELP_TOPICS` in js/ui-a11y.js (31 topics). An "i" appears beside sign-in
+  fields, card titles, page headings and the role switch; it opens a panel (a
+  bottom sheet on a phone) with a short answer, more detail and related topics.
+  Help in the top bar and on the sign-in screen lists them all.
+- Screens that fit: the root size follows the screen (14px, 15px on phones and
+  very wide screens), larger touch targets on phones, a card-style sign-in on
+  computers, scrolling tabs on phones, and a text size choice (sign-in screen
+  and Account) that scales everything on that device.
+- Sign-in: the first admin password is typed twice; the no-accounts message is
+  honest that accounts live on the device where they were made.
+- The backup warning waits until there are real patient records.
+- First-use code moved from roles.js to ui-a11y.js to keep roles.js under its
+  size budget.
+
+**Tests:** 7 new in tests/first-use.test.js.
+
 ## 2026-12-18 — Easy to try with nobody showing how (v1.13.0)
 
 **Why:** the founder asked that people should be able to use Entopic without

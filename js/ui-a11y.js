@@ -221,3 +221,398 @@ function authAfterPaint(fn) {
     setTimeout(fn, 0);
   }
 }
+
+
+/* ── First use (v1.13.0, moved here from roles.js in v1.14.0) ───────────────────────────────────────────
+   People should be able to try Entopic with nobody showing them how.
+   1. A device with no accounts opens on a short intro: what Entopic does
+      for each kind of user, "Create my account" and "Look around first".
+   2. "Look around first" is a guest session: never stored as an account,
+      and anything started in it is a PRACTICE record (uncounted, kept out
+      of clinical statistics), so trying it costs nothing and harms nothing.
+   3. A new account's home shows three first steps for its role until
+      dismissed or two weeks have passed. */
+function guestSessionUser() {
+  return { id: "guest", username: "guest", name: "Guest", cred: "Looking around",
+           clinic: "Trying Entopic", guest: true, tier: "free" };
+}
+function isGuest() {
+  return typeof CU !== "undefined" && !!CU && typeof CU === "object" &&
+    Object.prototype.hasOwnProperty.call(CU, "guest") && CU.guest === true;
+}
+function guestStart() {
+  CU = guestSessionUser();
+  roleSessionReset();
+  if (typeof showHomePage === "function") showHomePage();
+}
+/* From the guest banner: leave the guest session for the sign-up form. */
+function guestCreateAccount() {
+  if (typeof doLogout === "function") doLogout();
+  if (typeof showView === "function") showView("setupView", "loginView");
+}
+function loginIntroRefresh() {
+  if (typeof document === "undefined") return;
+  var none = false;
+  try { none = typeof loadUsers === "function" && loadUsers().length === 0; } catch (e) { none = false; }
+  var intro = none && !LOGIN_ADMIN_MODE;
+  var show = function (id, yes) { var e = document.getElementById(id); if (e) e.style.display = yes ? "" : "none"; };
+  show("loginIntro", intro);
+  show("loginPassField", !intro);
+  show("btnLogin", !intro);
+  if (intro) { show("loginUserField", false); show("loginSetupLink", false); }
+  else if (!LOGIN_ADMIN_MODE) { show("loginUserField", true); show("loginSetupLink", true); }
+}
+var WELCOME_STEPS = {
+  clinician: [["Start your first exam", "newPatient()", "Enter findings as you examine; likely conditions and urgent signs appear on the right."],
+              ["Try a practice case", "simSetTier('guided');simLaunch('common')", "A made-up patient to see how the suggestions work."],
+              ["Look up a condition", "showKBInfo()", "818 eye conditions with what to look for and what to do."]],
+  student:   [["Start a guided practice case", "simSetTier('guided');simLaunch('common')", "Examine a made-up patient and see how close your answer was."],
+              ["Join your class", "eduUiJoinCodeForm()", "Type the code your teacher gave you."],
+              ["Look up a condition", "showKBInfo()", "818 eye conditions to study from."]],
+  faculty:   [["Load example cases", "seedExampleCases()", "Ready-made cases to teach from or edit."],
+              ["Set up a class", "setHomeTab('teaching')", "Students join with a code from their own phones."],
+              ["Look up a condition", "showKBInfo()", "818 eye conditions to teach from."]],
+  researcher:[["Open the research view", "setHomeTab('research')", "De-identified counts and trends, never names."],
+              ["Look up a condition", "showKBInfo()", "818 eye conditions and their evidence."]],
+  technician:[["Open investigations", "setHomeTab('investigations')", "Record test results for the clinician."],
+              ["Look up a condition", "showKBInfo()", "818 eye conditions."]]
+};
+function welcomeKey() { return "entopic_welcome_done_" + ((CU && CU.id) || ""); }
+function welcomeDismiss() {
+  try { localStorage.setItem(welcomeKey(), "1"); } catch (e) {}
+  if (typeof renderHome === "function") renderHome();
+}
+function welcomeDue(nowMs) {
+  if (typeof CU === "undefined" || !CU || isAdmin() || isGuest()) return false;
+  try { if (localStorage.getItem(welcomeKey()) === "1") return false; } catch (e) { return false; }
+  var made = Date.parse(CU.created || "");
+  return !isNaN(made) && ((nowMs || Date.now()) - made) < 14 * 864e5;
+}
+/* Drawn at the top of the home screen (renderHome). */
+function firstUseBannerHtml(role) {
+  var e = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
+  if (isGuest()) {
+    return '<div class="first-use first-use-guest"><b>You are looking around.</b> Anything you start here is kept only as practice on this device. ' +
+      '<button class="btn btn-p" style="font-size:.6rem;margin-left:6px" onclick="guestCreateAccount()">Create my account</button></div>';
+  }
+  if (!welcomeDue()) return "";
+  var steps = WELCOME_STEPS[role] || WELCOME_STEPS.clinician;
+  var h = '<div class="first-use"><div class="first-use-t">Welcome to Entopic. Three ways to start:</div>';
+  for (var i = 0; i < steps.length; i++) {
+    h += '<div class="first-use-step"><button class="btn btn-s" style="font-size:.6rem" onclick="' + steps[i][1] + '">' +
+      e(steps[i][0]) + '</button> <span>' + e(steps[i][2]) + '</span></div>';
+  }
+  return h + '<div class="first-use-foot">Something not working? Account → Report a problem reaches the people who run Entopic. ' +
+    '<a href="#" onclick="welcomeDismiss();return false">Hide this</a></div></div>';
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("load", function () { try { loginIntroRefresh(); } catch (e) {} });
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* HELP: AN "i" BESIDE EVERYTHING THAT NEEDS EXPLAINING (v1.14.0)   */
+/*                                                                  */
+/* People should learn Entopic from Entopic, not from a demo. Every */
+/* part that needs a word of explanation gets a small "i". Tapping  */
+/* it opens a panel (a sheet from the bottom on a phone, a side     */
+/* panel on a computer) with a short answer, a longer one, and      */
+/* links to related topics; the Help button lists every topic.      */
+/*                                                                  */
+/* The "i" is added at run time, like the labels above: an element  */
+/* gets one when it carries data-help="topic", or when its text     */
+/* matches a topic's `match` (home tabs, card titles, stat labels). */
+/* A new screen that reuses those names is covered without edits.   */
+/* Topics describe what the app DOES; none makes a clinical claim.  */
+/* ═══════════════════════════════════════════════════════════════ */
+var HELP_TOPICS = {
+  about: { t: "What Entopic is",
+    s: "An eye exam assistant. You record the exam; it suggests likely conditions with the evidence for each and flags urgent signs at once.",
+    m: ["Entopic follows a 22-step eye examination. As findings go in, it ranks conditions from its knowledge base of 818 eye conditions and shows why each one is on the list and what would confirm or rule it out.",
+        "It is advisory only. Every suggestion needs your clinical judgement, and urgent alerts always show and cannot be switched off.",
+        "It works on a phone or a computer, keeps working with no internet after the first visit, and keeps records on the device unless a clinic chooses to sync them."],
+    see: ["roles", "guest", "privacy", "install"] },
+  roles: { t: "Roles", match: ["Using Entopic as", "Switch mode"],
+    s: "Your role decides what Entopic shows you. One account can switch role at any time.",
+    m: ["Clinician / Doctor: patients, the full exam, reports, prescriptions and referrals.",
+        "Student / Trainee: practice cases, quizzes, a syllabus and your logbook. Learning is free.",
+        "Faculty / Educator: example cases, online classes, gradebook and sign-offs.",
+        "Researcher: de-identified counts and trends, never names.",
+        "Investigation unit: records test results for the clinician who ordered them."],
+    see: ["about", "classes"] },
+  guest: { t: "Looking around without an account", match: ["Look around first"],
+    s: "Try every screen without signing up. Anything you start is kept only as a practice record.",
+    m: ["A guest session is never saved as an account and cannot be signed back into.",
+        "Exams started as a guest are practice records: they are not counted as patients and are kept out of clinical figures.",
+        "When you are ready, Create my account takes about a minute."],
+    see: ["account_create"] },
+  account_create: { t: "Creating an account", match: ["Create my account", "Create new account"],
+    s: "An account lives on this device. Choose a username and a password you will remember.",
+    m: ["Your account and records are kept in this browser on this device. Entopic cannot reset a forgotten password, so write it down.",
+        "Clinic or college is optional and only appears on your reports.",
+        "If a tutor or clinic sent you an invite link, open that link first: the join code fills itself in after you sign up."],
+    see: ["password", "backup", "invite"] },
+  username: { t: "Username", s: "The name you sign in with on this device. It is not shared with anyone.", see: ["password"] },
+  password: { t: "Password", s: "At least 6 characters. Entopic cannot reset it, so write it down somewhere safe.",
+    m: ["The password is never stored, only a scrambled form of it that cannot be turned back into the password.",
+        "Wrong passwords are slowed down after a few tries, to stop guessing."],
+    see: ["backup"] },
+  admin_signin: { t: "Admin sign-in", match: ["Admin sign-in", "Administrator sign-in"],
+    s: "Only for the person who runs Entopic on this device. Staff and students never need it.",
+    m: ["The admin can create staff accounts, restore backups, connect a clinic's own server, see app health and review problem reports from this device.",
+        "On a new device, the first admin sign-in sets the admin password. A recovery code is shown once: write it down, because it is the only way back in if the password is forgotten."],
+    see: ["recovery_code"] },
+  recovery_code: { t: "Admin recovery code", match: ["Forgot admin password"],
+    s: "Shown once when the admin password is set. It resets the admin password if it is forgotten.",
+    m: ["Keep it somewhere other than this device. Each code works once and a new one is shown after use."] },
+  patients: { t: "Patients", match: ["Patients"],
+    s: "Your real patient records. Start an exam with New Patient; open a name to see their chart and past visits.",
+    m: ["The free plan keeps up to 15 real patient records. Practice exams are never counted.",
+        "Each record keeps a log of who opened or changed it, and when."],
+    see: ["exam", "dashboard", "backup"] },
+  exam: { t: "The exam", match: ["+ New Patient", "Start a practice exam", "Full practice exam"],
+    s: "22 steps from history to plan. Fill what you examine; mark what you did not.",
+    m: ["The right-hand panel updates as you go: likely conditions with their evidence, urgent alerts, and the tests that would best tell the top conditions apart.",
+        "On a phone, the Engine button opens that panel.",
+        "Not assessed is recorded as such, so an empty field never reads as normal."],
+    see: ["alerts", "report"] },
+  alerts: { t: "Urgent alerts", match: ["Red-flag rate", "Red flags", "Urgent signs"],
+    s: "Signs that need prompt action, such as sudden vision loss or very high eye pressure. They always show and cannot be switched off.",
+    see: ["exam"] },
+  report: { t: "Reports, prescriptions and referrals",
+    s: "Printable exam report, spectacle prescription and referral letter, from the exam's last steps.",
+    m: ["Use your browser's Print to save any of them as a PDF and share it."] },
+  dashboard: { t: "Practice dashboard", match: ["Practice dashboard", "My analytics", "Analytics & data", "Aggregate analytics"],
+    s: "Who is due back, exams left unfinished, urgent cases and referrals, and how busy each week was.",
+    m: ["Due back is worked out from the follow-up you write in the plan, such as \"2 weeks\" or \"3 months\". Plans with no time Entopic can read, such as \"PRN\", are counted but not listed.",
+        "The lists download as a spreadsheet or print to PDF. They include patient names, so keep the file as safely as the records."],
+    see: ["patients"] },
+  investigations: { t: "Investigations", match: ["Investigations"],
+    s: "Tests ordered from an exam, such as OCT or visual fields, with their results and reports.",
+    m: ["An investigation unit records results; the ordering clinician reviews and signs them off."] },
+  casebook: { t: "Casebook", match: ["Casebook", "Study casebook", "Build the casebook", "Teaching Casebook"],
+    s: "De-identified teaching cases to study or teach from. Names and identifiers are removed.",
+    see: ["classes"] },
+  reference: { t: "Reference", match: ["Reference", "Knowledge Base"],
+    s: "818 eye conditions: what to look for, what confirms or rules each out, and what to do.",
+    m: ["817 conditions are signed off by a clinician. Any not yet signed off are marked Provisional."] },
+  account: { t: "Account", match: ["Account"],
+    s: "Your settings: role, text size, backups, privacy, invites and problem reports." },
+  study: { t: "Study", match: ["Study", "Clinical simulation", "Quiz"],
+    s: "Practice cases with made-up patients, quizzes and your syllabus. Everything for learning is free.",
+    see: ["classes"] },
+  classes: { t: "Classes", match: ["My class", "My classes", "Online classes"],
+    s: "A tutor puts a class online and gives students a code or an invite link. New work reaches students without files.",
+    m: ["Students join from their own phones. Progress fills the tutor's gradebook, and logbook claims are signed off by the tutor."],
+    see: ["invite"] },
+  teaching: { t: "Teaching", match: ["Teaching"],
+    s: "Example cases, online classes, a syllabus and sign-offs for your students.", see: ["classes"] },
+  research: { t: "Research", match: ["Research", "Insights", "Data-use consent"],
+    s: "De-identified counts and trends from patients who agreed to research use. No names anywhere.",
+    see: ["privacy"] },
+  backup: { t: "Backups", match: ["Data Management", "Backup", "Export", "Data export", "Restore from backup"],
+    s: "Records live on this device. Export a backup file now and then and keep it somewhere else.",
+    m: ["Entopic keeps automatic snapshots on the device, which protect against a mistaken change but not against losing the device.",
+        "Patients, Export saves everything to one file. Clearing the browser's data for this site erases what is on the device."] },
+  privacy: { t: "Privacy", match: ["Privacy notice", "Privacy and record retention", "Record encryption"],
+    s: "Patient records stay on the device unless a clinic turns on sync. Nothing is sold or used for advertising.",
+    m: ["Records can be encrypted on the device with a clinic passphrase.",
+        "Problem reports and anonymous usage counts go to the Entopic team; they never carry patient details. Usage counts can be switched off under Account."],
+    see: ["usage"] },
+  usage: { t: "Help improve Entopic", match: ["Help improve Entopic"],
+    s: "Anonymous daily counts and short crash notes sent to the Entopic team. Never names, records or results.",
+    m: ["What is sent: a random device number, the app version, your role, phone or computer, and counts such as how many exams were completed and minutes per exam.",
+        "Turn it off here at any time."] },
+  report_problem: { t: "Report a problem", match: ["Report a problem or suggestion", "Feedback & reports"],
+    s: "Tell the Entopic team what went wrong or what you would like. Add your email if you want a reply.",
+    m: ["Anything that looks like a patient's name, number or date of birth is removed before the report is kept."] },
+  invite: { t: "Invite links", match: ["Invite a colleague"],
+    s: "Send a link that opens Entopic ready for the person: their role, or a class or clinic code already filled in." },
+  cloud: { t: "Clinic server", match: ["Backend connection", "Clinic deployment mode", "Deployment readiness"],
+    s: "Lets a clinic's devices share records. Patient records are encrypted before they leave the device.",
+    m: ["A device can use Entopic's server, a clinic's own server, or none at all."] },
+  textsize: { t: "Text size", match: ["Text size"],
+    s: "Makes everything larger or smaller on this device. It does not change anyone else's screen." },
+  install: { t: "Install as an app",
+    s: "Add Entopic to your home screen or desktop and it opens like any other app, even offline.",
+    m: ["Android (Chrome): menu, then Install app or Add to Home screen.",
+        "iPhone or iPad (Safari): Share, then Add to Home Screen.",
+        "Computer (Chrome or Edge): the install icon at the right of the address bar."] }
+};
+
+function _helpEsc(s) {
+  return (typeof escHtml === "function") ? escHtml(s)
+    : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; });
+}
+/* Plain words of an element's own text, without emoji or counters. */
+function helpCleanText(s) {
+  return String(s || "").replace(/[^\x20-\x7E\u00C0-\u024F&]/g, " ").replace(/\s+/g, " ").replace(/[\s·:—–-]+$/, "").trim();
+}
+function helpTopicFor(text) {
+  var t = helpCleanText(text).toLowerCase();
+  if (!t) return null;
+  for (var k in HELP_TOPICS) {
+    var ms = HELP_TOPICS[k].match || [];
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i].toLowerCase();
+      if (t === m || t.indexOf(m) === 0) return k;
+    }
+  }
+  return null;
+}
+function helpPanelHtml(key) {
+  var T = HELP_TOPICS[key];
+  if (!T) return "";
+  var h = '<div class="help-head"><b>' + _helpEsc(T.t) + '</b>' +
+    '<button class="help-x" aria-label="Close help" onclick="helpClose()">\u2715</button></div>' +
+    '<p class="help-short">' + _helpEsc(T.s) + '</p>';
+  (T.m || []).forEach(function (p) { h += '<p>' + _helpEsc(p) + '</p>'; });
+  if (T.see && T.see.length) {
+    h += '<div class="help-see">Related: ' + T.see.filter(function (s) { return HELP_TOPICS[s]; }).map(function (s) {
+      return '<a href="#" onclick="helpOpen(\'' + s + '\');return false">' + _helpEsc(HELP_TOPICS[s].t) + '</a>';
+    }).join(" \u00b7 ") + '</div>';
+  }
+  return h + '<div class="help-foot"><a href="#" onclick="helpCenter();return false">All help topics</a></div>';
+}
+function _helpBox() {
+  var box = document.getElementById("helpPanel");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "helpPanel"; box.className = "help-panel"; box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "false");
+    document.body.appendChild(box);
+  }
+  return box;
+}
+function helpOpen(key) {
+  if (typeof document === "undefined" || !HELP_TOPICS[key]) return false;
+  var box = _helpBox();
+  box.innerHTML = helpPanelHtml(key);
+  box.classList.add("help-open");
+  return true;
+}
+function helpClose() {
+  var box = (typeof document !== "undefined") && document.getElementById("helpPanel");
+  if (box) box.classList.remove("help-open");
+}
+function helpCenter() {
+  if (typeof document === "undefined") return;
+  var box = _helpBox();
+  var h = '<div class="help-head"><b>Help</b><button class="help-x" aria-label="Close help" onclick="helpClose()">\u2715</button></div>' +
+    '<p class="help-short">Tap a topic. The small \u24d8 beside a screen\'s parts opens the same answers.</p><div class="help-list">';
+  for (var k in HELP_TOPICS) {
+    h += '<a href="#" onclick="helpOpen(\'' + k + '\');return false">' + _helpEsc(HELP_TOPICS[k].t) + '</a>';
+  }
+  h += '</div><div class="help-foot"><a href="#" onclick="helpClose();welcomeShow();return false">Introduction to Entopic</a> \u00b7 ' +
+    '<a href="START-HERE.md" target="_blank" rel="noopener">Full guide</a></div>';
+  box.innerHTML = h;
+  box.classList.add("help-open");
+}
+function helpButtonHtml(key) {
+  return '<button type="button" class="help-i" aria-label="What is ' + _helpEsc(HELP_TOPICS[key] ? HELP_TOPICS[key].t : "this") +
+    '?" onclick="event.stopPropagation();helpOpen(\'' + key + '\')">i</button>';
+}
+/* Adds the "i" where it is needed. Idempotent: marks what it has seen. */
+function helpPass(root) {
+  if (!root || !root.querySelectorAll) return 0;
+  var n = 0;
+  var add = function (el, key) {
+    if (!key || el.getAttribute("data-help-done")) return;
+    el.setAttribute("data-help-done", "1");
+    el.insertAdjacentHTML(el.tagName === "BUTTON" ? "afterend" : "beforeend", helpButtonHtml(key));
+    n++;
+  };
+  root.querySelectorAll("[data-help]:not([data-help-done])").forEach(function (el) { add(el, el.getAttribute("data-help")); });
+  root.querySelectorAll(".home-settings-title:not([data-help-done]),.home-hd h1:not([data-help-done]),.role-switch-btn:not([data-help-done])").forEach(function (el) {
+    add(el, helpTopicFor(el.textContent));
+  });
+  return n;
+}
+(function () {
+  if (typeof document === "undefined" || typeof MutationObserver !== "function") return;
+  var q = false;
+  var run = function () { q = false; try { helpPass(document.body); } catch (e) {} };
+  new MutationObserver(function () { if (!q) { q = true; setTimeout(run, 30); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") helpClose(); });
+})();
+
+
+/* ── Introduction page (v1.14.0) ─────────────────────────────────
+   A device with no accounts opens on #pgWelcome (index.html): what Entopic
+   is, who it is for, how it works, and three ways in. Anyone can reopen it
+   from "What is Entopic?" on the sign-in screen or from Help. */
+function welcomeShow() {
+  if (typeof showPage === "function") showPage("pgWelcome");
+  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
+}
+function welcomeGo(where) {
+  if (where === "guest") { if (typeof guestStart === "function") guestStart(); return; }
+  if (typeof showPage === "function") showPage("pgLogin");
+  if (typeof showView === "function") {
+    if (where === "create") showView("setupView", "loginView");
+    else showView("loginView", "setupView");
+  }
+  if (where === "signin" && typeof loginIntroRefresh === "function") loginIntroRefresh();
+}
+function welcomeBoot() {
+  try { if (typeof loadUsers === "function" && loadUsers().length > 0) return false; } catch (e) { return false; }
+  welcomeShow();
+  return true;
+}
+
+/* ── Text size (v1.14.0) ─────────────────────────────────────────
+   Small print suited a wide desk monitor and nobody else. The base size
+   now follows the screen (css/entopic.css), and each person can make it
+   larger or smaller on their own device. */
+var TEXT_SIZES = [{ id: "s", label: "Smaller", f: 0.9 }, { id: "m", label: "Standard", f: 1 },
+                  { id: "l", label: "Larger", f: 1.15 }, { id: "xl", label: "Largest", f: 1.3 }];
+function textSizeGet() {
+  try { var v = localStorage.getItem("entopic_text_size"); return v || "m"; } catch (e) { return "m"; }
+}
+function textSizeApply(id) {
+  var f = 1;
+  for (var i = 0; i < TEXT_SIZES.length; i++) if (TEXT_SIZES[i].id === id) f = TEXT_SIZES[i].f;
+  if (typeof document !== "undefined" && document.documentElement && document.documentElement.style) {
+    document.documentElement.style.setProperty("--ts", String(f));
+  }
+  return f;
+}
+function textSizeSet(id) {
+  try { localStorage.setItem("entopic_text_size", id); } catch (e) {}
+  textSizeApply(id);
+  if (typeof document !== "undefined") {
+    var bar = document.querySelectorAll(".ts-btn");
+    for (var i = 0; i < bar.length; i++) bar[i].classList.toggle("ts-on", bar[i].getAttribute("data-ts") === id);
+  }
+}
+function textSizeControlsHtml() {
+  var cur = textSizeGet();
+  return TEXT_SIZES.map(function (t) {
+    return '<button type="button" class="ts-btn' + (t.id === cur ? " ts-on" : "") + '" data-ts="' + t.id +
+      '" onclick="textSizeSet(\'' + t.id + '\')" style="font-size:' + (0.7 * t.f).toFixed(2) + 'rem">' + t.label + '</button>';
+  }).join("");
+}
+function displayCardHtml() {
+  return '<div class="home-settings" style="margin-top:8px"><div class="home-settings-title">Text size</div>' +
+    '<div class="home-settings-desc">On this device only.</div><div class="ts-row">' + textSizeControlsHtml() + '</div></div>';
+}
+textSizeApply(textSizeGet());
+if (typeof document !== "undefined" && document.addEventListener) {
+  var _tsFill = function () {
+    var el = document.getElementById("loginTextSize");
+    if (el) el.innerHTML = textSizeControlsHtml();
+    var v = document.getElementById("welcomeVersion");
+    if (v && typeof APP_VERSION !== "undefined") v.textContent = "Entopic " + APP_VERSION;
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _tsFill); else _tsFill();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Object.assign(module.exports || {}, {
+    HELP_TOPICS: HELP_TOPICS, helpTopicFor: helpTopicFor, helpPanelHtml: helpPanelHtml, helpCleanText: helpCleanText,
+    TEXT_SIZES: TEXT_SIZES, textSizeApply: textSizeApply, welcomeBoot: welcomeBoot,
+    guestSessionUser: guestSessionUser, isGuest: isGuest, welcomeDue: welcomeDue,
+    firstUseBannerHtml: firstUseBannerHtml, WELCOME_STEPS: WELCOME_STEPS
+  });
+}

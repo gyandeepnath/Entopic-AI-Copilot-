@@ -597,7 +597,7 @@ function homeSecAccount() {
       '<button class="btn btn-s" onclick="openModal(\'modalApiKey\')" style="font-size:.62rem">' + ((API_KEY || viaProxy) ? "Update AI connection" : "Configure AI connection") + '</button>' +
       apiStatus +
     '</div>' +
-    (typeof privacyAccountCard === "function" ? privacyAccountCard() : "") + (typeof inviteCardHtml === "function" ? inviteCardHtml() : "") + (typeof usageAccountCardHtml === "function" ? usageAccountCardHtml() : "") +
+    (typeof privacyAccountCard === "function" ? privacyAccountCard() : "") + (typeof displayCardHtml === "function" ? displayCardHtml() : "") + (typeof inviteCardHtml === "function" ? inviteCardHtml() : "") + (typeof usageAccountCardHtml === "function" ? usageAccountCardHtml() : "") +
     (typeof dataExportCard === "function" ? dataExportCard() : "") +
     /* Restoring a backup REPLACES every patient record, and the Supabase
        credentials decide where this clinic's data goes. Both are practice-wide,
@@ -1980,7 +1980,7 @@ function entopicInit() {
     /* If no users exist, show setup form */
     var users = loadUsers();
     if (users.length === 0) {
-      showView("setupView", "loginView");
+      if (typeof welcomeBoot === "function" && welcomeBoot()) showView("loginView", "setupView"); else showView("setupView", "loginView");
     }
   }
 

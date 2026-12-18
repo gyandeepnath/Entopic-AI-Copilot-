@@ -170,18 +170,18 @@ test("crash notes stop at three a day", async () => {
 });
 
 test("the guest session is never an account, and its exams are practice", () => {
-  const roles = require("../js/roles.js");
+  const roles = require("../js/ui-a11y.js");
   const g = roles.guestSessionUser();
   assert.strictEqual(g.guest, true);
   assert.ok(!("admin" in g), "a guest is never an administrator");
   assert.ok(!g.pw_hash && !g.pw_salt, "no credential: it cannot be signed into again");
   assert.match(read("js/app.js"), /isPractice = [^\n]*isGuest\(\)/, "newPatient makes a guest's exam a practice record");
-  assert.match(read("js/roles.js"), /function guestStart\(\) \{\s*CU = guestSessionUser\(\);/,
+  assert.match(read("js/ui-a11y.js"), /function guestStart\(\) \{\s*CU = guestSessionUser\(\);/,
     "starting a guest session never calls saveUsers");
 });
 
 test("the welcome steps call functions that exist, and every role has some", () => {
-  const roles = require("../js/roles.js");
+  const roles = require("../js/ui-a11y.js");
   const all = fs.readdirSync(path.join(ROOT, "js")).map((f) => read("js/" + f)).join("\n");
   for (const r of ["clinician", "student", "faculty", "researcher", "technician"]) {
     const steps = roles.WELCOME_STEPS[r];
@@ -201,4 +201,79 @@ test("the server keeps reports and counts where the app cannot read them back", 
   assert.match(sql, /revoke all on private\.app_reports, private\.app_usage from public, anon, authenticated/);
   assert.match(sql, /grant execute on function public\.submit_report\(jsonb\) to anon, authenticated/);
   assert.ok(!/grant select/i.test(sql), "nothing grants read access");
+});
+
+/* ── v1.14.0: introduction page, help "i" buttons, text size ── */
+test("every help topic a screen asks for exists, and every related link leads somewhere", () => {
+  const h = require("../js/ui-a11y.js");
+  const html = read("index.html");
+  const used = [...html.matchAll(/data-help="([a-z_]+)"/g)].map((m) => m[1]);
+  assert.ok(used.length >= 4, "the sign-in and sign-up fields carry help");
+  for (const k of used) assert.ok(h.HELP_TOPICS[k], "data-help=" + k + " has a topic");
+  for (const [k, t] of Object.entries(h.HELP_TOPICS)) {
+    assert.ok(t.t && t.s, k + " has a title and a short answer");
+    for (const s of t.see || []) assert.ok(h.HELP_TOPICS[s], k + " → " + s);
+  }
+});
+
+test("card titles and page headings find their help topic by name", () => {
+  const h = require("../js/ui-a11y.js");
+  assert.strictEqual(h.helpTopicFor("📊 My analytics"), "dashboard");
+  assert.strictEqual(h.helpTopicFor("Study casebook"), "casebook");
+  assert.strictEqual(h.helpTopicFor("🔒 Privacy notice"), "privacy");
+  assert.strictEqual(h.helpTopicFor("Patients"), "patients");
+  assert.strictEqual(h.helpTopicFor("Switch mode ▾"), "roles");
+  assert.strictEqual(h.helpTopicFor("Something unrelated"), null);
+});
+
+test("a help panel shows its text escaped and links only to real topics", () => {
+  const h = require("../js/ui-a11y.js");
+  const html = h.helpPanelHtml("dashboard");
+  assert.match(html, /Practice dashboard/);
+  assert.match(html, /helpOpen\('patients'\)/);
+  assert.strictEqual(h.helpPanelHtml("nope"), "");
+  assert.ok(!/<script/i.test(Object.values(h.HELP_TOPICS).map((t) => JSON.stringify(t)).join("")));
+});
+
+test("a device with no accounts opens on the introduction, not on the sign-up form", () => {
+  const html = read("index.html");
+  assert.match(html, /<div class="page" id="pgWelcome">/);
+  for (const w of ["create", "guest", "signin"]) assert.ok(html.includes("welcomeGo('" + w + "')"), w);
+  assert.match(read("js/app.js"), /welcomeBoot\(\)\) showView\("loginView", "setupView"\)/);
+  const ctx = { loadUsers: () => [], shown: null, showPage: (id) => { ctx.shown = id; } };
+  vm.createContext(ctx);
+  vm.runInContext(read("js/ui-a11y.js"), ctx);
+  assert.strictEqual(vm.runInContext("welcomeBoot()", ctx), true);
+  assert.strictEqual(ctx.shown, "pgWelcome");
+  ctx.loadUsers = () => [{ username: "a" }];
+  ctx.shown = null;
+  assert.strictEqual(vm.runInContext("welcomeBoot()", ctx), false, "a device with accounts opens on sign-in");
+  assert.strictEqual(ctx.shown, null);
+});
+
+test("the first admin password is asked for twice", () => {
+  const roles = require("../js/roles.js");
+  const vals = { inp_lp: "abc", inp_lp2: "abc" };
+  const err = { textContent: "", style: {} };
+  global.document = { getElementById: (id) => id === "loginErr" ? err : (id in vals ? { value: vals[id] } : null) };
+  try {
+    assert.strictEqual(roles.adminClaimSubmit(), false);
+    assert.match(err.textContent, /8 characters/);
+    vals.inp_lp = "longenough1"; vals.inp_lp2 = "longenough2";
+    assert.strictEqual(roles.adminClaimSubmit(), false);
+    assert.match(err.textContent, /different/);
+  } finally { delete global.document; }
+  assert.match(read("index.html"), /id="inp_lp2"/);
+});
+
+test("text size scales the whole page from one setting", () => {
+  const h = require("../js/ui-a11y.js");
+  assert.deepStrictEqual(h.TEXT_SIZES.map((t) => t.id), ["s", "m", "l", "xl"]);
+  assert.strictEqual(h.textSizeApply("xl"), 1.3);
+  assert.strictEqual(h.textSizeApply("bogus"), 1);
+  assert.match(read("css/entopic.css"), /font-size: calc\(14px \* var\(--ts, 1\)\)/);
+});
+
+test("the backup warning waits until there are real records to lose", () => {
+  assert.match(read("js/ui-storage-banners.js"), /Nothing to lose yet[\s\S]{0,300}if \(!real\.length\) return;/);
 });

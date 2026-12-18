@@ -551,8 +551,23 @@ function loginAdminMode(on) {
   if (btn && !btn.disabled) btn.textContent = !LOGIN_ADMIN_MODE ? "Sign In" : (claim ? "Set admin password" : "Sign in as admin");
   var pw = g("inp_lp"); if (pw) pw.value = "";
   var err = g("loginErr"); if (err) { err.textContent = ""; err.style.display = "none"; }
+  /* Setting the admin password for the first time asks for it twice. */
+  show("loginPass2Field", claim);
+  var pw2 = g("inp_lp2"); if (pw2) pw2.value = "";
+  if (btn && btn.setAttribute) btn.setAttribute("onclick", claim ? "adminClaimSubmit()" : "doLogin()");
   if (pw && LOGIN_ADMIN_MODE && typeof pw.focus === "function") pw.focus();
-  loginIntroRefresh();
+  if (typeof loginIntroRefresh === "function") loginIntroRefresh();
+}
+/* First admin password: both boxes must match before anything is set. */
+function adminClaimSubmit() {
+  var g = function (id) { return document.getElementById(id); };
+  var a = (g("inp_lp") || {}).value || "", b = (g("inp_lp2") || {}).value || "";
+  var err = g("loginErr");
+  var say = function (m) { if (err) { err.textContent = m; err.style.display = "block"; } };
+  if (a.length < 8) { say("Use at least 8 characters for the admin password."); return false; }
+  if (a !== b) { say("The two passwords are different. Type the same one in both boxes."); return false; }
+  if (typeof doLogin === "function") doLogin();
+  return true;
 }
 /* The username doLogin should use: the admin's in admin mode, else the box. */
 function loginUsername() {
@@ -677,97 +692,9 @@ function adminNewRecoveryCode() {
 
 /* Node test harness hook (no-op in browser). */
 
-/* ── First use (v1.13.0) ───────────────────────────────────────────
-   People should be able to try Entopic with nobody showing them how.
-   1. A device with no accounts opens on a short intro: what Entopic does
-      for each kind of user, "Create my account" and "Look around first".
-   2. "Look around first" is a guest session: never stored as an account,
-      and anything started in it is a PRACTICE record (uncounted, kept out
-      of clinical statistics), so trying it costs nothing and harms nothing.
-   3. A new account's home shows three first steps for its role until
-      dismissed or two weeks have passed. */
-function guestSessionUser() {
-  return { id: "guest", username: "guest", name: "Guest", cred: "Looking around",
-           clinic: "Trying Entopic", guest: true, tier: "free" };
-}
-function isGuest() {
-  return typeof CU !== "undefined" && !!CU && typeof CU === "object" &&
-    Object.prototype.hasOwnProperty.call(CU, "guest") && CU.guest === true;
-}
-function guestStart() {
-  CU = guestSessionUser();
-  roleSessionReset();
-  if (typeof showHomePage === "function") showHomePage();
-}
-/* From the guest banner: leave the guest session for the sign-up form. */
-function guestCreateAccount() {
-  if (typeof doLogout === "function") doLogout();
-  if (typeof showView === "function") showView("setupView", "loginView");
-}
-function loginIntroRefresh() {
-  if (typeof document === "undefined") return;
-  var none = false;
-  try { none = typeof loadUsers === "function" && loadUsers().length === 0; } catch (e) { none = false; }
-  var intro = none && !LOGIN_ADMIN_MODE;
-  var show = function (id, yes) { var e = document.getElementById(id); if (e) e.style.display = yes ? "" : "none"; };
-  show("loginIntro", intro);
-  show("loginPassField", !intro);
-  show("btnLogin", !intro);
-  if (intro) { show("loginUserField", false); show("loginSetupLink", false); }
-  else if (!LOGIN_ADMIN_MODE) { show("loginUserField", true); show("loginSetupLink", true); }
-}
-var WELCOME_STEPS = {
-  clinician: [["Start your first exam", "newPatient()", "Enter findings as you examine; likely conditions and urgent signs appear on the right."],
-              ["Try a practice case", "simSetTier('guided');simLaunch('common')", "A made-up patient to see how the suggestions work."],
-              ["Look up a condition", "showKBInfo()", "818 eye conditions with what to look for and what to do."]],
-  student:   [["Start a guided practice case", "simSetTier('guided');simLaunch('common')", "Examine a made-up patient and see how close your answer was."],
-              ["Join your class", "eduUiJoinCodeForm()", "Type the code your teacher gave you."],
-              ["Look up a condition", "showKBInfo()", "818 eye conditions to study from."]],
-  faculty:   [["Load example cases", "seedExampleCases()", "Ready-made cases to teach from or edit."],
-              ["Set up a class", "setHomeTab('teaching')", "Students join with a code from their own phones."],
-              ["Look up a condition", "showKBInfo()", "818 eye conditions to teach from."]],
-  researcher:[["Open the research view", "setHomeTab('research')", "De-identified counts and trends, never names."],
-              ["Look up a condition", "showKBInfo()", "818 eye conditions and their evidence."]],
-  technician:[["Open investigations", "setHomeTab('investigations')", "Record test results for the clinician."],
-              ["Look up a condition", "showKBInfo()", "818 eye conditions."]]
-};
-function welcomeKey() { return "entopic_welcome_done_" + ((CU && CU.id) || ""); }
-function welcomeDismiss() {
-  try { localStorage.setItem(welcomeKey(), "1"); } catch (e) {}
-  if (typeof renderHome === "function") renderHome();
-}
-function welcomeDue(nowMs) {
-  if (typeof CU === "undefined" || !CU || isAdmin() || isGuest()) return false;
-  try { if (localStorage.getItem(welcomeKey()) === "1") return false; } catch (e) { return false; }
-  var made = Date.parse(CU.created || "");
-  return !isNaN(made) && ((nowMs || Date.now()) - made) < 14 * 864e5;
-}
-/* Drawn at the top of the home screen (renderHome). */
-function firstUseBannerHtml(role) {
-  var e = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
-  if (isGuest()) {
-    return '<div class="first-use first-use-guest"><b>You are looking around.</b> Anything you start here is kept only as practice on this device. ' +
-      '<button class="btn btn-p" style="font-size:.6rem;margin-left:6px" onclick="guestCreateAccount()">Create my account</button></div>';
-  }
-  if (!welcomeDue()) return "";
-  var steps = WELCOME_STEPS[role] || WELCOME_STEPS.clinician;
-  var h = '<div class="first-use"><div class="first-use-t">Welcome to Entopic. Three ways to start:</div>';
-  for (var i = 0; i < steps.length; i++) {
-    h += '<div class="first-use-step"><button class="btn btn-s" style="font-size:.6rem" onclick="' + steps[i][1] + '">' +
-      e(steps[i][0]) + '</button> <span>' + e(steps[i][2]) + '</span></div>';
-  }
-  return h + '<div class="first-use-foot">Something not working? Account → Report a problem reaches the people who run Entopic. ' +
-    '<a href="#" onclick="welcomeDismiss();return false">Hide this</a></div></div>';
-}
-if (typeof window !== "undefined" && window.addEventListener) {
-  window.addEventListener("load", function () { try { loginIntroRefresh(); } catch (e) {} });
-}
-
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    adminNotSetUp: adminNotSetUp,
-    guestSessionUser: guestSessionUser, isGuest: isGuest, welcomeDue: welcomeDue,
-    firstUseBannerHtml: firstUseBannerHtml, WELCOME_STEPS: WELCOME_STEPS,
+    adminNotSetUp: adminNotSetUp, adminClaimSubmit: adminClaimSubmit,
     ENTOPIC_ROLES: ENTOPIC_ROLES, roleDef: roleDef, activeRoleCatalogue: activeRoleCatalogue,
     getActiveRole: getActiveRole, effectiveRole: effectiveRole, setActiveRole: setActiveRole,
     roleSessionReset: roleSessionReset,

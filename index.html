@@ -80,6 +80,117 @@
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- PAGE 1: LOGIN                                                  -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- PAGE 0: INTRODUCTION (v1.14.0). A device with no accounts opens   -->
+<!-- here; "What is Entopic?" on the sign-in screen reopens it.        -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="pgWelcome">
+  <div class="wl-top">
+    <span class="wl-logo">Entopic</span>
+    <span class="home-bar-spacer"></span>
+    <button class="btn btn-s wl-top-btn" onclick="helpCenter()">Help</button>
+    <button class="btn btn-s wl-top-btn" onclick="welcomeGo('signin')">Sign in</button>
+  </div>
+
+  <section class="wl-hero">
+    <h1>An eye exam assistant that thinks alongside you</h1>
+    <p class="wl-lead">Record the exam as you go. Entopic suggests the likely conditions, shows the evidence for each, tells you which test would settle it, and flags urgent signs the moment they appear.</p>
+    <div class="wl-cta">
+      <button class="btn btn-p wl-big" onclick="welcomeGo('create')">Create a free account</button>
+      <button class="btn btn-s wl-big" onclick="welcomeGo('guest')">Look around first, no account</button>
+    </div>
+    <div class="wl-trust">
+      <span>Advisory only: you decide</span><span>Works offline</span><span>Free for learning</span><span>Phone or computer</span>
+    </div>
+  </section>
+
+  <section class="wl-sec">
+    <h2>Who it is for</h2>
+    <div class="wl-grid3">
+      <div class="wl-card">
+        <div class="wl-card-t">Clinicians</div>
+        <ul>
+          <li>A guided 22-step exam, from history to plan</li>
+          <li>Likely conditions ranked as you examine, with what supports each</li>
+          <li>Reports, prescriptions and referral letters ready to print</li>
+          <li>A dashboard of who is due back and what was left unfinished</li>
+        </ul>
+      </div>
+      <div class="wl-card">
+        <div class="wl-card-t">Students</div>
+        <ul>
+          <li>Practice cases with made-up patients, scored on your reasoning</li>
+          <li>Quizzes and a syllabus across nine areas of eye care</li>
+          <li>Join your class from your phone with a code</li>
+          <li>Everything for learning is free</li>
+        </ul>
+      </div>
+      <div class="wl-card">
+        <div class="wl-card-t">Educators and colleges</div>
+        <ul>
+          <li>Put a class online; students join with a code or link</li>
+          <li>Set work, follow progress in a gradebook, sign off logbooks</li>
+          <li>Example cases to teach from or adapt</li>
+          <li>Researchers see de-identified counts, never names</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wl-sec">
+    <h2>How it works</h2>
+    <div class="wl-steps">
+      <div class="wl-step"><span class="wl-num">1</span><b>Examine and record</b><p>Fill each step as you examine. Mark what you did not assess, so a blank never reads as normal.</p></div>
+      <div class="wl-step"><span class="wl-num">2</span><b>See the reasoning</b><p>Conditions are ranked with the findings for and against them, and the next test that would tell the top ones apart.</p></div>
+      <div class="wl-step"><span class="wl-num">3</span><b>Decide and document</b><p>You make the diagnosis. Entopic prepares the report, prescription and referral, and remembers when they are due back.</p></div>
+    </div>
+  </section>
+
+  <section class="wl-sec">
+    <h2>What is inside</h2>
+    <div class="wl-grid3 wl-facts">
+      <div class="wl-fact"><b>818</b><span>eye conditions in nine areas, 817 signed off by a clinician</span></div>
+      <div class="wl-fact"><b>Always on</b><span>urgent alerts, such as sudden vision loss or very high pressure, cannot be switched off</span></div>
+      <div class="wl-fact"><b>Offline</b><span>installs like an app and keeps working with no internet</span></div>
+      <div class="wl-fact"><b>Private</b><span>records stay on the device unless a clinic turns on sync; they can be encrypted</span></div>
+      <div class="wl-fact"><b>Classes</b><span>online classes, gradebook and logbook sign-off for colleges</span></div>
+      <div class="wl-fact"><b>Support</b><span>an <span class="help-i help-i-static">i</span> beside each part explains it, and problem reports reach the team</span></div>
+    </div>
+  </section>
+
+  <section class="wl-sec">
+    <h2>Put it on your phone or computer</h2>
+    <div class="wl-grid3">
+      <div class="wl-card"><div class="wl-card-t">Android</div><p>In Chrome, open the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
+      <div class="wl-card"><div class="wl-card-t">iPhone or iPad</div><p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p></div>
+      <div class="wl-card"><div class="wl-card-t">Computer</div><p>In Chrome or Edge, click the install icon at the right of the address bar.</p></div>
+    </div>
+  </section>
+
+  <section class="wl-sec">
+    <h2>Questions people ask</h2>
+    <details class="wl-faq"><summary>Does Entopic make the diagnosis?</summary><p>No. It is advisory. It shows likely conditions and the evidence for them; the clinician examines, judges and decides. Every suggestion needs clinical correlation.</p></details>
+    <details class="wl-faq"><summary>Where are patient records kept?</summary><p>In the browser on the device you use. A clinic can choose to keep an encrypted copy on a server so its devices stay in step. Export a backup file now and then.</p></details>
+    <details class="wl-faq"><summary>What does it cost?</summary><p>Learning is free. Clinicians can keep up to 15 patient records free while plans for larger practices are prepared.</p></details>
+    <details class="wl-faq"><summary>I forgot my password.</summary><p>Accounts live on the device and cannot be reset, so write the password down when you choose it. Your clinic's administrator can create a new account for you.</p></details>
+    <details class="wl-faq"><summary>How do I join my class or clinic?</summary><p>Open the invite link your tutor or clinic sent. Create your account and the join code is filled in for you.</p></details>
+  </section>
+
+  <section class="wl-hero wl-end">
+    <h2>Try it now</h2>
+    <div class="wl-cta">
+      <button class="btn btn-p wl-big" onclick="welcomeGo('create')">Create a free account</button>
+      <button class="btn btn-s wl-big" onclick="welcomeGo('guest')">Look around first</button>
+      <button class="btn btn-s wl-big" onclick="welcomeGo('signin')">I have an account</button>
+    </div>
+  </section>
+
+  <footer class="wl-foot">
+    <span id="welcomeVersion"></span> · Advisory clinical decision support. All rights reserved.
+  </footer>
+</div>
+
+
 <div class="page active" id="pgLogin">
   <div class="login-wrap">
     <div class="login-box">
@@ -133,24 +244,25 @@
            the username box is hidden and entopic-admin is used. -->
       <div id="loginView">
         <div id="loginAdminNote" class="login-admin-note" style="display:none">Administrator sign-in</div>
+        <div class="fi" id="loginPass2Field" style="display:none;margin-bottom:10px">
+          <label>Type the admin password again</label>
+          <input type="password" id="inp_lp2" autocomplete="new-password">
+        </div>
         <!-- First use (v1.13.0): a device with no accounts opens here. -->
         <div id="loginIntro" class="login-intro" style="display:none">
-          <div class="login-intro-t">An eye exam assistant that suggests likely conditions and flags urgent signs</div>
-          <ul class="login-intro-list">
-            <li><b>Clinicians:</b> a guided exam with suggestions as you go.</li>
-            <li><b>Students:</b> practice cases and 818 conditions to study.</li>
-            <li><b>Educators:</b> run classes online with a join code.</li>
-          </ul>
+          <div class="login-intro-t">No accounts on this device yet</div>
+          <p class="login-intro-note" style="margin-top:0">Accounts live on the device where they were made. On this device, create one, or look around first. <a href="#" onclick="welcomeShow();return false">What is Entopic?</a></p>
           <button class="btn btn-p" style="width:100%;justify-content:center" onclick="showView('setupView','loginView')">Create my account (1 minute)</button>
           <button class="btn btn-s" style="width:100%;justify-content:center;margin-top:8px" onclick="guestStart()">Look around first, no account</button>
-          <div class="login-intro-note">Free for learning. Your records stay on this device. Advisory only: every suggestion needs your clinical judgement.</div>
+          <div class="login-intro-note">Free for learning. Advisory only: every suggestion needs your clinical judgement.</div>
+        </div>
         </div>
         <div class="fi" id="loginUserField" style="margin-bottom:10px">
-          <label>Username</label>
+          <label data-help="username">Username</label>
           <input id="inp_lu" placeholder="Username" autocomplete="username">
         </div>
         <div class="fi" id="loginPassField" style="margin-bottom:10px">
-          <label>Password</label>
+          <label data-help="password">Password</label>
           <input type="password" id="inp_lp" placeholder="Password" autocomplete="current-password">
         </div>
         <div class="login-err" id="loginErr"></div>
@@ -186,7 +298,7 @@
       <!-- Setup Form (hidden by default) -->
       <div id="setupView" style="display:none">
         <div class="fi" style="margin-bottom:8px">
-          <label>Using Entopic as</label>
+          <label data-help="roles">Using Entopic as</label>
           <select id="inp_sr">
             <option value="clinician">Clinician / Doctor</option>
             <option value="student">Student / Trainee — learning is free</option>
@@ -218,7 +330,7 @@
           <input id="inp_su" placeholder="Choose username">
         </div>
         <div class="fi" style="margin-bottom:8px">
-          <label>Password</label>
+          <label data-help="password">Password</label>
           <input type="password" id="inp_sp" placeholder="At least 6 characters. Write it down: there is no reset" autocomplete="new-password">
         </div>
         <button id="btnSetup" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doSetup()">
@@ -227,6 +339,11 @@
         <div class="alt-link" onclick="showView('loginView','setupView')">Back to sign in</div>
       </div>
 
+      <div class="login-links">
+        <a href="#" onclick="welcomeShow();return false">What is Entopic?</a>
+        <a href="#" onclick="helpCenter();return false">Help</a>
+      </div>
+      <div class="ts-row ts-login" aria-label="Text size"><span>Text size</span><span id="loginTextSize"></span></div>
       <div class="login-ver" id="loginVersion"></div>
 
     </div>
@@ -246,7 +363,8 @@
     <span id="homeClinic" class="home-bar-clinic"></span>
     <span class="home-bar-spacer"></span>
     <span id="homeUser" class="home-bar-user"></span>
-    <button class="btn btn-s" style="font-size:.58rem;padding:3px 8px" onclick="doLogout()">Sign Out</button>
+    <button class="btn btn-s home-bar-btn" onclick="helpCenter()" aria-label="Help">Help</button>
+    <button class="btn btn-s home-bar-btn" onclick="doLogout()">Sign Out</button>
   </div>
 
   <!-- Home Content (rendered by JS) -->
