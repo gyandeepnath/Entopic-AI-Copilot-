@@ -558,8 +558,98 @@ function welcomeGo(where) {
 function welcomeBoot() {
   try { if (typeof loadUsers === "function" && loadUsers().length > 0) return false; } catch (e) { return false; }
   welcomeShow();
+  var seen = null;
+  try { seen = localStorage.getItem("entopic_tour_seen"); } catch (e) { seen = "1"; }
+  if (!seen) tourOpen();
   return true;
 }
+
+/* The swipeable intro: five full-screen slides that scroll sideways with a
+   finger (CSS scroll-snap), the arrow keys, the dots or Next. Seen once per
+   device; "Tour" on the introduction page opens it again. */
+function _tourEl(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; }
+function tourIndex() {
+  var tr = _tourEl("tourTrack");
+  if (!tr || !tr.clientWidth) return 0;
+  return Math.round(tr.scrollLeft / tr.clientWidth);
+}
+function tourCount() { var tr = _tourEl("tourTrack"); return tr ? tr.children.length : 0; }
+function tourGo(i) {
+  var tr = _tourEl("tourTrack");
+  if (!tr) return;
+  i = Math.max(0, Math.min(tourCount() - 1, i));
+  tr.scrollTo ? tr.scrollTo({ left: i * tr.clientWidth, behavior: "smooth" }) : (tr.scrollLeft = i * tr.clientWidth);
+  tourSync(i);
+}
+function tourStep(d) {
+  var i = tourIndex();
+  if (d > 0 && i >= tourCount() - 1) { tourClose(); return; }
+  tourGo(i + d);
+}
+function tourSync(i) {
+  if (i === undefined) i = tourIndex();
+  var dots = _tourEl("tourDots"), n = tourCount();
+  if (dots) {
+    var h = "";
+    for (var k = 0; k < n; k++) {
+      h += '<button role="tab" aria-label="Slide ' + (k + 1) + '" aria-selected="' + (k === i) + '" class="tour-dot' +
+        (k === i ? " on" : "") + '" onclick="tourGo(' + k + ')"></button>';
+    }
+    dots.innerHTML = h;
+  }
+  var nx = _tourEl("tourNext");
+  if (nx) nx.textContent = i >= n - 1 ? "Done" : "Next";
+}
+function tourOpen() {
+  var t = _tourEl("tour");
+  if (!t) return;
+  t.classList.add("tour-open");
+  if (document.body) document.body.classList.add("tour-lock");
+  var tr = _tourEl("tourTrack");
+  if (tr) {
+    tr.scrollLeft = 0;
+    if (!tr._tourBound) {
+      tr._tourBound = true;
+      var q = null;
+      tr.addEventListener("scroll", function () { clearTimeout(q); q = setTimeout(function () { tourSync(); }, 60); });
+    }
+  }
+  tourSync(0);
+}
+function tourClose() {
+  var t = _tourEl("tour");
+  if (t) t.classList.remove("tour-open");
+  if (typeof document !== "undefined" && document.body) document.body.classList.remove("tour-lock");
+  try { localStorage.setItem("entopic_tour_seen", "1"); } catch (e) {}
+}
+function wlScroll(id) {
+  var el = _tourEl(id);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  return false;
+}
+/* Sections rise into view as the page scrolls (not when motion is reduced). */
+(function () {
+  if (typeof document === "undefined" || typeof IntersectionObserver !== "function") return;
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var start = function () {
+    var els = document.querySelectorAll(".wl-rise");
+    if (reduce) { for (var i = 0; i < els.length; i++) els[i].classList.add("wl-in"); return; }
+    document.documentElement.classList.add("wl-anim");
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("wl-in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    for (var j = 0; j < els.length; j++) io.observe(els[j]);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  document.addEventListener("keydown", function (e) {
+    var t = _tourEl("tour");
+    if (!t || !t.classList.contains("tour-open")) return;
+    if (e.key === "ArrowRight") tourStep(1);
+    else if (e.key === "ArrowLeft") tourStep(-1);
+    else if (e.key === "Escape") tourClose();
+  });
+})();
 
 /* ── Text size (v1.14.0) ─────────────────────────────────────────
    Small print suited a wide desk monitor and nobody else. The base size
@@ -611,7 +701,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = Object.assign(module.exports || {}, {
     HELP_TOPICS: HELP_TOPICS, helpTopicFor: helpTopicFor, helpPanelHtml: helpPanelHtml, helpCleanText: helpCleanText,
-    TEXT_SIZES: TEXT_SIZES, textSizeApply: textSizeApply, welcomeBoot: welcomeBoot,
+    TEXT_SIZES: TEXT_SIZES, textSizeApply: textSizeApply, welcomeBoot: welcomeBoot, tourOpen: tourOpen, tourClose: tourClose,
     guestSessionUser: guestSessionUser, isGuest: isGuest, welcomeDue: welcomeDue,
     firstUseBannerHtml: firstUseBannerHtml, WELCOME_STEPS: WELCOME_STEPS
   });

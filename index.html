@@ -82,92 +82,206 @@
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- PAGE 0: INTRODUCTION (v1.14.0). A device with no accounts opens   -->
-<!-- here; "What is Entopic?" on the sign-in screen reopens it.        -->
+<!-- on the swipeable intro, then this page; "What is Entopic?" on the -->
+<!-- sign-in screen and Help reopen it. Every screen shown is an       -->
+<!-- illustration of the real app; no patient or result is real.       -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <div class="page" id="pgWelcome">
-  <div class="wl-top">
-    <span class="wl-logo">Entopic</span>
-    <span class="home-bar-spacer"></span>
-    <button class="btn btn-s wl-top-btn" onclick="helpCenter()">Help</button>
-    <button class="btn btn-s wl-top-btn" onclick="welcomeGo('signin')">Sign in</button>
+
+  <!-- Swipeable intro: first visit only, reopenable. -->
+  <div class="tour" id="tour" aria-roledescription="carousel" aria-label="Introduction to Entopic">
+    <div class="tour-top">
+      <span class="tour-logo">Entopic</span>
+      <button class="tour-skip" onclick="tourClose()">Skip</button>
+    </div>
+    <div class="tour-track" id="tourTrack">
+
+      <section class="tour-slide" aria-label="1 of 5">
+        <div class="tour-art">
+          <svg viewBox="0 0 240 160" aria-hidden="true" class="tour-svg">
+            <defs><radialGradient id="tgIris" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5eead4"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#042f2e"/></radialGradient></defs>
+            <path d="M20 80 Q120 -5 220 80 Q120 165 20 80Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+            <circle cx="120" cy="80" r="42" fill="url(#tgIris)"/>
+            <circle cx="120" cy="80" r="17" fill="#020617"/>
+            <circle cx="131" cy="69" r="6" fill="rgba(255,255,255,.85)"/>
+            <g stroke="rgba(94,234,212,.5)" stroke-width="1.2" fill="none"><circle cx="120" cy="80" r="56"/><circle cx="120" cy="80" r="70" stroke-dasharray="3 6"/></g>
+          </svg>
+        </div>
+        <div class="tour-kicker">Welcome</div>
+        <h2>An eye exam assistant that thinks alongside you</h2>
+        <p>For optometrists, ophthalmologists, students and educators. On your phone or your computer.</p>
+      </section>
+
+      <section class="tour-slide" aria-label="2 of 5">
+        <div class="tour-art">
+          <div class="mock mock-dx">
+            <div class="mock-h">Likely conditions <span>example</span></div>
+            <div class="mock-row"><b>Primary open-angle glaucoma</b><i style="--w:78%"></i><em>78%</em></div>
+            <div class="mock-row"><b>Ocular hypertension</b><i style="--w:54%"></i><em>54%</em></div>
+            <div class="mock-row"><b>Normal-tension glaucoma</b><i style="--w:31%"></i><em>31%</em></div>
+            <div class="mock-next">Next best test: visual field</div>
+          </div>
+        </div>
+        <div class="tour-kicker">As you examine</div>
+        <h2>See the likely conditions and why</h2>
+        <p>Each one shows the findings for and against it, and the test that would tell the top ones apart. You decide.</p>
+      </section>
+
+      <section class="tour-slide" aria-label="3 of 5">
+        <div class="tour-art">
+          <div class="mock mock-alert">
+            <div class="mock-alert-b"><span class="mock-dot"></span>Urgent</div>
+            <div class="mock-alert-t">Sudden painless vision loss</div>
+            <div class="mock-alert-s">Same-day referral advised. This alert cannot be switched off.</div>
+          </div>
+        </div>
+        <div class="tour-kicker">Safety first</div>
+        <h2>Urgent signs are flagged at once</h2>
+        <p>Red flags such as very high eye pressure or sudden vision loss always show, whatever else is on screen.</p>
+      </section>
+
+      <section class="tour-slide" aria-label="4 of 5">
+        <div class="tour-art">
+          <div class="tour-tiles">
+            <div><b>Practice cases</b><span>made-up patients, scored</span></div>
+            <div><b>Classes</b><span>join with a code</span></div>
+            <div><b>818 conditions</b><span>to study and teach</span></div>
+            <div><b>Logbook</b><span>signed off by tutors</span></div>
+          </div>
+        </div>
+        <div class="tour-kicker">Learning and teaching</div>
+        <h2>Built for colleges too</h2>
+        <p>Students practise on realistic cases for free. Tutors run classes online and follow progress.</p>
+      </section>
+
+      <section class="tour-slide tour-last" aria-label="5 of 5">
+        <div class="tour-art">
+          <div class="tour-badges">
+            <span>Works offline</span><span>Installs like an app</span><span>Records stay on your device</span><span>Advisory only</span>
+          </div>
+        </div>
+        <div class="tour-kicker">Ready when you are</div>
+        <h2>Start in a minute</h2>
+        <div class="tour-cta">
+          <button class="btn wl-btn-light" onclick="tourClose();welcomeGo('create')">Create a free account</button>
+          <button class="btn wl-btn-ghost" onclick="tourClose();welcomeGo('guest')">Look around first</button>
+          <button class="tour-link" onclick="tourClose()">See everything Entopic does</button>
+        </div>
+      </section>
+    </div>
+    <div class="tour-nav">
+      <div class="tour-dots" id="tourDots" role="tablist"></div>
+      <button class="btn wl-btn-light tour-next" id="tourNext" onclick="tourStep(1)">Next</button>
+    </div>
   </div>
 
+  <!-- The website-style page. -->
+  <header class="wl-top">
+    <span class="wl-logo">Entopic</span>
+    <nav class="wl-nav">
+      <a href="#wlFor" onclick="return wlScroll('wlFor')">Who it's for</a>
+      <a href="#wlHow" onclick="return wlScroll('wlHow')">How it works</a>
+      <a href="#wlFaq" onclick="return wlScroll('wlFaq')">Questions</a>
+    </nav>
+    <span class="home-bar-spacer"></span>
+    <button class="btn wl-btn-ghost wl-top-btn" onclick="tourOpen()">Tour</button>
+    <button class="btn wl-btn-light wl-top-btn" onclick="welcomeGo('signin')">Sign in</button>
+  </header>
+
   <section class="wl-hero">
-    <h1>An eye exam assistant that thinks alongside you</h1>
-    <p class="wl-lead">Record the exam as you go. Entopic suggests the likely conditions, shows the evidence for each, tells you which test would settle it, and flags urgent signs the moment they appear.</p>
-    <div class="wl-cta">
-      <button class="btn btn-p wl-big" onclick="welcomeGo('create')">Create a free account</button>
-      <button class="btn btn-s wl-big" onclick="welcomeGo('guest')">Look around first, no account</button>
-    </div>
-    <div class="wl-trust">
-      <span>Advisory only: you decide</span><span>Works offline</span><span>Free for learning</span><span>Phone or computer</span>
+    <div class="wl-hero-in">
+      <div class="wl-hero-copy wl-rise">
+        <div class="wl-kicker">Clinical decision support for eye care</div>
+        <h1>An eye exam assistant that thinks alongside you</h1>
+        <p class="wl-lead">Record the exam as you go. Entopic suggests the likely conditions, shows the evidence for each, tells you which test would settle it, and flags urgent signs the moment they appear.</p>
+        <div class="wl-cta">
+          <button class="btn wl-btn-light wl-big" onclick="welcomeGo('create')">Create a free account</button>
+          <button class="btn wl-btn-ghost wl-big" onclick="welcomeGo('guest')">Look around first</button>
+        </div>
+        <div class="wl-trust"><span>Advisory only: you decide</span><span>Works offline</span><span>Free for learning</span></div>
+      </div>
+      <div class="wl-hero-art wl-rise" aria-hidden="true">
+        <div class="mock mock-app">
+          <div class="mock-app-bar"><i></i><i></i><i></i><span>Exam · step 14 of 22</span></div>
+          <div class="mock-app-body">
+            <div class="mock-app-side"><b>Fundus</b><span>Disc</span><span>Cup:disc 0.7</span><span>Rim thinning</span></div>
+            <div class="mock-app-main">
+              <div class="mock-h">Likely conditions <span>example</span></div>
+              <div class="mock-row"><b>Primary open-angle glaucoma</b><i style="--w:78%"></i><em>78%</em></div>
+              <div class="mock-row"><b>Ocular hypertension</b><i style="--w:54%"></i><em>54%</em></div>
+              <div class="mock-row"><b>Physiological cupping</b><i style="--w:22%"></i><em>22%</em></div>
+              <div class="mock-next">Next best test: visual field</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="wl-sec">
-    <h2>Who it is for</h2>
-    <div class="wl-grid3">
+  <section class="wl-band">
+    <div><b>818</b><span>eye conditions</span></div>
+    <div><b>9</b><span>areas of eye care</span></div>
+    <div><b>22</b><span>guided exam steps</span></div>
+    <div><b>0</b><span>installs needed</span></div>
+  </section>
+
+  <section class="wl-sec" id="wlFor">
+    <div class="wl-kicker wl-dark">Who it's for</div>
+    <h2>One app, four ways to use it</h2>
+    <div class="wl-grid3 wl-rise">
       <div class="wl-card">
+        <div class="wl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2" /><circle cx="20" cy="12" r="2"/></svg></div>
         <div class="wl-card-t">Clinicians</div>
-        <ul>
-          <li>A guided 22-step exam, from history to plan</li>
-          <li>Likely conditions ranked as you examine, with what supports each</li>
-          <li>Reports, prescriptions and referral letters ready to print</li>
-          <li>A dashboard of who is due back and what was left unfinished</li>
-        </ul>
+        <ul><li>A guided exam from history to plan</li><li>Likely conditions ranked as you examine</li><li>Reports, prescriptions and referrals ready to print</li><li>A dashboard of who is due back</li></ul>
       </div>
       <div class="wl-card">
+        <div class="wl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></div>
         <div class="wl-card-t">Students</div>
-        <ul>
-          <li>Practice cases with made-up patients, scored on your reasoning</li>
-          <li>Quizzes and a syllabus across nine areas of eye care</li>
-          <li>Join your class from your phone with a code</li>
-          <li>Everything for learning is free</li>
-        </ul>
+        <ul><li>Practice cases with made-up patients</li><li>Quizzes and a syllabus in nine areas</li><li>Join your class from your phone</li><li>Everything for learning is free</li></ul>
       </div>
       <div class="wl-card">
+        <div class="wl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
         <div class="wl-card-t">Educators and colleges</div>
-        <ul>
-          <li>Put a class online; students join with a code or link</li>
-          <li>Set work, follow progress in a gradebook, sign off logbooks</li>
-          <li>Example cases to teach from or adapt</li>
-          <li>Researchers see de-identified counts, never names</li>
-        </ul>
+        <ul><li>Classes online with a code or link</li><li>Gradebook and logbook sign-off</li><li>Example cases to teach from</li><li>Researchers see counts, never names</li></ul>
       </div>
     </div>
   </section>
 
-  <section class="wl-sec">
-    <h2>How it works</h2>
-    <div class="wl-steps">
+  <section class="wl-sec wl-alt" id="wlHow">
+    <div class="wl-kicker wl-dark">How it works</div>
+    <h2>Three steps, every exam</h2>
+    <div class="wl-steps wl-rise">
       <div class="wl-step"><span class="wl-num">1</span><b>Examine and record</b><p>Fill each step as you examine. Mark what you did not assess, so a blank never reads as normal.</p></div>
       <div class="wl-step"><span class="wl-num">2</span><b>See the reasoning</b><p>Conditions are ranked with the findings for and against them, and the next test that would tell the top ones apart.</p></div>
-      <div class="wl-step"><span class="wl-num">3</span><b>Decide and document</b><p>You make the diagnosis. Entopic prepares the report, prescription and referral, and remembers when they are due back.</p></div>
+      <div class="wl-step"><span class="wl-num">3</span><b>Decide and document</b><p>You make the diagnosis. Entopic prepares the report, prescription and referral, and reminds you who is due back.</p></div>
     </div>
   </section>
 
   <section class="wl-sec">
-    <h2>What is inside</h2>
-    <div class="wl-grid3 wl-facts">
-      <div class="wl-fact"><b>818</b><span>eye conditions in nine areas, 817 signed off by a clinician</span></div>
-      <div class="wl-fact"><b>Always on</b><span>urgent alerts, such as sudden vision loss or very high pressure, cannot be switched off</span></div>
+    <div class="wl-kicker wl-dark">What is inside</div>
+    <h2>Careful by design</h2>
+    <div class="wl-grid3 wl-facts wl-rise">
+      <div class="wl-fact"><b>Clinician signed</b><span>817 of 818 conditions signed off by a clinician; any change shows until signed again</span></div>
+      <div class="wl-fact"><b>Always on</b><span>urgent alerts cannot be switched off or hidden by scoring</span></div>
       <div class="wl-fact"><b>Offline</b><span>installs like an app and keeps working with no internet</span></div>
       <div class="wl-fact"><b>Private</b><span>records stay on the device unless a clinic turns on sync; they can be encrypted</span></div>
-      <div class="wl-fact"><b>Classes</b><span>online classes, gradebook and logbook sign-off for colleges</span></div>
-      <div class="wl-fact"><b>Support</b><span>an <span class="help-i help-i-static">i</span> beside each part explains it, and problem reports reach the team</span></div>
+      <div class="wl-fact"><b>Explained</b><span>an <span class="help-i help-i-static">i</span> beside each part says what it is for</span></div>
+      <div class="wl-fact"><b>Supported</b><span>problem reports go straight to the team, from inside the app</span></div>
     </div>
   </section>
 
-  <section class="wl-sec">
+  <section class="wl-sec wl-alt">
+    <div class="wl-kicker wl-dark">Install</div>
     <h2>Put it on your phone or computer</h2>
-    <div class="wl-grid3">
+    <div class="wl-grid3 wl-rise">
       <div class="wl-card"><div class="wl-card-t">Android</div><p>In Chrome, open the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
       <div class="wl-card"><div class="wl-card-t">iPhone or iPad</div><p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p></div>
       <div class="wl-card"><div class="wl-card-t">Computer</div><p>In Chrome or Edge, click the install icon at the right of the address bar.</p></div>
     </div>
   </section>
 
-  <section class="wl-sec">
+  <section class="wl-sec" id="wlFaq">
+    <div class="wl-kicker wl-dark">Questions</div>
     <h2>Questions people ask</h2>
     <details class="wl-faq"><summary>Does Entopic make the diagnosis?</summary><p>No. It is advisory. It shows likely conditions and the evidence for them; the clinician examines, judges and decides. Every suggestion needs clinical correlation.</p></details>
     <details class="wl-faq"><summary>Where are patient records kept?</summary><p>In the browser on the device you use. A clinic can choose to keep an encrypted copy on a server so its devices stay in step. Export a backup file now and then.</p></details>
@@ -176,17 +290,19 @@
     <details class="wl-faq"><summary>How do I join my class or clinic?</summary><p>Open the invite link your tutor or clinic sent. Create your account and the join code is filled in for you.</p></details>
   </section>
 
-  <section class="wl-hero wl-end">
+  <section class="wl-final">
     <h2>Try it now</h2>
+    <p>Takes a minute. Nothing to install first.</p>
     <div class="wl-cta">
-      <button class="btn btn-p wl-big" onclick="welcomeGo('create')">Create a free account</button>
-      <button class="btn btn-s wl-big" onclick="welcomeGo('guest')">Look around first</button>
-      <button class="btn btn-s wl-big" onclick="welcomeGo('signin')">I have an account</button>
+      <button class="btn wl-btn-light wl-big" onclick="welcomeGo('create')">Create a free account</button>
+      <button class="btn wl-btn-ghost wl-big" onclick="welcomeGo('guest')">Look around first</button>
+      <button class="btn wl-btn-ghost wl-big" onclick="welcomeGo('signin')">I have an account</button>
     </div>
   </section>
 
   <footer class="wl-foot">
-    <span id="welcomeVersion"></span> · Advisory clinical decision support. All rights reserved.
+    <span id="welcomeVersion"></span> · Advisory clinical decision support · All rights reserved ·
+    <a href="#" onclick="helpCenter();return false">Help</a>
   </footer>
 </div>
 
