@@ -295,3 +295,20 @@ test("index.html opens and closes every <div> it uses (one stray close broke the
 test("the service worker revalidates every file, so a release never mixes old and new code", () => {
   assert.match(read("sw.js"), /fetch\(req, \{ cache: "no-cache" \}\)/);
 });
+
+test("every exam step a module points to is a step the exam has (practice-case history findings were unreachable)", () => {
+  /* simulation-presentation.js sent diabetes, thyroid, contact-lens and family
+     history findings to "medical_history", "ocular_history" and
+     "family_social". The exam's steps are hx_medical, hx_ocular and
+     hx_family, so those findings could never be uncovered in a practice
+     case, and the hint named a step that does not exist. */
+  const steps = new Set([...read("js/data-model.js").matchAll(/\{ id: "([a-z_]+)",\s+l:/g)].map((m) => m[1]));
+  assert.ok(steps.has("hx_medical") && steps.size >= 22);
+  const bad = [];
+  for (const f of fs.readdirSync(path.join(ROOT, "js"))) {
+    const src = read("js/" + f);
+    for (const m of src.matchAll(/\bstep:\s*"([a-z_]+)"/g)) if (!steps.has(m[1])) bad.push(f + ": " + m[1]);
+    for (const m of src.matchAll(/nav\('([a-z_]+)'\)/g)) if (!steps.has(m[1])) bad.push(f + ": nav " + m[1]);
+  }
+  assert.deepStrictEqual(bad, []);
+});

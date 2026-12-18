@@ -175,8 +175,17 @@ if (typeof document !== "undefined") {
   /* How much is actually at stake right now — the number the banner shows. */
   window.vaultUiExposure = function () {
     var p = 0, v = 0;
-    try { p = (typeof loadPatients === "function") ? loadPatients().length : 0; } catch (e) {}
-    try { v = (typeof loadVisits === "function") ? loadVisits().length : 0; } catch (e) {}
+    /* Real records only (v1.14.0): practice exams, including a guest's,
+       are made-up patients, and counting them nagged a person who was only
+       looking around to encrypt "1 patient record". */
+    var real = {};
+    try {
+      var pts = (typeof loadPatients === "function") ? loadPatients() : [];
+      pts.forEach(function (x) { if (x && !x.practice) { real[x.id] = true; p++; } });
+    } catch (e) {}
+    try {
+      v = ((typeof loadVisits === "function") ? loadVisits() : []).filter(function (x) { return x && real[x.patient_id]; }).length;
+    } catch (e) {}
     return { patients: p, visits: v };
   };
 

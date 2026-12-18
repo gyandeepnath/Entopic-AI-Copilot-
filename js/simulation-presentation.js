@@ -206,37 +206,37 @@ var SIM_MEASURED = {
   }},
 
   /* ── Context, from where a clinician records it ── */
-  family_history: { rule: "family history flags", step: "family_social", apply: function (V) {
+  family_history: { rule: "family history flags", step: "hx_family", apply: function (V) {
     V.hxF.glaucoma = true; return "Family history — glaucoma";
   }},
-  diabetes_history: { rule: "hxM.dm", step: "medical_history", apply: function (V) {
+  diabetes_history: { rule: "hxM.dm", step: "hx_medical", apply: function (V) {
     V.hxM.dm = true; return "Systemic — diabetes";
   }},
-  hypertension_history: { rule: "hxM.htn", step: "medical_history", apply: function (V) {
+  hypertension_history: { rule: "hxM.htn", step: "hx_medical", apply: function (V) {
     V.hxM.htn = true; return "Systemic — hypertension";
   }},
-  autoimmune_history: { rule: "hxM.autoimmune", step: "medical_history", apply: function (V) {
+  autoimmune_history: { rule: "hxM.autoimmune", step: "hx_medical", apply: function (V) {
     V.hxM.autoimmune = true; return "Systemic — autoimmune disease";
   }},
-  thyroid_history: { rule: "hxM.thyroid", step: "medical_history", apply: function (V) {
+  thyroid_history: { rule: "hxM.thyroid", step: "hx_medical", apply: function (V) {
     V.hxM.thyroid = true; return "Systemic — thyroid disease";
   }},
-  ms_history: { rule: "hxM.ms", step: "medical_history", apply: function (V) {
+  ms_history: { rule: "hxM.ms", step: "hx_medical", apply: function (V) {
     V.hxM.ms = true; return "Systemic — multiple sclerosis";
   }},
   /* engine.js SOURCE 7 reads V.hxO.flags, not the free-text lens type. */
-  contact_lens_use: { rule: "hxO.flags contains cl_*", step: "ocular_history", apply: function (V) {
+  contact_lens_use: { rule: "hxO.flags contains cl_*", step: "hx_ocular", apply: function (V) {
     if (!V.hxO.flags) V.hxO.flags = [];
     if (V.hxO.flags.indexOf("cl_soft") < 0) V.hxO.flags.push("cl_soft");
     V.hxO.cl_type = "Soft monthly, daily wear";
     return "Contact lens wearer — soft monthly";
   }},
-  trauma_history: { rule: "hxO.flags contains trauma", step: "ocular_history", apply: function (V) {
+  trauma_history: { rule: "hxO.flags contains trauma", step: "hx_ocular", apply: function (V) {
     if (!V.hxO.flags) V.hxO.flags = [];
     if (V.hxO.flags.indexOf("trauma") < 0) V.hxO.flags.push("trauma");
     return "Past ocular trauma";
   }},
-  post_surgery: { rule: "hxO.flags contains surgery", step: "ocular_history", apply: function (V) {
+  post_surgery: { rule: "hxO.flags contains surgery", step: "hx_ocular", apply: function (V) {
     if (!V.hxO.flags) V.hxO.flags = [];
     if (V.hxO.flags.indexOf("surgery") < 0) V.hxO.flags.push("surgery");
     return "Previous intraocular surgery";

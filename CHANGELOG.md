@@ -39,6 +39,15 @@ once.
   form's parts side by side; and right after a release the browser's own cache
   could run old scripts beside the new page (it showed version 1.13.0 on the
   1.14.0 page). sw.js now revalidates every file ("no-cache"), cache v2.
+- Found by using it as a new clinician on a phone, and fixed: the exam had no
+  way to see or jump between steps on a phone (a step bar now shows "Step 2
+  of 22", back and forward, and every step grouped by stage); practice-case
+  history findings (diabetes, thyroid, contact lens, family history) pointed at
+  step names the exam does not have, so they could never be found and the hint
+  showed "medical_history"; a guest's practice exam set off the "records not
+  encrypted" warning; guests now get the same first steps as new accounts; the
+  Engine button no longer wraps on a phone; the sign-in screen shares the
+  introduction's dark brand; stats sit three across on phones.
 - First-use code moved from roles.js to ui-a11y.js to keep roles.js under its
   size budget.
 

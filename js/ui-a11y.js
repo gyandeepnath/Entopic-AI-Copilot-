@@ -243,6 +243,8 @@ function isGuest() {
 function guestStart() {
   CU = guestSessionUser();
   roleSessionReset();
+  /* A guest who already chose a role on this device is not asked again. */
+  try { var r = localStorage.getItem("entopic_activeRole"); if (r) CU.role = r; } catch (e) {}
   if (typeof showHomePage === "function") showHomePage();
 }
 /* From the guest banner: leave the guest session for the sign-up form. */
@@ -263,7 +265,7 @@ function loginIntroRefresh() {
   else if (!LOGIN_ADMIN_MODE) { show("loginUserField", true); show("loginSetupLink", true); }
 }
 var WELCOME_STEPS = {
-  clinician: [["Start your first exam", "newPatient()", "Enter findings as you examine; likely conditions and urgent signs appear on the right."],
+  clinician: [["Start your first exam", "newPatient()", "Enter findings as you examine; likely conditions and urgent signs appear as you go."],
               ["Try a practice case", "simSetTier('guided');simLaunch('common')", "A made-up patient to see how the suggestions work."],
               ["Look up a condition", "showKBInfo()", "818 eye conditions with what to look for and what to do."]],
   student:   [["Start a guided practice case", "simSetTier('guided');simLaunch('common')", "Examine a made-up patient and see how close your answer was."],

@@ -2858,3 +2858,13 @@ body.tour-lock { overflow: hidden; }
   .home-bar-btn { background: transparent !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important; }
 }
 .home-bar-btn { background: transparent !important; color: var(--wh, #fff) !important; border: 1px solid rgba(255,255,255,.3) !important; border-radius: 999px !important; }
+/* Exam header on phones (v1.14.0): the Engine button keeps its score on one
+   line, the advisory badge stays but smaller, and the patient line is
+   shortened. (The advisory framing is never hidden.) */
+.hdr-engine { white-space: nowrap; }
+@media (max-width: 640px) {
+  .hdr-badge { font-size: .42rem; letter-spacing: .8px; padding: 2px 4px; white-space: nowrap; }
+  .hdr-pat { font-size: .66rem; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 4px; padding-left: 6px; }
+  .page-exam .hdr-logo { font-size: 1.05rem; }
+  .hdr-engine { padding: 6px 10px; font-size: .7rem; }
+}
