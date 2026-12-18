@@ -146,11 +146,19 @@ function renderAdvisory() {
     var _lines = engineDiffNarrate(engineLastDiff());
     if (_lines.length) {
       h += '<div class="adv-sec">What changed</div>';
-      for (var wc = 0; wc < _lines.length && wc < 6; wc++) {
-        var _ln = _lines[wc];
+      /* Several lines with the same cause read as one repeated sentence;
+         the cause is said once above them instead (v1.14.0). The text of
+         each line, urgent ones included, is unchanged after it. */
+      var _shown = _lines.slice(0, 6), _pre = null;
+      var _m0 = /^(Since your last entry(?: \([^)]*\))?): /.exec(_shown[0].text);
+      if (_shown.length > 1 && _m0 && _shown.every(function (x) { return x.text.indexOf(_m0[0]) === 0; })) _pre = _m0[0];
+      if (_pre) h += '<div class="adv-cause" style="font-size:.58rem;color:var(--sl);margin:2px 0 4px">' + escH(_m0[1]) + ':</div>';
+      for (var wc = 0; wc < _shown.length; wc++) {
+        var _ln = _shown[wc];
+        var _tx = _pre ? _ln.text.slice(_pre.length).replace(/^new — /, "New: ") : _ln.text;
         h += '<div class="alert-box ' +
           (_ln.level === "urgent" ? "urgent" : (_ln.level === "warn" ? "warn" : "info")) +
-          '" style="font-size:.58rem">' + escH(_ln.text) + '</div>';
+          '" style="font-size:.58rem">' + escH(_tx) + '</div>';
       }
     }
   }
