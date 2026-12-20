@@ -142,6 +142,12 @@ The Edge Function `organise-voice` is deployed on Entopic's server
 2. Supabase dashboard, project "entopic": Edge Functions, then Secrets, then add
    `ANTHROPIC_API_KEY` with the key as its value. Nothing needs redeploying.
 
+While recording, the app also sends "live" calls every 20 seconds or so,
+which use claude-haiku-5-5 ($0.10 / $0.50 per million tokens, about a tenth of
+a US cent a call) and are capped separately (`ENTOPIC_AI_LIVE_TOTAL` 2000,
+`ENTOPIC_AI_LIVE_DEVICE` 300, `ENTOPIC_AI_LIVE_IP` 600 a day); their tokens are
+counted in bucket `live:all`.
+
 Optional secrets change the daily caps: `ENTOPIC_AI_LIMIT_TOTAL` (default 200
 calls a day in all), `ENTOPIC_AI_LIMIT_DEVICE` (30), `ENTOPIC_AI_LIMIT_IP` (60).
 Daily calls and tokens are counted in `public.ai_usage_daily` (bucket `all`),

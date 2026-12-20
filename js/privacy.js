@@ -353,7 +353,7 @@ function privacyNoticeSections(ctx) {
     goes.push("If your clinician asks the app for an AI-written summary, parts of the examination notes are sent to an AI service (Anthropic). Your name, phone number, email address and postal address are removed before anything is sent. The diagnosis suggestions themselves are worked out inside the app and do not use this service.");
   }
   goes.push("If your clinician dictates notes by voice, the web browser's own speech service turns the speech into text. In Google Chrome that service is run by Google." +
-    (ctx.voiceAI ? " The text is then sent to Entopic's server to be sorted into the sections of your history by an AI service (Anthropic). Your name, phone number, email address and postal address are removed before it is sent. Nothing is kept on the server, and the AI does not make the diagnosis." : ""));
+    (ctx.voiceAI ? " While and after the clinician speaks, the text is sent to Entopic's server to be sorted into the sections of your history by an AI service (Anthropic). Your name, phone number, email address and postal address are removed before it is sent. Nothing is kept on the server, and the AI does not make the diagnosis." : ""));
 
   return [
     { h: "Who is responsible for your information",

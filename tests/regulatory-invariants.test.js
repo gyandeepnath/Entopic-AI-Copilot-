@@ -144,10 +144,9 @@ test("R4 · nothing in the product prescribes, refers, orders or notifies by its
     "cloud-crypto.js",
     "cloud-config.js",
     "kb-remote.js",         /* knowledge updates, pull only */
-    "claude.js",            /* downstream interpretation (ADR-004) */
-    "speech.js",            /* v1.14.0: de-identified dictation sorted into history sections
-                               by Entopic's organise-voice function; writes to the record for
-                               the clinician to check, never diagnoses or acts (ADR-004) */
+    "claude.js",            /* downstream interpretation (ADR-004); since v1.14.0 also
+                               de-identified dictation sorted into history sections by
+                               Entopic's organise-voice function, for the clinician to check */
     "clinics.js", "clinics-ui.js",
     "browser-io.js",        /* file download the user initiated */
     "data-export.js",

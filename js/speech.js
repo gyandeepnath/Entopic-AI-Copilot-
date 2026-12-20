@@ -150,6 +150,8 @@ function startSpeechRecognition(targetId) {
   _sttEmptyRuns = 0;
   _sttStopping = false;
   _sttActive = true;
+  _sttLiveAt = 0; _sttLiveWords = ""; _sttLiveText = ""; _sttLive = null;
+  _sttLiveAI.at = 0; _sttLiveAI.words = 0; _sttLiveAI.last = null; _sttLiveAI.seq++;
   updateVoiceBtn(targetId, true);
   speechSetStatus(targetId, "Listening. Speak, then tap Stop.", "live");
   _sttRun(Ctor, targetId);
@@ -234,7 +236,9 @@ function _sttShow(targetId, interim) {
   var words = (_sttRawBuffer + " " + _sttSession).trim();
   var el = (typeof document !== "undefined") ? document.getElementById(targetId) : null;
   if (el) el.value = speechJoin(_sttBase, words);
-  speechSetStatus(targetId, interim ? "Hearing: " + interim : "Listening. Speak, then tap Stop.", "live");
+  if (targetId === "ccTA") _sttLiveTick(words);
+  speechSetStatus(targetId, (interim ? "Hearing: " + interim : "Listening. Speak, then tap Stop.") +
+    (_sttLiveText ? "\n" + _sttLiveText : ""), "live");
 }
 
 function _sttFail(targetId, code) {
@@ -586,6 +590,7 @@ function speechOrganisedSummary(org, fill, hx) {
 /* ═══════════════════════════════════════════════════════════════ */
 
 function finishSpeechInput(targetId, rawText) {
+  _sttLiveRevert(); _sttLiveText = ""; _sttLiveAI.seq++;
   var el = (typeof document !== "undefined" && targetId) ? document.getElementById(targetId) : null;
   rawText = String(rawText || "").trim();
   if (!rawText) {
@@ -617,107 +622,147 @@ function finishSpeechInput(targetId, rawText) {
   if (moved) speechSetStatus(targetId, speechOrganisedSummary(org, did, hx), "filled");
   else speechSetStatus(targetId, did ? speechFillSummary(did) : "Added your words. Nothing else to fill from them; pick the boxes below.", did ? "filled" : "info");
   _sttRefresh();
+  _sttAddAsk(targetId, rawText);
 
   /* Then a careful AI sorting from Entopic's server, when it is set up. */
-  if (rawText.length > 10) parseSpeechWithAI(rawText, el, full);
+  if (rawText.length > 10 && typeof parseSpeechWithAI === "function") parseSpeechWithAI(rawText, el, full);
 }
 
 
 /* ═══════════════════════════════════════════════════════════════ */
-/* AI ORGANISER (v1.14.0)                                           */
-/* The offline sorting shows at once. The words, with names and     */
-/* numbers removed (llmScrubPII), then go to the organise-voice     */
-/* function on Entopic's server, which asks Claude to sort them     */
-/* into the history sections. Its sorting replaces the offline      */
-/* history when it comes back. The complaint box keeps the          */
-/* patient's own words, which is what the engine reads; the AI's    */
-/* wording is offered as V.cc_ai. Only real symptom chips are       */
-/* ticked, and only empty FOLDARQ boxes are filled. Undo covers it. */
+/* LIVE SORTING WHILE RECORDING (v1.14.0)                           */
+/* As phrases arrive, the offline sorter fills the steps and the    */
+/* engine re-runs, every few seconds. Every 20 s or so, with enough */
+/* new words, Entopic's server re-sorts what was said so far with a */
+/* fast model. Each live fill is taken out before the next one, and */
+/* all of it before the final sorting at Stop, so nothing doubles.  */
 /* ═══════════════════════════════════════════════════════════════ */
 
-var _sttAISeq = 0, _sttAINotSet = 0;   /* server has no AI key yet: ask again after 10 min */
-function speechAIEndpoint() {
-  if (typeof CLOUD_CONFIG === "undefined" || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return "";
-  if (_sttAINotSet && Date.now() - _sttAINotSet < 600000) return "";
-  try { if (localStorage.getItem("entopic_voice_ai") === "off") return ""; } catch (e) {}
-  return CLOUD_CONFIG.url.replace(/\/+$/, "") + "/functions/v1/organise-voice";
-}
-var STT_AI_REASON = { daily_limit: "AI sorting is used up for today, so this is the offline sorting.",
-  key_rejected: "AI sorting is not working on the server, so this is the offline sorting.",
-  no_credit: "AI sorting is paused on the server, so this is the offline sorting." };
+var _sttLive = null, _sttLiveText = "", _sttLiveAt = 0, _sttLiveWords = "";
+var _sttLiveAI = { seq: 0, at: 0, words: 0, busy: false, last: null };
 
-function parseSpeechWithAI(rawText, targetEl, fullText) {
-  var url = speechAIEndpoint();
-  if (!url || typeof fetch !== "function" || typeof SYM_CATS === "undefined") return;
-  var keys = [];
-  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) keys.push(k);
-  var id = (targetEl && targetEl.id) || "ccTA", seq = ++_sttAISeq, fill = _sttLastFill;
-  var shown = _sttStatus[id] ? _sttStatus[id] : null;
-  if (shown) speechSetStatus(id, shown.text + "\nSorting it more carefully with AI…", shown.kind);
-  var tok = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.session && CLOUD.session.access_token) || CLOUD_CONFIG.anonKey;
-  var restore = function (note) {
-    if (seq !== _sttAISeq || _sttLastFill !== fill) return;
-    if (shown) speechSetStatus(id, shown.text + (note ? "\n" + note : ""), shown.kind);
-  };
-  fetch(url, { method: "POST",
-    headers: { "Content-Type": "application/json", apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + tok },
-    body: JSON.stringify({ text: (typeof llmScrubPII === "function" ? llmScrubPII(rawText) : rawText),
-      symptoms: keys, install_id: (typeof usageInstallId === "function" ? usageInstallId() : "") }) })
-  .then(function (r) { return r.json(); })
-  .then(function (d) {
-    if (seq !== _sttAISeq || _sttLastFill !== fill) return;   /* dictated again, or Undo */
-    if (d && d.reason === "not_set_up") _sttAINotSet = Date.now();
-    if (!d || !d.ok || !d.result) return restore(d && STT_AI_REASON[d.reason]);
-    handleSpeechParseResponse(d.result, rawText, targetEl, fill);
-  })
-  .catch(function () { restore(""); });
+function _sttLiveRevert() {
+  var f = _sttLive;
+  _sttLive = null;
+  if (!f || typeof V === "undefined" || !V) return;
+  f.did.symptoms.forEach(function (s) { var i = V.symptoms.indexOf(s); if (i >= 0) V.symptoms.splice(i, 1); });
+  Object.keys(f.did.temporal).forEach(function (k) { if (V.temporal && V.temporal[k] === f.did.temporal[k]) V.temporal[k] = ""; });
+  Object.keys(f.did.foldarq).forEach(function (k) { if (V.foldarq && V.foldarq[k] === f.did.foldarq[k]) V.foldarq[k] = ""; });
+  f.hx.slice().reverse().forEach(function (d) { if (d.obj) d.obj[d.key] = d.before; });
+  V.cc = f.cc;
 }
 
-function _sttAIList(a) {
-  return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x.trim(); })
-    .slice(0, 20).map(function (x) { return x.trim().slice(0, 300); }) : [];
-}
-
-function handleSpeechParseResponse(result, rawText, targetEl, fill) {
-  var parsed = result;
-  try { if (typeof parsed === "string") parsed = JSON.parse(parsed.replace(/```(?:json)?/g, "").trim()); } catch (e) { return false; }
-  if (!parsed || typeof parsed !== "object" || typeof V === "undefined" || !V) return false;
-  var id = (targetEl && targetEl.id) || (fill && fill.target) || "ccTA";
-  var sec = (parsed.sections && typeof parsed.sections === "object") ? parsed.sections : {};
-  var org = {};
-  STT_SECTION_ORDER.forEach(function (k) { org[k] = _sttAIList(sec[k]); });
-
-  /* The offline history comes out; the AI's goes in. */
-  ((fill && fill.hx) || []).slice().reverse().forEach(function (d) { if (d.obj) d.obj[d.key] = d.before; });
-  var did = (fill && fill.did) || { symptoms: [], temporal: {}, foldarq: {} };
-  did = { symptoms: did.symptoms.slice(), temporal: did.temporal, foldarq: Object.assign({}, did.foldarq) };
-
-  /* Symptoms: ONLY tokens that are real chips; anything else is dropped. */
-  var valid = {};
-  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) if (Object.prototype.hasOwnProperty.call(SYM_CATS[c], k)) valid[k] = true;
-  if (!Array.isArray(V.symptoms)) V.symptoms = [];
-  (Array.isArray(parsed.symptoms) ? parsed.symptoms : []).forEach(function (s) {
-    if (typeof s !== "string" || !Object.prototype.hasOwnProperty.call(valid, s) || V.symptoms.indexOf(s) >= 0) return;
-    V.symptoms.push(s); did.symptoms.push(s);
-  });
-  /* FOLDARQ: the seven letters only, short, and only into empty boxes. */
-  if (!V.foldarq || typeof V.foldarq !== "object") V.foldarq = {};
-  var fq = (parsed.foldarq && typeof parsed.foldarq === "object") ? parsed.foldarq : {};
-  ["F", "O", "L", "D", "A", "R", "S"].forEach(function (k2) {
-    var v = fq[k2];
-    if (typeof v === "string" && v.trim() && !String(V.foldarq[k2] || "").trim()) { V.foldarq[k2] = v.trim().slice(0, 200); did.foldarq[k2] = V.foldarq[k2]; }
-  });
-  /* The model's wording is a suggestion; the engine reads the patient's. */
-  V.cc_ai = (typeof parsed.chief_complaint === "string") ? parsed.chief_complaint.slice(0, 500) : "";
-
-  var hist = {}; STT_SECTION_ORDER.forEach(function (k3) { hist[k3] = k3 === "complaint" ? [] : org[k3]; });
+function _sttLiveApply(org, ai, words) {
+  if (typeof V === "undefined" || !V) return;
+  _sttLiveRevert();
+  var cc = V.cc;
+  var complaint = org.complaint.map(_sttCap).join(". ");
+  V.cc = speechJoin(_sttBase, complaint || words);
+  var did = speechAutoFill(complaint || words) || { symptoms: [], temporal: {}, foldarq: {} };
+  if (ai) _sttAddAI(ai, did);
+  var hist = {};
+  STT_SECTION_ORDER.forEach(function (k) { hist[k] = k === "complaint" ? [] : org[k]; });
   var hx = speechFillHistory(hist);
-  _sttLastFill = { target: id, did: did, hx: hx, cc: fill ? fill.cc : V.cc, base: fill ? fill.base : _sttBase };
-  speechSetStatus(id, "Sorted with AI. Check it before you rely on it.\n" + speechOrganisedSummary(org, did, hx), "filled");
-  _sttRefresh();
-  return true;
+  _sttLive = { did: did, hx: hx, cc: cc };
+  if (typeof runDiagnosticEngine === "function") { try { runDiagnosticEngine(); } catch (e) {} }
+  if (typeof renderAdvisory === "function") renderAdvisory();
+  if (typeof renderSidebar === "function") renderSidebar();
+  var lines = speechOrganisedSummary(org, did, hx).split("\n").slice(0, -1);
+  var ask = speechAskText(words);
+  _sttLiveText = (ai ? "Sorted with AI so far:" : "Sorted so far:") + (lines.length ? "\n" + lines.join("\n") : " nothing yet.") + (ask ? "\n" + ask : "");
 }
 
+function _sttLiveTick(words) {
+  if (!_sttActive || !words || words === _sttLiveWords) return;
+  var now = Date.now();
+  if (now - _sttLiveAt >= 3000) {
+    _sttLiveAt = now; _sttLiveWords = words;
+    var L = _sttLiveAI.last;
+    if (L && words.indexOf(L.words) === 0) {
+      /* The AI's sorting so far, plus the offline sorting of what came after. */
+      var more = speechOrganise(words.slice(L.words.length)), org = {};
+      STT_SECTION_ORDER.forEach(function (k) { org[k] = L.org[k].concat(more[k]); });
+      _sttLiveApply(org, L.ai, words);
+    } else _sttLiveApply(speechOrganise(words), null, words);
+  }
+  var n = words.split(/\s+/).length, url = typeof speechAIEndpoint === "function" ? speechAIEndpoint() : "";
+  if (!url || typeof fetch !== "function" || _sttLiveAI.busy || now - _sttLiveAI.at < 20000 || n - _sttLiveAI.words < 12) return;
+  _sttLiveAI.busy = true; _sttLiveAI.at = now; _sttLiveAI.words = n;
+  var seq = ++_sttLiveAI.seq;
+  speechAIFetch(url, words, "live").then(function (d) {
+    _sttLiveAI.busy = false;
+    if (d && d.reason === "not_set_up") _sttAINotSet = Date.now();
+    if (seq !== _sttLiveAI.seq || !_sttActive || !d || !d.ok || !d.result) return;
+    var org = {}, sec = d.result.sections || {};
+    STT_SECTION_ORDER.forEach(function (k) { org[k] = _sttAIList(sec[k]); });
+    _sttLiveAI.last = { words: words, org: org, ai: d.result };
+    _sttLiveApply(org, d.result, words);
+    _sttShow(_sttTarget, _sttInterim);
+  }, function () { _sttLiveAI.busy = false; });
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* QUESTIONS TO ASK NEXT (v1.14.0)                                  */
+/* Chosen by fixed rules from the knowledge base, never by the AI:  */
+/* the symptoms that would best tell the leading diagnoses apart,   */
+/* not yet said, and not already denied. Symptoms of urgent         */
+/* conditions come first. A "no" the patient gave is listed as said */
+/* (the engine does not yet count a denial as evidence).            */
+/* ═══════════════════════════════════════════════════════════════ */
+
+function speechDenied(words) {
+  var out = {};
+  if (!words || typeof parseComplaintText !== "function") return out;
+  var said = parseComplaintText(words);
+  parseComplaintText(String(words).replace(/\b(?:no|not|never|nil|without|denies|deny|don'?t|doesn'?t|didn'?t)\b/gi, " "))
+    .forEach(function (t) { if (said.indexOf(t) < 0) out[t] = true; });
+  return out;
+}
+
+function speechAskNext(words, max) {
+  if (typeof V === "undefined" || !V || !Array.isArray(V.dxList) || typeof findCondition !== "function" ||
+      typeof SYM_CATS === "undefined") return [];
+  var label = {}, present = {}, cand = {};
+  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) label[k] = SYM_CATS[c][k];
+  try { (collectTokens(V, typeof P !== "undefined" ? P : {}) || []).forEach(function (t) { present[t] = true; }); } catch (e) {}
+  (V.symptoms || []).forEach(function (t) { present[t] = true; });
+  var denied = speechDenied(words);
+  var dx = V.dxList.filter(function (d) { return d && d.n && !d.safetyOnly; });
+  if (!dx.length) return [];
+  var focus = dx.filter(function (d, i) { return i === 0 || (d.prob || 0) >= (dx[0].prob || 0) * 0.5; }).slice(0, 5);
+  focus.forEach(function (d, fi) {
+    var cond = findCondition(d.n);
+    if (!cond) return;
+    [["sup", 1], ["con", 1.2]].forEach(function (pair) {
+      (cond[pair[0]] || []).forEach(function (t) {
+        if (!label[t] || present[t] || denied[t]) return;
+        var x = cand[t] || (cand[t] = { v: 0, n: 0, sup: 0 });
+        x.v += pair[1] + (fi === 0 ? 0.5 : 0) + (d.urgent ? 1 : 0); x.n++;
+        if (pair[0] === "sup") x.sup++;
+      });
+    });
+  });
+  return Object.keys(cand).filter(function (t) { return !(focus.length > 1 && cand[t].sup >= focus.length); })
+    .sort(function (a, b) { return cand[b].v - cand[a].v || (a < b ? -1 : 1); })
+    .slice(0, max || 3).map(function (t) { return { token: t, label: label[t] }; });
+}
+
+function speechAskText(words) {
+  var ask = speechAskNext(words, 3), lab = {}, no = [];
+  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) lab[k] = SYM_CATS[c][k];
+  var den = speechDenied(words);
+  Object.keys(den).forEach(function (t) { if (lab[t]) no.push(String(lab[t]).toLowerCase()); });
+  var out = ask.length ? "Ask next: " + ask.map(function (q) { return "any " + String(q.label).toLowerCase() + "?"; }).join(" · ") : "";
+  if (no.length) out += (out ? "\n" : "") + "Said no to: " + no.slice(0, 6).join(", ") + ".";
+  return out;
+}
+
+/* The engine's questions for the patient, shown under the box. */
+function _sttAddAsk(id, words) {
+  var ask = speechAskText(words), st = _sttStatus[id];
+  if (ask && st) speechSetStatus(id, st.text.replace(/\nCheck each step; tap any box to change it\.$/, "") + "\n" + ask +
+    "\nCheck each step; tap any box to change it.", st.kind);
+}
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* UPDATE VOICE BUTTON STATE                                       */

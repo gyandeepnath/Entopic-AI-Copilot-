@@ -391,3 +391,109 @@ function buildClinicalSummary() {
 
   return s;
 }
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* AI ORGANISER (v1.14.0)                                           */
+/* The offline sorting shows at once. The words, with names and     */
+/* numbers removed (llmScrubPII), then go to the organise-voice     */
+/* function on Entopic's server, which asks Claude to sort them     */
+/* into the history sections. Its sorting replaces the offline      */
+/* history when it comes back. The complaint box keeps the          */
+/* patient's own words, which is what the engine reads; the AI's    */
+/* wording is offered as V.cc_ai. Only real symptom chips are       */
+/* ticked, and only empty FOLDARQ boxes are filled. Undo covers it. */
+/* ═══════════════════════════════════════════════════════════════ */
+
+var _sttAISeq = 0, _sttAINotSet = 0;   /* server has no AI key yet: ask again after 10 min */
+function speechAIEndpoint() {
+  if (typeof CLOUD_CONFIG === "undefined" || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return "";
+  if (_sttAINotSet && Date.now() - _sttAINotSet < 600000) return "";
+  try { if (localStorage.getItem("entopic_voice_ai") === "off") return ""; } catch (e) {}
+  return CLOUD_CONFIG.url.replace(/\/+$/, "") + "/functions/v1/organise-voice";
+}
+var STT_AI_REASON = { daily_limit: "AI sorting is used up for today, so this is the offline sorting.",
+  key_rejected: "AI sorting is not working on the server, so this is the offline sorting.",
+  no_credit: "AI sorting is paused on the server, so this is the offline sorting." };
+
+function speechAIFetch(url, words, mode) {
+  var keys = [];
+  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) keys.push(k);
+  var tok = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.session && CLOUD.session.access_token) || CLOUD_CONFIG.anonKey;
+  return fetch(url, { method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + tok },
+    body: JSON.stringify({ mode: mode, text: (typeof llmScrubPII === "function" ? llmScrubPII(words) : words),
+      symptoms: keys, install_id: (typeof usageInstallId === "function" ? usageInstallId() : "") }) })
+  .then(function (r) { return r.json(); });
+}
+
+function parseSpeechWithAI(rawText, targetEl, fullText) {
+  var url = speechAIEndpoint();
+  if (!url || typeof fetch !== "function" || typeof SYM_CATS === "undefined") return;
+  var id = (targetEl && targetEl.id) || "ccTA", seq = ++_sttAISeq, fill = _sttLastFill;
+  var shown = _sttStatus[id] ? _sttStatus[id] : null;
+  if (shown) speechSetStatus(id, shown.text + "\nSorting it more carefully with AI…", shown.kind);
+  var restore = function (note) {
+    if (seq !== _sttAISeq || _sttLastFill !== fill) return;
+    if (shown) speechSetStatus(id, shown.text + (note ? "\n" + note : ""), shown.kind);
+  };
+  speechAIFetch(url, rawText, "final")
+  .then(function (d) {
+    if (seq !== _sttAISeq || _sttLastFill !== fill) return;   /* dictated again, or Undo */
+    if (d && d.reason === "not_set_up") _sttAINotSet = Date.now();
+    if (!d || !d.ok || !d.result) return restore(d && STT_AI_REASON[d.reason]);
+    handleSpeechParseResponse(d.result, rawText, targetEl, fill);
+  })
+  .catch(function () { restore(""); });
+}
+
+function _sttAIList(a) {
+  return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x.trim(); })
+    .slice(0, 20).map(function (x) { return x.trim().slice(0, 300); }) : [];
+}
+
+/* Symptoms: ONLY tokens that are real chips; anything else the model
+   returns is dropped. FOLDARQ: the seven letters, short, empty boxes only. */
+function _sttAddAI(parsed, did) {
+  var valid = {};
+  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) if (Object.prototype.hasOwnProperty.call(SYM_CATS[c], k)) valid[k] = true;
+  if (!Array.isArray(V.symptoms)) V.symptoms = [];
+  (Array.isArray(parsed.symptoms) ? parsed.symptoms : []).forEach(function (s) {
+    if (typeof s !== "string" || !Object.prototype.hasOwnProperty.call(valid, s) || V.symptoms.indexOf(s) >= 0) return;
+    V.symptoms.push(s); did.symptoms.push(s);
+  });
+  if (!V.foldarq || typeof V.foldarq !== "object") V.foldarq = {};
+  var fq = (parsed.foldarq && typeof parsed.foldarq === "object") ? parsed.foldarq : {};
+  ["F", "O", "L", "D", "A", "R", "S"].forEach(function (k2) {
+    var v = fq[k2];
+    if (typeof v === "string" && v.trim() && !String(V.foldarq[k2] || "").trim()) { V.foldarq[k2] = v.trim().slice(0, 200); did.foldarq[k2] = V.foldarq[k2]; }
+  });
+}
+
+function handleSpeechParseResponse(result, rawText, targetEl, fill) {
+  var parsed = result;
+  try { if (typeof parsed === "string") parsed = JSON.parse(parsed.replace(/```(?:json)?/g, "").trim()); } catch (e) { return false; }
+  if (!parsed || typeof parsed !== "object" || typeof V === "undefined" || !V) return false;
+  var id = (targetEl && targetEl.id) || (fill && fill.target) || "ccTA";
+  var sec = (parsed.sections && typeof parsed.sections === "object") ? parsed.sections : {};
+  var org = {};
+  STT_SECTION_ORDER.forEach(function (k) { org[k] = _sttAIList(sec[k]); });
+
+  /* The offline history comes out; the AI's goes in. */
+  ((fill && fill.hx) || []).slice().reverse().forEach(function (d) { if (d.obj) d.obj[d.key] = d.before; });
+  var did = (fill && fill.did) || { symptoms: [], temporal: {}, foldarq: {} };
+  did = { symptoms: did.symptoms.slice(), temporal: did.temporal, foldarq: Object.assign({}, did.foldarq) };
+
+  _sttAddAI(parsed, did);
+  /* The model's wording is a suggestion; the engine reads the patient's. */
+  V.cc_ai = (typeof parsed.chief_complaint === "string") ? parsed.chief_complaint.slice(0, 500) : "";
+
+  var hist = {}; STT_SECTION_ORDER.forEach(function (k3) { hist[k3] = k3 === "complaint" ? [] : org[k3]; });
+  var hx = speechFillHistory(hist);
+  _sttLastFill = { target: id, did: did, hx: hx, cc: fill ? fill.cc : V.cc, base: fill ? fill.base : _sttBase };
+  speechSetStatus(id, "Sorted with AI. Check it before you rely on it.\n" + speechOrganisedSummary(org, did, hx), "filled");
+  _sttRefresh();
+  _sttAddAsk(id, rawText);
+  return true;
+}
+
+

@@ -211,8 +211,10 @@ test("a denial is never ticked, and history already written is added to, not rep
 });
 
 /* ── AI organiser (Entopic's server) ── */
+const CLAUDE_SRC = fs.readFileSync(path.resolve(__dirname, "..", "js", "claude.js"), "utf8");
 function aiSetup(answer) {
   const b = setup();
+  vm.runInContext(CLAUDE_SRC, b.ctx, { filename: "claude.js" });
   const calls = [];
   b.ctx.CLOUD_CONFIG = { url: "https://srv.example.supabase.co", anonKey: "anon-key-public-value" };
   b.ctx.llmScrubPII = (t) => String(t).replace(/Priya/g, "[patient]");
@@ -291,4 +293,45 @@ test("a late AI answer never overwrites a newer dictation or an Undo", async () 
   await tick(); await tick();
   assert.strictEqual(b.run("V.hxM.medications || ''"), "", "the AI answer came after Undo and was ignored");
   assert.strictEqual(b.run("V.hxM.dm"), false);
+});
+
+
+/* ── Live sorting while recording, and questions to ask ── */
+test("while recording, the steps fill and the engine re-runs; at Stop nothing is doubled", () => {
+  const b = setup();
+  b.run('togVoice("ccTA")');
+  b.say([["my right eye has sudden floaters since yesterday I am diabetic for ten years taking metformin", true]]);
+  assert.strictEqual(b.run("V.hxM.dm"), true, "history filled during the conversation");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Sorted so far/);
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Ask next: any /, "the engine's questions show while recording");
+  assert.ok(b.run("Array.isArray(V.dxList) && V.dxList.length > 0"), "the engine ran during recording");
+  b.run("speechStop()");
+  b.last().onend();
+  assert.strictEqual(b.run("V.hxM.medications"), "Taking metformin", "the live fill was taken out before the final one");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Ask next: /, "questions stay after Stop");
+});
+
+test("a symptom the patient denied is not asked again and is listed as said", () => {
+  const b = setup();
+  b.run('V = blankVisit(); V.cc = "sudden floaters in the right eye but no flashes"; runDiagnosticEngine();');
+  const text = b.run("speechAskText(V.cc)");
+  assert.match(text, /Said no to: flashes of light/);
+  assert.doesNotMatch(text.split("\n")[0], /flashes of light/, "a denied symptom is not asked");
+});
+
+test("while recording, the server is asked to re-sort what was said so far, with a fast model", async () => {
+  const { b, calls } = aiSetup({ ok: true, result: AI_RESULT });
+  b.run('togVoice("ccTA")');
+  b.say([["Priya says her right eye is blurry for distance since two months she is a sugar patient for ten years", true]]);
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].body.mode, "live");
+  assert.strictEqual(calls[0].body.text.indexOf("Priya"), -1);
+  await tick(); await tick();
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Sorted with AI so far/);
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily");
+  b.run("speechStop()");
+  b.last().onend();
+  assert.strictEqual(calls[calls.length - 1].body.mode, "final", "Stop asks for the careful final sorting");
+  await tick(); await tick();
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily", "not doubled by live plus final");
 });

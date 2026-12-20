@@ -81,6 +81,7 @@ test("the speech parser keeps the patient's words and accepts only real symptom 
                 V: { cc: "my vision is a bit blurry", symptoms: [], foldarq: {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(REPO, "js", "speech.js"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(REPO, "js", "claude.js"), "utf8"), ctx);
   const reply = JSON.stringify({
     chief_complaint: "Acute retinal detachment with macula-off vision loss",
     symptoms: ["blur", "sudden_vision_loss", "retinal_detachment", 7, null],

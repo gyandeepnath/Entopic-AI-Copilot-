@@ -14,12 +14,20 @@
 // function answers { ok: false, reason: "not_set_up" } and the app keeps its
 // offline organiser.
 //
-// Optional secrets: ENTOPIC_AI_LIMIT_TOTAL (calls per day, all devices,
-// default 200), ENTOPIC_AI_LIMIT_DEVICE (per device per day, default 30),
-// ENTOPIC_AI_LIMIT_IP (per network address per day, default 60).
+// Two kinds of call. "final" (after Stop) uses claude-opus-5-5. "live"
+// (every 20 to 30 seconds while recording, so the steps and the engine
+// update during the conversation) uses the much cheaper and faster
+// claude-haiku-5-5; the final call then redoes the sorting carefully.
+//
+// Optional secrets: ENTOPIC_AI_LIMIT_TOTAL (final calls per day, all
+// devices, default 200), ENTOPIC_AI_LIMIT_DEVICE (per device, default 30),
+// ENTOPIC_AI_LIMIT_IP (per network address, default 60), and for live calls
+// ENTOPIC_AI_LIVE_TOTAL (2000), ENTOPIC_AI_LIVE_DEVICE (300),
+// ENTOPIC_AI_LIVE_IP (600).
 import Anthropic from "npm:@anthropic-ai/sdk@1.23.0";
 
 const MODEL = "claude-opus-5-5";
+const MODEL_LIVE = "claude-haiku-5-5";
 const MAX_TEXT = 4000;
 const ALLOWED_ORIGINS = [
   "https://gyandeepnath.github.io",
@@ -119,7 +127,7 @@ Deno.serve(async (req) => {
     return reply({ ok: false, reason: "origin" }, origin, 403);
   }
 
-  let input: { text?: unknown; symptoms?: unknown; install_id?: unknown };
+  let input: { text?: unknown; symptoms?: unknown; install_id?: unknown; mode?: unknown };
   try { input = await req.json(); } catch { return reply({ ok: false, reason: "bad_request" }, origin, 400); }
   const text = typeof input.text === "string" ? input.text.trim().slice(0, MAX_TEXT) : "";
   if (text.length < 10) return reply({ ok: false, reason: "too_short" }, origin, 400);
@@ -128,6 +136,8 @@ Deno.serve(async (req) => {
     : [];
   const device = typeof input.install_id === "string" && /^[a-z0-9]{16,40}$/.test(input.install_id)
     ? input.install_id : "unknown";
+  const live = input.mode === "live";
+  const pre = live ? "live:" : "";
 
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) return reply({ ok: false, reason: "not_set_up" }, origin);
@@ -136,8 +146,10 @@ Deno.serve(async (req) => {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   try {
     const allowed = await rpc("ai_take_quota", {
-      p_buckets: ["all", "dev:" + device, "ip:" + (await sha(ip || "none"))],
-      p_limits: [limit("ENTOPIC_AI_LIMIT_TOTAL", 200), limit("ENTOPIC_AI_LIMIT_DEVICE", 30), limit("ENTOPIC_AI_LIMIT_IP", 60)],
+      p_buckets: [pre + "all", pre + "dev:" + device, pre + "ip:" + (await sha(ip || "none"))],
+      p_limits: live
+        ? [limit("ENTOPIC_AI_LIVE_TOTAL", 2000), limit("ENTOPIC_AI_LIVE_DEVICE", 300), limit("ENTOPIC_AI_LIVE_IP", 600)]
+        : [limit("ENTOPIC_AI_LIMIT_TOTAL", 200), limit("ENTOPIC_AI_LIMIT_DEVICE", 30), limit("ENTOPIC_AI_LIMIT_IP", 60)],
     });
     if (allowed !== true) return reply({ ok: false, reason: "daily_limit" }, origin);
     if (Math.random() < 0.02) rpc("ai_usage_prune", {}).catch(() => {});
@@ -148,20 +160,28 @@ Deno.serve(async (req) => {
 
   const client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 1 });
   try {
-    const msg = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM,
-      output_config: { effort: "low", format: { type: "json_schema", schema: schema() } },
-      messages: [{
-        role: "user",
-        content: "Symptom names you may use: " + (known.join(", ") || "(none)") +
-          "\n\nWhat was said:\n<dictation>\n" + text + "\n</dictation>",
-      }],
-    });
-    rpc("ai_add_tokens", { p_in: msg.usage.input_tokens, p_out: msg.usage.output_tokens })
+    const content = "Symptom names you may use: " + (known.join(", ") || "(none)") +
+      (live ? "\n\nThe conversation is still going on; sort what has been said so far." : "") +
+      "\n\nWhat was said:\n<dictation>\n" + text + "\n</dictation>";
+    const format = { type: "json_schema" as const, schema: schema() };
+    const msg = live
+      ? await client.messages.create({
+          model: MODEL_LIVE,
+          max_tokens: 3000,
+          system: SYSTEM,
+          output_config: { effort: "low", format },
+          messages: [{ role: "user", content }],
+        })
+      : await client.beta.messages.create({
+          model: MODEL,
+          max_tokens: 4000,
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+          system: SYSTEM,
+          output_config: { effort: "low", format },
+          messages: [{ role: "user", content }],
+        });
+    rpc("ai_add_tokens_to", { p_bucket: pre + "all", p_in: msg.usage.input_tokens, p_out: msg.usage.output_tokens })
       .catch((e) => console.error("tokens", e));
     if (msg.stop_reason === "refusal") return reply({ ok: false, reason: "declined" }, origin);
     if (msg.stop_reason === "max_tokens") return reply({ ok: false, reason: "too_long" }, origin);
