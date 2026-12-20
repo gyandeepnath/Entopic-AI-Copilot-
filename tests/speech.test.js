@@ -47,6 +47,7 @@ function setup(opts) {
   ctx.llmAvailable = () => false;
   vm.runInContext("V = blankVisit();", ctx);
   vm.runInContext(SRC, ctx, { filename: "speech.js" });
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "smart-intake.js"), "utf8"), ctx, { filename: "smart-intake.js" });
   const run = (code) => vm.runInContext(code, ctx);
   /* Deliver a result list to the newest recognizer: [["words", final?], …] */
   const say = (list) => {
@@ -334,4 +335,16 @@ test("while recording, the server is asked to re-sort what was said so far, with
   assert.strictEqual(calls[calls.length - 1].body.mode, "final", "Stop asks for the careful final sorting");
   await tick(); await tick();
   assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily", "not doubled by live plus final");
+});
+
+
+test("a symptom the clinician only asked about is never ticked, and a no to it is kept as a no", () => {
+  const b = setup();
+  dictate(b, "my right eye is blurry since two days and I see black floaters any flashes of light no flashes any pain no pain");
+  const sym = b.run("V.symptoms");
+  assert.ok(sym.includes("floaters"));
+  assert.ok(!sym.includes("flashes"), "a question about flashes, answered no, ticked flashes");
+  assert.strictEqual(b.run("speechAnswered('any redness yes any discharge no')"), "redness. no discharge.");
+  assert.strictEqual(b.run("speechAnswered('do you have sugar yes I have sugar for eight years')"), "I have sugar for eight years");
+  assert.strictEqual(b.run("speechAnswered('I see floaters any flashes of light')"), "I see floaters", "an unanswered question is dropped");
 });

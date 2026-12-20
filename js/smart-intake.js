@@ -483,3 +483,61 @@ function applyIntakeAnswer(questionIndex, optionIndex) {
   if (typeof renderAdvisory === "function") renderAdvisory();
   if (typeof renderSidebar === "function") renderSidebar();
 }
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* QUESTIONS TO ASK NEXT (v1.14.0)                                  */
+/* Chosen by fixed rules from the knowledge base, never by the AI:  */
+/* the symptoms that would best tell the leading diagnoses apart,   */
+/* not yet said, and not already denied. Symptoms of urgent         */
+/* conditions come first. A "no" the patient gave is listed as said */
+/* (the engine does not yet count a denial as evidence).            */
+/* ═══════════════════════════════════════════════════════════════ */
+
+function speechDenied(words) {
+  var out = {};
+  if (!words || typeof parseComplaintText !== "function") return out;
+  if (typeof speechAnswered === "function") words = speechAnswered(words);
+  var said = parseComplaintText(words);
+  parseComplaintText(String(words).replace(/\b(?:no|not|never|nil|without|denies|deny|don'?t|doesn'?t|didn'?t)\b/gi, " "))
+    .forEach(function (t) { if (said.indexOf(t) < 0) out[t] = true; });
+  return out;
+}
+
+function speechAskNext(words, max) {
+  if (typeof V === "undefined" || !V || !Array.isArray(V.dxList) || typeof findCondition !== "function" ||
+      typeof SYM_CATS === "undefined") return [];
+  var label = {}, present = {}, cand = {};
+  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) label[k] = SYM_CATS[c][k];
+  try { (collectTokens(V, typeof P !== "undefined" ? P : {}) || []).forEach(function (t) { present[t] = true; }); } catch (e) {}
+  (V.symptoms || []).forEach(function (t) { present[t] = true; });
+  var denied = speechDenied(words);
+  var dx = V.dxList.filter(function (d) { return d && d.n && !d.safetyOnly; });
+  if (!dx.length) return [];
+  var focus = dx.filter(function (d, i) { return i === 0 || (d.prob || 0) >= (dx[0].prob || 0) * 0.5; }).slice(0, 5);
+  focus.forEach(function (d, fi) {
+    var cond = findCondition(d.n);
+    if (!cond) return;
+    [["sup", 1], ["con", 1.2]].forEach(function (pair) {
+      (cond[pair[0]] || []).forEach(function (t) {
+        if (!label[t] || present[t] || denied[t]) return;
+        var x = cand[t] || (cand[t] = { v: 0, n: 0, sup: 0 });
+        x.v += pair[1] + (fi === 0 ? 0.5 : 0) + (d.urgent ? 1 : 0); x.n++;
+        if (pair[0] === "sup") x.sup++;
+      });
+    });
+  });
+  return Object.keys(cand).filter(function (t) { return !(focus.length > 1 && cand[t].sup >= focus.length); })
+    .sort(function (a, b) { return cand[b].v - cand[a].v || (a < b ? -1 : 1); })
+    .slice(0, max || 3).map(function (t) { return { token: t, label: label[t] }; });
+}
+
+function speechAskText(words) {
+  var ask = speechAskNext(words, 3), lab = {}, no = [];
+  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) lab[k] = SYM_CATS[c][k];
+  var den = speechDenied(words);
+  Object.keys(den).forEach(function (t) { if (lab[t]) no.push(String(lab[t]).toLowerCase()); });
+  var out = ask.length ? "Ask next: " + ask.map(function (q) { return "any " + String(q.label).toLowerCase() + "?"; }).join(" · ") : "";
+  if (no.length) out += (out ? "\n" : "") + "Said no to: " + no.slice(0, 6).join(", ") + ".";
+  return out;
+}
+

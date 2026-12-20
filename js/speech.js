@@ -296,8 +296,33 @@ function _sttFinishNow() {
 
 var _STT_NUM = "(\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|few|couple of|several)";
 
+/* A clinician's question and the patient's answer, said in one breath,
+   become the answer: "any flashes of light no flashes" -> "no flashes",
+   "any pain no" -> "no pain", "do you have sugar yes I have sugar" -> "I
+   have sugar". A question still waiting for its answer is dropped, so a
+   symptom the clinician only asked about is never ticked. */
+var _STT_Q = "(?:any|do you (?:have|get|see|feel|use|wear)|did you (?:have|notice|get)|have you (?:had|noticed|got)|is there|are there|are you (?:on|taking|using))";
+function speechAnswered(text, forSorting) {
+  var re = new RegExp("\\b" + _STT_Q + "\\s+((?:[a-z'/-]+\\s+){0,4}?[a-z'/-]+)\\s*[?,.]?\\s+(yes|yeah|yup|no|nope|never|nothing)\\b", "gi");
+  var t = String(text || "").replace(re, function (m, topic, ans, off, str) {
+    var next = str.slice(off + m.length).replace(/^[\s,.]+/, "").toLowerCase();
+    var yes = /^(?:yes|yeah|yup)$/i.test(ans), w = topic.toLowerCase().split(/\s+/)[0];
+    if (next.indexOf(w.replace(/s$/, "")) === 0) return yes ? ". " : ". no ";
+    /* "yes it pains a lot": the answer goes on to say it; "yes I wear
+       lenses": it goes on to something else, so the topic is kept. */
+    if (/^(?:i|it|we|he|she|they|my|there|have|has|had|do|does)\b/.test(next)) {
+      var says = next.slice(0, 50).indexOf(w.replace(/(?:es|s|ing)$/, "").slice(0, 4)) >= 0;
+      return says ? (yes ? ". " : ". no ") : ". " + (yes ? topic : forSorting ? topic + " no" : "no " + topic) + ". ";
+    }
+    if (yes && next && !new RegExp("^" + _STT_Q + "\\b", "i").test(next)) return ". " + topic.replace(/^(?:any|history of)\s+/i, "") + ": ";
+    /* The sorter turns "X no" into "No X" under the right heading; the
+       symptom reader needs the no first. */
+    return ". " + (yes ? topic : forSorting ? topic + " no" : "no " + topic) + ". ";
+  });
+  return t.replace(new RegExp("\\b" + _STT_Q + "\\s+(?:[a-z'/-]+\\s*){1,5}\\??\\s*$", "i"), "").replace(/\s{2,}/g, " ").replace(/^[\s.]+/, "").replace(/(?:\s*\.){2,}/g, ".").trim();
+}
 function speechExtract(text) {
-  var t = " " + String(text || "").toLowerCase().replace(/[\u2019']/g, "'")
+  var t = " " + speechAnswered(text).toLowerCase().replace(/[\u2019']/g, "'")
     .replace(/\b\d{1,3}[\s-]*(?:years?|yrs?)[\s-]*old\b|\baged?\s+\d{1,3}\b/g, " ") + " ";
   var out = { symptoms: [], onset: "", duration: "", durationText: "", course: "", side: "" };
 
@@ -447,7 +472,7 @@ var STT_SECTION_TITLE = { complaint: "Complaint", ocular: "Past eye history", me
 function speechSegments(text) {
   /* "family history of" must not also split at "history of". */
   var t = " " + String(text || "").replace(/\s+/g, " ").trim().replace(/\bfamily history of\b/gi, "familyhistoryof") + " ";
-  var CUE = /\s+(?=(?:(?:and|also|but|plus|then)\s+)?(?:(?:he|she|they|i|patient|the patient)\s+(?:am|is|was|has|had|have|takes|take|uses|use|wears|wear|smokes|works|drinks|is on|was on|got|underwent)\b|(?:history|h\/o) of\b|family history\b|familyhistoryof\b|(?:his|her|my|their)\s+(?:mother|father|mom|dad|brother|sister|son|daughter|parents|grandmother|grandfather|family)\b|(?:mother|father|brother|sister)\s+(?:has|had|is|was|also)\b|known case\b|allergic\b|allerg(?:y|ies)\s+(?:to|is|are)\b|on (?:tablets|insulin|medication|medicines|eye drops)\b|taking\b|works as\b|no known\b|smokes\b|does not smoke\b|(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser)\b|(?:are|do|did|have)\s+you\b|(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|take|taking|use|using|had|got)\b|any\s+(?:history|allerg\w*|medicines?|medication|tablets?|drops|surgery|operation|family|eye|other)\b))/gi;
+  var CUE = /\s+(?=(?:(?:and|also|but|plus|then)\s+)?(?:(?:he|she|they|i|patient|the patient)\s+(?:am|is|was|has|had|have|takes|take|uses|use|wears|wear|smokes|works|work|drinks|is on|was on|got|underwent)\b|(?:history|h\/o) of\b|family history\b|familyhistoryof\b|(?:his|her|my|their)\s+(?:mother|father|mom|dad|brother|sister|son|daughter|parents|grandmother|grandfather|family)\b|(?:mother|father|brother|sister)\s+(?:has|had|is|was|also)\b|known case\b|allergic\b|allerg(?:y|ies)\s+(?:to|is|are)\b|on (?:tablets|insulin|medication|medicines|eye drops)\b|taking\b|on\s+[a-z]+(?:pine|formin|olol|pril|sartan|statin|xine|zole|lukast|cort\w*|sone|lone)\b|works as\b|no known\b|smokes\b|does not smoke\b|(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser)\b|(?:are|do|did|have)\s+you\b|(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|take|taking|use|using|had|got)\b|any\s+(?:history|allerg\w*|medicines?|medication|tablets?|drops|surgery|operation|family|eye|other)\b))/gi;
   var parts = [];
   t.split(/[.?!;\n]+/).forEach(function (sent) {
     var bits = sent.replace(CUE, "\u0001").split("\u0001").map(speechTidySegment)
@@ -498,6 +523,7 @@ function speechSectionOf(seg) {
 }
 
 function speechOrganise(text) {
+  text = speechAnswered(text, true);
   var out = {};
   STT_SECTION_ORDER.forEach(function (k) { out[k] = []; });
   speechSegments(text).forEach(function (seg) { out[speechSectionOf(seg)].push(seg); });
@@ -542,10 +568,11 @@ function speechFillHistory(org) {
     setText(V.hxM, "conditions", j(org.medical), "Medical history");
     setFlag(V.hxM, "dm", /\b(?:diabet\w*|sugar)\b/, org.medical, "Diabetes");
     setFlag(V.hxM, "htn", /\b(?:blood pressure|hypertens\w*|bp)\b/, org.medical, "High blood pressure");
-    setFlag(V.hxM, "thyroid", /\bthyroid\b/, org.medical, "Thyroid");
+
     setFlag(V.hxM, "asthma", /\basthma\b/, org.medical, "Asthma");
     setFlag(V.hxM, "migraine", /\bmigraine\b/, org.medical, "Migraine");
   }
+  setFlag(V.hxM, "thyroid", /\bthyroid\b|\bthyrox\w*|\beltroxin\b/, org.medical.concat(org.medications), "Thyroid");
   if (org.medications.length) setText(V.hxM, "medications", j(org.medications), "Medicines");
   if (org.allergies.length) setText(V.hxM, "allergies", j(org.allergies), "Allergies");
   if (org.family.length) {
@@ -668,7 +695,7 @@ function _sttLiveApply(org, ai, words) {
   if (typeof renderAdvisory === "function") renderAdvisory();
   if (typeof renderSidebar === "function") renderSidebar();
   var lines = speechOrganisedSummary(org, did, hx).split("\n").slice(0, -1);
-  var ask = speechAskText(words);
+  var ask = typeof speechAskText === "function" ? speechAskText(words) : "";
   _sttLiveText = (ai ? "Sorted with AI so far:" : "Sorted so far:") + (lines.length ? "\n" + lines.join("\n") : " nothing yet.") + (ask ? "\n" + ask : "");
 }
 
@@ -701,65 +728,9 @@ function _sttLiveTick(words) {
   }, function () { _sttLiveAI.busy = false; });
 }
 
-/* ═══════════════════════════════════════════════════════════════ */
-/* QUESTIONS TO ASK NEXT (v1.14.0)                                  */
-/* Chosen by fixed rules from the knowledge base, never by the AI:  */
-/* the symptoms that would best tell the leading diagnoses apart,   */
-/* not yet said, and not already denied. Symptoms of urgent         */
-/* conditions come first. A "no" the patient gave is listed as said */
-/* (the engine does not yet count a denial as evidence).            */
-/* ═══════════════════════════════════════════════════════════════ */
-
-function speechDenied(words) {
-  var out = {};
-  if (!words || typeof parseComplaintText !== "function") return out;
-  var said = parseComplaintText(words);
-  parseComplaintText(String(words).replace(/\b(?:no|not|never|nil|without|denies|deny|don'?t|doesn'?t|didn'?t)\b/gi, " "))
-    .forEach(function (t) { if (said.indexOf(t) < 0) out[t] = true; });
-  return out;
-}
-
-function speechAskNext(words, max) {
-  if (typeof V === "undefined" || !V || !Array.isArray(V.dxList) || typeof findCondition !== "function" ||
-      typeof SYM_CATS === "undefined") return [];
-  var label = {}, present = {}, cand = {};
-  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) label[k] = SYM_CATS[c][k];
-  try { (collectTokens(V, typeof P !== "undefined" ? P : {}) || []).forEach(function (t) { present[t] = true; }); } catch (e) {}
-  (V.symptoms || []).forEach(function (t) { present[t] = true; });
-  var denied = speechDenied(words);
-  var dx = V.dxList.filter(function (d) { return d && d.n && !d.safetyOnly; });
-  if (!dx.length) return [];
-  var focus = dx.filter(function (d, i) { return i === 0 || (d.prob || 0) >= (dx[0].prob || 0) * 0.5; }).slice(0, 5);
-  focus.forEach(function (d, fi) {
-    var cond = findCondition(d.n);
-    if (!cond) return;
-    [["sup", 1], ["con", 1.2]].forEach(function (pair) {
-      (cond[pair[0]] || []).forEach(function (t) {
-        if (!label[t] || present[t] || denied[t]) return;
-        var x = cand[t] || (cand[t] = { v: 0, n: 0, sup: 0 });
-        x.v += pair[1] + (fi === 0 ? 0.5 : 0) + (d.urgent ? 1 : 0); x.n++;
-        if (pair[0] === "sup") x.sup++;
-      });
-    });
-  });
-  return Object.keys(cand).filter(function (t) { return !(focus.length > 1 && cand[t].sup >= focus.length); })
-    .sort(function (a, b) { return cand[b].v - cand[a].v || (a < b ? -1 : 1); })
-    .slice(0, max || 3).map(function (t) { return { token: t, label: label[t] }; });
-}
-
-function speechAskText(words) {
-  var ask = speechAskNext(words, 3), lab = {}, no = [];
-  for (var c in SYM_CATS) for (var k in SYM_CATS[c]) lab[k] = SYM_CATS[c][k];
-  var den = speechDenied(words);
-  Object.keys(den).forEach(function (t) { if (lab[t]) no.push(String(lab[t]).toLowerCase()); });
-  var out = ask.length ? "Ask next: " + ask.map(function (q) { return "any " + String(q.label).toLowerCase() + "?"; }).join(" · ") : "";
-  if (no.length) out += (out ? "\n" : "") + "Said no to: " + no.slice(0, 6).join(", ") + ".";
-  return out;
-}
-
 /* The engine's questions for the patient, shown under the box. */
 function _sttAddAsk(id, words) {
-  var ask = speechAskText(words), st = _sttStatus[id];
+  var ask = typeof speechAskText === "function" ? speechAskText(words) : "", st = _sttStatus[id];
   if (ask && st) speechSetStatus(id, st.text.replace(/\nCheck each step; tap any box to change it\.$/, "") + "\n" + ask +
     "\nCheck each step; tap any box to change it.", st.kind);
 }
