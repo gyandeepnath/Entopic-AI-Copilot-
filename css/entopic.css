@@ -2899,3 +2899,11 @@ body.tour-lock { overflow: hidden; }
 .vb-undo { margin-left: 6px; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 1px 9px; font-size: .64rem; cursor: pointer; }
 .vb { min-height: 30px; }
 @media (max-width: 640px) { .vb { padding: 6px 12px; font-size: .74rem; } }
+/* Phone exam (v1.14.0): a plain 1fr column grows to its widest child (a row
+   of nowrap buttons), which pushed the page past the screen edge and cut
+   off Home. The column may shrink; long rows wrap instead. */
+@media (max-width: 640px) {
+  .page-exam.active { grid-template-columns: minmax(0, 1fr); }
+  .page-exam.active > * { min-width: 0; }
+  .main-area .btn-g, .main-area .temporal-row { flex-wrap: wrap; }
+}
