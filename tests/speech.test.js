@@ -448,7 +448,9 @@ for (const [lang, said, note, hx] of INDIC) {
   test("a history said in " + lang + " keeps the patient's words and is written up in English", () => {
     const b = setup();
     dictate(b, said);
-    assert.strictEqual(b.run("V.cc"), said.charAt(0).toUpperCase() + said.slice(1), "the complaint box keeps what was said");
+    const cc = b.run("V.cc").split("\n");
+    assert.strictEqual(cc[0], said.charAt(0).toUpperCase() + said.slice(1), "the complaint box keeps what was said");
+    assert.match(cc[1], /^\(English\) [A-Z].* in the (right|left) eye \(O[DS]\)/, "and one line in English, which the engine reads");
     assert.match(b.run("V.cc_doc"), note);
     assert.strictEqual(b.run("V.hxM.dm"), hx.dm, "diabetes box");
     assert.strictEqual(b.run("V.hxM.htn"), hx.htn, "blood pressure box");
@@ -460,4 +462,48 @@ test("a bare no in Hindi answers the question before it, and English is left as 
   assert.strictEqual(b.run('speechGist("दर्द है? नहीं")'), "no pain");
   assert.strictEqual(b.run('speechIsForeign("my eye is red, no pain, father had glaucoma")'), false);
   assert.strictEqual(b.run('speechGist("my eye is red, no pain")'), "my eye is red, no pain");
+});
+
+test("said in Bengali, the engine reaches the same conditions as the same history said in English", () => {
+  const en = setup(), bn = setup();
+  dictate(en, "my right eye vision became blurry suddenly two days back and I am seeing black floaters no flashes no pain I have sugar for eight years");
+  dictate(bn, "আমার ডান চোখে হঠাৎ দুই দিন ধরে ঝাপসা দেখছি আর মাছির মতো কিছু উড়ছে আলোর ঝলকানি নেই ব্যথা নেই আমার সুগার আছে আট বছর ধরে");
+  const top = (b) => b.run("runDiagnosticEngine(); V.dxList.slice(0, 4).map(function (d) { return d.n; }).join('|')");
+  assert.strictEqual(top(bn), top(en));
+  assert.strictEqual(bn.run("V.cc_doc"), en.run("V.cc_doc"), "the same write-up");
+  assert.match(bn.run("speechAskText(V.cc_dictation)"), /Said no to: eye pain \(general\), flashes of light\./, "and the same denials");
+});
+
+test("a second dictation adds to the first without a second English line", () => {
+  const b = setup();
+  dictate(b, "মোৰ সোঁ চকুত তিনি দিনৰ পৰা বিষ");
+  b.els.ccTA.value = b.run("V.cc");
+  b.run('togVoice("ccTA")');
+  b.say([["চকুপানী ওলাইছে", true]]);
+  b.run("speechStop()"); b.last().onend();
+  const cc = b.run("V.cc");
+  assert.strictEqual((cc.match(/\(English\)/g) || []).length, 1);
+  assert.match(cc, /^মোৰ সোঁ চকুত তিনি দিনৰ পৰা বিষ, চকুপানী ওলাইছে\n\(English\) Eye pain and watering \(epiphora\) in the right eye \(OD\), for 3 days\.$/);
+});
+
+test("a name said aloud in any of the four languages is taken out before the words leave the device", () => {
+  const b = setup();
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "claude.js"), "utf8"), b.ctx, { filename: "claude.js" });
+  assert.strictEqual(b.run('llmScrubPII("my name is Rahul Sharma and my eye hurts")'), "my name is [patient] and my eye hurts");
+  assert.strictEqual(b.run('llmScrubPII("मेरा नाम राहुल शर्मा है")'), "मेरा नाम [patient] है");
+  assert.strictEqual(b.run('llmScrubPII("আমার নাম রহিম আর চোখে ব্যথা")'), "আমার নাম [patient] আর চোখে ব্যথা");
+  assert.strictEqual(b.run('llmScrubPII("মোৰ নাম দীপক বৰা মোৰ চকু বিষ")'), "মোৰ নাম [patient] মোৰ চকু বিষ");
+});
+
+test("the AI's sorting of a Bengali history keeps the patient's words and writes the English line from the AI", async () => {
+  const BN = { chief_complaint: "Blurred vision in the right eye for two days.", documented_hpi: "Sudden onset blurred vision OD for 2 days. Denies ocular pain.",
+    sections: { complaint: ["Sudden onset blurred vision OD for 2 days"], ocular: [], medical: ["Diabetes mellitus for 8 years"], medications: [], allergies: [], family: [], social: [] },
+    symptoms: [], foldarq: { F: "", O: "Sudden", L: "OD", D: "2 days", A: "", R: "", S: "" } };
+  const { b } = aiSetup({ ok: true, result: BN });
+  const said = "আমার ডান চোখে হঠাৎ দুই দিন ধরে ঝাপসা দেখছি ব্যথা নেই আমার সুগার আছে আট বছর ধরে";
+  b.ctx._w = said; b.run('V = blankVisit(); _sttBase = ""; finishSpeechInput("ccTA", _w)');
+  await tick(); await tick();
+  assert.strictEqual(b.run("V.cc"), said.charAt(0).toUpperCase() + said.slice(1) + "\n(English) Sudden onset blurred vision OD for 2 days. Denies ocular pain.");
+  assert.match(b.run("V.cc_doc"), /^HPI: Sudden onset blurred vision OD for 2 days\. Denies ocular pain\.\nMedical history: Diabetes mellitus for 8 years\./);
+  assert.strictEqual(b.run("V.hxM.dm"), true);
 });

@@ -86,7 +86,7 @@ function pgRpt() {
 
   /* Chief Complaint */
   if (V.cc) {
-    h += '<div class="report-section"><b>Chief Complaint:</b> ' + escH(V.cc) + '</div>';
+    h += '<div class="report-section"><b>Chief Complaint:</b> ' + escH(V.cc).replace(/\n/g, "<br>") + '</div>';
   }
   /* The history as written up (js/smart-intake.js speechDocNote): HPI in
      clinical language, then the history steps. Absent when nothing was taken. */

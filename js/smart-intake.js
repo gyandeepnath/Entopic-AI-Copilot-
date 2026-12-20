@@ -44,11 +44,8 @@ var OSDI_QUESTIONS = [
 ];
 
 var OSDI_SCALE = [
-  { value: 0, label: "None of the time" },
-  { value: 1, label: "Some of the time" },
-  { value: 2, label: "Half of the time" },
-  { value: 3, label: "Most of the time" },
-  { value: 4, label: "All of the time" }
+  { value: 0, label: "None of the time" }, { value: 1, label: "Some of the time" }, { value: 2, label: "Half of the time" },
+  { value: 3, label: "Most of the time" }, { value: 4, label: "All of the time" }
 ];
 
 /* "Not applicable". The published form offers it for the function and
@@ -697,6 +694,8 @@ function speechConsultHtml(statusText, kind, summary, undoBtn) {
   if (note) h += '<details class="cc-note" open><summary>Written-up history' + (V.cc_doc_edited ? " (edited)" : "") + '</summary>' +
     '<div class="cc-notetx" id="ccNoteTx">' + _cEsc(note).replace(/\n/g, "<br>") + "</div>" +
     '<button type="button" class="cc-disc" style="margin-top:4px" onclick="consultEditNote()">Edit</button></details>';
+  /* Said in Hindi, Bengali or Assamese: the patient's own words, not the rough English used to sort them. */
+  if (summary && speechIsForeign(words)) summary = "Said: " + words + "\n" + summary.split("\n").filter(function (l) { return /^(Filled from your words|Ticked in history)/.test(l); }).join("\n");
   if (summary) h += '<details class="cc-sum"><summary>What was heard, sorted</summary>' + _cEsc(summary).replace(/\n/g, "<br>") + "</details>";
   return h + (undoBtn || "");
 }
@@ -719,7 +718,7 @@ var GIST_WORDS = [
   ["thyroid", "थायराइड*|থাইরয়েড*|থাইৰইড*"], ["asthma", "दमा|অ্যাজমা*|হাঁপানি*|হাঁপানী*"], ["glasses", "चश्म*|চশম*|চছম*|chashma|choshma"], ["surgery", "ऑपरेशन*|आपरेशन*|অপারেশন*|অপাৰেচন*"], ["cataract", "मोतियाबिंद*|ছানি*"], ["glaucoma", "ग्लूकोमा*|গ্লুকোমা*|কালা মোতিয়া"], ["medicine", "दवा*|दवाई*|गोली*|ওষুধ*|ঔষধ*|দৰব*|টেবলেট*|ট্যাবলেট*|dawai|dawa|goli|oshudh"],
   ["drops", "ड्रॉप*|बूंद*|ড্রপ*"], ["allergy", "एलर्जी*|অ্যালার্জি*|এলার্জি*|এলাৰ্জি*"], ["father", "पिता*|पापा|बाबूजी|बाप|বাবা*|পিতা*|দেউতা*|papa|baba|deuta"], ["mother", "माँ|मां|माता*|मम्मी|মা|মায়ের|আই|মাক|maa|ma"], ["brother", "भाई*|ভাই*|ককাই*|bhai"], ["sister", "बहन*|বোন*|ভনী*|বাইদেউ*|behen"], ["family", "परिवार*|পরিবার*|পৰিয়াল*|parivar"],
   ["smoking", "सिगरेट*|बीड़ी*|धूम्रपान*|সিগারেট*|বিড়ি*|ধূমপান*|চিগাৰেট*|bidi"], ["alcohol", "शराब*|দারু*|মদ|sharab|daru"], ["work", "नौकरी*|काम|চাকরি*|কাজ*|চাকৰি*|কাম|naukri|kaam"], ["and", "और|आর|আর|এবং|আৰু|aur|ar|aru"], ["but", "लेकिन|पर|কিন্তু|lekin|kintu"],
-  [".", "ওলাইছে|ওলায়|পড়ছে|পড়ে|লাগে|লাগছে|লাগিছে|है|हैं|था|थी|थे|हूँ|होता|होती|हुआ|हुई|गया|गई|আছে|ছিল|আছিল|হচ্ছে|হৈছে|হয়েছে|hai|hain|tha|thi"], ["wear", "পিন্ধ*|পরি|pindho"], ["taking", "लेता|लेती|लेते|खाता|खाती|खाते|খাই|খাচ্ছি|খাওঁ|খাইছোঁ|খাও|leta|leti|lete|khata"], ["", "जैसे|जैसा|जैसी|mein|raha|rahi|rahe|jaise|हो|रहा|रही|रहे|में|मे|को|का|की|के|ने|मेरी|मेरा|मेरे|मुझे|मैं|আমার|আমি|আমাৰ|মোৰ|মই|মোক|mera|meri|mere|mujhe|amar|ami|mor|moi"]
+  [".", "ওলাইছে|ওলায়|পড়ছে|পড়ে|লাগে|লাগছে|লাগিছে|है|हैं|था|थी|थे|हूँ|होता|होती|हुआ|हुई|गया|गई|আছে|ছিল|আছিল|হচ্ছে|হৈছে|হয়েছে|hai|hain|tha|thi"], ["wear", "পিন্ধ*|পরি|pindho"], ["taking", "लेता|लेती|लेते|खाता|खाती|खाते|খাই|খাচ্ছি|খাওঁ|খাইছোঁ|খাও|leta|leti|lete|khata"], ["", "জাতীয়|মতো|মত|মতন|যেন|কিছু|কিছুমান|जैसे|जैसा|जैसी|mein|raha|rahi|rahe|jaise|हो|रहा|रही|रहे|में|मे|को|का|की|के|ने|मेरी|मेरा|मेरे|मुझे|मैं|আমার|আমি|আমাৰ|মোৰ|মই|মোক|mera|meri|mere|mujhe|amar|ami|mor|moi"]
 ];
 var GIST_NUM = { "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "बारह": 12, "पंद्रह": 15, "बीस": 20,
   "এক": 1, "দুই": 2, "দু": 2, "তিন": 3, "তিনি": 3, "চার": 4, "চাৰি": 4, "পাঁচ": 5, "ছয়": 6, "সাত": 7, "আট": 8, "আঠ": 8, "নয়": 9, "ন": 9, "দশ": 10, "দহ": 10, "বিশ": 20, "কুৰি": 20,
@@ -757,6 +756,10 @@ function speechGistInfo(text) {
       if (lw.indexOf(st) === 0 && (indic || lw === st || /[\u0900-\u09ff]/.test(st))) { en = tab.stems[i][1]; break; }
     }
     if (w === "।") { out.push("."); return; }
+    var cu = indic && en === null && /^(দু|দুই|তিন|তিনি|চার|চাৰি|পাঁচ|সাত|আট|আঠ|দশ|দহ|এক)(দিন|সপ্তাহ|মাস|মাহ|বছর|বছৰ|ঘণ্টা)/.exec(w);
+    if (cu) en = GIST_NUM[cu[1] === "দু" ? "দুই" : cu[1]] + " " + ({ "দিন": "days", "সপ্তাহ": "weeks", "মাস": "months", "মাহ": "months", "ঘণ্টা": "hours" }[cu[2]] || "years");
+    /* A verb that ends a clause in Bengali or Assamese (উড়ছে, আহিছে, দেখোঁ). */
+    if (indic && en === null && /[\u0980-\u09ff](?:ছে|ছি|ছেন|ছিল|ইছে|িছে|োঁ|লাম)$/.test(w)) { out.push(" . "); hits++; return; }
     if (en === null) { out.push(w); return; }
     if (indic || lw.length > 3 || hits) hits++;
     out.push(en);

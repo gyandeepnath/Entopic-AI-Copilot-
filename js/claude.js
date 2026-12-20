@@ -87,6 +87,8 @@ function llmScrubPII(text) {
     return (m.replace(/\D/g, "").length >= 9) ? "[phone]" : m;
   });
   t = t.replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/.-]\d{1,2}[\/.-](19|20)\d{2}\b/g, "[date]");
+  /* A name said aloud: "my name is …", "मेरा नाम …", "আমার নাম …", "মোৰ নাম …". */
+  t = t.replace(/(\bmy name is|\bname is|मेरा नाम|मेरी नाम|आपका नाम|আমার নাম|আপনার নাম|মোৰ নাম|আপোনাৰ নাম)\s+([^\s,.।?!]+)(\s+(?!है|हूँ|और|आर|আর|আৰু|এবং|আছে|হয়|আমার|মোৰ|मेरी|मेरा|and\b|ji\b|hai\b)[^\s,.।?!]+)?/gi, "$1 [patient]");
   /* the patient's own identifiers, after the generic shapes */
   var full = ((pt.first_name || "") + " " + (pt.last_name || "")).trim();
   if (full.indexOf(" ") > 0) drop(full, "[patient]");
@@ -489,6 +491,7 @@ function handleSpeechParseResponse(result, rawText, targetEl, fill) {
   /* The AI's documented HPI, in clinical language, for the write-up and
      the report; the engine still reads the patient's words. */
   V.cc_doc_ai = (typeof parsed.documented_hpi === "string") ? parsed.documented_hpi.trim().slice(0, 1500) : "";
+  if (typeof speechIsForeign === "function" && speechIsForeign(rawText)) { V.cc = speechWithEnglish(V.cc); if (targetEl) targetEl.value = V.cc; }
 
   var hist = {}; STT_SECTION_ORDER.forEach(function (k3) { hist[k3] = k3 === "complaint" ? [] : org[k3]; });
   var hx = speechFillHistory(hist);

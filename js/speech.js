@@ -52,9 +52,10 @@ function speechIsAndroid() {
 }
 /* English as spoken here: the device's own English variant, else Indian
    English (most users), never a fixed en-US. */
-function speechLang() {
+function speechLang(targetId) {
   var c = "", l = "";
-  try { c = localStorage.getItem("entopic_voice_lang") || ""; } catch (e) {}
+  /* The patient's language is for the complaint box; findings are dictated in English. */
+  try { if (!targetId || targetId === "ccTA") c = localStorage.getItem("entopic_voice_lang") || ""; } catch (e) {}
   if (STT_LANGS[c] && c !== "en") return c;
   try { l = String((navigator.languages && navigator.languages[0]) || navigator.language || ""); } catch (e) {}
   return /^en(-|$)/i.test(l) ? l : "en-IN";
@@ -161,7 +162,7 @@ function startSpeechRecognition(targetId) {
   _sttTarget = targetId;
   _sttRawBuffer = "";
   _sttSession = "";
-  _sttBase = el ? String(el.value || "") : "";
+  _sttBase = el ? String(el.value || "").replace(/\n\(English\)[^\n]*/g, "") : "";
   _sttStarted = Date.now();
   _sttInterim = "";
   _sttEmptyRuns = 0;
@@ -182,7 +183,7 @@ function _sttRun(Ctor, targetId) {
      per run, restarted on end, gives each phrase once. */
   rec.continuous = !android;
   rec.interimResults = true;
-  rec.lang = speechLang();
+  rec.lang = speechLang(targetId);
   rec.maxAlternatives = 1;
   _sttSession = "";
 
@@ -320,6 +321,7 @@ var _STT_NUM = "(\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|elev
    symptom the clinician only asked about is never ticked. */
 var _STT_Q = "(?:any|do you (?:have|get|see|feel|use|wear)|did you (?:have|notice|get)|have you (?:had|noticed|got)|is there|are there|are you (?:on|taking|using))";
 function speechAnswered(text, forSorting) {
+  text = String(text || "").replace(/\n\(English\)[^\n]*/g, "");
   if (typeof speechIsForeign === "function" && speechIsForeign(text)) text = speechGist(text);
   var re = new RegExp("\\b" + _STT_Q + "\\s+((?:[a-z'/-]+\\s+){0,4}?[a-z'/-]+)\\s*[?,.]?\\s+(yes|yeah|yup|no|nope|never|nothing)\\b", "gi");
   var t = String(text || "").replace(re, function (m, topic, ans, off, str) {
@@ -375,7 +377,8 @@ function speechExtract(text) {
   if (dm) {
     var u = dm[2].toLowerCase();
     out.duration = /^h/.test(u) ? "hours" : /^d/.test(u) ? "days" : /^w/.test(u) ? "weeks" : /^m/.test(u) ? "months" : "years";
-    out.durationText = (dm[1] + " " + dm[2] + "s").replace(/^(a|an|one) (\w+)s$/, "$1 $2");
+    out.durationText = (dm[1] + " " + dm[2] + "s").replace(/^(a|an|one|1) (\w+)s$/, "$1 $2");
+    if (typeof _clinNum === "function") out.durationText = _clinNum(out.durationText);
   } else if (/\b(?:since|from)\s+(?:this\s+)?(?:morning|afternoon|evening)\b|\btoday\b|\bfew hours\b|\ban hour\b/.test(t)) {
     out.duration = "hours"; out.durationText = "since today";
   } else if (/\b(?:since|from)\s+(?:yesterday|last night)\b|\byesterday\b|\blast night\b/.test(t)) {
@@ -639,8 +642,18 @@ function speechOrganisedSummary(org, fill, hx) {
 /* FINISH SPEECH INPUT                                             */
 /* ═══════════════════════════════════════════════════════════════ */
 
+/* Said in Hindi, Bengali or Assamese: the box keeps the patient's words
+   and gains one line in English, which the engine reads. */
+function speechWithEnglish(cc) {
+  var base = String(cc || "").replace(/\n\(English\)[^\n]*$/, ""), save = V.cc, h;
+  V.cc = base; h = (typeof speechDocNote === "function" ? speechDocNote() : "").split("\n")[0] || ""; V.cc = save;
+  if (!/^HPI: /.test(h)) return base;
+  h = h.replace(/^HPI: (?:Presents with )?/, "");
+  return base + "\n(English) " + h.charAt(0).toUpperCase() + h.slice(1);
+}
 function finishSpeechInput(targetId, rawText) {
   _sttLiveRevert(); _sttLiveText = ""; _sttLiveAI.seq++;
+  if (typeof V !== "undefined" && V) V.cc_doc_ai = "";
   var el = (typeof document !== "undefined" && targetId) ? document.getElementById(targetId) : null;
   rawText = String(rawText || "").trim();
   if (!rawText) {
@@ -671,6 +684,7 @@ function finishSpeechInput(targetId, rawText) {
   _sttLastFill = (did || hx.length) ? { target: targetId, did: did || { symptoms: [], temporal: {}, foldarq: {} }, hx: hx, cc: full, base: _sttBase } : null;
   if (moved) speechSetStatus(targetId, speechOrganisedSummary(org, did, hx), "filled");
   else speechSetStatus(targetId, did ? speechFillSummary(did) : "Added your words. Nothing else to fill from them; pick the boxes below.", did ? "filled" : "info");
+  if (typeof speechIsForeign === "function" && speechIsForeign(rawText)) { V.cc = speechWithEnglish(full); if (el) el.value = V.cc; }
   _sttRefresh();
   _sttAddAsk(targetId, rawText);
 
@@ -713,6 +727,7 @@ function _sttLiveApply(org, ai, words) {
   var hist = {};
   STT_SECTION_ORDER.forEach(function (k) { hist[k] = k === "complaint" ? [] : org[k]; });
   var hx = speechFillHistory(hist);
+  if (typeof speechIsForeign === "function" && speechIsForeign(words)) V.cc = speechWithEnglish(V.cc);
   _sttLive = { did: did, hx: hx, cc: cc };
   if (typeof runDiagnosticEngine === "function") { try { runDiagnosticEngine(); } catch (e) {} }
   if (typeof renderAdvisory === "function") renderAdvisory();
