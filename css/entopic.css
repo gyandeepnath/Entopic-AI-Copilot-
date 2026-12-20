@@ -2889,3 +2889,13 @@ body.tour-lock { overflow: hidden; }
 /* Laptops and large screens use more of the width for the home screen. */
 @media (min-width: 1280px) { .home-wrap { max-width: 1040px; } }
 @media (min-width: 1600px) { .home-wrap { max-width: 1160px; } }
+
+/* Voice typing status under the box (v1.14.0). */
+.vb-live:empty { display: none; }
+.vb-live { font-size: .68rem; line-height: 1.45; margin-top: 6px; padding: 7px 10px; border-radius: 8px; background: var(--fg, #f3f4f6); color: var(--sl, #444); }
+.vb-live-live { background: #eef6ff; color: #1d3f72; }
+.vb-live-filled { background: #ecfbf3; color: #155c3a; }
+.vb-live-error { background: #fff4e5; color: #7a4a12; }
+.vb-undo { margin-left: 6px; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 1px 9px; font-size: .64rem; cursor: pointer; }
+.vb { min-height: 30px; }
+@media (max-width: 640px) { .vb { padding: 6px 12px; font-size: .74rem; } }

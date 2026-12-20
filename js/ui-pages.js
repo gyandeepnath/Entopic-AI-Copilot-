@@ -184,11 +184,11 @@ function pgCC() {
 
   /* Free-text with voice button */
   h += '<div class="fi full" style="margin-bottom:12px">' +
-    '<label>Free-Text Complaint ' +
+    '<label data-help="voice">Free-Text Complaint ' +
       '<span class="vb" data-t="ccTA" onclick="togVoice(\'ccTA\')">🎤 Voice</span>' +
     '</label>' +
     '<textarea id="ccTA" oninput="V.cc=this.value;runDiagnosticEngine();renderAdvisory();renderSidebar()" ' +
-    'placeholder="Describe the presenting complaint...">' + esc(V.cc) + '</textarea>' +
+    'placeholder="Describe the presenting complaint, or tap Voice and say it">' + esc(V.cc) + '</textarea>' + (typeof speechStatusHtml === "function" ? speechStatusHtml("ccTA") : '') +
     /* The AI's rewording of a spoken complaint, offered — never applied. */
     (V.cc_ai && V.cc_ai !== V.cc
       ? '<div style="font-size:.6rem;color:var(--sl);margin-top:4px">AI wording (not used by the engine unless you choose it): ' +

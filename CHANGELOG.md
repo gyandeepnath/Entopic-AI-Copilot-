@@ -24,7 +24,7 @@ once.
 - `#pgWelcome`, an introduction page: what Entopic does, who it is for, how it
   works, what is inside, install steps, questions people ask, and three ways in.
   New devices open on it; "What is Entopic?" and Help reopen it.
-- Help: `HELP_TOPICS` in js/ui-a11y.js (31 topics). An "i" appears beside sign-in
+- Help: `HELP_TOPICS` in js/ui-a11y.js (32 topics). An "i" appears beside sign-in
   fields, card titles, page headings and the role switch; it opens a panel (a
   bottom sheet on a phone) with a short answer, more detail and related topics.
   Help in the top bar and on the sign-in screen lists them all.
@@ -50,6 +50,25 @@ once.
   introduction's dark brand; stats sit three across on phones.
 - First-use code moved from roles.js to ui-a11y.js to keep roles.js under its
   size budget.
+- Voice typing rebuilt (js/speech.js). It failed on phones for four reasons:
+  it asked for the microphone first and started listening outside the tap,
+  so Android refused or heard nothing; Android's continuous mode repeated
+  words; "[Recording — speak now...]" was written into the complaint box
+  (and could be saved), wiping what was typed; and errors only reached the
+  console. Now listening starts inside the tap, a phone takes one phrase at a
+  time and restarts, the box only holds real words added after what was
+  typed, words still being heard at Stop are kept, a phone stops by itself
+  after silence, and every problem is said under the box in plain words
+  (blocked microphone with where to allow it, no internet, nothing heard,
+  unsupported browser with the keyboard microphone as the way round).
+  Language follows the device's English, else Indian English.
+- Auto-fill from speech, offline and without AI: when you stop, the words
+  tick the symptom boxes they describe (through the engine's own complaint
+  reader, so "no itching" ticks nothing), and set onset, duration, course and
+  FOLDARS onset, eye and duration, only where still empty. A line under the
+  box lists what was filled, with Undo filling. An AI connection, if set,
+  adds its suggestions on top. Ticking a box the words already describe was
+  checked not to change the engine's ranking. tests/speech.test.js (8).
 - Privacy contact: Entopic and its server are run by Gyandeep
   (gyandeepnath46@gmail.com), set in `ENTOPIC_OPERATOR` (js/cloud-config.js).
   The patient notice names them when records sync to Entopic's own server;
@@ -71,7 +90,7 @@ once.
   - The mode picker kept a hover outline on phones that looked like a second
     selection; it now marks the current mode, and the investigation unit has
     its own icon.
-  - Help: practice cases and the quiz have their own topics (31 in all);
+  - Help: practice cases and the quiz have their own topics (32 in all);
     buttons read "About ..."; the role strip's "i" sits beside the role name.
   - Names and notes typed in dialogs were centred in the code font meant for
     exam values; they are left-aligned in the body font.
