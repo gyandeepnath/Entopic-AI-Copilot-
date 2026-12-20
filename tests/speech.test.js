@@ -209,3 +209,86 @@ test("a denial is never ticked, and history already written is added to, not rep
   assert.strictEqual(b.run("V.hxM.conditions"), "Asthma since childhood", "Undo puts history back as it was");
   assert.match(b.run("V.cc"), /her mother has cataract/i, "and puts the whole dictation back in the box");
 });
+
+/* ── AI organiser (Entopic's server) ── */
+function aiSetup(answer) {
+  const b = setup();
+  const calls = [];
+  b.ctx.CLOUD_CONFIG = { url: "https://srv.example.supabase.co", anonKey: "anon-key-public-value" };
+  b.ctx.llmScrubPII = (t) => String(t).replace(/Priya/g, "[patient]");
+  b.ctx.usageInstallId = () => "abcdefghijklmnop1234";
+  b.ctx.fetch = (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    return Promise.resolve({ json: () => Promise.resolve(typeof answer === "function" ? answer() : answer) });
+  };
+  return { b, calls };
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const AI_RESULT = {
+  chief_complaint: "Blurred distance vision in the right eye for two months",
+  sections: {
+    complaint: ["Blurred distance vision in the right eye for two months"],
+    ocular: ["Wears glasses for distance"],
+    medical: ["Diabetes for ten years", "No high blood pressure"],
+    medications: ["Metformin 500 mg twice daily"],
+    allergies: ["No known drug allergies"],
+    family: ["Mother has glaucoma"],
+    social: ["Works as a driver", "Does not smoke"]
+  },
+  symptoms: ["blur_distance", "retinal_detachment_now", 5],
+  foldarq: { F: "", O: "Gradual", L: "Right eye", D: "Two months", A: "", R: "", S: "", X: "no" }
+};
+
+test("the AI sorting goes to Entopic's server with names removed, and replaces the offline history", async () => {
+  const { b, calls } = aiSetup({ ok: true, result: AI_RESULT });
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.ctx._w = "Priya says her right eye is blurry for distance since two months she is a sugar patient for ten years on metformin no allergies mother has glaucoma she drives for a living";
+  b.run('finishSpeechInput("ccTA", _w)');
+  const ccBefore = b.run("V.cc");
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].url, "https://srv.example.supabase.co/functions/v1/organise-voice");
+  assert.strictEqual(calls[0].body.text.indexOf("Priya"), -1, "a name went to the server");
+  assert.ok(calls[0].body.symptoms.length > 20, "the real symptom list is sent");
+  assert.strictEqual(calls[0].init.headers.apikey, "anon-key-public-value");
+  await tick(); await tick();
+  assert.strictEqual(b.run("V.cc"), ccBefore, "the complaint box keeps the patient's own words");
+  assert.match(b.run("V.cc_ai"), /Blurred distance vision/);
+  assert.strictEqual(b.run("V.hxM.dm"), true);
+  assert.strictEqual(b.run("V.hxM.htn"), false, "a denial from the AI is not ticked");
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily", "the offline history was replaced, not doubled");
+  assert.strictEqual(b.run("V.hxF.glaucoma"), true);
+  assert.strictEqual(b.run("V.hxS.occupation"), "Driver");
+  assert.strictEqual(b.run("V.hxS.smoking"), "Never");
+  assert.strictEqual(b.run("V.symptoms.indexOf('retinal_detachment_now')"), -1, "an invented token entered the visit");
+  assert.strictEqual(b.run("V.foldarq.X"), undefined);
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Sorted with AI/);
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Family history: Mother has glaucoma/);
+  b.run("speechUndoFill()");
+  assert.strictEqual(b.run("V.hxM.medications || ''"), "", "Undo takes the AI history out too");
+  assert.strictEqual(b.run("V.hxM.dm"), false);
+  assert.match(b.run("V.cc"), /mother has glaucoma/i, "and puts the whole dictation back");
+});
+
+test("without an AI key on the server, the offline sorting stays and nobody is told off", async () => {
+  const { b, calls } = aiSetup({ ok: false, reason: "not_set_up" });
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.ctx._w = "my left eye is red and itchy for three days I am diabetic";
+  b.run('finishSpeechInput("ccTA", _w)');
+  await tick(); await tick();
+  assert.strictEqual(b.run("V.hxM.dm"), true, "the offline history stays");
+  assert.doesNotMatch(b.els.vbLive_ccTA.innerHTML, /Sorting it more carefully/);
+  b.run('V = blankVisit(); _sttBase = "";');
+  b.run('finishSpeechInput("ccTA", _w)');
+  assert.strictEqual(calls.length, 1, "the server is not asked again straight away");
+});
+
+test("a late AI answer never overwrites a newer dictation or an Undo", async () => {
+  const { b } = aiSetup({ ok: true, result: AI_RESULT });
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.ctx._w = "my right eye is blurry for two months I am diabetic for ten years";
+  b.run('finishSpeechInput("ccTA", _w)');
+  b.run("speechUndoFill()");
+  await tick(); await tick();
+  assert.strictEqual(b.run("V.hxM.medications || ''"), "", "the AI answer came after Undo and was ignored");
+  assert.strictEqual(b.run("V.hxM.dm"), false);
+});

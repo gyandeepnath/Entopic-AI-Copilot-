@@ -78,7 +78,7 @@ test("every outbound LLM prompt is scrubbed of the patient's identifiers", () =>
 
 test("the speech parser keeps the patient's words and accepts only real symptom tokens", () => {
   const ctx = { console: { log() {}, warn() {}, error() {} }, SYM_CATS: { vision: { blur: "Blur", flashes: "Flashes" } },
-                V: { cc: "", symptoms: [], foldarq: {} } };
+                V: { cc: "my vision is a bit blurry", symptoms: [], foldarq: {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(REPO, "js", "speech.js"), "utf8"), ctx);
   const reply = JSON.stringify({

@@ -409,7 +409,7 @@ var HELP_TOPICS = {
   voice: { t: "Voice typing", match: ["Voice typing"],
     s: "Tap Voice and say the history, or let it run through the conversation, then tap Stop. The complaint stays in this box; past eye history, medical history, medicines, allergies, family history and work go to their own steps, and the boxes they describe are ticked where still empty.",
     m: ["A panel under the box shows the history sorted under headings, with Undo filling. Nothing you wrote or chose yourself is replaced, and a no is never ticked as a yes.",
-        "Your words are moved, never reworded. This works offline by rules; it does not understand meaning the way a person does, so check each step.",
+        "Offline, your words are moved by rules, never reworded. When Entopic's server has AI sorting switched on, the words, with names and numbers removed, are then sorted by an AI service (Anthropic) and the panel says \"Sorted with AI\". It never diagnoses; check each step. Switch it off under Voice sorting with AI on the home page.",
         "Voice typing needs Chrome or Safari and an internet connection. If the microphone is blocked, allow it from the lock icon beside the address. The microphone key on your phone's keyboard also works in any box."],
     see: ["exam", "privacy"] },
   quiz: { t: "Quiz", match: ["Quiz"],
@@ -713,7 +713,22 @@ function textSizeControlsHtml() {
 }
 function displayCardHtml() {
   return '<div class="home-settings" style="margin-top:8px"><div class="home-settings-title">Text size</div>' +
-    '<div class="home-settings-desc">On this device only.</div><div class="ts-row">' + textSizeControlsHtml() + '</div></div>';
+    '<div class="home-settings-desc">On this device only.</div><div class="ts-row">' + textSizeControlsHtml() + '</div></div>' +
+    voiceAICardHtml();
+}
+/* Voice sorting with AI (v1.14.0): on unless switched off on this device. */
+function voiceAIOn() { try { return localStorage.getItem("entopic_voice_ai") !== "off"; } catch (e) { return true; } }
+function voiceAISet(on) {
+  try { if (on) localStorage.removeItem("entopic_voice_ai"); else localStorage.setItem("entopic_voice_ai", "off"); } catch (e) {}
+  var el = (typeof document !== "undefined") ? document.getElementById("voiceAICard") : null;
+  if (el) el.outerHTML = voiceAICardHtml();
+}
+function voiceAICardHtml() {
+  var on = voiceAIOn();
+  var b = function (v, label) { return '<button type="button" class="ts-btn' + (on === v ? " ts-on" : "") + '" onclick="voiceAISet(' + v + ')">' + label + '</button>'; };
+  return '<div class="home-settings" id="voiceAICard" style="margin-top:8px"><div class="home-settings-title">Voice sorting with AI</div>' +
+    '<div class="home-settings-desc">Sends dictated history, with names and numbers removed, to Entopic\'s server to be sorted by an AI service (Anthropic). On this device only.</div>' +
+    '<div class="ts-row">' + b(true, "On") + b(false, "Off") + '</div></div>';
 }
 textSizeApply(textSizeGet());
 if (typeof document !== "undefined" && document.addEventListener) {

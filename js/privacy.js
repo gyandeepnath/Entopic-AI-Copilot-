@@ -40,7 +40,7 @@
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
-var PRIVACY_NOTICE_VERSION = "2026-12-20-draft";
+var PRIVACY_NOTICE_VERSION = "2026-12-20b-draft";
 var RETENTION_STORE = "retention";
 var RETENTION_DEFAULT_YEARS = 3;   /* NEEDS_REVIEW: the clinic's legal choice */
 var RETENTION_MIN_YEARS = 3;       /* refuse anything shorter */
@@ -325,7 +325,9 @@ function privacyContext() {
                 (typeof phiConsentGiven === "function" && !!phiConsentGiven()); } catch (e) { cloud = false; }
   try { builtIn = cloud && typeof cloudIsBuiltIn === "function" && !!cloudIsBuiltIn(); } catch (e) { builtIn = false; }
   try { ai = (typeof llmAvailable === "function") && !!llmAvailable(); } catch (e) { ai = false; }
-  return { contact: c, years: retentionYears(), cloud: cloud, builtIn: builtIn, ai: ai, version: PRIVACY_NOTICE_VERSION };
+  var voiceAI = false;
+  try { voiceAI = typeof speechAIEndpoint === "function" && !!speechAIEndpoint(); } catch (e) { voiceAI = false; }
+  return { contact: c, years: retentionYears(), cloud: cloud, builtIn: builtIn, ai: ai, voiceAI: voiceAI, version: PRIVACY_NOTICE_VERSION };
 }
 
 /* Sections as plain data: [{ h, p: [paragraph, …] }]. Each paragraph is
@@ -350,7 +352,8 @@ function privacyNoticeSections(ctx) {
   if (ctx.ai) {
     goes.push("If your clinician asks the app for an AI-written summary, parts of the examination notes are sent to an AI service (Anthropic). Your name, phone number, email address and postal address are removed before anything is sent. The diagnosis suggestions themselves are worked out inside the app and do not use this service.");
   }
-  goes.push("If your clinician dictates notes by voice, the web browser's own speech service turns the speech into text. In Google Chrome that service is run by Google.");
+  goes.push("If your clinician dictates notes by voice, the web browser's own speech service turns the speech into text. In Google Chrome that service is run by Google." +
+    (ctx.voiceAI ? " The text is then sent to Entopic's server to be sorted into the sections of your history by an AI service (Anthropic). Your name, phone number, email address and postal address are removed before it is sent. Nothing is kept on the server, and the AI does not make the diagnosis." : ""));
 
   return [
     { h: "Who is responsible for your information",

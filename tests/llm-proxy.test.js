@@ -86,5 +86,7 @@ test("the app sends its proxy token, and AI features run with a proxy and no key
   const src = fs.readFileSync(path.resolve(__dirname, "..", "js", "claude.js"), "utf8");
   assert.match(src, /headers\["Authorization"\] = "Bearer " \+ tok/);
   assert.match(src, /if \(!llmAvailable\(\)\) return;/, "remarks are gated on key OR proxy, not key alone");
-  assert.match(fs.readFileSync(path.resolve(__dirname, "..", "js", "speech.js"), "utf8"), /llmAvailable\(\)/);
+  /* v1.14.0: voice sorting goes to Entopic's organise-voice function, which
+     holds the key; the browser holds none. */
+  assert.match(fs.readFileSync(path.resolve(__dirname, "..", "js", "speech.js"), "utf8"), /speechAIEndpoint\(\)/);
 });

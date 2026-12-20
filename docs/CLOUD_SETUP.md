@@ -131,6 +131,23 @@ increment R).
 
 ---
 
+## AI sorting of voice notes (organise-voice, v1.14.0)
+
+The Edge Function `organise-voice` is deployed on Entopic's server
+(`server/supabase/functions/organise-voice/index.ts`, migration
+`db/migrations/009_ai_usage.sql`). It stays off until the owner adds one secret:
+
+1. Get an API key from the Claude Console (platform.claude.com, API keys), on an
+   account with credit. Setting a monthly spend limit there is a good idea.
+2. Supabase dashboard, project "entopic": Edge Functions, then Secrets, then add
+   `ANTHROPIC_API_KEY` with the key as its value. Nothing needs redeploying.
+
+Optional secrets change the daily caps: `ENTOPIC_AI_LIMIT_TOTAL` (default 200
+calls a day in all), `ENTOPIC_AI_LIMIT_DEVICE` (30), `ENTOPIC_AI_LIMIT_IP` (60).
+Daily calls and tokens are counted in `public.ai_usage_daily` (bucket `all`),
+which only the function can read or write. Cost is roughly 2 to 3 US cents a
+dictation at claude-opus-5-5 prices ($4 / $20 per million tokens in / out).
+
 ## Guardrails honoured
 
 - No diagnostic logic runs server-side; scoring stays deterministic on-device.

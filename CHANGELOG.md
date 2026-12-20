@@ -21,6 +21,7 @@ narrow column in an empty page; setting the first admin password asked for it
 once.
 
 **What:**
+- **Voice notes sorted by AI (v1.14.0).** After the offline sorting shows, the dictated history, with names and numbers removed, goes to a new function on Entopic's server (organise-voice), which asks Claude (claude-opus-5-5, low effort) to sort it into complaint, past eye history, medical history, medicines, allergies, family history and work. Its sorting replaces the offline history; the complaint box keeps the patient's own words and the AI's wording is offered as a suggestion; only real symptom chips and empty FOLDARQ boxes are filled; Undo covers all of it. Calls are capped each day per device (30), per network address (60) and in total (200). It stays off until an Anthropic key is added to the server's secrets, and each device can switch it off on the home page. The privacy notice says so when it is on.
 - `#pgWelcome`, an introduction page: what Entopic does, who it is for, how it
   works, what is inside, install steps, questions people ask, and three ways in.
   New devices open on it; "What is Entopic?" and Help reopen it.
