@@ -106,7 +106,7 @@ function speechSetStatus(targetId, text, kind) {
 function speechStatusInner(targetId) {
   var st = _sttStatus[targetId];
   if (!st) return "";
-  var h = _sttEsc(st.text);
+  var h = _sttEsc(st.text).replace(/\n/g, "<br>");
   if (st.kind === "filled" && _sttLastFill && _sttLastFill.target === targetId) {
     h += ' <button type="button" class="vb-undo" onclick="speechUndoFill()">Undo filling</button>';
   }
@@ -293,7 +293,8 @@ function _sttFinishNow() {
 var _STT_NUM = "(\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|few|couple of|several)";
 
 function speechExtract(text) {
-  var t = " " + String(text || "").toLowerCase().replace(/[\u2019']/g, "'") + " ";
+  var t = " " + String(text || "").toLowerCase().replace(/[\u2019']/g, "'")
+    .replace(/\b\d{1,3}[\s-]*(?:years?|yrs?)[\s-]*old\b|\baged?\s+\d{1,3}\b/g, " ") + " ";
   var out = { symptoms: [], onset: "", duration: "", durationText: "", course: "", side: "" };
 
   /* Symptoms: only real chips. */
@@ -304,10 +305,18 @@ function speechExtract(text) {
       for (var k in SYM_CATS[cat]) if (Object.prototype.hasOwnProperty.call(SYM_CATS[cat], k)) valid[k] = true;
     }
   }
+  /* The reader's words and the chips' names can differ ("blur" against
+     "blurred_vision"); both are put in the engine's canonical form. */
+  var canon = function (x) { try { return (typeof canonicalToken === "function" && canonicalToken(x)) || x; } catch (e) { return x; } };
+  var byCanon = {};
+  Object.keys(valid).forEach(function (k) { var c = canon(k); if (!byCanon[c]) byCanon[c] = k; });
   if (typeof parseComplaintText === "function") {
     var toks = [];
     try { toks = parseComplaintText(t) || []; } catch (e) { toks = []; }
-    toks.forEach(function (x) { if (valid[x] && out.symptoms.indexOf(x) < 0) out.symptoms.push(x); });
+    toks.forEach(function (x) {
+      var key = valid[x] ? x : byCanon[canon(x)];
+      if (key && out.symptoms.indexOf(key) < 0) out.symptoms.push(key);
+    });
   }
 
   var neg = function (re) { return new RegExp("\\b(?:not|no|never)\\s+(?:\\w+\\s+)?" + re.source, "i").test(t); };
@@ -393,6 +402,13 @@ function speechUndoFill() {
   });
   Object.keys(f.did.temporal || {}).forEach(function (k) { if (V.temporal && V.temporal[k] === f.did.temporal[k]) V.temporal[k] = ""; });
   Object.keys(f.did.foldarq || {}).forEach(function (k) { if (V.foldarq && V.foldarq[k] === f.did.foldarq[k]) V.foldarq[k] = ""; });
+  /* History put back as it was, and the whole dictation back in the box. */
+  (f.hx || []).slice().reverse().forEach(function (d) { if (d.obj) d.obj[d.key] = d.before; });
+  if (f.hx && f.hx.length && typeof f.cc === "string") {
+    V.cc = f.cc;
+    var el = (typeof document !== "undefined") ? document.getElementById(f.target) : null;
+    if (el) el.value = V.cc;
+  }
   _sttLastFill = null;
   speechSetStatus(f.target, "Filling undone. Your words are still in the box.", "info");
   _sttRefresh();
@@ -406,6 +422,164 @@ function _sttRefresh() {
   if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
 }
 
+
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* ORGANISE A DICTATED HISTORY (offline, no AI)                     */
+/* A spoken history arrives as one run of words, often with no      */
+/* full stops. It is split at the points where a speaker moves on   */
+/* ("she is diabetic", "mother has glaucoma", "taking metformin"),  */
+/* each part is put under the heading it belongs to, the complaint  */
+/* stays in the complaint box (the engine reads it), and the rest   */
+/* goes to the history steps, only into what is empty or added      */
+/* after what is there. Words are moved, never reworded. Rules, not */
+/* understanding: an AI service, when connected, does better.       */
+/* ═══════════════════════════════════════════════════════════════ */
+
+var STT_SECTION_ORDER = ["complaint", "ocular", "medical", "medications", "allergies", "family", "social"];
+var STT_SECTION_TITLE = { complaint: "Complaint", ocular: "Past eye history", medical: "Medical history",
+  medications: "Medicines", allergies: "Allergies", family: "Family history", social: "Work and lifestyle" };
+
+function speechSegments(text) {
+  /* "family history of" must not also split at "history of". */
+  var t = " " + String(text || "").replace(/\s+/g, " ").trim().replace(/\bfamily history of\b/gi, "familyhistoryof") + " ";
+  var CUE = /\s+(?=(?:(?:and|also|but|plus|then)\s+)?(?:(?:he|she|they|i|patient|the patient)\s+(?:am|is|was|has|had|have|takes|take|uses|use|wears|wear|smokes|works|drinks|is on|was on|got|underwent)\b|(?:history|h\/o) of\b|family history\b|familyhistoryof\b|(?:his|her|my|their)\s+(?:mother|father|mom|dad|brother|sister|son|daughter|parents|grandmother|grandfather|family)\b|(?:mother|father|brother|sister)\s+(?:has|had|is|was|also)\b|known case\b|allergic\b|allerg(?:y|ies)\s+(?:to|is|are)\b|on (?:tablets|insulin|medication|medicines|eye drops)\b|taking\b|works as\b|no known\b|smokes\b|does not smoke\b|(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser)\b|(?:are|do|did|have)\s+you\b|(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|take|taking|use|using|had|got)\b|any\s+(?:history|allerg\w*|medicines?|medication|tablets?|drops|surgery|operation|family|eye|other)\b))/gi;
+  var parts = [];
+  t.split(/[.?!;\n]+/).forEach(function (sent) {
+    var bits = sent.replace(CUE, "\u0001").split("\u0001").map(speechTidySegment)
+      .filter(function (p) { return p && !/^(?:and|also|but|plus|then|so|any|yes|no|ok|okay)$/i.test(p); });
+    /* A cue can cut a phrase short ("my | father has", "no known drug |
+       allergies"); a piece of one or two words joins its neighbour. */
+    var merged = [];
+    bits.forEach(function (p, i) {
+      /* "I am | allergic to …": the speaker's own words go with what follows. */
+      var tail = /\s+((?:i|he|she|they|patient)\s+(?:am|is|are|was)|i'm|he's|she's)$/i.exec(p);
+      if (tail && i < bits.length - 1) { bits[i + 1] = tail[1] + " " + bits[i + 1]; p = p.slice(0, tail.index); }
+      var short = p.split(/\s+/).length <= 2;
+      if (short && i < bits.length - 1 && /^(?:my|his|her|their|i|he|she|the|a|an|no|(?:i|he|she|they)\s+(?:am|is|are|was)|i'm)$/i.test(p)) bits[i + 1] = p + " " + bits[i + 1];
+      else if (short && merged.length && speechSectionOf(p) === "complaint") merged[merged.length - 1] += " " + p;
+      else merged.push(p);
+    });
+    merged.forEach(function (p) { if (p.length > 1) parts.push(p); });
+  });
+  return parts;
+}
+
+/* A conversation, not only a dictation: the clinician's question frames are
+   taken off ("are you on any medicines yes metformin" -> "medicines:
+   metformin"), and a bare "no" answering the question says so ("any
+   allergy no" -> "No allergy"). */
+function speechTidySegment(p) {
+  p = String(p || "").replace(/familyhistoryof/g, "family history of").trim()
+    .replace(/^(?:and|also|but|plus|then|so|okay|ok|right)\s+/i, "")
+    .replace(/^(?:what brings you(?:\s+(?:here|in|today))*|how can i help(?:\s+you)?|tell me(?:\s+about it)?)\s*/i, "")
+    .replace(/^(?:are|do|did|have)\s+you\s+(?:been\s+)?(?:on|have|had|take|taking|use|using|got|ever had)?\s*(?:any\s+)?/i, "")
+    .replace(/^(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|has|had|take|taking|use|using|got)\s*(?:any\s+)?/i, "")
+    .replace(/^any\s+/i, "")
+    .replace(/\s+(?:and|also|but|plus|then|so|any)\s*$/i, "").trim();
+  if (/\s+(?:no|nope|none|never|not really)$/i.test(p)) p = "No " + p.replace(/\s+(?:no|nope|none|never|not really)$/i, "");
+  p = p.replace(/\s+(?:yes|yeah|yes doctor|haan)\s+/i, ": ").replace(/\s+(?:yes|yeah|yes doctor|haan)$/i, "").trim();
+  return p;
+}
+
+function speechSectionOf(seg) {
+  var s = " " + seg.toLowerCase() + " ";
+  if (/\ballerg/.test(s)) return "allergies";
+  if (/\b(?:mother|father|mom|dad|brother|sister|son|daughter|parents?|grand(?:mother|father|parents?)|family|siblings?)\b/.test(s)) return "family";
+  if (/\b(?:taking|takes|tablets?|medicines?|medication|insulin|metformin|amlodipine|telmisartan|steroids?|on (?:eye )?drops)\b/.test(s)) return "medications";
+  if (/\b(?:diabet\w*|sugar|blood pressure|hypertens\w*|bp|thyroid|asthma|heart|cardiac|kidney|arthritis|migraine|cholesterol|stroke|known case|tuberculosis|tb|hiv|pregnan\w*)\b/.test(s)) return "medical";
+  if (/\b(?:wears?|wearing|uses?|using|used to wear)\s+(?:\w+\s+){0,2}(?:glasses|spectacles|specs|contact lens\w*|lenses)\b|\b(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser|cataract)\b|\b(?:operated|lasik|surgery)\b|\blast eye (?:test|check|checkup|exam)\b|\b(?:lazy eye|squint since)\b/.test(s)) return "ocular";
+  if (/\b(?:smok\w*|cigarettes?|tobacco|alcohol|drinks?|works? as|works? in|job|occupation|profession|student in|hours (?:a day )?(?:on|of) (?:the )?(?:screen|computer|phone|mobile)|drives? for)\b/.test(s)) return "social";
+  return "complaint";
+}
+
+function speechOrganise(text) {
+  var out = {};
+  STT_SECTION_ORDER.forEach(function (k) { out[k] = []; });
+  speechSegments(text).forEach(function (seg) { out[speechSectionOf(seg)].push(seg); });
+  return out;
+}
+
+function _sttDeLabel(x) { return String(x || "").replace(/^(?:medicines?|medications?|tablets?|drops|allerg(?:y|ies))\s*:\s*/i, ""); }
+function _sttCap(x) { x = String(x || "").trim(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; }
+function _sttNeg(seg) {
+  var kept = seg;
+  try { if (typeof stripNegatedPhrases === "function") kept = stripNegatedPhrases(seg); } catch (e) {}
+  return kept;
+}
+
+/* The history steps: text added (never replaced), and the yes/no boxes the
+   words plainly say, never against a "no". Every change is recorded for
+   Undo with what was there before. */
+function speechFillHistory(org) {
+  if (typeof V === "undefined" || !V) return [];
+  var did = [];
+  var setText = function (obj, key, words, label) {
+    if (!obj || !words) return;
+    var before = String(obj[key] || "");
+    obj[key] = before.trim() ? before.replace(/\s+$/, "") + "; " + _sttCap(words) : _sttCap(words);
+    did.push({ obj: obj, key: key, before: before, label: label });
+  };
+  var setFlag = function (obj, key, test, segs, label) {
+    if (!obj || obj[key] === true) return;
+    if (!segs.some(function (sg) { return test.test(" " + _sttNeg(sg).toLowerCase() + " "); })) return;
+    did.push({ obj: obj, key: key, before: obj[key], label: label });
+    obj[key] = true;
+  };
+  V.hxO = V.hxO || {}; V.hxM = V.hxM || {}; V.hxF = V.hxF || {}; V.hxS = V.hxS || {};
+  var j = function (a) { return a.map(_sttDeLabel).join("; "); };
+  if (org.ocular.length) {
+    var surg = org.ocular.filter(function (x) { return /surgery|operat|lasik|laser|cataract/i.test(x); });
+    var rest = org.ocular.filter(function (x) { return surg.indexOf(x) < 0; });
+    if (surg.length) setText(V.hxO, "surgeries", j(surg), "Eye surgery");
+    if (rest.length) setText(V.hxO, "conditions", j(rest), "Past eye history");
+  }
+  if (org.medical.length) {
+    setText(V.hxM, "conditions", j(org.medical), "Medical history");
+    setFlag(V.hxM, "dm", /\b(?:diabet\w*|sugar)\b/, org.medical, "Diabetes");
+    setFlag(V.hxM, "htn", /\b(?:blood pressure|hypertens\w*|bp)\b/, org.medical, "High blood pressure");
+    setFlag(V.hxM, "thyroid", /\bthyroid\b/, org.medical, "Thyroid");
+    setFlag(V.hxM, "asthma", /\basthma\b/, org.medical, "Asthma");
+    setFlag(V.hxM, "migraine", /\bmigraine\b/, org.medical, "Migraine");
+  }
+  if (org.medications.length) setText(V.hxM, "medications", j(org.medications), "Medicines");
+  if (org.allergies.length) setText(V.hxM, "allergies", j(org.allergies), "Allergies");
+  if (org.family.length) {
+    setText(V.hxF, "details", j(org.family), "Family history");
+    setFlag(V.hxF, "glaucoma", /\bglaucoma\b/, org.family, "Family: glaucoma");
+    setFlag(V.hxF, "amd", /\bmacula\w*\b/, org.family, "Family: macular degeneration");
+    setFlag(V.hxF, "rd", /\bretinal detachment\b|\bretina (?:came off|detached)\b/, org.family, "Family: retinal detachment");
+    setFlag(V.hxF, "keratoconus", /\bkeratoconus\b/, org.family, "Family: keratoconus");
+    setFlag(V.hxF, "strabismus", /\bsquint\b|\bstrabismus\b/, org.family, "Family: squint");
+    setFlag(V.hxF, "dm", /\b(?:diabet\w*|sugar)\b/, org.family, "Family: diabetes");
+  }
+  if (org.social.length) {
+    var soc = " " + org.social.join(" ").toLowerCase() + " ";
+    var occ = null;
+    org.social.forEach(function (sg) { occ = occ || /\bworks? (?:as|in) (?:an? )?([a-z][a-z ]{1,40}?)\s*$/.exec(sg.toLowerCase().trim()); });
+    if (occ && !String(V.hxS.occupation || "").trim()) { did.push({ obj: V.hxS, key: "occupation", before: V.hxS.occupation || "", label: "Work" }); V.hxS.occupation = _sttCap(occ[1]); }
+    if (!V.hxS.smoking && /\bsmok|\bcigarette|\btobacco/.test(soc)) {
+      var sm = /\b(?:used to|quit|stopped|gave up|former)\b/.test(soc) ? "Former" : /\b(?:never|does ?n[o']t|do ?n[o']t|no)\s+(?:\w+\s+)?smok/.test(soc) ? "Never" : "Current";
+      did.push({ obj: V.hxS, key: "smoking", before: "", label: "Smoking: " + sm }); V.hxS.smoking = sm;
+    }
+    var hrs = /\b(\d{1,2})\s*(?:hours|hrs)\b[^.]*?\b(?:screen|computer|phone|mobile|laptop)/.exec(soc);
+    if (hrs && !String(V.hxS.vdu || "").trim()) { did.push({ obj: V.hxS, key: "vdu", before: V.hxS.vdu || "", label: "Screen hours " + hrs[1] }); V.hxS.vdu = hrs[1]; }
+  }
+  return did;
+}
+
+function speechOrganisedSummary(org, fill, hx) {
+  var lines = [];
+  STT_SECTION_ORDER.forEach(function (k) {
+    if (org[k].length) lines.push(STT_SECTION_TITLE[k] + ": " + org[k].map(function (x) { return _sttCap(_sttDeLabel(x)); }).join("; ") + ".");
+  });
+  var ticked = speechFillSummary(fill);
+  if (ticked) lines.push(ticked.replace(/ Check them; tap a box to change it\.$/, ""));
+  var flags = hx.filter(function (d) { return d.obj && typeof d.obj[d.key] === "boolean"; }).map(function (d) { return d.label; });
+  if (flags.length) lines.push("Ticked in history: " + flags.join(", ") + ".");
+  lines.push("Check each step; tap any box to change it.");
+  return lines.join("\n");
+}
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* FINISH SPEECH INPUT                                             */
@@ -429,10 +603,19 @@ function finishSpeechInput(targetId, rawText) {
     return;
   }
 
-  V.cc = full;
-  var did = speechAutoFill(rawText);
-  _sttLastFill = did ? { target: targetId, did: did } : null;
-  speechSetStatus(targetId, did ? speechFillSummary(did) : "Added your words. Nothing else to fill from them; pick the boxes below.", did ? "filled" : "info");
+  /* The complaint stays in the complaint box, where the engine reads it;
+     history goes to the history steps. */
+  var org = speechOrganise(rawText);
+  var complaint = org.complaint.length ? org.complaint.map(_sttCap).join(". ") : "";
+  var moved = STT_SECTION_ORDER.some(function (k) { return k !== "complaint" && org[k].length; });
+  V.cc = moved ? speechJoin(_sttBase, complaint) : full;
+  if (el) el.value = V.cc;
+  V.cc_dictation = String((V.cc_dictation ? V.cc_dictation + "\n" : "") + rawText).slice(-4000);
+  var did = speechAutoFill(complaint || rawText);
+  var hx = moved ? speechFillHistory(org) : [];
+  _sttLastFill = (did || hx.length) ? { target: targetId, did: did || { symptoms: [], temporal: {}, foldarq: {} }, hx: hx, cc: full, base: _sttBase } : null;
+  if (moved) speechSetStatus(targetId, speechOrganisedSummary(org, did, hx), "filled");
+  else speechSetStatus(targetId, did ? speechFillSummary(did) : "Added your words. Nothing else to fill from them; pick the boxes below.", did ? "filled" : "info");
   _sttRefresh();
 
   /* With an AI connection, its suggestions come on top, never instead. */

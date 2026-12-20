@@ -69,6 +69,20 @@ once.
   box lists what was filled, with Undo filling. An AI connection, if set,
   adds its suggestions on top. Ticking a box the words already describe was
   checked not to change the engine's ranking. tests/speech.test.js (8).
+- Voice typing now organises a spoken history, offline. A dictation or a
+  conversation ("any history of diabetes yes … any allergy no") is split
+  where the speaker moves on, the clinician's questions are taken off, and
+  each part is sorted under Complaint, Past eye history, Medical history,
+  Medicines, Allergies, Family history, or Work and lifestyle. Only the
+  complaint stays in the complaint box (so "mother has glaucoma" is no longer
+  read as the patient's complaint); the rest goes to the history steps,
+  added after what is there. It ticks diabetes, blood pressure, thyroid,
+  asthma, migraine and the family-history boxes it plainly hears, never
+  against a "no", and fills occupation, smoking and screen hours where
+  empty. An age ("58 year old") is no longer read as a duration. The whole
+  dictation is kept as said in `V.cc_dictation`. Undo filling restores every
+  step. Rules, not understanding: an AI service does better (the AI path,
+  when connected, is unchanged and adds on top). tests/speech.test.js (11).
 - Privacy contact: Entopic and its server are run by Gyandeep
   (gyandeepnath46@gmail.com), set in `ENTOPIC_OPERATOR` (js/cloud-config.js).
   The patient notice names them when records sync to Entopic's own server;
