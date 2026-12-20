@@ -225,6 +225,26 @@ test("the notice mentions the cloud copy and the AI service only when they are o
   assert.ok(/Anthropic/.test(textOn));
 });
 
+test("records synced to Entopic's own server name who runs it and how to reach them", () => {
+  const c = sandbox({ cloud: true });
+  c.cloudIsBuiltIn = () => true;
+  c.ENTOPIC_OPERATOR = { name: "Gyandeep", email: "gyandeepnath46@gmail.com" };
+  const text = JSON.stringify(c.privacyNoticeSections(c.privacyContext()));
+  assert.ok(/Entopic's online server/.test(text));
+  assert.ok(/run by Gyandeep \(gyandeepnath46@gmail\.com\)/.test(text));
+  assert.ok(!/its online storage service \(Supabase\)/.test(text), "not described as the clinic's own storage");
+  const staff = JSON.stringify(c.privacyStaffSection());
+  assert.ok(/run by Gyandeep \(gyandeepnath46@gmail\.com\)/.test(staff));
+  const own = sandbox({ cloud: true });
+  own.cloudIsBuiltIn = () => false;
+  assert.ok(/its online storage service \(Supabase\)/.test(JSON.stringify(own.privacyNoticeSections(own.privacyContext()))));
+});
+
+test("the operator line never comes out empty", () => {
+  const c = sandbox();
+  assert.strictEqual(c.privacyOperatorLine(), "the Entopic team");
+});
+
 test("the notice states the clinic's own retention period", () => {
   const c = sandbox({ settings: { privacy: { retention_years: 8 } } });
   const text = JSON.stringify(c.privacyNoticeSections(c.privacyContext()));

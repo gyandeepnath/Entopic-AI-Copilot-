@@ -50,6 +50,11 @@ once.
   introduction's dark brand; stats sit three across on phones.
 - First-use code moved from roles.js to ui-a11y.js to keep roles.js under its
   size budget.
+- Privacy contact: Entopic and its server are run by Gyandeep
+  (gyandeepnath46@gmail.com), set in `ENTOPIC_OPERATOR` (js/cloud-config.js).
+  The patient notice names them when records sync to Entopic's own server;
+  the staff and student section, the Privacy help topic and the introduction
+  footer give the address. Notice version 2026-12-20-draft.
 - Overnight review rounds (clinician, student, tutor, stress, laptop and
   tablet), each found and fixed:
   - Practice cases stopped on "This may already be a registered patient"

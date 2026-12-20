@@ -30,6 +30,10 @@ var ENTOPIC_SERVER = {
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndndXh3aG92d2dwYnZoYnhyZnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMyMjU3NDUsImV4cCI6MjA5ODgwMTc0NX0.ej0dzTkxYy5rMWdyl2wkoJxdJ3Chxnv7zBP0kBug8Cw"
 };
 
+/* Who runs Entopic and its server, for the privacy notice and the help
+   panel (v1.14.0). Given by the founder on 2026-12-20. */
+var ENTOPIC_OPERATOR = { name: "Gyandeep", email: "gyandeepnath46@gmail.com" };
+
 var CLOUD_CONFIG = {
   enabled: false,
   url: "",

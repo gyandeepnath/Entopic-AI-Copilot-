@@ -23,6 +23,25 @@ Voice dictation is always mentioned, because any clinician can use it.
 
 ## 2. Who is responsible
 
+**Update 2026-12-20 (v1.14.0).** Since v1.11.0 a fresh device signs in to
+Entopic's own server, which the founder runs. The founder gave their name
+and contact for that role: **Gyandeep, gyandeepnath46@gmail.com**
+(`ENTOPIC_OPERATOR` in `js/cloud-config.js`). The app now says so:
+
+- When a clinic syncs patient records to Entopic's server, the patient
+  notice says the encrypted copy is kept on Entopic's online server, run by
+  Gyandeep, with that address (instead of "the clinic's own storage").
+- The staff and student section says who runs Entopic and its server and
+  where to write about accounts, classes, problem reports and usage counts.
+- The introduction page's footer and the Privacy help topic give the
+  address for privacy questions.
+- The notice version moved to `2026-12-20-draft`, so registration asks
+  again for the new wording.
+
+The clinic stays the contact for its own patient records. Who is the Data
+Fiduciary for what, now that Entopic runs a server, is still a question for
+a lawyer (see below). The text that follows was written before v1.11.0.
+
 Under the Act, the **clinic** is the Data Fiduciary: it "determines the
 purpose and means of processing" (s.2(i)). Entopic is software the clinic
 runs on its own devices; there is no shared Entopic server

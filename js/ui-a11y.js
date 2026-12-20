@@ -425,7 +425,9 @@ var HELP_TOPICS = {
   privacy: { t: "Privacy", match: ["Privacy notice", "Privacy and record retention", "Record encryption"],
     s: "Patient records stay on the device unless a clinic turns on sync. Nothing is sold or used for advertising.",
     m: ["Records can be encrypted on the device with a clinic passphrase.",
-        "Problem reports and anonymous usage counts go to the Entopic team; they never carry patient details. Usage counts can be switched off under Account."],
+        "Problem reports and anonymous usage counts go to the Entopic team; they never carry patient details. Usage counts can be switched off under Account.",
+        "Entopic and its server are run by " + ((typeof ENTOPIC_OPERATOR !== "undefined" && ENTOPIC_OPERATOR.name) || "the Entopic team") +
+          ((typeof ENTOPIC_OPERATOR !== "undefined" && ENTOPIC_OPERATOR.email) ? ". Privacy questions: " + ENTOPIC_OPERATOR.email + "." : ".")],
     see: ["usage"] },
   usage: { t: "Help improve Entopic", match: ["Help improve Entopic"],
     s: "Anonymous daily counts and short crash notes sent to the Entopic team. Never names, records or results.",

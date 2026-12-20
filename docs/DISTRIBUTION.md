@@ -49,9 +49,10 @@ These are not engineering choices, so nothing has been decided for you.
    before v1.11.0, when every clinic ran its own server. Since v1.11.0 a fresh
    device signs in to Entopic's own server, which you run, so for accounts,
    classes and anything synced there you are likely the responsible party
-   rather than each clinic. Before wide use, the notice needs your name (or
-   your organisation's) and a contact for data questions, and a lawyer's
-   read of who is responsible for what.
+   rather than each clinic. Your name and contact (Gyandeep,
+   gyandeepnath46@gmail.com) were added on 2026-12-20 and show in the app.
+   Still to do before wide use: a lawyer's read of who is responsible for
+   what.
 5. **One condition to re-sign.** Blepharochalasis was left out of the
    sign-offs because the content signed on the phone did not match the
    repository; it shows as Provisional until signed again.

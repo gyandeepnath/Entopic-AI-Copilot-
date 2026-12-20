@@ -40,7 +40,7 @@
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
-var PRIVACY_NOTICE_VERSION = "2026-12-15-draft";
+var PRIVACY_NOTICE_VERSION = "2026-12-20-draft";
 var RETENTION_STORE = "retention";
 var RETENTION_DEFAULT_YEARS = 3;   /* NEEDS_REVIEW: the clinic's legal choice */
 var RETENTION_MIN_YEARS = 3;       /* refuse anything shorter */
@@ -320,11 +320,12 @@ function retentionErase(patientId, opts) {
 
 function privacyContext() {
   var c = privacyContact();
-  var cloud = false, ai = false;
+  var cloud = false, ai = false, builtIn = false;
   try { cloud = (typeof cloudConfigured === "function" && cloudConfigured()) &&
                 (typeof phiConsentGiven === "function" && !!phiConsentGiven()); } catch (e) { cloud = false; }
+  try { builtIn = cloud && typeof cloudIsBuiltIn === "function" && !!cloudIsBuiltIn(); } catch (e) { builtIn = false; }
   try { ai = (typeof llmAvailable === "function") && !!llmAvailable(); } catch (e) { ai = false; }
-  return { contact: c, years: retentionYears(), cloud: cloud, ai: ai, version: PRIVACY_NOTICE_VERSION };
+  return { contact: c, years: retentionYears(), cloud: cloud, builtIn: builtIn, ai: ai, version: PRIVACY_NOTICE_VERSION };
 }
 
 /* Sections as plain data: [{ h, p: [paragraph, …] }]. Each paragraph is
@@ -340,7 +341,10 @@ function privacyNoticeSections(ctx) {
     "We do not sell your information, and we do not use it for advertising.",
     "We share it outside the clinic only to refer you to another eye-care or medical provider, to send a report you ask for, or when a law or a court requires it."
   ];
-  if (ctx.cloud) {
+  if (ctx.cloud && ctx.builtIn) {
+    goes.push("This clinic keeps an encrypted copy of records on Entopic's online server, so its devices stay in step and records survive a lost device. The copy is encrypted on our device before it is sent, and the server cannot read it. The server is run by " +
+      privacyOperatorLine() + ".");
+  } else if (ctx.cloud) {
     goes.push("This clinic keeps an encrypted copy of records on its online storage service (Supabase), so its devices stay in step and records survive a lost device. The copy is encrypted on our device before it is sent, and the service cannot read it.");
   }
   if (ctx.ai) {
@@ -383,6 +387,17 @@ function privacyNoticeSections(ctx) {
   ];
 }
 
+/* Who runs Entopic and its server (js/cloud-config.js). */
+function privacyOperator() {
+  var o = (typeof ENTOPIC_OPERATOR !== "undefined" && ENTOPIC_OPERATOR) ? ENTOPIC_OPERATOR : {};
+  return { name: String(o.name || ""), email: String(o.email || "") };
+}
+function privacyOperatorLine() {
+  var o = privacyOperator();
+  if (!o.name && !o.email) return "the Entopic team";
+  return (o.name || "the Entopic team") + (o.email ? " (" + o.email + ")" : "");
+}
+
 function privacyContactLine(c) {
   c = c || {};
   var bits = [];
@@ -401,7 +416,8 @@ function privacyStaffSection() {
   return { h: "If you use Entopic (staff and students)",
     p: ["We keep your name, qualification, role, username and a stored form of your password that cannot be turned back into the password. We record what you open and change in patient records, for security and so the clinic can answer for its records.",
         "For students: practice-case progress, competency sign-offs and class reports are kept for supervision and assessment by your tutor and department.",
-        "Problem reports you send go to the Entopic team, with your email only if you type one for a reply. Unless you switch it off under Account, the app also sends the Entopic team anonymous daily counts (how many exams and practice cases, minutes per exam, phone or computer) and short notes when something crashes. These carry no names, no patient records and no results."] };
+        "Problem reports you send go to the Entopic team, with your email only if you type one for a reply. Unless you switch it off under Account, the app also sends the Entopic team anonymous daily counts (how many exams and practice cases, minutes per exam, phone or computer) and short notes when something crashes. These carry no names, no patient records and no results.",
+        "Entopic and its server are run by " + privacyOperatorLine() + ". Write there with questions or requests about your account, your classes, anything kept on Entopic's server, or the problem reports and usage counts above. Questions about patient records go to the clinic's contact."] };
 }
 
 function _privEsc(s) {
@@ -645,6 +661,6 @@ if (typeof module !== "undefined" && module.exports) {
     retentionDueFor: retentionDueFor, retentionReview: retentionReview, retentionAdulthoodAt: retentionAdulthoodAt,
     privacyNoticeSections: privacyNoticeSections, privacyNoticeHtml: privacyNoticeHtml,
     privacyNoticeDocument: privacyNoticeDocument, privacyContactMissing: privacyContactMissing,
-    privacyContactLine: privacyContactLine
+    privacyContactLine: privacyContactLine, privacyOperator: privacyOperator, privacyOperatorLine: privacyOperatorLine
   };
 }

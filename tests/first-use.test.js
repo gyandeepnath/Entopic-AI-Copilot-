@@ -321,3 +321,9 @@ test("every exam step a module points to is a step the exam has (practice-case h
   }
   assert.deepStrictEqual(bad, []);
 });
+
+test("the introduction's privacy contact matches who the app says runs Entopic", () => {
+  const m = /ENTOPIC_OPERATOR = \{ name: "([^"]+)", email: "([^"]+)" \}/.exec(read("js/cloud-config.js"));
+  assert.ok(m, "ENTOPIC_OPERATOR is set");
+  assert.ok(read("index.html").includes('href="mailto:' + m[2] + '"'), "footer mail link uses the same address");
+});
