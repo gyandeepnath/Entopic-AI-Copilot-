@@ -731,6 +731,50 @@ function voiceAICardHtml() {
     '<div class="home-settings-desc">Sends dictated history, with names and numbers removed, to Entopic\'s server to be sorted by an AI service (Anthropic). On this device only.</div>' +
     '<div class="ts-row">' + b(true, "On") + b(false, "Off") + '</div></div>';
 }
+/* ── Voice demo (v1.14.0): open Entopic with ?voicedemo=1 to watch a
+   recorded consultation played through the real voice pipeline. A stand-in
+   replaces the microphone; it runs in a guest session, so the record is a
+   practice record, and the AI step stays off, so nothing leaves the device. */
+var VOICE_DEMO = [
+  "what brings you here today my right eye vision became blurry suddenly two days back and I am seeing many black floaters",
+  "any flashes of light no flashes any pain no pain",
+  "do you have sugar yes I have sugar for eight years taking metformin 500 twice daily and BP tablet amlodipine",
+  "any allergies no allergies anyone in the family with eye problems my father had glaucoma I work as a school teacher"
+];
+function voiceDemoRun() {
+  if (typeof window === "undefined" || typeof togVoice !== "function" || typeof newPatient !== "function") return;
+  var said = [], rec = null;
+  function Stand() { rec = this; }
+  Stand.prototype.start = function () {};
+  Stand.prototype.abort = function () {};
+  Stand.prototype.stop = function () { var me = this; setTimeout(function () { if (me.onend) me.onend(); }, 50); };
+  window.SpeechRecognition = window.webkitSpeechRecognition = Stand;
+  if (typeof _sttAINotSet !== "undefined") _sttAINotSet = Date.now();
+  tourClose();
+  guestStart();
+  newPatient();
+  if (typeof nav === "function") nav("chief_complaint");
+  if (document.body) document.body.insertAdjacentHTML("beforeend", '<div id="voiceDemoBar" style="position:fixed;top:0;left:0;right:0;z-index:9999;' +
+    'background:#1f3b57;color:#fff;font-size:.8rem;padding:6px 10px;text-align:center">Demo: a recorded consultation is being played into voice typing. It is a practice record; nothing is sent.</div>');
+  var send = function (words, fin) {
+    var list = said.concat([words]).map(function (t, i) { var r = [{ transcript: t }]; r.isFinal = fin || i < said.length; return r; });
+    if (rec && rec.onresult) rec.onresult({ resultIndex: 0, results: list });
+  };
+  var phrase = function (i) {
+    if (i >= VOICE_DEMO.length) { setTimeout(function () { speechStop(); }, 2500); return; }
+    var w = VOICE_DEMO[i].split(" "), n = 0;
+    var t = setInterval(function () {
+      n++;
+      if (n < w.length) { send(w.slice(0, n).join(" "), false); return; }
+      clearInterval(t); send(VOICE_DEMO[i], true); said.push(VOICE_DEMO[i]);
+      setTimeout(function () { phrase(i + 1); }, 4500);
+    }, 180);
+  };
+  setTimeout(function () { togVoice("ccTA"); setTimeout(function () { phrase(0); }, 800); }, 900);
+}
+if (typeof location !== "undefined" && /[?&]voicedemo=1\b/.test(location.search || "") && typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("load", function () { setTimeout(voiceDemoRun, 800); });
+}
 textSizeApply(textSizeGet());
 if (typeof document !== "undefined" && document.addEventListener) {
   var _tsFill = function () {
