@@ -185,7 +185,7 @@ function pgCC() {
   /* Free-text with voice button */
   h += '<div class="fi full" style="margin-bottom:12px">' +
     '<label data-help="voice">Free-Text Complaint ' +
-      '<span class="vb" data-t="ccTA" onclick="togVoice(\'ccTA\')">🎤 Voice</span>' +
+      '<span class="vb" data-t="ccTA" onclick="togVoice(\'ccTA\')">🎤 Voice</span>' + (typeof speechLangPicker === "function" ? speechLangPicker() : "") +
     '</label>' +
     '<textarea id="ccTA" oninput="V.cc=this.value;runDiagnosticEngine();renderAdvisory();renderSidebar()" ' +
     'placeholder="Describe the presenting complaint, or tap Voice and say it">' + esc(V.cc) + '</textarea>' + (typeof speechStatusHtml === "function" ? speechStatusHtml("ccTA") : '') +

@@ -53,9 +53,21 @@ function speechIsAndroid() {
 /* English as spoken here: the device's own English variant, else Indian
    English (most users), never a fixed en-US. */
 function speechLang() {
-  var l = "";
+  var c = "", l = "";
+  try { c = localStorage.getItem("entopic_voice_lang") || ""; } catch (e) {}
+  if (STT_LANGS[c] && c !== "en") return c;
   try { l = String((navigator.languages && navigator.languages[0]) || navigator.language || ""); } catch (e) {}
   return /^en(-|$)/i.test(l) ? l : "en-IN";
+}
+/* The language the patient speaks (v1.14.0). The notes are always written
+   in English; Hindi, Bengali and Assamese words are read by js/smart-intake.js. */
+var STT_LANGS = { en: "English", "hi-IN": "हिन्दी Hindi", "bn-IN": "বাংলা Bengali", "as-IN": "অসমীয়া Assamese" };
+function speechSetLang(c) { try { if (STT_LANGS[c] && c !== "en") localStorage.setItem("entopic_voice_lang", c); else localStorage.removeItem("entopic_voice_lang"); } catch (e) {} }
+function speechLangPicker() {
+  var cur = speechLang();
+  return '<select class="vb-lang" aria-label="Language the patient speaks" onchange="speechSetLang(this.value)">' + Object.keys(STT_LANGS).map(function (k) {
+    return '<option value="' + k + '"' + ((k === cur || (k === "en" && !STT_LANGS[cur])) ? " selected" : "") + ">" + STT_LANGS[k] + "</option>";
+  }).join("") + "</select>";
 }
 
 /* The plain-words message for each recognition error. */
@@ -71,7 +83,8 @@ function speechErrorText(code) {
     case "no-speech":
       return "Nothing was heard. Tap Voice and speak a little closer to the phone.";
     case "language-not-supported":
-      return "This browser cannot take dictation in English here. Use the microphone key on your phone's keyboard instead.";
+      return /^en/i.test(speechLang()) ? "This browser cannot take dictation in English here. Use the microphone key on your phone's keyboard instead."
+        : "This phone's voice typing cannot take " + String(STT_LANGS[speechLang()] || "this language").replace(/^\S+ /, "") + " yet. Choose another language beside Voice (Bengali is closest to Assamese), or use the microphone key on your phone's keyboard.";
     case "unsupported":
       return "Voice typing is not available in this browser. Use Chrome or Safari, or tap the microphone key on your phone's keyboard to dictate into the box.";
     default:
@@ -307,6 +320,7 @@ var _STT_NUM = "(\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|elev
    symptom the clinician only asked about is never ticked. */
 var _STT_Q = "(?:any|do you (?:have|get|see|feel|use|wear)|did you (?:have|notice|get)|have you (?:had|noticed|got)|is there|are there|are you (?:on|taking|using))";
 function speechAnswered(text, forSorting) {
+  if (typeof speechIsForeign === "function" && speechIsForeign(text)) text = speechGist(text);
   var re = new RegExp("\\b" + _STT_Q + "\\s+((?:[a-z'/-]+\\s+){0,4}?[a-z'/-]+)\\s*[?,.]?\\s+(yes|yeah|yup|no|nope|never|nothing)\\b", "gi");
   var t = String(text || "").replace(re, function (m, topic, ans, off, str) {
     var next = str.slice(off + m.length).replace(/^[\s,.]+/, "").toLowerCase();
@@ -649,7 +663,7 @@ function finishSpeechInput(targetId, rawText) {
   var org = speechOrganise(rawText);
   var complaint = org.complaint.length ? org.complaint.map(_sttCap).join(". ") : "";
   var moved = STT_SECTION_ORDER.some(function (k) { return k !== "complaint" && org[k].length; });
-  V.cc = moved ? speechJoin(_sttBase, complaint) : full;
+  V.cc = (moved && !(typeof speechIsForeign === "function" && speechIsForeign(rawText))) ? speechJoin(_sttBase, complaint) : full;
   if (el) el.value = V.cc;
   V.cc_dictation = String((V.cc_dictation ? V.cc_dictation + "\n" : "") + rawText).slice(-4000);
   var did = speechAutoFill(complaint || rawText);
@@ -693,7 +707,7 @@ function _sttLiveApply(org, ai, words) {
   _sttLiveRevert();
   var cc = V.cc;
   var complaint = org.complaint.map(_sttCap).join(". ");
-  V.cc = speechJoin(_sttBase, complaint || words);
+  V.cc = speechJoin(_sttBase, (typeof speechIsForeign === "function" && speechIsForeign(words)) ? words : (complaint || words));
   var did = speechAutoFill(complaint || words) || { symptoms: [], temporal: {}, foldarq: {} };
   if (ai) _sttAddAI(ai, did);
   var hist = {};

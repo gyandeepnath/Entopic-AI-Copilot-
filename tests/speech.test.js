@@ -416,3 +416,48 @@ test("the report and its History section use the written-up history", () => {
   const h = b.run("pgRpt()");
   assert.match(h, /<b>History<\/b><br><div><b>HPI:<\/b> Presents with floaters\.<\/div><div><b>Allergies:<\/b> No known allergies\.<\/div>/);
 });
+
+/* ── Hindi, Bengali and Assamese ── */
+test("the patient's language can be chosen beside Voice, and the recogniser is told it", () => {
+  const b = setup();
+  const store = {};
+  b.ctx.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  assert.strictEqual(b.run("speechLang()"), "en-IN");
+  assert.match(b.run("speechLangPicker()"), /<option value="as-IN">অসমীয়া Assamese<\/option>/);
+  b.run('speechSetLang("bn-IN")');
+  assert.strictEqual(b.run("speechLang()"), "bn-IN");
+  b.run('togVoice("ccTA")');
+  assert.strictEqual(b.last().lang, "bn-IN");
+  b.run('speechSetLang("as-IN")');
+  assert.match(b.run('speechErrorText("language-not-supported")'), /cannot take Assamese yet\. Choose another language beside Voice \(Bengali is closest to Assamese\)/);
+  b.run('speechSetLang("en")');
+  assert.strictEqual(b.run("speechLang()"), "en-IN");
+});
+
+const INDIC = [
+  ["Hindi", "मेरी दाहिनी आँख में दो दिन से धुंधला दिख रहा है दर्द नहीं है मुझे आठ साल से शुगर है पिताजी को ग्लूकोमा था",
+    /^HPI: Presents with blurred vision in the right eye \(OD\), for 2 days\. Denies eye pain\.\nMedical history: Diabetes mellitus for 8 years\.\nFamily history: Glaucoma \(in father\)\.$/, { dm: true, htn: false }],
+  ["Bengali", "আমার বাঁ চোখে এক সপ্তাহ ধরে চুলকানি আর লাল হয়েছে পিঁচুটি নেই আমার প্রেশার আছে",
+    /^HPI: Presents with itching and redness in the left eye \(OS\), for 1 week\. Denies thick yellow\/green discharge\.\nMedical history: Hypertension\.$/, { dm: false, htn: true }],
+  ["Assamese", "মোৰ সোঁ চকুত তিনি দিনৰ পৰা বিষ আৰু ৰঙা হৈছে চকুপানী ওলাইছে চুগাৰ নাই",
+    /^HPI: Presents with eye pain, redness and watering \(epiphora\) in the right eye \(OD\), for 3 days\.\nMedical history: No diabetes mellitus\.$/, { dm: false, htn: false }],
+  ["Hindi in Roman letters", "meri dayi aankh mein do din se dard hai aur laal hai pani aa raha hai sugar nahi hai",
+    /^HPI: Presents with eye pain, redness and watering \(epiphora\) in the right eye \(OD\), for 2 days\./, { dm: false, htn: false }]
+];
+for (const [lang, said, note, hx] of INDIC) {
+  test("a history said in " + lang + " keeps the patient's words and is written up in English", () => {
+    const b = setup();
+    dictate(b, said);
+    assert.strictEqual(b.run("V.cc"), said.charAt(0).toUpperCase() + said.slice(1), "the complaint box keeps what was said");
+    assert.match(b.run("V.cc_doc"), note);
+    assert.strictEqual(b.run("V.hxM.dm"), hx.dm, "diabetes box");
+    assert.strictEqual(b.run("V.hxM.htn"), hx.htn, "blood pressure box");
+  });
+}
+
+test("a bare no in Hindi answers the question before it, and English is left as it was", () => {
+  const b = setup();
+  assert.strictEqual(b.run('speechGist("दर्द है? नहीं")'), "no pain");
+  assert.strictEqual(b.run('speechIsForeign("my eye is red, no pain, father had glaucoma")'), false);
+  assert.strictEqual(b.run('speechGist("my eye is red, no pain")'), "my eye is red, no pain");
+});

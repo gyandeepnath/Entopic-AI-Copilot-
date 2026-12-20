@@ -9,7 +9,6 @@
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* OSDI — OCULAR SURFACE DISEASE INDEX                             */
 /* 12 questions, 5-point scale (0-4)                               */
@@ -21,10 +20,8 @@ var OSDI_QUESTIONS = [
   {
     section: "Ocular Symptoms (past week)",
     questions: [
-      { id: "osdi_1",  text: "Eyes that are sensitive to light?" },
-      { id: "osdi_2",  text: "Eyes that feel gritty?" },
-      { id: "osdi_3",  text: "Painful or sore eyes?" },
-      { id: "osdi_4",  text: "Blurred vision?" },
+      { id: "osdi_1",  text: "Eyes that are sensitive to light?" }, { id: "osdi_2",  text: "Eyes that feel gritty?" },
+      { id: "osdi_3",  text: "Painful or sore eyes?" }, { id: "osdi_4",  text: "Blurred vision?" },
       { id: "osdi_5",  text: "Poor vision?" }
     ]
   },
@@ -32,18 +29,15 @@ var OSDI_QUESTIONS = [
   {
     section: "Vision-Related Function",
     questions: [
-      { id: "osdi_6",  text: "Problems reading?" },
-      { id: "osdi_7",  text: "Problems driving at night?" },
-      { id: "osdi_8",  text: "Problems working with a computer or bank machine?" },
-      { id: "osdi_9",  text: "Problems watching TV?" }
+      { id: "osdi_6",  text: "Problems reading?" }, { id: "osdi_7",  text: "Problems driving at night?" },
+      { id: "osdi_8",  text: "Problems working with a computer or bank machine?" }, { id: "osdi_9",  text: "Problems watching TV?" }
     ]
   },
   /* Section C: Environmental triggers */
   {
     section: "Environmental Triggers",
     questions: [
-      { id: "osdi_10", text: "Eyes uncomfortable in windy conditions?" },
-      { id: "osdi_11", text: "Eyes uncomfortable in places with low humidity?" },
+      { id: "osdi_10", text: "Eyes uncomfortable in windy conditions?" }, { id: "osdi_11", text: "Eyes uncomfortable in places with low humidity?" },
       { id: "osdi_12", text: "Eyes uncomfortable in air-conditioned areas?" }
     ]
   }
@@ -66,17 +60,14 @@ var OSDI_SCALE = [
 var OSDI_NA = "na";
 var OSDI_NA_FROM = 5;   /* zero-based: item 6 onwards */
 
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* SPEED — STANDARD PATIENT EVALUATION OF EYE DRYNESS             */
 /* 8 questions about symptoms + frequency                          */
 /* ═══════════════════════════════════════════════════════════════ */
 
 var SPEED_QUESTIONS = [
-  { id: "speed_1", text: "Dryness, Grittiness, or Scratchiness" },
-  { id: "speed_2", text: "Soreness or Irritation" },
-  { id: "speed_3", text: "Burning or Watering" },
-  { id: "speed_4", text: "Eye Fatigue" }
+  { id: "speed_1", text: "Dryness, Grittiness, or Scratchiness" }, { id: "speed_2", text: "Soreness or Irritation" },
+  { id: "speed_3", text: "Burning or Watering" }, { id: "speed_4", text: "Eye Fatigue" }
 ];
 
 var SPEED_FREQUENCY = [
@@ -93,7 +84,6 @@ var SPEED_SEVERITY = [
   { value: 3, label: "Bothersome" },
   { value: 4, label: "Intolerable" }
 ];
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* RENDER OSDI QUESTIONNAIRE                                       */
@@ -202,7 +192,6 @@ function renderOSDI() {
   return h;
 }
 
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* SET OSDI SCORE                                                  */
 /* ═══════════════════════════════════════════════════════════════ */
@@ -231,7 +220,6 @@ function setOSDIScore(index, value) {
 
   renderMain();
 }
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* CALCULATE OSDI SCORE                                            */
@@ -318,7 +306,6 @@ function calculateOSDI() {
   };
 }
 
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* SMART INTAKE QUESTIONS                                          */
 /* Plain-language questions that map to symptom tokens              */
@@ -398,7 +385,6 @@ var INTAKE_QUESTIONS = [
   }
 ];
 
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* RENDER SMART INTAKE                                             */
 /* Shows plain-language questions with clickable answers            */
@@ -440,7 +426,6 @@ function renderSmartIntake() {
 
   return h;
 }
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* APPLY INTAKE ANSWER                                             */
@@ -562,7 +547,7 @@ var CLIN_SUBS = [
   [/^\s*(?:had|underwent)\s+(?=\S+\s+(?:surgery|operation|laser|injections?))/i, ""],
   [/\b(?:my|his|her|their)\s+/gi, ""],
   [/\b(?:not|non)[- ]diabetic\b|\bno\s+sugar\b/gi, "no diabetes mellitus"],
-  [/\bsugar(?:\s+(?:patient|problem|disease))?\b|\bdiabetic\b/gi, "diabetes mellitus"],
+  [/\bsugar(?:\s+(?:patient|problem|disease))?\b|\bdiabetic\b|\bdiabetes\b(?!\s+mellitus)/gi, "diabetes mellitus"],
   [/\s+and\s+(?:has|have|is having|also has)\s+/gi, "; "],
   [/\bbp\s+(?:tablets?|medicines?|pills?)\b/gi, "antihypertensive"],
   [/\bhigh\s+(?:bp|blood pressure)\b|\bblood pressure\b|\bbp\b/gi, "hypertension"],
@@ -579,7 +564,7 @@ var CLIN_SUBS = [
   [/\bright eye\b/gi, "right eye (OD)"], [/\bleft eye\b/gi, "left eye (OS)"], [/\bboth eyes\b/gi, "both eyes (OU)"]
 ];
 function _clinNum(t) {
-  return String(t || "").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\b(?=\s+(?:days?|weeks?|months?|years?|hours?|times?|tablets?|drops?))/gi,
+  return String(t || "").replace(/\b1 (day|week|month|year|hour)s\b/gi, "1 $1").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\b(?=\s+(?:days?|weeks?|months?|years?|hours?|times?|tablets?|drops?))/gi,
     function (w) { return String(CLIN_NUM[w.toLowerCase()]); });
 }
 function speechClinicalText(s) {
@@ -617,7 +602,7 @@ function speechDocNote() {
   var eye = { OD: "right eye (OD)", OS: "left eye (OS)", OU: "both eyes (OU)" }[String(fq.L || "").toUpperCase()] || "";
   var hpi = V.cc_doc_ai || "";
   if (!hpi && sx.length) {
-    hpi = "Presents with " + _clinList(sx) + (eye ? " in the " + eye : "") +
+    hpi = "Presents with " + _clinList(sx) + (eye ? (/^both/.test(eye) ? " in " : " in the ") + eye : "") +
       (fq.O || tp.onset ? ", " + String(fq.O || tp.onset).toLowerCase() + " onset" : "") +
       (fq.D ? (/^(?:since|for)\b/i.test(fq.D) ? ", " : ", for ") + String(fq.D).toLowerCase() : tp.duration ? ", for " + tp.duration : "") + ".";
     if (den.length) hpi += " Denies " + _clinList(den) + ".";
@@ -715,3 +700,93 @@ function speechConsultHtml(statusText, kind, summary, undoBtn) {
   if (summary) h += '<details class="cc-sum"><summary>What was heard, sorted</summary>' + _cEsc(summary).replace(/\n/g, "<br>") + "</details>";
   return h + (undoBtn || "");
 }
+
+/* Hindi, Bengali and Assamese (v1.14.0). speechGist() turns common eye-history words said in
+   these languages (own script, or Roman letters from an English recogniser) into rough English for
+   the offline organiser and puts a "no" said after a word in front of it. What was said is kept as
+   said; the AI organiser reads the languages and dialects directly. "*" marks a stem that takes
+   endings (চোখে, চকুত, आँखों). To be checked by a clinician who speaks each language. */
+var GIST_PHRASES = [
+  ["headache", "सिर दर्द*|सर दर्द*|सिरदर्द*|মাথা ব্যথা*|মাথাব্যথা*|মাথা ধর*|মূৰ বিষ*|মূৰৰ বিষ*|sir dard|sar dard|matha byatha|matha betha|mur bix|mur bikh"], ["photophobia", "रोशनी बर्दाश्त नहीं*|रोशनी से चुभ*|আলো সহ্য হয় না|আলো সহ্য করতে পারি না|পোহৰ সহ্য কৰিব নোৱাৰ*|পোহৰ সহিব নোৱাৰ*"], ["blurred vision.", "कम दिख*|কম দেখ*"], ["2 years", "দুবছৰ*|দুবছর*"],
+  ["double vision", "दो दो दिख*|दोहरा दिख*|ডবল দেখ*|দুটো দেখ*|দুটা দেখ*|দুটাকৈ দেখ*|do do dikh*"], ["watering", "पानी आ*|पानी गिर*|জল পড়*|জল পরে|পানী ওল*|পানী পৰ*|চকুপানী*|pani aa*|jol pore|jol pora"], ["flashes of light", "बिजली जैसी चमक*|आलोर झलक*|আলোর ঝলক*|পোহৰ জিলিক*"], ["dark spots", "काले धब्बे|কালো দাগ|ক'লা দাগ|kale dhabbe"], ["right eye", "dan chokh|dayi aankh|dahini aankh"],
+  ["left eye", "bam chokh|bayi aankh|baayi aankh"], ["both eyes", "dui chokh|duto chokh|dono aankh|dono aankhon"], ["gradually", "धीरे धीरे|धीरे-धीरे|ধীরে ধীরে|আস্তে আস্তে|লাহে লাহে|লাহে-লাহে|dhire dhire|aste aste|lahe lahe"], ["blood pressure", "ब्लड प्रेशर*|ब्लडप्रेशर*"], ["getting worse", "बढ़ रहा*|बढ़ता जा*|বাড়ছে|বাঢ়িছে|বাঢ়ি গৈছে"]
+];
+var GIST_WORDS = [
+  ["eye", "आँख*|आंख*|नेत्र*|চোখ*|চক্ষু*|চকু*|aankh*|ankh*|chokh*|soku*|chaku*"], ["pain", "दर्द*|ব্যথা*|ব্যাথা*|বেথা*|বিষ*|dard|byatha|betha|bix|bikh"], ["blurred", "धुंधला*|धुँधला*|ঝাপসা*|অস্পষ্ট*|ধূসৰ*|dhundhla|dhundla|jhapsa"], ["redness", "लाल*|लाली|লাল*|ৰঙা*|laal|lal|ronga"], ["itching", "खुजली*|खुजला*|চুলকা*|খজুৱতি*|খজুৱা*|khujli|chulkani"],
+  ["discharge", "कीचड़*|कीच|পিঁচুটি*|পিচুটি*|kichad|pichuti"], ["swelling", "सूजन*|सूज*|ফোলা*|ফুলে*|ফুলি*|ফুলা*|sujan|fola"], ["floaters", "मच्छर*|मक्खी*|মাছি*|মশা*|মহ|machhar"], ["flashes", "चमक*|ঝিলিক*|জিলিক*|chamak"], ["see.", "दिख*|দেখ*|dikh*"], ["sudden", "अचानक|एकदम|হঠাৎ*|হঠাতে|achanak|hothat"], ["right", "दाहिन*|दाईं|दायीं|दाएं|दाएँ|दायाँ|दायें|ডান*|সোঁ*|dayi|dayin|dahini|daye"],
+  ["left", "बाईं|बायीं|बाएं|बाएँ|बायाँ|बायें|বাম*|বাঁ|বাওঁ*|bayi|baayi|baye"], ["both", "दोनों|দুয়োটা*|দুয়োখন*|দুয়ো|dono"], ["days", "दिन*|দিন*|din"], ["weeks", "हफ्त*|हफ़्त*|सप्ताह*|সপ্তাহ*|হপ্তা*|hafte|hafta"], ["months", "महीन*|মাস*|মাহ*|mahine|mahina"], ["years", "साल*|वर्ष*|বছর*|বছৰ*|বৎসৰ*|saal|bochor"], ["hours", "घंटे*|घंटा*|ঘণ্টা*|ghante"], ["yesterday", "कल|গতকাল|কাল|কালি|kal"],
+  ["from", "से|থেকে|ধরে|পৰা|ধৰি|se|theke|dhore"], ["no.", "नहीं|नही|ना|न|না|নেই|নাই|নহয়|নোহোৱা|নাপায়|nahi|nahin|nai|nei"], ["yes", "हाँ|हां|জী|হ্যাঁ|হাঁ|haan|ha"], ["diabetes", "शुगर*|मधुमेह*|डायबिटीज*|सुगर*|সুগার*|ডায়াবেটিস*|ডায়াবেটিক*|বহুমূত্র*|চুগাৰ*|ডায়েবেটিছ*|মধুমেহ*"], ["blood pressure", "बीपी|रक्तचाप*|প্রেশার*|প্রেসার*|বিপি|রক্তচাপ*|প্ৰেছাৰ*|প্রেছার*|ৰক্তচাপ*"],
+  ["thyroid", "थायराइड*|থাইরয়েড*|থাইৰইড*"], ["asthma", "दमा|অ্যাজমা*|হাঁপানি*|হাঁপানী*"], ["glasses", "चश्म*|চশম*|চছম*|chashma|choshma"], ["surgery", "ऑपरेशन*|आपरेशन*|অপারেশন*|অপাৰেচন*"], ["cataract", "मोतियाबिंद*|ছানি*"], ["glaucoma", "ग्लूकोमा*|গ্লুকোমা*|কালা মোতিয়া"], ["medicine", "दवा*|दवाई*|गोली*|ওষুধ*|ঔষধ*|দৰব*|টেবলেট*|ট্যাবলেট*|dawai|dawa|goli|oshudh"],
+  ["drops", "ड्रॉप*|बूंद*|ড্রপ*"], ["allergy", "एलर्जी*|অ্যালার্জি*|এলার্জি*|এলাৰ্জি*"], ["father", "पिता*|पापा|बाबूजी|बाप|বাবা*|পিতা*|দেউতা*|papa|baba|deuta"], ["mother", "माँ|मां|माता*|मम्मी|মা|মায়ের|আই|মাক|maa|ma"], ["brother", "भाई*|ভাই*|ককাই*|bhai"], ["sister", "बहन*|বোন*|ভনী*|বাইদেউ*|behen"], ["family", "परिवार*|পরিবার*|পৰিয়াল*|parivar"],
+  ["smoking", "सिगरेट*|बीड़ी*|धूम्रपान*|সিগারেট*|বিড়ি*|ধূমপান*|চিগাৰেট*|bidi"], ["alcohol", "शराब*|দারু*|মদ|sharab|daru"], ["work", "नौकरी*|काम|চাকরি*|কাজ*|চাকৰি*|কাম|naukri|kaam"], ["and", "और|आর|আর|এবং|আৰু|aur|ar|aru"], ["but", "लेकिन|पर|কিন্তু|lekin|kintu"],
+  [".", "ওলাইছে|ওলায়|পড়ছে|পড়ে|লাগে|লাগছে|লাগিছে|है|हैं|था|थी|थे|हूँ|होता|होती|हुआ|हुई|गया|गई|আছে|ছিল|আছিল|হচ্ছে|হৈছে|হয়েছে|hai|hain|tha|thi"], ["wear", "পিন্ধ*|পরি|pindho"], ["taking", "लेता|लेती|लेते|खाता|खाती|खाते|খাই|খাচ্ছি|খাওঁ|খাইছোঁ|খাও|leta|leti|lete|khata"], ["", "जैसे|जैसा|जैसी|mein|raha|rahi|rahe|jaise|हो|रहा|रही|रहे|में|मे|को|का|की|के|ने|मेरी|मेरा|मेरे|मुझे|मैं|আমার|আমি|আমাৰ|মোৰ|মই|মোক|mera|meri|mere|mujhe|amar|ami|mor|moi"]
+];
+var GIST_NUM = { "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "बारह": 12, "पंद्रह": 15, "बीस": 20,
+  "এক": 1, "দুই": 2, "দু": 2, "তিন": 3, "তিনি": 3, "চার": 4, "চাৰি": 4, "পাঁচ": 5, "ছয়": 6, "সাত": 7, "আট": 8, "আঠ": 8, "নয়": 9, "ন": 9, "দশ": 10, "দহ": 10, "বিশ": 20, "কুৰি": 20,
+  ek: 1, do: 2, teen: 3, char: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, das: 10, dui: 2, tin: 3, pach: 5, dosh: 10 };
+var _gistTab = null;
+function _gistTable() {
+  if (_gistTab) return _gistTab;
+  var exact = {}, stems = [];
+  GIST_WORDS.forEach(function (e) { e[1].split("|").forEach(function (w) {
+    if (/\*$/.test(w)) stems.push([w.slice(0, -1), e[0]]); else if (!(w in exact)) exact[w] = e[0];
+  }); });
+  stems.sort(function (a, b) { return b[0].length - a[0].length; });
+  var ph = [];
+  GIST_PHRASES.forEach(function (e) { e[1].split("|").forEach(function (w) {
+    var star = /\*$/.test(w), b = w.replace(/\*$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
+    ph.push([new RegExp("(^|[\\s,.;।?!])" + b + (star ? "[\\u0900-\\u09FFa-z]*" : "") + "(?=$|[\\s,.;।?!])", "gi"), e[0]]);
+  }); });
+  return (_gistTab = { exact: exact, stems: stems, ph: ph });
+}
+/* Rough English, and how many of the words were read from the three languages. */
+function speechGistInfo(text) {
+  var t = String(text || "").normalize ? String(text || "").normalize("NFC") : String(text || "");
+  t = t.replace(/[\u200c\u200d]/g, "").replace(/[\u0966-\u096f]/g, function (d) { return d.charCodeAt(0) - 0x966; })
+    .replace(/[\u09e6-\u09ef]/g, function (d) { return d.charCodeAt(0) - 0x9e6; });
+  var tab = _gistTable(), hits = 0;
+  tab.ph.forEach(function (p) { t = t.replace(p[0], function (m, pre) { hits++; return pre + " " + p[1] + " "; }); });
+  var units = /^(?:days|weeks|months|years|hours)$/;
+  var toks = t.split(/(\s+|[,.;।?!])/), out = [];
+  toks.forEach(function (w) {
+    if (!w || /^\s+$/.test(w)) { out.push(w); return; }
+    var lw = w.toLowerCase(), en = null, indic = /[\u0900-\u09ff]/.test(w);
+    if (Object.prototype.hasOwnProperty.call(tab.exact, lw)) en = tab.exact[lw];
+    else for (var i = 0; i < tab.stems.length; i++) {
+      var st = tab.stems[i][0];
+      if (lw.indexOf(st) === 0 && (indic || lw === st || /[\u0900-\u09ff]/.test(st))) { en = tab.stems[i][1]; break; }
+    }
+    if (w === "।") { out.push("."); return; }
+    if (en === null) { out.push(w); return; }
+    if (indic || lw.length > 3 || hits) hits++;
+    out.push(en);
+  });
+  /* "दो दिन से" / "দুই দিন ধরে": the number before a unit, and "for". */
+  for (var i = 0; i < out.length; i++) {
+    if (!units.test(out[i])) continue;
+    for (var j = i - 1; j >= 0 && /^\s*$/.test(out[j]); j--) {}
+    if (j >= 0 && Object.prototype.hasOwnProperty.call(GIST_NUM, String(out[j]).toLowerCase())) out[j] = String(GIST_NUM[String(out[j]).toLowerCase()]);
+  }
+  var g = out.join("").replace(/\byesterday\s+from\b/gi, "since yesterday")
+    .replace(/\b(\d+\s+(?:days|weeks|months|years|hours))\s+from\b/gi, "for $1");
+  if (!hits) return { text: String(text || ""), hits: 0 };
+  /* Said in Hindi, Bengali or Assamese order: "pain no" is "no pain", "metformin taking" is
+     "taking metformin", "8 years sugar" is "sugar for 8 years", "father glaucoma" is "father has glaucoma". */
+  var cl = g.replace(/\bboth eye\b/gi, "both eyes").split(/[,.;?!]+|\s+(?:and|but)\s+/), keep = [];
+  cl.forEach(function (c) {
+    var t = c.replace(/\s{2,}/g, " ").trim(), m;
+    if (!t) return;
+    if (/^(?:no|yes)$/i.test(t)) { if (keep.length && /^no$/i.test(t)) keep[keep.length - 1] = "no " + keep[keep.length - 1].replace(/^no\s+/i, ""); return; }
+    if (/\S\s+no\b/i.test(t)) t = "no " + t.replace(/\bno\b/gi, " ").replace(/\s{2,}/g, " ").trim();
+    if (/^(?:for|since) \d+ \w+$/i.test(t) && keep.length) { keep[keep.length - 1] += " " + t; return; }
+    if ((m = /^((?:for|since) \d+ (?:days|weeks|months|years|hours))\s+(\S.*)$/i.exec(t))) t = m[2] + " " + m[1];
+    if ((m = /^(\S.*?)\s+(taking|wear)(\s+(?:for|since) \d+ \w+)?\s*$/i.exec(t))) t = (m[2].toLowerCase() === "wear" ? "wears " : "taking ") + m[1] + (m[3] || "");
+    t = t.replace(/^(no\s+)?(father|mother|brother|sister)\s+(?!has|had|is|was)(\S.*)$/i, function (x, n, r, y) { return r + (n ? " does not have " : " has ") + y; });
+    keep.push(t.replace(/^(right|left) eye\b/i, "in the $1 eye").replace(/^both eyes?\b/i, "in both eyes"));
+  });
+  g = keep.join(". ").replace(/\b1 (day|week|month|year|hour)s\b/g, "1 $1");
+  return { text: g.replace(/\bfrom\b/gi, "since").replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").trim(), hits: hits };
+}
+function speechGist(text) { return speechGistInfo(text).text; }
+/* Said in one of the three languages, so the box keeps the patient's words. */
+function speechIsForeign(text) { return /[\u0900-\u09ff]/.test(String(text || "")) || speechGistInfo(text).hits >= 3; }

@@ -39,7 +39,9 @@ const SECTIONS = ["complaint", "ocular", "medical", "medications", "allergies", 
 
 const SYSTEM = `You organise a dictated eye-clinic case history for an optometrist.
 
-The text is what was said aloud in the consulting room: the patient's own words, sometimes with the clinician's questions mixed in, sometimes as one run-on sentence. Speech recognition may have misheard words; read them in context.
+The text is what was said aloud in the consulting room: the patient's own words, sometimes with the clinician's questions mixed in, sometimes as one run-on sentence with no punctuation. Speech recognition may have misheard words; read them in context.
+
+It may be in English, Hindi, Bengali or Assamese, including regional dialects (for example Sylheti, Kamrupi, Goalpariya, Rajbanshi or Kamtapuri), written in Devanagari, Bengali-Assamese script or Roman letters, and often mixed with English within a sentence. In these languages a "no" usually comes after the word it denies ("ব্যথা নেই", "दर्द नहीं", "বিষ নাই" mean no pain), and a bare "no" or "yes" usually answers the question just asked. Understand it as a clinician fluent in these languages would, and write every note in English. If a word's meaning is genuinely unclear, keep the original word in quotes rather than guess.
 
 Sort what was said into these sections. Each section is a list of short notes written the way a clinician documents a history: third person, standard clinical terms (diabetes mellitus, hypertension, photopsia, epiphora), figures as digits, eyes as OD, OS or OU, a denial written as "Denies ...", one fact per note. Never quote the patient's first-person words:
 - complaint: the reason for the visit and the eye symptoms, with when they started, how long, which eye, how they changed, what makes them better or worse.
@@ -59,7 +61,7 @@ Rules:
 - "foldarq": short phrases for frequency (F), onset (O), location (L), duration (D), associated symptoms (A), relieving or worsening factors (R), severity (S). Empty string for any not said.
 - "chief_complaint": one plain sentence summing up the complaint in the patient's terms, without diagnosis words.
 - "documented_hpi": the history of presenting illness as a clinician would write it in the record, in one to three sentences: symptoms, eye, onset, duration, course, associated and relieving factors, then what was denied (for example "Sudden onset blurred vision OD for 2 days with multiple floaters. Denies photopsia and ocular pain."). Only what was said; no diagnosis, no advice.
-- Write in English even if parts were spoken in another language.`;
+- Write everything in English, whatever language was spoken.`;
 
 function schema() {
   const list = { type: "array", items: { type: "string" } };
