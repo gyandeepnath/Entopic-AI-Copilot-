@@ -106,11 +106,15 @@ function speechSetStatus(targetId, text, kind) {
 function speechStatusInner(targetId) {
   var st = _sttStatus[targetId];
   if (!st) return "";
-  var h = _sttEsc(st.text).replace(/\n/g, "<br>");
-  if (st.kind === "filled" && _sttLastFill && _sttLastFill.target === targetId) {
-    h += ' <button type="button" class="vb-undo" onclick="speechUndoFill()">Undo filling</button>';
+  var undo = (st.kind === "filled" && _sttLastFill && _sttLastFill.target === targetId)
+    ? ' <button type="button" class="vb-undo" onclick="speechUndoFill()">Undo filling</button>' : "";
+  /* The complaint box gets the consultation card (js/smart-intake.js). */
+  if (targetId === "ccTA" && (st.kind === "live" || st.kind === "filled") && typeof speechConsultHtml === "function") {
+    var lines = String(st.text).split("\n").filter(function (l) { return !/^(?:Ask next:|Said no to:|Check each step|Sorted so far:|Sorted with AI so far:)/.test(l); });
+    var head = st.kind === "live" || /^(?:Sorted with AI|Added your words|Filling undone)/.test(lines[0] || "") ? lines.shift() : "Sorted into the history steps. Check each one; tap any box to change it.";
+    return speechConsultHtml(head, st.kind, lines.join("\n"), undo);
   }
-  return h;
+  return _sttEsc(st.text).replace(/\n/g, "<br>") + undo;
 }
 function speechStatusHtml(targetId) {
   var st = _sttStatus[targetId];
@@ -319,6 +323,8 @@ function speechAnswered(text, forSorting) {
        symptom reader needs the no first. */
     return ". " + (yes ? topic : forSorting ? topic + " no" : "no " + topic) + ". ";
   });
+  /* Questions that are not answered with a yes or a no. */
+  t = t.replace(/\b(?:what brings you (?:here|in)(?: today)?|how can i help(?: you)?|(?:anyone|anybody|someone) in (?:the |your )?family (?:with|having|who (?:has|had))(?:\s+[a-z]+){0,3}?\s+(?:problems?|issues?|diseases?|conditions?))\b\??/gi, ". ");
   return t.replace(new RegExp("\\b" + _STT_Q + "\\s+(?:[a-z'/-]+\\s*){1,5}\\??\\s*$", "i"), "").replace(/\s{2,}/g, " ").replace(/^[\s.]+/, "").replace(/(?:\s*\.){2,}/g, ".").trim();
 }
 function speechExtract(text) {
@@ -426,6 +432,7 @@ function speechFillSummary(did) {
 function speechUndoFill() {
   var f = _sttLastFill;
   if (!f || typeof V === "undefined" || !V) return;
+  V.cc_doc_ai = ""; if (!V.cc_doc_edited) V.cc_doc = "";
   (f.did.symptoms || []).forEach(function (s) {
     var i = V.symptoms.indexOf(s); if (i >= 0) V.symptoms.splice(i, 1);
   });
@@ -547,6 +554,8 @@ function speechFillHistory(org) {
   var setText = function (obj, key, words, label) {
     if (!obj || !words) return;
     var before = String(obj[key] || "");
+    if (key === "medications") words = words.replace(/\s+and\s+/gi, "; ");
+    if (typeof speechClinicalText === "function") words = words.split("; ").map(speechClinicalText).join("; ");
     obj[key] = before.trim() ? before.replace(/\s+$/, "") + "; " + _sttCap(words) : _sttCap(words);
     did.push({ obj: obj, key: key, before: before, label: label });
   };
@@ -695,8 +704,7 @@ function _sttLiveApply(org, ai, words) {
   if (typeof renderAdvisory === "function") renderAdvisory();
   if (typeof renderSidebar === "function") renderSidebar();
   var lines = speechOrganisedSummary(org, did, hx).split("\n").slice(0, -1);
-  var ask = typeof speechAskText === "function" ? speechAskText(words) : "";
-  _sttLiveText = (ai ? "Sorted with AI so far:" : "Sorted so far:") + (lines.length ? "\n" + lines.join("\n") : " nothing yet.") + (ask ? "\n" + ask : "");
+  _sttLiveText = (ai ? "Sorted with AI so far:" : "Sorted so far:") + (lines.length ? "\n" + lines.join("\n") : " nothing yet.");
 }
 
 function _sttLiveTick(words) {
@@ -730,9 +738,9 @@ function _sttLiveTick(words) {
 
 /* The engine's questions for the patient, shown under the box. */
 function _sttAddAsk(id, words) {
-  var ask = typeof speechAskText === "function" ? speechAskText(words) : "", st = _sttStatus[id];
-  if (ask && st) speechSetStatus(id, st.text.replace(/\nCheck each step; tap any box to change it\.$/, "") + "\n" + ask +
-    "\nCheck each step; tap any box to change it.", st.kind);
+  if (typeof V !== "undefined" && V && !V.cc_doc_edited && typeof speechDocNote === "function") V.cc_doc = speechDocNote();
+  var st = _sttStatus[id];
+  if (st) speechSetStatus(id, st.text, st.kind);
 }
 
 /* ═══════════════════════════════════════════════════════════════ */

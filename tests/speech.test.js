@@ -170,14 +170,14 @@ test("a dictated history is split into its sections and each goes to its own ste
   dictate(b, "patient is a 58 year old man with blurred vision in the right eye for 3 months getting worse he is diabetic for 10 years and has high blood pressure taking metformin and amlodipine no known drug allergies mother had glaucoma he wears glasses for reading and had cataract surgery in the left eye two years ago works as a driver and smokes");
   assert.strictEqual(b.run("V.cc"), "Patient is a 58 year old man with blurred vision in the right eye for 3 months getting worse",
     "only the complaint stays in the complaint box, in the speaker's words");
-  assert.match(b.run("V.hxM.conditions"), /diabetic for 10 years and has high blood pressure/);
+  assert.match(b.run("V.hxM.conditions"), /^Diabetes mellitus for 10 years; hypertension/, "written up in clinical terms");
   assert.strictEqual(b.run("V.hxM.dm"), true);
   assert.strictEqual(b.run("V.hxM.htn"), true);
-  assert.match(b.run("V.hxM.medications"), /metformin and amlodipine/);
+  assert.match(b.run("V.hxM.medications"), /^Metformin; Amlodipine/);
   assert.match(b.run("V.hxM.allergies"), /No known drug allergies/);
-  assert.match(b.run("V.hxF.details"), /Mother had glaucoma/);
+  assert.strictEqual(b.run("V.hxF.details"), "Glaucoma (in mother)");
   assert.strictEqual(b.run("V.hxF.glaucoma"), true);
-  assert.match(b.run("V.hxO.surgeries"), /cataract surgery in the left eye/);
+  assert.match(b.run("V.hxO.surgeries"), /^Cataract surgery in the left eye \(OS\) 2 years ago/);
   assert.match(b.run("V.hxO.conditions"), /wears glasses for reading/);
   assert.strictEqual(b.run("V.hxS.occupation"), "Driver");
   assert.strictEqual(b.run("V.hxS.smoking"), "Current");
@@ -193,7 +193,7 @@ test("a conversation's questions are taken off and a bare no is kept as a no", (
   assert.strictEqual(b.run("V.cc"), "My left eye is paining since two days");
   assert.strictEqual(b.run("V.hxM.dm"), true);
   assert.strictEqual(b.run("V.hxM.medications"), "Metformin");
-  assert.strictEqual(b.run("V.hxM.allergies"), "No allergy");
+  assert.strictEqual(b.run("V.hxM.allergies"), "No known allergies");
   assert.strictEqual(b.run("V.hxF.glaucoma"), false, "a family history denied is not ticked");
   assert.match(b.run("V.hxF.details"), /No family history of glaucoma/);
 });
@@ -205,7 +205,7 @@ test("a denial is never ticked, and history already written is added to, not rep
   b.run('finishSpeechInput("ccTA", _w)');
   assert.strictEqual(b.run("V.hxM.dm"), false);
   assert.strictEqual(b.run("V.hxM.htn"), false);
-  assert.match(b.run("V.hxM.conditions"), /^Asthma since childhood; She is not diabetic/);
+  assert.match(b.run("V.hxM.conditions"), /^Asthma since childhood; No diabetes mellitus; no hypertension/);
   b.run("speechUndoFill()");
   assert.strictEqual(b.run("V.hxM.conditions"), "Asthma since childhood", "Undo puts history back as it was");
   assert.match(b.run("V.cc"), /her mother has cataract/i, "and puts the whole dictation back in the box");
@@ -258,7 +258,7 @@ test("the AI sorting goes to Entopic's server with names removed, and replaces t
   assert.match(b.run("V.cc_ai"), /Blurred distance vision/);
   assert.strictEqual(b.run("V.hxM.dm"), true);
   assert.strictEqual(b.run("V.hxM.htn"), false, "a denial from the AI is not ticked");
-  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily", "the offline history was replaced, not doubled");
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily (BD)", "the offline history was replaced, not doubled");
   assert.strictEqual(b.run("V.hxF.glaucoma"), true);
   assert.strictEqual(b.run("V.hxS.occupation"), "Driver");
   assert.strictEqual(b.run("V.hxS.smoking"), "Never");
@@ -303,13 +303,13 @@ test("while recording, the steps fill and the engine re-runs; at Stop nothing is
   b.run('togVoice("ccTA")');
   b.say([["my right eye has sudden floaters since yesterday I am diabetic for ten years taking metformin", true]]);
   assert.strictEqual(b.run("V.hxM.dm"), true, "history filled during the conversation");
-  assert.match(b.els.vbLive_ccTA.innerHTML, /Sorted so far/);
-  assert.match(b.els.vbLive_ccTA.innerHTML, /Ask next: any /, "the engine's questions show while recording");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Written-up history/);
+  assert.match(b.els.vbLive_ccTA.innerHTML, /class="cc-q"><span class="cc-qt">Any /, "the engine's questions show while recording, with Yes and No");
   assert.ok(b.run("Array.isArray(V.dxList) && V.dxList.length > 0"), "the engine ran during recording");
   b.run("speechStop()");
   b.last().onend();
-  assert.strictEqual(b.run("V.hxM.medications"), "Taking metformin", "the live fill was taken out before the final one");
-  assert.match(b.els.vbLive_ccTA.innerHTML, /Ask next: /, "questions stay after Stop");
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin", "the live fill was taken out before the final one");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Ask next/, "questions stay after Stop");
 });
 
 test("a symptom the patient denied is not asked again and is listed as said", () => {
@@ -328,13 +328,13 @@ test("while recording, the server is asked to re-sort what was said so far, with
   assert.strictEqual(calls[0].body.mode, "live");
   assert.strictEqual(calls[0].body.text.indexOf("Priya"), -1);
   await tick(); await tick();
-  assert.match(b.els.vbLive_ccTA.innerHTML, /Sorted with AI so far/);
-  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Glaucoma \(in mother\)/);
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily (BD)");
   b.run("speechStop()");
   b.last().onend();
   assert.strictEqual(calls[calls.length - 1].body.mode, "final", "Stop asks for the careful final sorting");
   await tick(); await tick();
-  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily", "not doubled by live plus final");
+  assert.strictEqual(b.run("V.hxM.medications"), "Metformin 500 mg twice daily (BD)", "not doubled by live plus final");
 });
 
 
@@ -347,4 +347,72 @@ test("a symptom the clinician only asked about is never ticked, and a no to it i
   assert.strictEqual(b.run("speechAnswered('any redness yes any discharge no')"), "redness. no discharge.");
   assert.strictEqual(b.run("speechAnswered('do you have sugar yes I have sugar for eight years')"), "I have sugar for eight years");
   assert.strictEqual(b.run("speechAnswered('I see floaters any flashes of light')"), "I see floaters", "an unanswered question is dropped");
+});
+
+/* ── The written-up history and the consultation card ── */
+test("the history is written up in clinical language, never as the patient's first-person words", () => {
+  const b = setup();
+  assert.strictEqual(b.run('speechClinicalText("I am diabetic for eight years")'), "Diabetes mellitus for 8 years");
+  assert.strictEqual(b.run('speechClinicalText("BP tablet amlodipine")'), "Amlodipine (antihypertensive)");
+  assert.strictEqual(b.run('speechClinicalText("my father had glaucoma")'), "Glaucoma (in father)");
+  assert.strictEqual(b.run('speechClinicalText("blurry vision in the right eye since two days")'), "Blurred vision in the right eye (OD) for 2 days");
+  assert.strictEqual(b.run('speechClinicalText("no known drug allergies")'), "No known drug allergies (NKDA)");
+  dictate(b, "what brings you here today my right eye vision became blurry suddenly two days back and I am seeing many black floaters any flashes of light no flashes any pain no pain do you have sugar yes I have sugar for eight years taking metformin 500 twice daily and BP tablet amlodipine any allergies no allergies anyone in the family with eye problems my father had glaucoma I work as a school teacher");
+  const doc = b.run("V.cc_doc");
+  assert.match(doc, /^HPI: Presents with blurred vision and floaters in the right eye \(OD\), sudden onset, for 2 days\. Denies eye pain and flashes of light \(photopsia\)\./);
+  assert.match(doc, /\nMedical history: Diabetes mellitus for 8 years\./);
+  assert.match(doc, /\nMedications: Metformin 500 twice daily \(BD\); Amlodipine \(antihypertensive\)\./);
+  assert.match(doc, /\nAllergies: No known allergies\.\n/, "a question put to the patient is not written into the allergy line");
+  assert.match(doc, /\nFamily history: Glaucoma \(in father\)\./);
+  assert.match(doc, /\nOccupation: School teacher\./);
+  assert.doesNotMatch(doc, /\b(I|my|I'm|am)\b/, "no first-person words in the record");
+  assert.strictEqual(b.run("V.cc_dictation").indexOf("what brings you here"), 0, "what was said is still kept as said");
+});
+
+test("an edited write-up is the clinician's and is never rewritten", () => {
+  const b = setup();
+  dictate(b, "sudden floaters in the right eye for two days");
+  b.run('V.cc_doc = "HPI: as examined by me."; V.cc_doc_edited = true; consultRefresh();');
+  assert.strictEqual(b.run("speechDocNote()"), "HPI: as examined by me.");
+  assert.strictEqual(b.run("V.cc_doc"), "HPI: as examined by me.");
+});
+
+test("the card asks the next questions with Yes and No, and an answer goes to the engine", () => {
+  const b = setup();
+  b.run('togVoice("ccTA")');
+  b.say([["my right eye has sudden floaters since yesterday", true]]);
+  const html = b.els.vbLive_ccTA.innerHTML;
+  const m = /speechAskAnswer\('([a-z0-9_]+)',false\)/.exec(html);
+  assert.ok(m, "each question has a No button");
+  const tok = m[1];
+  b.run(`speechAskAnswer("${tok}", false)`);
+  assert.ok(b.run(`V.sym_denied.indexOf("${tok}") >= 0`), "No is kept as a denial");
+  assert.ok(b.run(`V.symptoms.indexOf("${tok}") < 0`), "and never ticked");
+  assert.doesNotMatch(b.els.vbLive_ccTA.innerHTML, new RegExp("speechAskAnswer\\('" + tok + "'"), "an answered question is not asked again");
+  const m2 = /speechAskAnswer\('([a-z0-9_]+)',true\)/.exec(b.els.vbLive_ccTA.innerHTML);
+  b.run(`speechAskAnswer("${m2[1]}", true)`);
+  assert.ok(b.run(`V.symptoms.indexOf("${m2[1]}") >= 0`), "Yes ticks the symptom for the engine");
+});
+
+test("Discreet hides the condition names from a patient nearby, but never the urgent alert", () => {
+  const b = setup();
+  const store = {};
+  b.ctx.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  b.run('togVoice("ccTA")');
+  b.say([["my right eye has sudden floaters since yesterday I am diabetic for ten years", true]]);
+  b.run("consultSetDiscreet(true)");
+  const html = b.els.vbLive_ccTA.innerHTML;
+  assert.match(html, /class="cc-dx cc-hide"/);
+  assert.match(html, /Show names/);
+  assert.ok(b.run("V.alerts.some(function (a) { return a.l === 'urgent'; })"), "this history raises an urgent alert");
+  assert.match(html, /class="cc-urgent" role="alert">⚠ /, "the urgent alert stays readable");
+});
+
+test("the report and its History section use the written-up history", () => {
+  const b = setup();
+  b.run('P = { first_name: "T", age: 50, sex: "M", visits: [] }; CP = "x"; CU = { name: "Dr" }; escH = _cEsc;');
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "ui-report.js"), "utf8"), b.ctx, { filename: "ui-report.js" });
+  b.run('V = blankVisit(); V.cc = "sudden floaters"; V.cc_doc = "HPI: Presents with floaters.\\nAllergies: No known allergies.";');
+  const h = b.run("pgRpt()");
+  assert.match(h, /<b>History<\/b><br><div><b>HPI:<\/b> Presents with floaters\.<\/div><div><b>Allergies:<\/b> No known allergies\.<\/div>/);
 });

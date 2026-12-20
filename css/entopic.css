@@ -2907,3 +2907,33 @@ body.tour-lock { overflow: hidden; }
   .page-exam.active > * { min-width: 0; }
   .main-area .btn-g, .main-area .temporal-row { flex-wrap: wrap; }
 }
+
+/* ── Consultation card under the complaint box (v1.14.0) ──────────────
+   Built for an OPD: the urgent alert and the next questions stand out and
+   are big enough to tap while talking; the likely conditions can be
+   blurred (Discreet) when a patient or attendant can see the screen. */
+.vb-live:has(.cc-status) { background: #fff; color: #1f2937; border: 1px solid #dbe3ec; padding: 10px 12px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+.cc-status { font-size: .72rem; color: #475569; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cc-status.cc-filled { color: #155c3a; }
+.cc-dot { width: 9px; height: 9px; border-radius: 50%; background: #dc2626; flex: none; animation: ccPulse 1.2s infinite; }
+@keyframes ccPulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.cc-urgent { background: #b91c1c; color: #fff; font-weight: 600; font-size: .8rem; padding: 8px 10px; border-radius: 8px; margin: 4px 0 8px; line-height: 1.35; }
+.cc-h { font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; margin: 10px 0 4px; display: flex; align-items: center; gap: 8px; }
+.cc-q { display: flex; align-items: center; gap: 8px; background: #fffbeb; border: 1px solid #f5d77a; border-left: 4px solid #d97706; border-radius: 8px; padding: 8px 10px; margin: 5px 0; }
+.cc-qt { flex: 1; font-size: .9rem; font-weight: 600; color: #1f2937; }
+.cc-yes, .cc-no { font: inherit; font-size: .78rem; font-weight: 600; min-width: 52px; min-height: 36px; border-radius: 8px; cursor: pointer; border: 1px solid; }
+.cc-yes { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+.cc-no { background: #f8fafc; border-color: #94a3b8; color: #334155; }
+.cc-said { font-size: .7rem; color: #475569; margin: 4px 2px 0; }
+.cc-disc { font: inherit; font-size: .6rem; text-transform: none; letter-spacing: 0; border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 1px 8px; cursor: pointer; color: #334155; }
+.cc-dx { display: grid; gap: 4px; }
+.cc-dxr { display: grid; grid-template-columns: minmax(0, 1fr) 70px 28px; align-items: center; gap: 8px; font-size: .74rem; }
+.cc-dxr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-dxr i { display: block; height: 6px; border-radius: 3px; background: #0f766e; max-width: 70px; }
+.cc-dxr em { font-style: normal; text-align: right; color: #475569; }
+.cc-u { color: #b91c1c; font-size: .62rem; text-transform: uppercase; }
+.cc-hide .cc-dxr span { filter: blur(5px); user-select: none; }
+.cc-note, .cc-sum { margin-top: 10px; font-size: .74rem; }
+.cc-note summary, .cc-sum summary { cursor: pointer; font-weight: 700; font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+.cc-notetx { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-top: 4px; line-height: 1.5; color: #0f172a; }
+@media (max-width: 760px) { .cc-qt { font-size: 1rem; } .cc-yes, .cc-no { min-width: 58px; min-height: 42px; } .cc-urgent { font-size: .9rem; } }

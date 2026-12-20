@@ -486,6 +486,9 @@ function handleSpeechParseResponse(result, rawText, targetEl, fill) {
   _sttAddAI(parsed, did);
   /* The model's wording is a suggestion; the engine reads the patient's. */
   V.cc_ai = (typeof parsed.chief_complaint === "string") ? parsed.chief_complaint.slice(0, 500) : "";
+  /* The AI's documented HPI, in clinical language, for the write-up and
+     the report; the engine still reads the patient's words. */
+  V.cc_doc_ai = (typeof parsed.documented_hpi === "string") ? parsed.documented_hpi.trim().slice(0, 1500) : "";
 
   var hist = {}; STT_SECTION_ORDER.forEach(function (k3) { hist[k3] = k3 === "complaint" ? [] : org[k3]; });
   var hx = speechFillHistory(hist);

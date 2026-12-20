@@ -41,7 +41,7 @@ const SYSTEM = `You organise a dictated eye-clinic case history for an optometri
 
 The text is what was said aloud in the consulting room: the patient's own words, sometimes with the clinician's questions mixed in, sometimes as one run-on sentence. Speech recognition may have misheard words; read them in context.
 
-Sort what was said into these sections. Each section is a list of short notes in plain clinical English, one fact per note:
+Sort what was said into these sections. Each section is a list of short notes written the way a clinician documents a history: third person, standard clinical terms (diabetes mellitus, hypertension, photopsia, epiphora), figures as digits, eyes as OD, OS or OU, a denial written as "Denies ...", one fact per note. Never quote the patient's first-person words:
 - complaint: the reason for the visit and the eye symptoms, with when they started, how long, which eye, how they changed, what makes them better or worse.
 - ocular: past eye history (glasses, contact lenses, eye surgery, injuries, past eye conditions, eye drops used before).
 - medical: general health conditions (diabetes, blood pressure, thyroid, asthma, migraine and others), with how long if said.
@@ -58,6 +58,7 @@ Rules:
 - "symptoms": names from the given list only, and only for symptoms the patient clearly described. Leave the list empty if unsure.
 - "foldarq": short phrases for frequency (F), onset (O), location (L), duration (D), associated symptoms (A), relieving or worsening factors (R), severity (S). Empty string for any not said.
 - "chief_complaint": one plain sentence summing up the complaint in the patient's terms, without diagnosis words.
+- "documented_hpi": the history of presenting illness as a clinician would write it in the record, in one to three sentences: symptoms, eye, onset, duration, course, associated and relieving factors, then what was denied (for example "Sudden onset blurred vision OD for 2 days with multiple floaters. Denies photopsia and ocular pain."). Only what was said; no diagnosis, no advice.
 - Write in English even if parts were spoken in another language.`;
 
 function schema() {
@@ -69,9 +70,10 @@ function schema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: ["chief_complaint", "sections", "symptoms", "foldarq"],
+    required: ["chief_complaint", "documented_hpi", "sections", "symptoms", "foldarq"],
     properties: {
       chief_complaint: { type: "string" },
+      documented_hpi: { type: "string" },
       sections: { type: "object", additionalProperties: false, required: [...SECTIONS], properties: sections },
       symptoms: list,
       foldarq: { type: "object", additionalProperties: false, required: Object.keys(fq), properties: fq },

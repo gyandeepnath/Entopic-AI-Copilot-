@@ -511,6 +511,7 @@ function speechAskNext(words, max) {
   try { (collectTokens(V, typeof P !== "undefined" ? P : {}) || []).forEach(function (t) { present[t] = true; }); } catch (e) {}
   (V.symptoms || []).forEach(function (t) { present[t] = true; });
   var denied = speechDenied(words);
+  (V.sym_denied || []).forEach(function (t) { denied[t] = true; });
   var dx = V.dxList.filter(function (d) { return d && d.n && !d.safetyOnly; });
   if (!dx.length) return [];
   var focus = dx.filter(function (d, i) { return i === 0 || (d.prob || 0) >= (dx[0].prob || 0) * 0.5; }).slice(0, 5);
@@ -535,9 +536,182 @@ function speechAskText(words) {
   var ask = speechAskNext(words, 3), lab = {}, no = [];
   for (var c in SYM_CATS) for (var k in SYM_CATS[c]) lab[k] = SYM_CATS[c][k];
   var den = speechDenied(words);
+  (V.sym_denied || []).forEach(function (t) { den[t] = true; });
   Object.keys(den).forEach(function (t) { if (lab[t]) no.push(String(lab[t]).toLowerCase()); });
   var out = ask.length ? "Ask next: " + ask.map(function (q) { return "any " + String(q.label).toLowerCase() + "?"; }).join(" · ") : "";
   if (no.length) out += (out ? "\n" : "") + "Said no to: " + no.slice(0, 6).join(", ") + ".";
   return out;
 }
 
+/* ═══════════════════════════════════════════════════════════════ */
+/* CLINICAL WRITE-UP (v1.14.0)                                      */
+/* The patient's words stay in the complaint box (the engine reads  */
+/* them). What goes into the history steps and the report is written */
+/* the way a clinician documents it: third person, standard terms,  */
+/* figures as digits, a "no" as "Denies". Rules only reword; they   */
+/* never add a fact. The AI write-up, when on, replaces this one.   */
+/* ═══════════════════════════════════════════════════════════════ */
+
+var CLIN_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11,
+  twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50 };
+var CLIN_SUBS = [
+  [/\b(?:i am|i'm|he is|he's|she is|she's|patient is|the patient is)\s+(?:a\s+)?(?:known\s+)?(?:case\s+of\s+)?/gi, ""],
+  [/\b(?:i|he|she|patient|they)\s+(?:have|has|had|got|is having|am having|was having)\s+(?:a\s+)?/gi, ""],
+  [/\b(?:i|he|she|patient)\s+(?:take|takes|am taking|is taking|uses?|am using|is using)\s+/gi, ""],
+  [/^\s*(?:taking|on)\s+/i, ""],
+  [/^\s*(?:had|underwent)\s+(?=\S+\s+(?:surgery|operation|laser|injections?))/i, ""],
+  [/\b(?:my|his|her|their)\s+/gi, ""],
+  [/\b(?:not|non)[- ]diabetic\b|\bno\s+sugar\b/gi, "no diabetes mellitus"],
+  [/\bsugar(?:\s+(?:patient|problem|disease))?\b|\bdiabetic\b/gi, "diabetes mellitus"],
+  [/\s+and\s+(?:has|have|is having|also has)\s+/gi, "; "],
+  [/\bbp\s+(?:tablets?|medicines?|pills?)\b/gi, "antihypertensive"],
+  [/\bhigh\s+(?:bp|blood pressure)\b|\bblood pressure\b|\bbp\b/gi, "hypertension"],
+  [/\bblurry\b/gi, "blurred"], [/\bpaining\b/gi, "pain"], [/\bwatering\b/gi, "watering (epiphora)"],
+  [/\bspecs\b/gi, "spectacles"],
+  [/\btwice\s+(?:a\s+day|daily)\b/gi, "twice daily (BD)"],
+  [/\b(?:thrice|three times)\s+(?:a\s+day|daily)\b/gi, "three times daily (TDS)"],
+  [/\b(\d+)\s+(days?|weeks?|months?|years?)\s+(?:back|ago|before)\b/gi, "$1 $2 ago"],
+  [/\bsince\s+(\d+\s+(?:days?|weeks?|months?|years?))\b/gi, "for $1"],
+  [/\bno\s+(?:known\s+)?(drug\s+)?allerg(?:y|ies)\b/gi, function (m, d) { return d ? "no known drug allergies (NKDA)" : "no known allergies"; }],
+  [/^(father|mother|brother|sister|son|daughter|grandfather|grandmother|uncle|aunt|parents?)\s+(?:also\s+)?(?:had|has|have|is having|was having|suffers?\s+from|with)\s+(.+)$/i, function (m, r, x) { return x + " (in " + r.toLowerCase() + ")"; }],
+  [/\bantihypertensive\s+([a-z]+)\b/gi, "$1 (antihypertensive)"],
+  [/^works?\s+(?:as|in)\s+(?:an?\s+)?(.+)$/i, "occupation: $1"],
+  [/\bright eye\b/gi, "right eye (OD)"], [/\bleft eye\b/gi, "left eye (OS)"], [/\bboth eyes\b/gi, "both eyes (OU)"]
+];
+function _clinNum(t) {
+  return String(t || "").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\b(?=\s+(?:days?|weeks?|months?|years?|hours?|times?|tablets?|drops?))/gi,
+    function (w) { return String(CLIN_NUM[w.toLowerCase()]); });
+}
+function speechClinicalText(s) {
+  var t = _clinNum(String(s || "").trim());
+  CLIN_SUBS.forEach(function (r) { t = t.replace(r[0], r[1]); });
+  t = t.replace(/^(?:the|this)\s+(?=right eye|left eye|both eyes)/i, "").replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
+var CLIN_TOKEN = { blur: "blurred vision", sudden_vision_loss: "sudden loss of vision", photophobia: "photophobia",
+  diplopia: "double vision (diplopia)", flashes: "flashes of light (photopsia)", pain: "eye pain", redness: "redness",
+  itching_dominant: "itching", watering: "watering (epiphora)", headache: "headache", floaters: "floaters" };
+function _clinTokLabel(t) {
+  if (CLIN_TOKEN[t]) return CLIN_TOKEN[t];
+  if (typeof SYM_CATS !== "undefined") for (var c in SYM_CATS) if (SYM_CATS[c][t]) return String(SYM_CATS[c][t]).toLowerCase();
+  return null;
+}
+function _clinList(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+
+/* The documented history: an HPI built from what was understood (the
+   symptoms, eye, onset, duration, what was denied) and the history steps. */
+function speechDocNote() {
+  if (typeof V === "undefined" || !V) return "";
+  if (V.cc_doc_edited && V.cc_doc) return V.cc_doc;
+  var words = V.cc_dictation || V.cc || "";
+  var toks = [];
+  try { toks = parseComplaintText(typeof speechAnswered === "function" ? speechAnswered(V.cc || "") : (V.cc || "")); } catch (e) { toks = []; }
+  (V.symptoms || []).concat(V.sym_yes || []).forEach(function (t) { if (toks.indexOf(t) < 0) toks.push(t); });
+  var seen = {}, sx = [];
+  toks.forEach(function (t) { var l = _clinTokLabel(t); if (l && !seen[l]) { seen[l] = 1; sx.push(l); } });
+  var den = [], dmap = speechDenied(words);
+  (V.sym_denied || []).forEach(function (t) { dmap[t] = true; });
+  Object.keys(dmap).forEach(function (t) { var l = _clinTokLabel(t); if (l && !seen[l] && den.indexOf(l) < 0) den.push(l); });
+  var fq = V.foldarq || {}, tp = V.temporal || {};
+  var eye = { OD: "right eye (OD)", OS: "left eye (OS)", OU: "both eyes (OU)" }[String(fq.L || "").toUpperCase()] || "";
+  var hpi = V.cc_doc_ai || "";
+  if (!hpi && sx.length) {
+    hpi = "Presents with " + _clinList(sx) + (eye ? " in the " + eye : "") +
+      (fq.O || tp.onset ? ", " + String(fq.O || tp.onset).toLowerCase() + " onset" : "") +
+      (fq.D ? (/^(?:since|for)\b/i.test(fq.D) ? ", " : ", for ") + String(fq.D).toLowerCase() : tp.duration ? ", for " + tp.duration : "") + ".";
+    if (den.length) hpi += " Denies " + _clinList(den) + ".";
+  }
+  var L = [];
+  if (hpi) L.push("HPI: " + _clinNum(hpi));
+  var m = V.hxM || {}, o = V.hxO || {}, f = V.hxF || {}, so = V.hxS || {};
+  if (o.conditions || o.surgeries) L.push("Ocular history: " + [o.conditions, o.surgeries].filter(Boolean).join("; ") + ".");
+  if (m.conditions) L.push("Medical history: " + m.conditions + ".");
+  if (m.medications) L.push("Medications: " + m.medications + ".");
+  if (m.allergies) L.push("Allergies: " + m.allergies + ".");
+  if (f.details) L.push("Family history: " + f.details + ".");
+  if (so.occupation) L.push("Occupation: " + so.occupation + ".");
+  if (so.smoking) L.push("Smoking: " + String(so.smoking).toLowerCase() + ".");
+  if (so.vdu) L.push("Screen use: " + so.vdu + " hours a day.");
+  return L.join("\n").replace(/\.\./g, ".");
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* THE CONSULTATION CARD (v1.14.0)                                  */
+/* Under the complaint box while dictating and after: what is urgent */
+/* first, then the questions to ask with Yes and No, then the likely */
+/* conditions (blurred in Discreet mode, for a patient or attendant  */
+/* looking at the screen), then the written-up note.                 */
+/* ═══════════════════════════════════════════════════════════════ */
+
+function consultDiscreet() { try { return localStorage.getItem("entopic_discreet") === "1"; } catch (e) { return false; } }
+function consultSetDiscreet(on) {
+  try { if (on) localStorage.setItem("entopic_discreet", "1"); else localStorage.removeItem("entopic_discreet"); } catch (e) {}
+  consultRefresh();
+}
+function consultRefresh() {
+  if (typeof V !== "undefined" && V && !V.cc_doc_edited) V.cc_doc = speechDocNote();
+  if (typeof speechSetStatus === "function" && typeof _sttStatus !== "undefined" && _sttStatus.ccTA) speechSetStatus("ccTA", _sttStatus.ccTA.text, _sttStatus.ccTA.kind);
+}
+
+/* The write-up is the clinician's: once edited, it is kept as written. */
+function consultEditNote() {
+  var box = (typeof document !== "undefined") ? document.getElementById("ccNoteTx") : null;
+  if (!box || typeof V === "undefined" || !V) return;
+  box.outerHTML = '<textarea id="ccNoteEd" class="cc-notetx" style="width:100%;min-height:120px;font:inherit">' + _cEsc(speechDocNote()) + "</textarea>";
+  var ed = document.getElementById("ccNoteEd");
+  if (!ed) return;
+  if (ed.focus) ed.focus();
+  ed.onblur = function () {
+    V.cc_doc = String(ed.value || "").trim().slice(0, 4000); V.cc_doc_edited = !!V.cc_doc;
+    if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
+    consultRefresh();
+  };
+}
+/* A tap on Yes or No answers a suggested question. */
+function speechAskAnswer(token, yes) {
+  if (typeof V === "undefined" || !V || !token) return;
+  V.sym_yes = V.sym_yes || []; V.sym_denied = V.sym_denied || [];
+  if (yes) { if (V.sym_yes.indexOf(token) < 0) V.sym_yes.push(token); if (!Array.isArray(V.symptoms)) V.symptoms = []; if (V.symptoms.indexOf(token) < 0) V.symptoms.push(token); }
+  else if (V.sym_denied.indexOf(token) < 0) V.sym_denied.push(token);
+  if (typeof runDiagnosticEngine === "function") { try { runDiagnosticEngine(); } catch (e) {} }
+  if (typeof renderAdvisory === "function") renderAdvisory();
+  if (typeof renderSidebar === "function") renderSidebar();
+  if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
+  consultRefresh();
+}
+function _cEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+function speechConsultHtml(statusText, kind, summary, undoBtn) {
+  var words = (typeof V !== "undefined" && V) ? (V.cc_dictation || V.cc || "") : "";
+  if (typeof _sttActive !== "undefined" && _sttActive && typeof _sttRawBuffer !== "undefined") words = (_sttRawBuffer + " " + (_sttSession || "")).trim() || words;
+  var h = '<div class="cc-status cc-' + _cEsc(kind) + '">' + (kind === "live" ? '<span class="cc-dot"></span>' : "") + _cEsc(statusText) + "</div>";
+  var urgent = ((V && V.alerts) || []).filter(function (a) { return a && a.l === "urgent"; });
+  if (urgent.length) h += '<div class="cc-urgent" role="alert">' + urgent.slice(0, 2).map(function (a) { return "⚠ " + _cEsc(a.m); }).join("<br>") + "</div>";
+  var ask = (typeof speechAskNext === "function") ? speechAskNext(words, 3) : [];
+  if (ask.length) {
+    h += '<div class="cc-h">Ask next</div>' + ask.map(function (q) {
+      var tk = _cEsc(q.token).replace(/[^a-z0-9_]/gi, "");
+      return '<div class="cc-q"><span class="cc-qt">Any ' + _cEsc(String(q.label).toLowerCase()) + '?</span>' +
+        '<button type="button" class="cc-yes" onclick="speechAskAnswer(\'' + tk + '\',true)">Yes</button>' +
+        '<button type="button" class="cc-no" onclick="speechAskAnswer(\'' + tk + '\',false)">No</button></div>';
+    }).join("");
+  }
+  var dn = (typeof speechAskText === "function") ? (/Said no to: (.*)$/m.exec(speechAskText(words)) || [])[1] : "";
+  if (dn) h += '<div class="cc-said">Said no to: ' + _cEsc(dn) + "</div>";
+  var dx = ((V && V.dxList) || []).filter(function (d) { return d && d.n && !d.safetyOnly; }).slice(0, 3);
+  if (dx.length) {
+    var disc = consultDiscreet();
+    h += '<div class="cc-h">Likely so far <button type="button" class="cc-disc" onclick="consultSetDiscreet(' + !disc + ')">' + (disc ? "Show names" : "Discreet") + "</button></div>" +
+      '<div class="cc-dx' + (disc ? " cc-hide" : "") + '">' + dx.map(function (d) {
+        var pct = Math.round((d.prob || 0) * 100);
+        return '<div class="cc-dxr"><span>' + _cEsc(d.n) + (d.urgent ? ' <b class="cc-u">urgent</b>' : "") + '</span><i style="width:' + pct + '%"></i><em>' + pct + "</em></div>";
+      }).join("") + "</div>";
+  }
+  var note = speechDocNote();
+  if (note) h += '<details class="cc-note" open><summary>Written-up history' + (V.cc_doc_edited ? " (edited)" : "") + '</summary>' +
+    '<div class="cc-notetx" id="ccNoteTx">' + _cEsc(note).replace(/\n/g, "<br>") + "</div>" +
+    '<button type="button" class="cc-disc" style="margin-top:4px" onclick="consultEditNote()">Edit</button></details>';
+  if (summary) h += '<details class="cc-sum"><summary>What was heard, sorted</summary>' + _cEsc(summary).replace(/\n/g, "<br>") + "</details>";
+  return h + (undoBtn || "");
+}

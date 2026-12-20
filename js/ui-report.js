@@ -88,6 +88,15 @@ function pgRpt() {
   if (V.cc) {
     h += '<div class="report-section"><b>Chief Complaint:</b> ' + escH(V.cc) + '</div>';
   }
+  /* The history as written up (js/smart-intake.js speechDocNote): HPI in
+     clinical language, then the history steps. Absent when nothing was taken. */
+  var _doc = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+  if (_doc) {
+    h += '<div class="report-section"><b>History</b><br>' + _doc.split("\n").map(function (l) {
+      var m = /^([^:]{2,30}):\s*(.*)$/.exec(l);
+      return m ? '<div><b>' + escH(m[1]) + ':</b> ' + escH(m[2]) + '</div>' : '<div>' + escH(l) + '</div>';
+    }).join("") + '</div>';
+  }
 
   /* Temporal */
   if (V.temporal && (V.temporal.onset || V.temporal.duration || V.temporal.course)) {
@@ -580,6 +589,8 @@ function generateReferralLetter() {
   /* CC */
   if (V.cc) {
     letter += "Presenting Complaint: " + V.cc + "\n\n";
+    var _ldoc = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+    if (_ldoc) letter += "History:\n" + _ldoc + "\n\n";
   }
 
   /* Key findings. VA used to print "OD <bva or unaided> OS <bva or
