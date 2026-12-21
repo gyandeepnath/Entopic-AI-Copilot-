@@ -21,17 +21,17 @@
 /* record, reads the answer and puts the old ones back (spWith).    */
 /* Nothing is saved and nothing leaves the device.                  */
 /*                                                                  */
-/* Load order: FIRST of all scripts, so the light can be moved while */
-/* the rest of the app is still arriving on a slow connection. It   */
-/* only defines functions; whatever needs the app waits for         */
-/* startPageBoot(), which app.js calls. Styles: css/start.css.      */
+/* Load order: third, straight after dom-escape.js and              */
+/* build-info.js, so the light can be moved while the rest of the   */
+/* app is still arriving on a slow connection. Whatever needs the   */
+/* app waits for startPageBoot(), which app.js calls.               */
+/* Styles: css/start.css.                                           */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
 /* ── Getting in ───────────────────────────────────────────────── */
 
 function _spEl(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; }
-function _spEsc(s) { return String(s === null || s === undefined ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function _spCalm() {
   try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
 }
@@ -275,7 +275,7 @@ function spRapdAlert() {
       return a ? a.m : "";
     });
   } catch (e) { msg = ""; }
-  return msg ? '<div class="sp-alert"><b>Urgent</b> ' + _spEsc(msg) + "</div>" : "";
+  return msg ? '<div class="sp-alert"><b>Urgent</b> ' + escHtml(msg) + "</div>" : "";
 }
 function spLightTo(x, y) {
   SPL.touched = true; SPL.queue = [];
@@ -375,7 +375,7 @@ function spBenchDraw() {
   if (!_spUp) { out.innerHTML = '<p class="sp-dx-none">Opening the list</p>'; return; }
   try { r = spBenchRun(SPB.on); } catch (e) { r = null; }
   if (!r) { out.innerHTML = '<p class="sp-dx-none">The list could not be drawn here. It works inside the exam.</p>'; return; }
-  var h = r.alert ? '<div class="sp-alert"><b>Urgent</b> ' + _spEsc(r.alert) + (r.more ? '<span>and ' + r.more + " more</span>" : "") + "</div>" : "";
+  var h = r.alert ? '<div class="sp-alert"><b>Urgent</b> ' + escHtml(r.alert) + (r.more ? '<span>and ' + r.more + " more</span>" : "") + "</div>" : "";
   if (!r.list.length) {
     h += '<p class="sp-dx-none">' + (n ? "Not enough to go on yet. Add what else you find." : "Tap a finding to begin.") + "</p>";
   } else {
@@ -383,11 +383,11 @@ function spBenchDraw() {
     h += '<ol class="sp-dx">' + r.list.map(function (d, i) {
       var op = i === SPB.open;
       return '<li class="' + (d.urgent ? "is-urgent" : "") + '"><button type="button" aria-expanded="' + op + '" onclick="spBenchOpen(' + i + ')">' +
-        '<span class="sp-dx-n">' + _spEsc(d.name) + (d.urgent ? " <em>Urgent</em>" : "") + '</span><span class="sp-dx-b"><i style="width:' + Math.round(d.bar * 100) + '%"></i></span></button>' +
-        (op && d.from.length ? "<p>Points to it: " + _spEsc(_spList(d.from)) + ".</p>" : "") + "</li>";
+        '<span class="sp-dx-n">' + escHtml(d.name) + (d.urgent ? " <em>Urgent</em>" : "") + '</span><span class="sp-dx-b"><i style="width:' + Math.round(d.bar * 100) + '%"></i></span></button>' +
+        (op && d.from.length ? "<p>Points to it: " + escHtml(_spList(d.from)) + ".</p>" : "") + "</li>";
     }).join("") + "</ol>";
   }
-  if (r.next) h += '<p class="sp-dx-next"><b>Check next</b> ' + _spEsc(r.next) + "</p>";
+  if (r.next) h += '<p class="sp-dx-next"><b>Check next</b> ' + escHtml(r.next) + "</p>";
   out.innerHTML = h;
 }
 function spBenchTap(id) { SPB.on[id] = SPB.on[id] ? 0 : 1; SPB.open = 0; spBenchDraw(); }
@@ -448,7 +448,7 @@ function spVoicePlay() {
   w.className = "sp-words is-live";
   var end = function () { clearInterval(SPV.t); SPV.t = 0; w.className = "sp-words is-done"; w.textContent = v.text; spVoiceShow(v.text); };
   if (_spCalm()) { end(); return; }
-  w.innerHTML = words.map(function (x) { return "<span>" + _spEsc(x) + "</span>"; }).join(" ");
+  w.innerHTML = words.map(function (x) { return "<span>" + escHtml(x) + "</span>"; }).join(" ");
   SPV.t = setInterval(function () {
     if (n < words.length) { w.children[n].className = "on"; n++; } else end();
   }, 95);
@@ -458,8 +458,8 @@ function spVoiceShow(text) {
   try { r = spVoiceWrite(text); } catch (e) { r = null; }
   if (!o) return;
   if (!r || !r.note.length) { o.innerHTML = '<p class="sp-note-none">The record could not be drawn here. It works inside the exam.</p>'; return; }
-  o.innerHTML = "<dl>" + r.note.map(function (x) { return "<div><dt>" + _spEsc(x[0]) + "</dt><dd>" + _spEsc(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
-    (r.ask.length ? '<div class="sp-ask"><b>Ask next</b><ul>' + r.ask.map(function (q) { return "<li>" + _spEsc(q) + "</li>"; }).join("") + "</ul></div>" : "");
+  o.innerHTML = "<dl>" + r.note.map(function (x) { return "<div><dt>" + escHtml(x[0]) + "</dt><dd>" + escHtml(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
+    (r.ask.length ? '<div class="sp-ask"><b>Ask next</b><ul>' + r.ask.map(function (q) { return "<li>" + escHtml(q) + "</li>"; }).join("") + "</ul></div>" : "");
 }
 function spVoiceInit() {
   var g = _spEl("spLangs");
@@ -577,7 +577,7 @@ function spStepsInit() {
   rail.innerHTML = STEPS.filter(function (s) { return SP_STEP_FN[s.id]; }).map(function (s) {
     var gap = last && s.c !== last ? ' class="sp-gap"' : "";
     last = s.c;
-    return '<button type="button"' + gap + ' data-s="' + s.id + '" onclick="spStepPick(\'' + s.id + '\')"><i>' + Number(s.n) + "</i> " + _spEsc(s.l) + "</button>";
+    return '<button type="button"' + gap + ' data-s="' + s.id + '" onclick="spStepPick(\'' + s.id + '\')"><i>' + Number(s.n) + "</i> " + escHtml(s.l) + "</button>";
   }).join("");
   spStepPick("slit_lamp");
 }
@@ -600,7 +600,7 @@ function spRolePick(id) {
   spPress("spRoles", id);
   var r = SP_ROLES.filter(function (x) { return x.id === id; })[0], o = _spEl("spRole");
   if (!r || !o) return;
-  o.innerHTML = "<ul>" + r.says.map(function (s) { return "<li>" + _spEsc(s) + "</li>"; }).join("") + "</ul>" +
+  o.innerHTML = "<ul>" + r.says.map(function (s) { return "<li>" + escHtml(s) + "</li>"; }).join("") + "</ul>" +
     '<button type="button" class="sp-btn sp-btn-line" onclick="startTryRole(\'' + r.id + '\')">' + r.go + "</button>";
 }
 function spRolesInit() {
