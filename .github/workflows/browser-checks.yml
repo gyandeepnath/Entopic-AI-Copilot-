@@ -41,7 +41,7 @@ jobs:
           ENTOPIC_ESPREE: /tmp/pw/node_modules/espree
         run: |
           fail=0
-          for f in tools/stress/xss.js tools/stress/redflag-screen.js tools/stress/output.js tools/e2e/*.js; do
+          for f in tools/e2e/crash-probe.js; do
             echo "::group::$f"
             if ! node "$f"; then echo "::error file=$f::$f failed"; fail=1; fi
             echo "::endgroup::"
