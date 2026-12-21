@@ -6,6 +6,20 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — The step list follows the exam (v1.19.1)
+
+**Why:** a look at a practice patient's second visit on the live app. The exam
+opened on step 1 with the step list still scrolled to its end, so the current
+step was out of sight; "Continue" also walked off the bottom of the list. And
+history copied from the last visit said only that it was copied, not what it
+was, so the step had to be opened to find out.
+
+**What:** the list scrolls to the current step when the step or the patient
+changes and it is out of view, never while someone is scrolling. A copied step
+shows its content first ("Diabetes Mellitus"), then "From last visit, not
+confirmed". Checked in the unit tests and at phone and laptop size in the
+browser checks.
+
 ## 2026-12-22 — Backups that can be restored, Admin switches, and shared reports (v1.19.0)
 
 **Why:** the founder asked that each patient's whole organised report and the

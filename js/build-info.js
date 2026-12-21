@@ -231,8 +231,10 @@
    1.19.0 (2026-12-22): daily encrypted backup files and scans on the server,
    restore from the app, five Admin switches, and reports a clinic agrees to
    share with Entopic's owner; creating a clinic online works. No change to
-   the engine or the knowledge base. */
-var APP_VERSION = "1.19.0";
+   the engine or the knowledge base.
+   1.19.1 (2026-12-22): the step list keeps the current step in view, and names
+   what was copied from the last visit. No KB change. */
+var APP_VERSION = "1.19.1";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

@@ -144,10 +144,27 @@ function renderSidebar() {
   /* Only when something changed: typing refreshes this list, and replacing
      identical markup would drop a keyboard user's place in it. */
   if (el._sbHtml !== h) { el.innerHTML = h; el._sbHtml = h; }
+  var here = (typeof CV !== "undefined" ? CV : "") + "|" + V.step;
+  if (el._sbHere !== here) { el._sbHere = here; sbShowCurrent(el); }
   renderMobileSteps(groups, states, count, flat, at);
   /* Voice typing, smart intake and practice cases change the record and call
      only this. The open page's own marks must not lag behind the list. */
   if (typeof sectionUiKeepUp === "function") sectionUiKeepUp();
+}
+
+/* Bring the current step into the list's own window when it has moved out of
+   it: "Continue" walked off the bottom, and the next patient's exam opened on
+   step 1 with the list still at the end. Not called while someone scrolls. */
+function sbShowCurrent(el) {
+  var a = el && el.querySelector && el.querySelector(".sb-item.act");
+  if (!a || !a.getBoundingClientRect) return;
+  var r = a.getBoundingClientRect(), b = el.getBoundingClientRect();
+  if (!b.height) return;
+  /* On a phone the step bar lies over the end of the list; its room is the
+     list's own bottom padding. */
+  var under = parseFloat(window.getComputedStyle(el).paddingBottom) || 0;
+  if (r.top >= b.top && r.bottom <= b.bottom - under) return;
+  el.scrollTop += r.top - b.top - b.height / 3;
 }
 
 /* Go to a step; on a phone, also put the step list away. */
@@ -157,6 +174,7 @@ function sbGo(id) {
 }
 function sbToggleSteps() {
   if (document.body) document.body.classList.toggle("steps-open");
+  sbShowCurrent(document.getElementById("sidebarEl"));
 }
 
 /* On a phone the sidebar is a drawer. This bar shows the step and progress,

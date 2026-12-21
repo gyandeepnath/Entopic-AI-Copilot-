@@ -168,10 +168,10 @@ function ssMarkHtml(cover, finding) {
 function ssLine(st, step) {
   if (st.cover === "view") return "";
   if (st.cover === "skipped") return "Not assessed" + (st.reason ? "\n" + st.reason : "");
-  if (st.cover === "carried") return "From last visit, not confirmed";
   if (st.cover === "none") return "";
   var brief = examStepBrief(step);
   brief = brief.charAt(0).toUpperCase() + brief.slice(1);
+  if (st.cover === "carried") return (brief ? brief + "\n" : "") + "From last visit, not confirmed";
   if (st.cover === "part") return (brief ? brief + "\n" : "") + "Not yet: " + st.missing.join(", ");
   return brief || ssWords(st, step);
 }

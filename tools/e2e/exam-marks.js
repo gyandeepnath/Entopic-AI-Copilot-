@@ -139,6 +139,13 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
     check("it shows done, part done, not assessed, last visit and not yet", list.states.every((n) => n > 0), list.states.join("/"));
     check("the reading and the reason can be read without opening the step", /OD 15, OS 17 mmHg/.test(list.text) && /Patient declined/.test(list.text));
     check("the RAPD alert shows on the Pupils row", list.alert);
+    /* The list follows the exam: the current step is never scrolled away. */
+    const seen = await page.evaluate(() => ["prescription", "demographics", "fundus", "chief_complaint"].filter((id) => {
+      nav(id);
+      const el = document.getElementById("sidebarEl"), a = el.querySelector(".sb-item.act").getBoundingClientRect(), b = el.getBoundingClientRect();
+      return a.top < b.top - 1 || a.bottom > b.bottom - parseFloat(getComputedStyle(el).paddingBottom) + 1;
+    }));
+    check("the current step stays in view in the step list", seen.length === 0, seen.join(", "));
     if (size.name === "phone") {
       await page.click('.sb-item[onclick*="pupil"]');
       await page.waitForTimeout(200);

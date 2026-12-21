@@ -167,6 +167,8 @@ test("history copied from the last visit reads as copied until confirmed", () =>
   prev.hxM.dm = true; prev.hxM.medications = "Metformin";
   c.carryForward(c.V, prev);
   assert.strictEqual(cover(c, "hx_medical"), "carried");
+  assert.match(c.ssLine(c.examStepState("hx_medical"), "hx_medical"), /^[^\n]+\nFrom last visit, not confirmed$/,
+    "the list says what was copied as well as that it was");
   c.confirmCarried("hxM", "dm"); c.confirmCarried("hxM", "medications");
   assert.strictEqual(cover(c, "hx_medical"), "full");
 });
