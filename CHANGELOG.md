@@ -6,6 +6,60 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — What was examined, readable without opening the step (v1.17.0)
+
+**Why:** the founder asked for the assessed sections of the 22-step exam to be
+highlighted, so nobody opens a step again just to check it, and for main
+headings and important boxes to stand out on every exam page.
+
+**What was wrong underneath.** The tick in the step list came from
+`stepHasData()`, which was wrong both ways. History copied from the last visit
+and a diagnosis step holding only the engine's suggestions were ticked, though
+nobody had done them. "✓ Normal" on the slit lamp or motility left no trace, so
+the report said "no record either way" about an examined section. And a new
+visit starts with slit lamp, pupils, motility, fundus and Amsler already
+reading "WNL", "Brisk", "Full", "Clear".
+
+**What:**
+- **js/section-status.js: the evidence model.** `EXAM_BLOCKS` lists the parts
+  of each step, per eye where that applies. A part counts as examined only on
+  something the clinician did: a value that differs from `blankVisit()`, or an
+  explicit "normal". New defaults are covered automatically. States: examined,
+  part done (naming what is missing, e.g. "OS" or "rest of OD"), not assessed
+  with its reason, copied from last visit, and nothing yet; findings are marked
+  separately. No new clinical cut-offs: a number is never judged here.
+- **Step list (js/ui-sidebar.js).** Each row shows the state and the recorded
+  value in a few words ("15 / 17 mmHg", "1 finding: Hypopyon (OD)"), what is
+  still missing, and a red "!" while an alert belongs to that step, done or
+  not. "Next to do" jumps to the first unfinished step. On a phone the same
+  list opens as a drawer from the step bar.
+- **On each page (js/ui-section-status.js).** A bar under the title gives the
+  step's state and its parts; each heading carries its own mark; prefilled
+  boxes are dashed until "Confirm normal" (one part) or "✓ Normal" (the step).
+  Confirming writes no values. History steps gain "Asked, nothing to report";
+  copied history gains "Still correct today" (`confirmCarried()` existed and
+  nothing called it, so copied history had never been shown as copied).
+- **Headings and key boxes.** Numbered titles, banded headings, and a heavier
+  frame on the boxes the urgent alerts, safety checks and report rest on
+  (`EXAM_KEY_BOXES`, the founder's to change). Every state has its own shape
+  and words as well as its colour. Urgent alerts are solid red, and nothing
+  else is.
+- **Report.** The completeness block now names sections assessed in part.
+- **"Not assessed"** can no longer be set over pupil sizes, a TBUT or a typed
+  finding, which `stepHasData()` did not see.
+
+**Not changed:** the engine reads none of this, and `V.completed`, which it
+does read, is left as it was. The prefilled words themselves are still what the
+engine reads; whether those boxes should start empty is still the founder's
+open question. "✓ Normal" still writes 6/6, 15 mmHg and C/D 0.3 (Safety
+Register CS-01); the page now says such a number was filled, not measured.
+
+**Tests:** tests/exam-marks.test.js (26) runs the real data model, with the
+prefilled-default case and a reopened visit from an older build.
+tools/e2e/exam-marks.js checks all 22 steps at phone and laptop width.
+
+---
+
 ## 2026-12-21 — Only what the clinician chose is printed; a next-visit summary (v1.16.0)
 
 **Why:** the founder found conditions on the Examination Report that Entopic

@@ -47,6 +47,7 @@ function renderMain() {
      definition (js/clinics.js), so a new clinic needs no new page code. */
   if (!fn && typeof clinicStepDef === "function" && clinicStepDef(V.step)) {
     el.innerHTML = ((typeof simBanner === "function") ? simBanner() : "") + pgClinicStep(V.step);
+    if (typeof sectionUiAfterRender === "function") sectionUiAfterRender(el);
     return;
   }
 
@@ -54,15 +55,13 @@ function renderMain() {
      section — the banner is prepended to whatever page is showing. */
   var simTop = (typeof simBanner === "function") ? simBanner() : "";
 
-  /* A section recorded as deliberately not assessed says so where the
-     clinician is working, not only on the report. */
-  var ndTop = (typeof sectionNotDoneBanner === "function") ? sectionNotDoneBanner(V.step) : "";
-
   /* The last visit in short, at the start of a follow-up (js/ui-chart.js). */
-  if (typeof nextVisitStrip === "function") ndTop += nextVisitStrip(V.step);
+  var ndTop = (typeof nextVisitStrip === "function") ? nextVisitStrip(V.step) : "";
 
   el.innerHTML = simTop + ndTop + (fn ? fn() : '<div class="card"><div class="card-t">Section</div>' +
     '<p style="color:var(--sv);margin-top:8px">This section is under development.</p></div>');
+  /* What was examined, part by part (js/ui-section-status.js). */
+  if (typeof sectionUiAfterRender === "function") sectionUiAfterRender(el);
 }
 
 
@@ -200,7 +199,7 @@ function pgCC() {
   h += '<div class="dv"><span>Onset & Pattern</span></div>';
 
   /* Onset */
-  h += '<div style="margin-bottom:6px"><div style="font-size:.56rem;font-weight:600;color:var(--sl);text-transform:uppercase;margin-bottom:3px">Onset</div>';
+  h += '<div style="margin-bottom:6px"><div class="ss-sub">Onset</div>';
   h += '<div class="temporal-row">';
   for (var oi = 0; oi < TEMPORAL_ONSET.length; oi++) {
     var to = TEMPORAL_ONSET[oi];
@@ -210,7 +209,7 @@ function pgCC() {
   h += '</div></div>';
 
   /* Duration */
-  h += '<div style="margin-bottom:6px"><div style="font-size:.56rem;font-weight:600;color:var(--sl);text-transform:uppercase;margin-bottom:3px">Duration</div>';
+  h += '<div style="margin-bottom:6px"><div class="ss-sub">Duration</div>';
   h += '<div class="temporal-row">';
   for (var di = 0; di < TEMPORAL_DURATION.length; di++) {
     var td = TEMPORAL_DURATION[di];
@@ -220,7 +219,7 @@ function pgCC() {
   h += '</div></div>';
 
   /* Course */
-  h += '<div style="margin-bottom:12px"><div style="font-size:.56rem;font-weight:600;color:var(--sl);text-transform:uppercase;margin-bottom:3px">Course</div>';
+  h += '<div style="margin-bottom:12px"><div class="ss-sub">Course</div>';
   h += '<div class="temporal-row">';
   for (var ci = 0; ci < TEMPORAL_COURSE.length; ci++) {
     var tc = TEMPORAL_COURSE[ci];
@@ -694,11 +693,11 @@ function pgRx() {
   var objSec =
     '<div class="dv"><span>② Objective refraction</span></div>' +
 
-    '<div style="font-size:.58rem;color:var(--sl);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 3px">Autorefractor</div>' +
+    '<div class="ss-sub">Autorefractor</div>' +
     rxPowerTable("ar", {}) +
     '<div style="margin:4px 0 10px"><button class="btn btn-s" style="font-size:.58rem" onclick="rxCopyStage(\'ar\',\'\')">Copy AR → subjective</button></div>' +
 
-    '<div style="font-size:.58rem;color:var(--sl);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 3px">Retinoscopy</div>' +
+    '<div class="ss-sub">Retinoscopy</div>' +
     '<div class="fg" style="margin-bottom:6px">' +
       '<div class="fi"><label>State</label>' +
         '<select oninput="V.rx.ret_state=this.value;renderMain()">' +
@@ -725,7 +724,7 @@ function pgRx() {
 
     objSec +=
       '<div style="border:1px solid var(--fg);border-radius:var(--r);padding:10px;margin:8px 0;background:var(--sn)">' +
-        '<div style="font-weight:600;font-size:.68rem;margin-bottom:6px">Cycloplegia</div>' +
+        '<div class="ss-sub">Cycloplegia</div>' +
         '<div class="fg">' +
           '<div class="fi"><label>Agent</label>' +
             '<select oninput="V.rx.cyclo_agent=this.value">' +
@@ -740,7 +739,7 @@ function pgRx() {
         '<div style="margin:6px 0"><button class="btn btn-s" style="font-size:.58rem" onclick="rxCycloNow()">⏱ Instilled now</button> ' +
           '<button class="btn btn-s" style="font-size:.58rem" onclick="renderMain()">↻ Refresh timer</button></div>' +
         '<div style="font-size:.6rem;margin-bottom:8px">' + holdState + '</div>' +
-        '<div style="font-size:.58rem;color:var(--sl);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">Post-cycloplegic retinoscopy</div>' +
+        '<div class="ss-sub">Post-cycloplegic retinoscopy</div>' +
         rxPowerTable("cyclo", {}) +
         '<div style="margin-top:4px"><button class="btn btn-s" style="font-size:.58rem" onclick="rxCopyStage(\'cyclo\',\'\')">Copy cycloplegic → subjective</button></div>' +
         '<div class="fi full" style="margin-top:6px"><label>Cycloplegia notes</label>' +
@@ -995,7 +994,7 @@ function pgPup() {
   var h = '<div class="card">' +
     '<div class="card-t">Pupils</div>' +
     '<div class="card-s">Size, reactions, RAPD</div>' +
-
+    '<div class="dv"><span>Size &amp; Reactions</span></div>' +
     '<div class="eg">' +
       '<div></div><div class="e-h">OD</div><div class="e-h">OS</div>' +
       '<div class="e-l">Light</div>' +
@@ -1057,7 +1056,7 @@ function pgPup() {
 
 function pgMot() {
   return '<div class="card">' +
-    '<div class="card-t">Ocular Motility</div>' +
+    '<div class="card-t">Ocular Motility</div><div class="dv"><span>Eye movements</span></div>' +
     '<div class="fg">' +
       '<div class="fi"><label>Versions</label>' +
         '<select oninput="V.mot.versions=this.value;runDiagnosticEngine();renderAdvisory()">' +
@@ -1217,7 +1216,7 @@ function pgBV() {
       bvIn("npc_r", "NPC recovery (cm)") +
       bvSel("npc_target", "NPC target", ["", "Accommodative target", "Penlight", "Penlight + red filter"]) +
     '</div>' +
-    '<div style="font-size:.56rem;color:var(--sl);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 3px">Vergence ranges — blur / break / recovery</div>' +
+    '<div class="ss-sub">Vergence ranges — blur / break / recovery</div>' +
     ['BO Dist:bo_d:' + MORGANS.bo_d, 'BI Dist:bi_d:' + MORGANS.bi_d,
      'BO Near:bo_n:' + MORGANS.bo_n, 'BI Near:bi_n:' + MORGANS.bi_n].map(function (r) {
       var pt = r.split(":");

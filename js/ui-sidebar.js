@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /* ENTOPIC — SIDEBAR RENDERER                                      */
-/* 22-step navigation with category grouping, completion marks,    */
-/* nudge suggestions, and knowledge base summary                   */
+/* 22-step navigation with category grouping, what was examined on  */
+/* each step (js/section-status.js), nudge suggestions, and the     */
+/* knowledge base summary                                           */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -30,6 +31,21 @@ function sbToggleGroup(cat) {
   renderSidebar();
 }
 
+/* Does an alert belong to this step? Shown whether or not the step is done:
+   a finished pressure check with an urgent reading still needs acting on. */
+function sbStepAlert(id) {
+  if (id === "pupil" && V.pupil && (V.pupil.rapd === "OD" || V.pupil.rapd === "OS")) return true;
+  var words = { iop: ["IOP"], fundus: ["fundus", "disc"] }[id];
+  return !!(words && (V.alerts || []).some(function (a) {
+    return words.some(function (w) { return String(a.m || "").indexOf(w) >= 0; });
+  }));
+}
+
+/* Counted as finished: examined in full, or deliberately not assessed.
+   Coding, Report and Prescription hold no answers of their own, so they are
+   neither done nor left. */
+function sbDone(st) { return st.cover === "full" || st.cover === "skipped"; }
+
 function renderSidebar() {
   var el = document.getElementById("sidebarEl");
   if (!el) return;
@@ -38,143 +54,125 @@ function renderSidebar() {
      Built first so a group header can report its own progress and know
      whether it contains the active step (a collapsed group is force-opened
      when the step inside it is the one being worked on). */
-  var groups = [];
-  var byCat = Object.create(null);
-  for (var gi = 0; gi < STEPS.length; gi++) {
-    var gs = STEPS[gi];
-    if (gs.opt && !(typeof moduleOn === "function" && moduleOn(gs.opt))) continue;
-    if (gs.clinic && !(typeof clinicStepOn === "function" && clinicStepOn(gs.id))) continue;
-    if (!byCat[gs.c]) { byCat[gs.c] = { cat: gs.c, steps: [] }; groups.push(byCat[gs.c]); }
-    byCat[gs.c].steps.push(gs);
-  }
+  var groups = [], byCat = Object.create(null), states = Object.create(null);
+  var count = { done: 0, part: 0, left: 0 }, nextLeft = null, at = -1, flat = [];
+  STEPS.forEach(function (s) {
+    if (s.opt && !(typeof moduleOn === "function" && moduleOn(s.opt))) return;
+    if (s.clinic && !(typeof clinicStepOn === "function" && clinicStepOn(s.id))) return;
+    if (!byCat[s.c]) { byCat[s.c] = { cat: s.c, steps: [] }; groups.push(byCat[s.c]); }
+    byCat[s.c].steps.push(s);
+    var st = states[s.id] = examStepState(s.id);
+    if (V.step === s.id) at = flat.length;
+    flat.push(s);
+    if (st.cover === "view") return;
+    if (sbDone(st)) count.done++; else if (st.cover === "part") count.part++; else count.left++;
+  });
+  /* The next step still to do, after this one first, then from the top. */
+  flat.slice(at + 1).concat(flat.slice(0, Math.max(at, 0))).some(function (s) {
+    if (states[s.id].cover === "view" || sbDone(states[s.id])) return false;
+    nextLeft = s; return true;
+  });
 
   var h = "";
 
   /* ── Step list, one collapsible band per stage ── */
-  for (var gj = 0; gj < groups.length; gj++) {
-    var grp = groups[gj];
-    var doneN = 0, hasActive = false;
-    grp.steps.forEach(function (st) {
-      if (V.completed && V.completed.indexOf(st.id) >= 0) doneN++;
-      if (V.step === st.id) hasActive = true;
-    });
+  groups.forEach(function (grp) {
+    var counted = grp.steps.filter(function (s) { return states[s.id].cover !== "view"; });
+    var doneN = counted.filter(function (s) { return sbDone(states[s.id]); }).length;
+    var hasActive = grp.steps.some(function (s) { return s.id === V.step; });
     /* A group holding the current step is always open, whatever was toggled. */
     var collapsed = sbGroupCollapsed(grp.cat) && !hasActive;
-    var gid = "sbg_" + grp.cat.replace(/[^a-z0-9]+/gi, "_");
 
     h += '<div class="sb-cat' + (collapsed ? " collapsed" : "") + '"' +
         ' onclick="sbToggleGroup(\'' + escAttrJs(grp.cat) + '\')">' +
-      '<span class="sb-cat-arrow">▾</span>' + grp.cat +
-      (collapsed && doneN < grp.steps.length ? '<span class="sb-cat-dot"></span>' : '') +
-      '<span class="sb-cat-count">' + doneN + '/' + grp.steps.length + '</span>' +
+      '<span class="sb-cat-arrow">▾</span>' + escHtml(grp.cat) +
+      (collapsed && doneN < counted.length ? '<span class="sb-cat-dot"></span>' : '') +
+      (counted.length ? '<span class="sb-cat-count">' + doneN + '/' + counted.length + '</span>' : '') +
     '</div>';
 
     h += '<div class="sb-group' + (collapsed ? " collapsed" : "") + '"' +
-      ' id="' + gid + '" data-g="' + grp.cat + '">';
+      ' id="sbg_' + grp.cat.replace(/[^a-z0-9]+/gi, "_") + '" data-g="' + escHtml(grp.cat) + '">';
 
-  for (var i = 0; i < grp.steps.length; i++) {
-    var s = grp.steps[i];
-
-    /* Active state */
-    var isActive = V.step === s.id;
-
-    /* Done state */
-    var isDone = V.completed && V.completed.indexOf(s.id) >= 0;
-
-    /* Alert indicator — show dot if this step has relevant alerts */
-    var hasAlert = false;
-    if (s.id === "iop" && V.alerts) {
-      for (var ai = 0; ai < V.alerts.length; ai++) {
-        if (V.alerts[ai].m.indexOf("IOP") >= 0) hasAlert = true;
-      }
-    }
-    if (s.id === "pupil" && V.pupil && V.pupil.rapd !== "None") hasAlert = true;
-    if (s.id === "fundus" && V.alerts) {
-      for (var afi = 0; afi < V.alerts.length; afi++) {
-        if (V.alerts[afi].m.indexOf("fundus") >= 0 || V.alerts[afi].m.indexOf("disc") >= 0) hasAlert = true;
-      }
-    }
-
-    h += '<div class="sb-item' + (isActive ? " act" : "") + (isDone ? " done" : "") + '"' +
-      ' onclick="nav(\'' + escAttrJs(s.id) + '\')">';
-    h += '<span class="sb-num">' + s.n + '</span>';
-    h += '<span>' + s.l + '</span>';
-    if (hasAlert && !isDone) {
-      h += '<span style="margin-left:auto;color:var(--md);font-size:.5rem;font-weight:700">!</span>';
-    }
-    h += '</div>';
-  }
+    grp.steps.forEach(function (s) {
+      var st = states[s.id], active = V.step === s.id, line = ssLine(st, s.id), alertOn = sbStepAlert(s.id);
+      var said = [s.l, ssWords(st, s.id), line && line !== ssWords(st, s.id) ? line : "", alertOn ? "has an alert" : ""].filter(Boolean).join(". ");
+      h += '<div class="sb-item ss-' + st.cover + (active ? " act" : "") + '"' + (active ? ' aria-current="step"' : '') +
+        ' aria-label="' + escHtml(said) + '" title="' + escHtml(line || ssWords(st, s.id)) + '"' +
+        ' onclick="sbGo(\'' + escAttrJs(s.id) + '\')">' +
+        '<span class="sb-num">' + escHtml(s.n) + '</span>' +
+        '<span class="sb-tx"><span class="sb-l">' + escHtml(s.l) + '</span>' +
+          (line ? '<span class="sb-line">' + escHtml(line) + '</span>' : '') + '</span>' +
+        (alertOn ? '<b class="sb-alert" aria-hidden="true">!</b>' : '') +
+        (st.cover === "view" ? '' : ssMarkHtml(st.cover, st.finding)) +
+      '</div>';
+    });
     h += '</div>';   /* .sb-group */
-  }
+  });
+
+  /* ── Progress, and the shortest way to what is left ── */
+  h += '<div class="sb-prog"><b>' + count.done + ' done</b>' + (count.part ? ' · ' + count.part + ' part done' : '') + ' · ' + count.left + ' to do' +
+    (nextLeft ? '<button type="button" class="sb-next" onclick="sbGo(\'' + escAttrJs(nextLeft.id) + '\')">Next to do: ' + escHtml(nextLeft.l) + '</button>' : '') +
+    '<div class="sb-key" aria-label="What the marks mean">' +
+      [["full", "Examined or recorded"], ["part", "Part done"], ["skipped", "Not assessed, with a reason"], ["carried", "Copied from last visit"], ["none", "Nothing yet"]]
+        .map(function (k) { return '<span>' + ssMarkHtml(k[0]) + k[1] + '</span>'; }).join("") +
+      '<span>' + ssMarkHtml("full", true) + 'Has findings</span>' +
+    '</div></div>';
 
   /* ── Nudge section ── */
   if (V.nudges && V.nudges.length > 0) {
-    h += '<div style="margin:10px 8px;padding:7px;border:1px solid var(--gr);border-radius:var(--r);font-size:.6rem;color:var(--sv)">';
-    h += '<div style="font-size:.46rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--sl);margin-bottom:3px">Suggested Next</div>';
-    for (var ni = 0; ni < V.nudges.length; ni++) {
-      var nudge = V.nudges[ni];
-      h += '<div class="nudge" onclick="nav(\'' + nudge.t + '\')">→ ' + nudge.m + '</div>';
-    }
+    h += '<div class="sb-nudges"><div class="sb-nudges-t">Suggested next</div>';
+    V.nudges.forEach(function (n) {
+      h += '<div class="nudge" onclick="sbGo(\'' + escAttrJs(n.t) + '\')">→ ' + escHtml(n.m) + '</div>';
+    });
     h += '</div>';
   }
-
-  /* ── Progress indicator ── */
-  var completedCount = V.completed ? V.completed.length : 0;
-  var totalSteps = 0;
-  for (var ti = 0; ti < STEPS.length; ti++) {
-    if (STEPS[ti].opt && !(typeof moduleOn === "function" && moduleOn(STEPS[ti].opt))) continue;
-    if (STEPS[ti].clinic && !(typeof clinicStepOn === "function" && clinicStepOn(STEPS[ti].id))) continue;
-    totalSteps++;
-  }
-  var pct = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0;
-
-  h += '<div style="margin:8px 8px;padding:7px;font-size:.54rem;color:var(--sl)">';
-  h += '<div style="display:flex;justify-content:space-between;margin-bottom:3px">';
-  h += '<span>Progress</span>';
-  h += '<span>' + completedCount + '/' + totalSteps + '</span>';
-  h += '</div>';
-  h += '<div style="width:100%;height:3px;background:var(--gr);border-radius:2px;overflow:hidden">';
-  h += '<div style="width:' + pct + '%;height:100%;background:var(--sv);border-radius:2px;transition:width 300ms"></div>';
-  h += '</div>';
-  h += '</div>';
 
   /* ── KB version ── */
   if (typeof KB_META !== "undefined") {
-    h += '<div style="margin:4px 8px;font-size:.46rem;color:var(--gr)">';
-    h += 'KB v' + KB_META.version + ' · ' + KB_META.conditions + ' conditions';
-    h += '</div>';
+    h += '<div class="sb-kb">KB v' + escHtml(KB_META.version) + ' · ' + escHtml(KB_META.conditions) + ' conditions</div>';
   }
 
-  el.innerHTML = h;
-  renderMobileSteps(groups, completedCount, totalSteps);
+  /* Only when something changed: typing refreshes this list, and replacing
+     identical markup would drop a keyboard user's place in it. */
+  if (el._sbHtml !== h) { el.innerHTML = h; el._sbHtml = h; }
+  renderMobileSteps(groups, states, count, flat, at);
 }
 
-/* On a phone the sidebar is hidden, and before v1.14.0 nothing took its
-   place: you could only press Continue, never see where you were or jump
-   to a step. This bar shows the step and progress, with back and forward
-   buttons and a list of every step grouped by stage. CSS hides it on wider
-   screens, where the sidebar does the same job. */
-function renderMobileSteps(groups, done, total) {
+/* Go to a step; on a phone, also put the step list away. */
+function sbGo(id) {
+  if (document.body) document.body.classList.remove("steps-open");
+  nav(id);
+}
+function sbToggleSteps() {
+  if (document.body) document.body.classList.toggle("steps-open");
+}
+
+/* On a phone the sidebar is a drawer. This bar shows the step and progress,
+   with back and forward buttons, a list of every step with its state in
+   words, and the button that opens the full step list. CSS hides it on wider
+   screens, where the sidebar is always there. */
+function renderMobileSteps(groups, states, count, flat, at) {
   var el = document.getElementById("mstepEl");
   if (!el) return;
-  var flat = [];
-  groups.forEach(function (g) { g.steps.forEach(function (st) { flat.push(st); }); });
-  var at = 0;
-  for (var i = 0; i < flat.length; i++) if (flat[i].id === V.step) at = i;
+  at = Math.max(at, 0);
+  var sign = { full: "✓", part: "◐", skipped: "⊘", carried: "↺", none: "○", view: "" };
   var opts = "";
   groups.forEach(function (g) {
     opts += '<optgroup label="' + escHtml(g.cat) + '">';
     g.steps.forEach(function (st) {
-      var ok = V.completed && V.completed.indexOf(st.id) >= 0;
+      var x = states[st.id], w = ssWords(x, st.id);
       opts += '<option value="' + escHtml(st.id) + '"' + (st.id === V.step ? " selected" : "") + '>' +
-        escHtml(st.n + ". " + st.l + (ok ? "  \u2713" : "")) + '</option>';
+        escHtml((sign[x.cover] ? sign[x.cover] + " " : "") + st.n + ". " + st.l + (x.cover === "none" || !w ? "" : " (" + w.toLowerCase() + ")")) + '</option>';
     });
     opts += '</optgroup>';
   });
   var prev = flat[at - 1], next = flat[at + 1];
-  el.innerHTML =
+  var h =
     '<button class="mstep-arrow" aria-label="Previous step"' + (prev ? ' onclick="nav(\'' + escAttrJs(prev.id) + '\')"' : ' disabled') + '>\u2039</button>' +
-    '<label class="mstep-pick"><span class="mstep-of">Step ' + (at + 1) + ' of ' + flat.length + ' \u00b7 ' + done + ' done</span>' +
+    '<label class="mstep-pick"><span class="mstep-of">Step ' + (at + 1) + ' of ' + flat.length + ' \u00b7 ' + count.done + ' done' +
+        (count.part ? ' \u00b7 ' + count.part + ' part' : '') + ' \u00b7 ' + count.left + ' to do</span>' +
       '<select aria-label="Go to step" onchange="nav(this.value)">' + opts + '</select></label>' +
+    '<button class="mstep-arrow mstep-all" aria-label="Show all steps and what was examined" onclick="sbToggleSteps()">\u2630</button>' +
     '<button class="mstep-arrow" aria-label="Next step"' + (next ? ' onclick="nav(\'' + escAttrJs(next.id) + '\')"' : ' disabled') + '>\u203a</button>';
+  if (el._sbHtml !== h) { el.innerHTML = h; el._sbHtml = h; }
 }

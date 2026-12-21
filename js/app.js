@@ -1511,7 +1511,7 @@ function markStepWNL(step) {
   var tpl = WNL_TEMPLATES[step];
   if (!tpl) return;
   tpl();
-  markDone(step);
+  markDone(step); if (typeof sectionMarkNormal === "function") sectionMarkNormal(step);
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
   renderSidebar();
   renderMain();
