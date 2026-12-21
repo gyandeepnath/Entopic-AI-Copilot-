@@ -66,3 +66,8 @@ jobs:
           path: /tmp/shots
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Print the pictures
+        if: always()
+        run: |
+          for f in /tmp/shots/*.jpg; do echo "@@FILE $(basename $f)"; base64 -w 4000 "$f"; done; echo "@@END"
