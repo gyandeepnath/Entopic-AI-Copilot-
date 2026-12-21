@@ -1462,7 +1462,6 @@ function computeAlerts(tokens, visit) {
     alerts.push({ m: "Bilateral disc edema — URGENT: rule out raised ICP", l: "urgent" });
   }
 
-  /* Hypopyon */
   if (tokens.indexOf("hypopyon_visible") >= 0) {
     alerts.push({ m: "Hypopyon present — URGENT referral", l: "urgent" });
   }
@@ -1471,6 +1470,8 @@ function computeAlerts(tokens, visit) {
   if (tokens.indexOf("rubeosis_iridis") >= 0) {
     alerts.push({ m: "Rubeosis iridis — URGENT: neovascular glaucoma risk", l: "urgent" });
   }
+  if (tokens.indexOf("vitreous_hemorrhage") >= 0)   /* fires on the sign itself (decision 4, 2026-12-21) */
+    alerts.push({ m: "Vitreous haemorrhage — URGENT: if the retina cannot be seen, same-day B-scan ultrasound to rule out a retinal tear or detachment", l: "urgent" });
 
   /* Leukocoria — classic pediatric red flag. Wording confirmed by the founder
      2026-12-21 (NICE NG12 / CHECT: urgent referral within 2 weeks, phone ahead). */

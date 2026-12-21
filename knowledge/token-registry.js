@@ -12376,7 +12376,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 2,
+      "sup": 9,
       "con": 127,
       "temporal": 0,
       "tests": 0
@@ -13596,7 +13596,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 3,
-      "sup": 2,
+      "sup": 8,
       "con": 0,
       "temporal": 0,
       "tests": 0

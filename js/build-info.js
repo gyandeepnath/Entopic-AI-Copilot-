@@ -267,9 +267,14 @@
    1.19.15 (2026-12-22): internal documents moved to a private repository; the
      website serves the app and its guides only. No KB change.
    1.19.16 (2026-12-22): the chart counts days on the calendar, so a visit late
-   yesterday no longer reads "today". No KB change. */
-var APP_VERSION = "1.19.16";
-var KB_VERSION = "1.19.3";
+   yesterday no longer reads "today". No KB change.
+   1.19.17 / KB 1.19.4 (2026-12-22): founder decision 4: vitreous haemorrhage raises
+     its own urgent alert, like sudden vision loss, so neither sign's early
+     warning depends on how many conditions list it; both are listed again in
+     13 clinic-expansion conditions where clinically true. The partial-match
+     limit for condition-named banners stays at 5. */
+var APP_VERSION = "1.19.17";
+var KB_VERSION = "1.19.4";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 
