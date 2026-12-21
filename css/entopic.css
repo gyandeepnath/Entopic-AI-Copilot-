@@ -2953,3 +2953,9 @@ body.tour-lock { overflow: hidden; }
 .gsi-or { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; font-size: .6rem; color: var(--sv, #667); }
 .gsi-or::before, .gsi-or::after { content: ""; flex: 1; border-top: 1px solid var(--bd, #ddd); }
 .login-err.login-note { color: var(--tx, #222); background: transparent; border: 0; }
+
+/* Sarvam voice consent (js/speech-record.js) */
+.srec-ask { font-size: .72rem; line-height: 1.45; }
+.srec-ask-b { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.srec-ask-b .btn { min-height: 40px; }
+.srec-ask-n { font-size: .62rem; color: var(--sv, #667); margin-top: 6px; }

@@ -162,7 +162,11 @@ test("R4 · nothing in the product prescribes, refers, orders or notifies by its
     /* Sign-in with Google against Entopic's own server (v1.14.0): reads
        whether Google is on and trades the sign-in code for a session. Sends
        no clinical data and acts on nothing. */
-    "google-signin.js"
+    "google-signin.js",
+    /* Voice typing through Sarvam via Entopic's transcribe-voice function
+       (v1.14.0): the dictation audio, after the clinician agreed on the
+       device, turned into text for the clinician to check. Acts on nothing. */
+    "speech-record.js"
   ]);
   const offenders = [];
   for (const f of jsFiles()) {

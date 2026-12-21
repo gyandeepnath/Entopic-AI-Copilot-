@@ -1,11 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════ */
 /* ENTOPIC — SPEECH ENGINE                                         */
-/* Voice-to-text using Web Speech API (Chrome)                     */
-/* Live transcription preview during recording                     */
-/* AI parsing of spoken complaints into structured tokens          */
+/* Voice-to-text (Web Speech API; Sarvam in js/speech-record.js),  */
+/* live preview, and the words sorted into the history steps.      */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* STATE                                                           */
@@ -66,7 +64,7 @@ function speechLangPicker() {
   var cur = speechLang(); speechCheckLocal(speechLang("ccTA"));
   return '<select class="vb-lang" aria-label="Language the patient speaks" onchange="speechSetLang(this.value)">' + Object.keys(STT_LANGS).map(function (k) {
     return '<option value="' + k + '"' + ((k === cur || (k === "en" && !STT_LANGS[cur])) ? " selected" : "") + ">" + STT_LANGS[k] + "</option>";
-  }).join("") + "</select>";
+  }).join("") + "</select>" + (typeof srecPickerHtml === "function" ? srecPickerHtml() : "");
 }
 
 /* The plain-words message for each recognition error. */
@@ -139,30 +137,33 @@ function speechStatusHtml(targetId) {
     '" aria-live="polite">' + speechStatusInner(targetId) + '</div>';
 }
 
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* TOGGLE VOICE INPUT — the Voice button                           */
 /* ═══════════════════════════════════════════════════════════════ */
 
 function togVoice(targetId) {
   if (_sttActive) { speechStop(); return; }
-  var Ctor = speechRecognitionCtor();
-  if (!Ctor) { speechSetStatus(targetId, speechErrorText("unsupported"), "error"); return; }
   if (speechInAppBrowser()) { speechSetStatus(targetId, speechErrorText("inapp"), "error"); return; }
-  try { if (navigator.onLine === false && _sttLocal[speechLang(targetId)] !== "available") { speechSetStatus(targetId, speechErrorText("offline"), "error"); return; } } catch (e) {}
-  if (typeof location !== "undefined" && location.protocol === "http:" &&
-      !/^(localhost|127\.0\.0\.1)$/.test(location.hostname || "")) {
-    speechSetStatus(targetId, "Voice typing needs the secure (https) address of Entopic.", "error");
-    return;
+  if (typeof location !== "undefined" && location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname || "")) {
+    speechSetStatus(targetId, "Voice typing needs the secure (https) address of Entopic.", "error"); return;
   }
-  /* Started here, inside the tap: a browser only opens the microphone for
-     a recognizer started by the person's own gesture. */
+  /* Started here, inside the tap: a browser only opens the microphone for a
+     recognizer started by the person's own gesture. Sarvam, when the server
+     has it and this device agreed, records instead (js/speech-record.js). */
+  if (typeof srecRoute === "function" && srecRoute(targetId)) return;
+  if (!speechRecognitionCtor()) { speechSetStatus(targetId, speechErrorText("unsupported"), "error"); return; }
+  try { if (navigator.onLine === false && _sttLocal[speechLang(targetId)] !== "available") { speechSetStatus(targetId, speechErrorText("offline"), "error"); return; } } catch (e) {}
   startSpeechRecognition(targetId);
 }
 
 function startSpeechRecognition(targetId) {
   var Ctor = speechRecognitionCtor();
   if (!Ctor) { speechSetStatus(targetId, speechErrorText("unsupported"), "error"); return; }
+  _sttBegin(targetId, speechIsAndroid() ? "Listening. Speak after the tone, then tap Stop." : "Listening. Speak, then tap Stop.");
+  _sttRun(Ctor, targetId);
+}
+/* A new dictation, whichever recogniser hears it (js/speech-record.js too). */
+function _sttBegin(targetId, statusText) {
   var el = (typeof document !== "undefined") ? document.getElementById(targetId) : null;
   _sttTarget = targetId;
   _sttRawBuffer = "";
@@ -176,8 +177,7 @@ function startSpeechRecognition(targetId) {
   _sttLiveAt = 0; _sttLiveWords = ""; _sttLiveText = ""; _sttLive = null;
   _sttLiveAI.at = 0; _sttLiveAI.words = 0; _sttLiveAI.last = null; _sttLiveAI.seq++;
   updateVoiceBtn(targetId, true);
-  speechSetStatus(targetId, speechIsAndroid() ? "Listening. Speak after the tone, then tap Stop." : "Listening. Speak, then tap Stop.", "live");
-  _sttRun(Ctor, targetId);
+  speechSetStatus(targetId, statusText, "live");
 }
 
 function _sttRun(Ctor, targetId) {
@@ -292,6 +292,7 @@ function _sttFail(targetId, code) {
 /* Stop asks the recognizer for its last words, which arrive after stop();
    the dictation finishes when they do, or after 1.5 s at the most. */
 function speechStop() {
+  if (typeof SREC !== "undefined" && SREC.active) { srecStop(); return; }
   var rec = _sttRecognizer;
   _sttActive = false;
   if (!rec) { _sttFinishNow(); return; }
@@ -318,7 +319,6 @@ function _sttFinishNow() {
   updateVoiceBtn(targetId, false);
   finishSpeechInput(targetId, _sttRawBuffer);
 }
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* AUTO-FILL — the boxes the words describe                         */
@@ -492,7 +492,6 @@ function _sttRefresh() {
   if (typeof renderSidebar === "function") renderSidebar();
   if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
 }
-
 
 
 /* ═══════════════════════════════════════════════════════════════ */
@@ -703,7 +702,6 @@ function finishSpeechInput(targetId, rawText) {
   /* Then a careful AI sorting from Entopic's server, when it is set up. */
   if (rawText.length > 10 && typeof parseSpeechWithAI === "function") parseSpeechWithAI(rawText, el, full);
 }
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* LIVE SORTING WHILE RECORDING (v1.14.0)                           */
