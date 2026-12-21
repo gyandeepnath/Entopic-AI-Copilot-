@@ -200,7 +200,7 @@ if (typeof document !== "undefined") {
 
   /* The practice dashboard: who needs you, then how the weeks went. */
   function _anPractice() {
-    var pd = practiceDashboard((typeof loadPatients === "function") ? loadPatients() : [],
+    var pd = practiceDashboard((typeof visiblePatients === "function") ? visiblePatients() : (typeof loadPatients === "function") ? loadPatients() : [],
                                (typeof loadVisits === "function") ? loadVisits() : []);
     var row = function (x, right) {
       return '<div class="an-list-row"><a href="#" onclick="anOpenChart(\'' + _anEsc(String(x.pid).replace(/[^A-Za-z0-9_-]/g, "")) +
@@ -226,7 +226,7 @@ if (typeof document !== "undefined") {
     if (typeof openChart === "function") openChart(pid);
   };
   window.anDownloadPractice = function () {
-    var pd = practiceDashboard((typeof loadPatients === "function") ? loadPatients() : [],
+    var pd = practiceDashboard((typeof visiblePatients === "function") ? visiblePatients() : (typeof loadPatients === "function") ? loadPatients() : [],
                                (typeof loadVisits === "function") ? loadVisits() : []);
     var name = "entopic-practice-lists-" + new Date().toISOString().slice(0, 10) + ".csv";
     if (typeof logAudit === "function") logAudit("practice_lists_exported", "Practice lists downloaded (patient names included)", {});
@@ -310,7 +310,7 @@ if (typeof document !== "undefined") {
 
   /* Patients tab: one line on who needs attention, opening the dashboard. */
   window.practiceAttentionHtml = function () {
-    var pd = practiceDashboard((typeof loadPatients === "function") ? loadPatients() : [],
+    var pd = practiceDashboard((typeof visiblePatients === "function") ? visiblePatients() : (typeof loadPatients === "function") ? loadPatients() : [],
                                (typeof loadVisits === "function") ? loadVisits() : []);
     var over = anCount(pd.due, function (x) { return x.overdue; });
     var bits = [];

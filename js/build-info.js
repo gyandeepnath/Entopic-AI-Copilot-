@@ -223,8 +223,12 @@
    1.18.1 (2026-12-21): the step list shows the whole of what a part-done step
      still needs; refraction boxes no longer touch. No KB change.
    1.18.2 (2026-12-21): in the step list a reminder is an outlined "!"; solid
-     red is kept for urgent alerts. No KB change. */
-var APP_VERSION = "1.18.2";
+     red is kept for urgent alerts. No KB change.
+   1.18.3 (2026-12-22): history that was only ticked is printed on every
+   document and in the chart; an allergy entered after a dictation is too; a
+   visitor's finished practice exam stays in their list, and a visitor sees
+   and downloads no patient saved on the device. No KB change. */
+var APP_VERSION = "1.18.3";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

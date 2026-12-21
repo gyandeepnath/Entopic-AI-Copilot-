@@ -15,7 +15,8 @@ Legend: 🟥 clinical-safety-adjacent · 🟧 clinical accuracy · 🟦 product/
 The summary on the chart and at the start of a follow-up (v1.16.0) picks from
 what was recorded. These choices are engineering defaults, not clinical advice:
 1. **Order:** diagnosis and plan, then what is still open, then allergies,
-   conditions and medicines, then complaint and findings, then numbers.
+   conditions, eye history and medicines, then complaint and findings, then
+   numbers.
 2. **Still open:** the review asked for, a referral, tests without a result or
    not yet reviewed, and sections marked not assessed.
 3. **Numbers compared:** best corrected and unaided vision, prescription, IOP,
@@ -24,6 +25,15 @@ what was recorded. These choices are engineering defaults, not clinical advice:
    thickness, binocular vision, normal findings and family history.
 5. **Urgent alerts** from the last visit show on the screen but do not print,
    on the summary or the report.
+
+### 🟥 A shared device: who may look around without signing in? — 2026-12-22
+"Look around without an account" works on a device that already holds patient
+records. Until v1.18.3 a visitor could see those patients by name and download
+them (Records CSV). Now a visitor gets practice records only, in the list, the
+chart, the Investigations queue, the due-back list and the exports. Creating an
+account on the same device still opens them, except in clinic deployment mode.
+Encryption protects the records while the device is locked. Suggested rule: on
+a device with patient records, a new account needs an existing user's approval.
 
 ### 🟦 Should research records include your chosen diagnosis? — 2026-12-21
 The de-identified research record holds the engine's suggestions only. The

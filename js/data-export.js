@@ -183,7 +183,7 @@ if (typeof document !== "undefined") {
   };
 
   window.exportRecordsCSV = function () {
-    var patients = (typeof loadPatients === "function") ? loadPatients() : [];
+    var patients = (typeof visiblePatients === "function") ? visiblePatients() : (typeof loadPatients === "function") ? loadPatients() : [];
     var visits = (typeof loadVisits === "function") ? loadVisits() : [];
     _dlDownload("entopic-records-" + _stamp() + ".csv",
       csvFrom(EXPORT_RECORDS_COLS, exportRecordsRows(patients, visits)), "text/csv");

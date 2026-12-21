@@ -607,15 +607,8 @@ function speechDocNote() {
   }
   var L = [];
   if (hpi) L.push("HPI: " + _clinNum(hpi));
-  var m = V.hxM || {}, o = V.hxO || {}, f = V.hxF || {}, so = V.hxS || {};
-  if (o.conditions || o.surgeries) L.push("Ocular history: " + [o.conditions, o.surgeries].filter(Boolean).join("; ") + ".");
-  if (m.conditions) L.push("Medical history: " + m.conditions + ".");
-  if (m.medications) L.push("Medications: " + m.medications + ".");
-  if (m.allergies) L.push("Allergies: " + m.allergies + ".");
-  if (f.details) L.push("Family history: " + f.details + ".");
-  if (so.occupation) L.push("Occupation: " + so.occupation + ".");
-  if (so.smoking) L.push("Smoking: " + String(so.smoking).toLowerCase() + ".");
-  if (so.vdu) L.push("Screen use: " + so.vdu + " hours a day.");
+  /* Ticked and typed history (js/visit-history.js). */
+  if (typeof historyLines === "function") historyLines(V).forEach(function (x) { L.push(x.label + ": " + x.text + "."); });
   return L.join("\n").replace(/\.\./g, ".");
 }
 

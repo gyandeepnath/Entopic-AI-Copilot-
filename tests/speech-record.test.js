@@ -58,7 +58,7 @@ function setup(o) {
     });
   };
   vm.runInContext("V = blankVisit();", ctx);
-  for (const f of ["js/speech.js", "js/smart-intake.js", "js/speech-words.js", "js/speech-record.js"]) vm.runInContext(rd(f), ctx, { filename: f });
+  for (const f of ["js/speech.js", "js/visit-history.js", "js/smart-intake.js", "js/speech-words.js", "js/speech-record.js"]) vm.runInContext(rd(f), ctx, { filename: f });
   const run = (c) => vm.runInContext(c, ctx);
   return { ctx, els, made, recs, sent, store, run };
 }

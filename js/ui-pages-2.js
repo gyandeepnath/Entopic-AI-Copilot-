@@ -376,22 +376,24 @@ function pgDx() {
         (d.safetyOnly ? ' title="Listed by a safety rule — its own findings are not yet recorded">safety' : '>' + pct + '%') + '</div>';
       h += '</div>';
 
-      /* Evidence trail */
+      /* Evidence trail, in words: it used to print the engine's own names
+         ("near_blur, age_over_40"). */
+      var said = function (toks) { return escH(toks.map(typeof engineTokenLabel === "function" ? engineTokenLabel : String).join(", ")); };
       if (ev.matched && ev.matched.length > 0) {
         h += '<div style="font-size:.56rem;color:var(--sl);margin-top:4px">';
-        h += '<span style="color:var(--ink)">Matched:</span> ' + escH(ev.matched.join(", "));
+        h += '<span style="color:var(--ink)">Matched:</span> ' + said(ev.matched);
         if (ev.missing && ev.missing.length > 0) {
-          h += ' · <span style="color:var(--md);font-style:italic">Missing: ' + escH(ev.missing.join(", ")) + '</span>';
+          h += ' · <span style="color:var(--md);font-style:italic">Missing: ' + said(ev.missing) + '</span>';
         }
         if (ev.contradicted && ev.contradicted.length > 0) {
-          h += ' · <span style="color:var(--md)">Against: ' + escH(ev.contradicted.join(", ")) + '</span>';
+          h += ' · <span style="color:var(--md)">Against: ' + said(ev.contradicted) + '</span>';
         }
         h += '</div>';
       }
 
       /* Suggested tests */
       if (ev.suggestedTests && ev.suggestedTests.length > 0) {
-        h += '<div style="font-size:.54rem;color:var(--md);margin-top:2px">Tests: ' + escH(ev.suggestedTests.join(", ")) + '</div>';
+        h += '<div style="font-size:.54rem;color:var(--md);margin-top:2px">Check for: ' + said(ev.suggestedTests) + '</div>';
       }
 
       h += dxSuggestionButtons(d);

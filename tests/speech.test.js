@@ -48,6 +48,7 @@ function setup(opts) {
   vm.runInContext("V = blankVisit();", ctx);
   vm.runInContext(SRC, ctx, { filename: "speech.js" });
   vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "smart-intake.js"), "utf8"), ctx, { filename: "smart-intake.js" });
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "visit-history.js"), "utf8"), ctx, { filename: "visit-history.js" });
   vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "speech-words.js"), "utf8"), ctx, { filename: "speech-words.js" });
   const run = (code) => vm.runInContext(code, ctx);
   /* Deliver a result list to the newest recognizer: [["words", final?], …] */
@@ -488,7 +489,7 @@ test("the report and its History section use the written-up history", () => {
   const b = setup();
   b.run('P = { first_name: "T", age: 50, sex: "M", visits: [] }; CP = "x"; CU = { name: "Dr" }; escH = _cEsc;');
   for (const f of ["dom-escape.js", "clinician-dx.js", "ui-report.js"]) vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", f), "utf8"), b.ctx, { filename: f });
-  b.run('V = blankVisit(); V.cc = "sudden floaters"; V.cc_dictation = "sudden floaters, no allergies"; V.cc_doc = "HPI: Presents with floaters.\\nAllergies: No known allergies.";');
+  b.run('V = blankVisit(); V.cc = "sudden floaters"; V.cc_dictation = "sudden floaters, no allergies"; V.cc_doc = "HPI: Presents with floaters."; V.hxM.allergies = "No known allergies";');
   const h = b.run("pgRpt()");
   assert.match(h, /<b>History<\/b><br><div><b>HPI:<\/b> Presents with floaters\.<\/div><div><b>Allergies:<\/b> No known allergies\.<\/div>/);
 });

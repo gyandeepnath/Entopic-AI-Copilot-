@@ -416,7 +416,7 @@ function invSaveFailed(what) {
 
 /* Every order across every patient, newest first, with the patient attached. */
 function invAllOrders(filter) {
-  var pts = loadPatients() || [];
+  var pts = (typeof visiblePatients === "function" ? visiblePatients() : loadPatients()) || [];
   var out = [];
   for (var i = 0; i < pts.length; i++) {
     var pt = pts[i];

@@ -46,7 +46,20 @@ function rptExamDate() {
    source it says the same thing again in other words, so it is left out.
    Anything dictated, ticked, asked or edited keeps it. */
 function rptHistoryNote() {
-  var note = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+  /* The write-up kept with a dictation was made on the complaint step, so an
+     allergy or a medicine entered on a later step was missing from print. It
+     is written fresh here; an edited one stays as edited, and history it has
+     no line for is added below it. An allergy is added whenever its own words
+     are not in the note. */
+  var own = V.cc_doc_edited && V.cc_doc, hist = typeof historyLines === "function" ? historyLines(V) : [];
+  var note = own || (typeof speechDocNote === "function" ? speechDocNote() : V.cc_doc || "");
+  if (own) {
+    hist.forEach(function (x) {
+      var has = new RegExp("^" + x.label + ":", "mi").test(own);
+      if (x.label === "Allergies") has = own.toLowerCase().indexOf(x.text.toLowerCase()) >= 0;
+      if (!has) note += "\n" + x.label + ": " + x.text + ".";
+    });
+  }
   var fq = V.foldarq || {}, tp = V.temporal || {};
   var more = V.cc_doc_edited || V.cc_doc_ai || V.cc_dictation || (V.symptoms || []).length ||
     (V.sym_yes || []).length || (V.sym_denied || []).length || tp.onset || tp.duration ||
@@ -585,11 +598,9 @@ function generateReferralLetter() {
   letter += "I am referring the above patient for your expert opinion and management.\n\n";
 
   /* CC */
-  if (V.cc) {
-    letter += "Presenting Complaint: " + V.cc + "\n\n";
-    var _ldoc = rptHistoryNote();
-    if (_ldoc) letter += "History:\n" + _ldoc + "\n\n";
-  }
+  if (V.cc) letter += "Presenting Complaint: " + V.cc + "\n\n";
+  var _ldoc = rptHistoryNote();
+  if (_ldoc) letter += "History:\n" + _ldoc + "\n\n";
 
   /* Key findings. VA used to print "OD <bva or unaided> OS <bva or
      unaided>" with nothing to say which — one eye's corrected acuity beside

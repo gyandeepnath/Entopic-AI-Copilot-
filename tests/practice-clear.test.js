@@ -60,3 +60,20 @@ test("a refused write deletes nothing and says so", () => {
   assert.strictEqual(sb.tombs.length, 0, "no deletion notices for a delete that did not happen");
   assert.match(sb.alerts.pop() || "", /nothing was deleted/);
 });
+
+test("a visitor without an account sees their practice exams in the list, and no patient saved on the device", () => {
+  const sb = makeSandbox();
+  sb.isGuest = () => true;
+  assert.deepStrictEqual(sb.listedPatients().map((p) => p.id).join(), "pr1,pr2");
+  assert.deepStrictEqual(sb.visiblePatients().map((p) => p.id).join(), "pr1,pr2");
+  sb.isGuest = () => false;
+  assert.deepStrictEqual(sb.visiblePatients().length, 3);
+  assert.deepStrictEqual(sb.listedPatients().map((p) => p.id).join(), "real1");
+  assert.match(read("js/app.js"), /var patients = listedPatients\(\), guest =/, "the Patients tab uses it");
+  assert.match(read("js/app.js"), /guest \? '' : '<button[^\n]*exportBackup\(\)/, "and a visitor gets no Export button for the whole device");
+  /* The other screens and files that show patients by name. */
+  assert.match(read("js/data-export.js"), /exportRecordsCSV = function \(\) \{\s*var patients = \(typeof visiblePatients/);
+  assert.match(read("js/investigations.js"), /function invAllOrders\(filter\) \{\s*var pts = \(typeof visiblePatients/);
+  assert.match(read("js/ui-chart.js"), /function openChart\(pid[^\n]*\n(?:[^\n]*\n){0,4}\s*var patients = typeof visiblePatients/);
+  assert.ok(!/practiceDashboard\(\(typeof loadPatients/.test(read("js/analytics.js")), "the due-back list names patients");
+});

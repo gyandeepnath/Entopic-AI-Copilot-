@@ -96,6 +96,9 @@ function buildExamState() {
     if (rvHas(v.temporal.course))   t.push("Course: " + v.temporal.course);
     if (t.length) state.subjective.temporal = t;
   }
+  /* Past, medical, medicine, allergy and family history: the note had none. */
+  var hl = typeof historyLines === "function" ? historyLines(v) : [];
+  if (hl.length) state.subjective.history = hl;
 
   /* ── Objective (only entered data) ── */
   var o = state.objective;
@@ -264,6 +267,7 @@ function stateToNoteText(state) {
   if (s.cc) sLines.push("Chief complaint: " + s.cc);
   if (s.symptoms && s.symptoms.length) sLines.push("Symptoms: " + s.symptoms.join(", "));
   if (s.temporal && s.temporal.length) sLines.push("Pattern: " + s.temporal.join(" · "));
+  if (s.history) s.history.forEach(function (x) { sLines.push(x.label + ": " + x.text); });
   if (sLines.length) { line("S — SUBJECTIVE"); for (var si = 0; si < sLines.length; si++) line("  " + sLines[si]); line(""); }
 
   /* O — Objective */
@@ -354,6 +358,7 @@ function deidentifyState(state) {
     return out;
   }
   if (d.subjective && d.subjective.cc) d.subjective.cc = scrub(d.subjective.cc);
+  if (d.subjective) delete d.subjective.history;   /* typed history can name people */
   (d.clinicianDx || []).forEach(function (x) { x.text = scrub(x.text); x.by = ""; });
   if (d.plan) {
     if (d.plan.mgmt) d.plan.mgmt = scrub(d.plan.mgmt);

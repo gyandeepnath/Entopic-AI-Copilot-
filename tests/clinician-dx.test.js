@@ -316,6 +316,65 @@ test("the complaint is not printed twice, and an asked or ticked history still i
   assert.match(printed(b), /My own words/, "what the clinician edited is never dropped");
 });
 
+/* ── Ticked and typed history (2026-12-22) ── */
+
+function history(b) {
+  ["js/smart-intake.js", "js/reasoning-views.js"].forEach((f) =>
+    vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", f), "utf8"), b.ctx, { filename: f }));
+  angleClosure(b);
+  b.run('V.hxM.dm = true; V.hxM.eczema = true; V.hxO.flags = ["uveitis", "cl_soft", "cl_wear"]; V.hxF.glaucoma = true; V.hxM.allergies = "Sulfa drugs"; V.hxO.medications = "Timolol";');
+}
+
+test("a condition that was only ticked is printed on the report, the letter, the note, the chart and the summary", () => {
+  const b = setup();
+  history(b);
+  const want = [/Medical history: Diabetes Mellitus; Eczema/, /Ocular history: Soft contact lenses; Uveitis/, /Family history: Glaucoma/, /Allergies: Sulfa drugs/, /Eye medicines: Timolol/];
+  want.forEach((re) => assert.match(printed(b), re, "report"));
+  want.forEach((re) => assert.match(letter(b), re, "letter"));
+  b.run('V.cc = "";');
+  want.forEach((re) => assert.match(letter(b), re, "a letter with no complaint typed"));
+  want.forEach((re) => assert.match(b.run("stateToNoteText(buildExamState())"), re, "SOAP note"));
+  b.run("__visits = [{ id: 'v9', patient_id: 'p1', status: 'completed', date: '2026-12-01T09:00:00Z', data: V }];");
+  want.forEach((re) => assert.match(text(b.run("fullVisitHTML(__visits[0])")), re, "chart"));
+  const s = b.run("nextVisitSummary(__visits, P)");
+  assert.deepStrictEqual([...s.conditions], ["Diabetes Mellitus", "Eczema / Dermatitis"]);
+  assert.match(text(b.run("nextVisitCard(nextVisitSummary(__visits, P))")), /Eye history: Soft contact lenses, Uveitis/);
+  assert.deepStrictEqual([...s.medicines], ["Timolol"]);
+});
+
+test("a tick the typed history already says is printed once, unless that text also says no to something", () => {
+  const b = setup();
+  const med = (t) => b.run("V = blankVisit(); V.hxM.dm = true; V.hxM.htn = true; V.hxM.conditions = " + JSON.stringify(t) + "; historyParts(V).medical");
+  assert.deepStrictEqual([...med("Type 2 diabetes for 8 years.")], ["Hypertension", "Type 2 diabetes for 8 years"]);
+  assert.deepStrictEqual([...med("No diabetes")], ["Diabetes Mellitus", "Hypertension", "No diabetes"], "a contradiction is shown, not hidden");
+  assert.deepStrictEqual([...b.run("historyLines(blankVisit())")], [], "nothing recorded, nothing printed");
+});
+
+test("an allergy entered after the write-up was made is printed, and an edited write-up keeps its words", () => {
+  const b = setup();
+  history(b);
+  b.run('V.cc_dictation = "eye pain"; V.cc_doc = "HPI: Presents with eye pain.";');
+  assert.match(printed(b), /Allergies: Sulfa drugs/, "the write-up was kept from the complaint step");
+  b.run('V.cc_doc = "HPI: My own words.\\nAllergies: Penicillin.\\nMedical history: known diabetic."; V.cc_doc_edited = true;');
+  const p = printed(b);
+  assert.match(p, /My own words/);
+  assert.match(p, /Allergies: Penicillin\.[\s\S]*Allergies: Sulfa drugs/, "an allergy is never left out for a line that names another");
+  assert.ok(!/Diabetes Mellitus/.test(p), "the clinician's own line stands");
+  assert.match(p, /Family history: Glaucoma/, "a line the write-up has not got is added");
+});
+
+test("history copied from the last visit says so until it is confirmed; a teaching case holds none", () => {
+  const b = setup();
+  history(b);
+  b.run('V.carried = { "hxM.dm": true, "hxM.allergies": true };');
+  assert.match(printed(b), /Medical history: Diabetes Mellitus; Eczema \/ Dermatitis \(copied from the last visit, not confirmed\)/);
+  assert.match(printed(b), /Family history: Glaucoma\./);
+  b.run('confirmCarried("hxM", "dm"); confirmCarried("hxM", "allergies");');
+  assert.ok(!/copied from the last visit/.test(printed(b)));
+  assert.ok(b.run("buildExamState().subjective.history").length > 0);
+  assert.strictEqual(b.run("deidentifyState(buildExamState()).subjective.history"), undefined, "typed history can name people");
+});
+
 test("report dates name the month, so no reader can swap day and month", () => {
   const b = setup();
   b.ctx.__visits = [{ id: "now", date: "2026-06-05T09:00:00Z", data: {} }];

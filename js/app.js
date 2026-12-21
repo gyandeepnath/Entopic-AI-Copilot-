@@ -522,10 +522,10 @@ function homeCardTier() {
 
 /* ── Sections (tabs) ── */
 function homeSecPatients() {
-  /* REAL patients only — practice exams live in the student Study tab. */
-  var patients = realPatients();
-  var realIds  = realVisitIds();
-  var visits   = loadVisits().filter(function (v) { return realIds[v.patient_id]; });
+  /* Real patients only; a visitor without an account sees their practice exams. */
+  var patients = listedPatients(), guest = typeof isGuest === "function" && isGuest();
+  var ids = {}; patients.forEach(function (p) { ids[p.id] = true; });
+  var visits   = loadVisits().filter(function (v) { return ids[v.patient_id]; });
   var today    = new Date().toISOString().slice(0, 10);
   var todayV = visits.filter(function (v) { return v.date && v.date.startsWith(today); });
   var inProg = visits.filter(function (v) { return v.status === "in_progress"; });
@@ -544,14 +544,14 @@ function homeSecPatients() {
   }
 
   var cap = (typeof saveCap === "function") ? saveCap("patients") : Infinity;
-  var capNote = (typeof isGuest === "function" && isGuest()) ? '<span style="font-size:.58rem;color:var(--sv)">Practice only until you create an account</span>' : (cap !== Infinity)
+  var capNote = guest ? '<span style="font-size:.58rem;color:var(--sv)">Practice only until you create an account</span>' : (cap !== Infinity)
     ? '<span style="font-size:.58rem;color:var(--sv)">' + patients.length + ' / ' + cap + ' saved (Free)</span>'
     : '<span style="font-size:.58rem;color:var(--sv)">' + getStorageStats().kb + ' KB used</span>';
 
   return '<div class="home-hd"><h1>Patients</h1>' +
       '<div style="display:flex;gap:6px">' +
         '<button class="btn btn-p" onclick="newPatient()">+ New Patient</button>' +
-        '<button class="btn btn-s" onclick="exportBackup()" style="font-size:.6rem">Export</button>' +
+        (guest ? '' : '<button class="btn btn-s" onclick="exportBackup()" style="font-size:.6rem">Export</button>') +
       '</div></div>' +
     '<div class="stats">' +
       '<div class="stat"><div class="v">' + patients.length + '</div><div class="l">Total Patients</div></div>' +

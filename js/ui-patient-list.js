@@ -28,11 +28,19 @@
 
 function realPatients()     { return loadPatients().filter(function (p) { return !p.practice; }); }
 function practicePatients() { return loadPatients().filter(function (p) { return !!p.practice; }); }
+/* The Patients tab. Someone looking around without an account has only
+   practice exams: their finished exam used to vanish from the list, while the
+   patients saved on that device were listed to them instead. */
+function listedPatients() {
+  return (typeof isGuest === "function" && isGuest()) ? practicePatients() : realPatients();
+}
 
-function realVisitIds() {
-  var real = {}; var ps = realPatients();
-  for (var i = 0; i < ps.length; i++) real[ps[i].id] = true;
-  return real;
+/* For screens and files that only READ: everything, except that a visitor
+   without an account gets practice records only. Never save what this returns:
+   it would drop every other patient. */
+function visiblePatients() {
+  var all = loadPatients() || [];
+  return (typeof isGuest === "function" && isGuest()) ? all.filter(function (p) { return p && p.practice; }) : all;
 }
 
 /* One patient row, shared by the Patients tab and the Study tab's practice list.
@@ -62,7 +70,7 @@ function patientRowHtml(pt, lastByPatient) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    realPatients: realPatients, practicePatients: practicePatients,
-    realVisitIds: realVisitIds, patientRowHtml: patientRowHtml
+    realPatients: realPatients, practicePatients: practicePatients, listedPatients: listedPatients, visiblePatients: visiblePatients,
+    patientRowHtml: patientRowHtml
   };
 }

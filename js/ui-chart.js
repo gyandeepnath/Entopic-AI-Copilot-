@@ -14,7 +14,7 @@
 
 /* Open a patient's chart (called from the dashboard). */
 function openChart(pid) {
-  var patients = loadPatients();
+  var patients = typeof visiblePatients === "function" ? visiblePatients() : loadPatients();
   var pt = null;
   for (var i = 0; i < patients.length; i++) if (patients[i].id === pid) { pt = patients[i]; break; }
   if (!pt) return;
@@ -158,6 +158,7 @@ function nextVisitBody(s) {
   var know = [];
   if (s.allergies) know.push('<li><b>Allergies:</b> ' + escH(s.allergies) + '</li>');
   if (s.conditions.length) know.push('<li><b>Conditions:</b> ' + escH(s.conditions.join(", ")) + '</li>');
+  if (s.eye_history.length) know.push('<li><b>Eye history:</b> ' + escH(s.eye_history.join(", ")) + '</li>');
   if (s.medicines.length) know.push('<li><b>Medicines:</b> ' + escH(s.medicines.join(", ")) + '</li>');
   h += '<div><div class="rpt-h">Know before you start</div>' +
     (know.length ? '<ul>' + know.join("") + '</ul>' : '<div>No allergies, conditions or medicines recorded</div>') + '</div></div>';
@@ -455,12 +456,9 @@ function fullVisitHTML(v) {
   sec("Presenting complaint", comp);
 
   /* History */
-  var hx = "";
-  if (d.hxO) hx += row("Ocular history", d.hxO.conditions) + row("Ocular surgery", d.hxO.surgeries) + row("CL wear", d.hxO.cl_type);
-  if (d.hxM) { hx += row("Medical history", d.hxM.conditions) + row("Medications", d.hxM.medications) + row("Allergies", d.hxM.allergies);
-    var flags = []; ["dm", "htn", "thyroid", "autoimmune", "asthma"].forEach(function (k) { if (d.hxM[k]) flags.push(k.toUpperCase()); });
-    if (flags.length) hx += row("Systemic flags", flags.join(", ")); }
-  if (d.hxF && d.hxF.details) hx += row("Family history", d.hxF.details);
+  /* Ticked and typed alike (js/visit-history.js). It used to print five of
+     the ten medical ticks as "DM, HTN" and none of the eye or family ones. */
+  var hx = historyLines(d).map(function (x) { return row(x.label, x.text); }).join("");
   sec("History", hx);
 
   /* Vision & refraction */

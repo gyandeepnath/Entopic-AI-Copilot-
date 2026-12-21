@@ -200,6 +200,78 @@ function trendsAvailable(patientId) {
   return out;
 }
 
+/* ── THE HISTORY, AS LINES ─────────────────────────────────────────
+   Everything recorded on the three history steps, ticked or typed. The
+   report, the letter, the SOAP note, the chart and the next-visit summary
+   each picked their own few fields, and none printed what was only TICKED:
+   a patient ticked "Diabetes Mellitus" had a report and a referral letter
+   that said nothing about it. All of them read these two functions now.
+
+   A tick the typed text already says is not printed twice ("Diabetes for 8
+   years" beside the Diabetes tick), unless that text also says no to
+   something: then every tick is printed, because the tick may be it. */
+var HISTORY_SAID = {
+  dm: /diabet|\bsugar\b/i, htn: /hypertens|blood pressure|\bbp\b|\bhtn\b/i, autoimmune: /autoimmun/i,
+  thyroid: /thyro/i, asthma: /asthma|atop/i, eczema: /eczema|dermatitis/i, ra: /rheumatoid/i,
+  sle: /lupus|\bsle\b/i, ms: /multiple sclerosis/i, migraine: /migraine/i,
+  glaucoma: /glaucoma/i, amd: /\bamd\b|\barmd\b|macular degeneration/i, rd: /retinal detachment/i,
+  strabismus: /squint|strabism|lazy eye/i, keratoconus: /keratoconus/i, myopia_high: /high myop/i,
+  cl_wear: /contact lens/i, trauma: /trauma|injur/i, surgery: /surg|operat|lasik/i,
+  blepharitis: /blepharitis/i, uveitis: /uveitis|iritis/i, herpes: /herpe|zoster|\bhsv\b|\bhzv\b/i,
+  amblyopia: /amblyop|lazy eye/i
+};
+function historyTicked(flags, isOn, said) {
+  var text = String(said || ""), denies = /\b(?:no|not|nil|never|denies|without)\b/i.test(text);
+  return (flags || []).filter(function (f) {
+    return isOn(f.key) && (denies || !HISTORY_SAID[f.key] || !HISTORY_SAID[f.key].test(text));
+  }).map(function (f) {
+    return f.label.replace(/^History of /, "").replace(/ History$/, "").replace(/^CL — (.*)$/, "$1 contact lenses");
+  });
+}
+/* The ticked and typed parts of one visit: { eye, medical, family }, each a
+   list of short texts, ticks first. */
+function historyParts(d) {
+  var o = (d && d.hxO) || {}, m = (d && d.hxM) || {}, f = (d && d.hxF) || {};
+  var t = function (x) { return String(x === null || x === undefined ? "" : x).trim().replace(/[.;,]+$/, ""); };
+  var oc = Array.isArray(o.flags) ? o.flags : [];
+  var saidEye = [t(o.conditions), t(o.surgeries) && "surgery", (t(o.cl_type) || oc.some(function (k) { return /^cl_(?!wear)/.test(k); })) && "contact lens"]
+    .filter(Boolean).join("; ");
+  var of = typeof OCULAR_HISTORY_FLAGS !== "undefined" ? OCULAR_HISTORY_FLAGS : [];
+  var mf = typeof MED_FLAGS !== "undefined" ? MED_FLAGS : [];
+  var ff = typeof FAMILY_FLAGS !== "undefined" ? FAMILY_FLAGS : [];
+  return {
+    eye: historyTicked(of, function (k) { return oc.indexOf(k) >= 0; }, saidEye).concat([t(o.conditions), t(o.surgeries)]).filter(Boolean),
+    medical: historyTicked(mf, function (k) { return m[k] === true; }, t(m.conditions)).concat(t(m.conditions)).filter(Boolean),
+    family: historyTicked(ff, function (k) { return f[k] === true; }, t(f.details)).concat(t(f.details)).filter(Boolean)
+  };
+}
+/* [{ label, text }], only what was recorded. A line still holding something
+   copied from the last visit that nobody confirmed says so. */
+function historyLines(d) {
+  if (!d) return [];
+  var o = d.hxO || {}, m = d.hxM || {}, s = d.hxS || {}, p = historyParts(d), carried = Object.keys(d.carried || {});
+  var out = [];
+  var add = function (label, text, own) {
+    var x = String(text === null || text === undefined ? "" : text).trim().replace(/[.;,]+$/, "");
+    if (!x) return;
+    var copied = carried.some(function (k) { return own.test(k); });
+    out.push({ label: label, text: x + (copied ? " (copied from the last visit, not confirmed)" : "") });
+  };
+  add("Ocular history", p.eye.join("; "), /^hxO\.(?:conditions|surgeries|flags)$/);
+  add("Eye medicines", o.medications, /^hxO\.medications$/);
+  add("Contact lenses", o.cl_type, /^hxO\.cl_type$/);
+  add("Current glasses", o.glasses_rx, /^hxO\.glasses_rx$/);
+  add("Last eye exam", o.last_exam, /^hxO\.last_exam$/);
+  add("Medical history", p.medical.join("; "), /^hxM\.(?!medications|allergies|drug_list)/);
+  add("Medications", m.medications, /^hxM\.medications$/);
+  add("Allergies", m.allergies, /^hxM\.allergies$/);
+  add("Family history", p.family.join("; "), /^hxF\./);
+  add("Occupation", s.occupation, /^hxS\.occupation$/);
+  add("Smoking", s.smoking && String(s.smoking).toLowerCase(), /^hxS\.smoking$/);
+  add("Screen use", s.vdu && s.vdu + " hours a day", /^hxS\.vdu$/);
+  return out;
+}
+
 /* ═══════════════════════════════════════════════════════════════ */
 /* NEXT-VISIT SUMMARY                                               */
 /*                                                                  */
@@ -278,10 +350,8 @@ function nextVisitSummary(visits, patient, opts) {
     return { label: m[0], cells: cols.map(function (v) { return m[1](v.data) || null; }) };
   }).filter(function (r) { return r.cells.some(Boolean); });
 
-  var flags = [["dm", "Diabetes"], ["htn", "Hypertension"], ["thyroid", "Thyroid disease"], ["autoimmune", "Autoimmune disease"],
-    ["asthma", "Asthma"], ["ra", "Rheumatoid arthritis"], ["sle", "SLE"], ["ms", "Multiple sclerosis"], ["migraine", "Migraine"]]
-    .filter(function (f) { return hx[f[0]] === true; }).map(function (f) { return f[1]; });
-  var drugs = [t(hx.medications)].concat((Array.isArray(hx.drug_list) ? hx.drug_list : []).map(function (x) {
+  var hist = historyParts(d);
+  var drugs = [t(hx.medications), t(d.hxO && d.hxO.medications)].concat((Array.isArray(hx.drug_list) ? hx.drug_list : []).map(function (x) {
     return t(x && typeof x === "object" ? (x.name || x.n || x.drug || x.label) : x);
   })).filter(Boolean);
   var texts = function (f) { return typeof recFindingTexts === "function" ? recFindingTexts(f) : []; };
@@ -302,7 +372,7 @@ function nextVisitSummary(visits, patient, opts) {
       return o && (o.status === "ordered" || o.status === "in_progress" || o.status === "completed");
     }),
     alerts: (d.alerts || []).filter(function (a) { return a && a.l === "urgent" && a.m; }).map(function (a) { return a.m; }),
-    allergies: t(hx.allergies), conditions: [t(hx.conditions)].concat(flags).filter(Boolean),
+    allergies: t(hx.allergies), conditions: hist.medical, eye_history: hist.eye,
     medicines: drugs.filter(function (x, i) { return drugs.indexOf(x) === i; }),
     dates: cols.map(function (v) { return v.date || ""; }), numbers: numbers
   };
@@ -366,6 +436,7 @@ if (typeof module !== "undefined" && module.exports) {
     TREND_METRICS: TREND_METRICS,
     carryForward: carryForward, isCarried: isCarried,
     confirmCarried: confirmCarried, carriedCount: carriedCount,
-    trendSeries: trendSeries, trendsAvailable: trendsAvailable, nextVisitSummary: nextVisitSummary
+    trendSeries: trendSeries, trendsAvailable: trendsAvailable, nextVisitSummary: nextVisitSummary,
+    historyLines: historyLines, historyParts: historyParts
   };
 }

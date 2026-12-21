@@ -7,6 +7,37 @@ strong hypothesis, not a contract — the code is the source of truth).
 ---
 
 
+## 2026-12-22 — History that was only ticked is printed (v1.18.3)
+
+**Why:** a practice exam on the live site, filled the way a clinician would. The
+patient was ticked as having diabetes, and the report said nothing about it.
+
+**What:**
+- **Ticked history was printed nowhere.** The report, the letter, the SOAP note,
+  the chart and the next-visit summary each picked a few typed fields. Ticks for
+  medical, eye and family history, eye medicines and contact lenses were stored
+  but not shown (the chart printed five of them as "DM, HTN"). All of them now
+  read `historyLines()` / `historyParts()` in `js/visit-history.js`. A tick the
+  typed text already says is not repeated, unless that text denies something.
+- **An allergy could be missing after a dictation.** The write-up is made on the
+  complaint step, so what was entered on later steps was not in it. It is written
+  fresh for print; an edited one keeps its words, with what it lacks added below.
+- History copied from the last visit and not yet confirmed says so in print.
+- The referral letter gives the history when no complaint was typed. The SOAP
+  note has a history at all. A teaching case still holds none, because typed
+  history can name people.
+- The next-visit summary shows **Eye history** and eye medicines.
+- **Diagnosis step:** the evidence under a suggestion is in words ("near blur,
+  over 40"), not the engine's names.
+- **Looking around without an account:** a finished practice exam vanished from
+  the Patients list. It is listed now.
+- **A visitor saw the patients saved on that device**, by name in the list, the
+  due-back list and the Investigations queue, and could download them (Records
+  CSV, Export). Those read `visiblePatients()` now: practice records only. What a
+  new account on the same device may see is in NEEDS_REVIEW for the founder.
+
+**Tests:** `tests/clinician-dx.test.js` (4 new), `tests/practice-clear.test.js`.
+
 ## 2026-12-21 — Solid red in the step list means urgent (v1.18.2)
 
 **Why:** a diabetic patient with no findings had the same solid red "!" beside
