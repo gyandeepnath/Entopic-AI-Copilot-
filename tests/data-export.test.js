@@ -10,6 +10,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
+/* data-export reads the clinician's choices from js/clinician-dx.js */
+Object.assign(globalThis, require("../js/clinician-dx.js"));
 const dx = require("../js/data-export.js");
 const an = require("../js/analytics.js");
 
@@ -35,9 +37,14 @@ test("records export includes REAL records only, never practice", () => {
   const rows = dx.exportRecordsRows(patients, visits);
   assert.strictEqual(rows.length, 1, "only the real patient's visit");
   assert.strictEqual(rows[0][0], "M1");
-  assert.strictEqual(rows[0][6], "Cataract");
-  assert.strictEqual(rows[0][7], "H25.9");
-  assert.strictEqual(rows[0][8], "yes", "red flag captured");
+  const col = (r, name) => r[dx.EXPORT_RECORDS_COLS.indexOf(name)];
+  assert.strictEqual(rows[0].length, dx.EXPORT_RECORDS_COLS.length);
+  assert.strictEqual(col(rows[0], "diagnosis"), "", "a suggestion is not exported as the diagnosis");
+  assert.strictEqual(col(rows[0], "suggested_by_entopic"), "Cataract");
+  assert.strictEqual(col(rows[0], "suggested_icd10"), "H25.9");
+  assert.strictEqual(col(rows[0], "red_flag"), "yes", "red flag captured");
+  visits[0].data.final_dx = "Nuclear sclerosis, both eyes";
+  assert.strictEqual(col(dx.exportRecordsRows(patients, visits)[0], "diagnosis"), "Nuclear sclerosis, both eyes");
   const csv = dx.csvFrom(dx.EXPORT_RECORDS_COLS, rows);
   assert.ok(!/Practice dx|Prac/.test(csv), "no practice data leaks into records export");
 });

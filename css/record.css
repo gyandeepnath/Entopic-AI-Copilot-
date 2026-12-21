@@ -1,0 +1,95 @@
+/* ═══════════════════════════════════════════════════════════════ */
+/* ENTOPIC — THE CLINICIAN'S CHOICES, THE REPORT, THE NEXT-VISIT    */
+/* SUMMARY  (js/clinician-dx.js, js/ui-report.js, js/ui-chart.js)   */
+/*                                                                  */
+/* Colours and type come from css/entopic.css :root. None are       */
+/* defined here. Slate (--done) marks what is chosen and in the     */
+/* report, brown (--note) what is still open, red only an urgent    */
+/* sign; each always beside a word.                                 */
+/* ═══════════════════════════════════════════════════════════════ */
+
+/* ── What the clinician chose ── */
+.dxc { border: 1px solid var(--done-l); border-left: 4px solid var(--done); border-radius: var(--rl); padding: 14px 16px; margin-bottom: 16px; background: var(--wh); }
+.dxc-t { font-weight: 700; font-size: 1.05rem; color: var(--bk); }
+.dxc-s, .dxc-from { font-size: .857rem; color: var(--sl); margin: 2px 0 10px; }
+.dxc-from { margin: 8px 0 0; }
+.dxc-none { font-size: .901rem; color: var(--sl); padding: 10px 0; }
+.dxc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--fg); }
+.dxc-row .dxc-from { flex-basis: 100%; margin: 0; }
+.dxc-n { width: 1.4em; font-size: .874rem; color: var(--sl); text-align: right; }
+.dxc input, .dxc textarea, .dxc select, .dxc-row input, .dxc-row select {
+  padding: 8px 10px; border: 1px solid var(--bd); border-radius: var(--r); background: var(--wh); color: var(--ink); font-size: .92rem; min-height: 38px; }
+.dxc-text { flex: 1 1 200px; min-width: 0; resize: vertical; line-height: 1.4; }
+.dxc-plain { font-size: .92rem; }
+.dxc-plain small { display: block; font-size: .83rem; color: var(--sl); }
+.dxc-code { width: 9em; }
+.dxc-role { display: inline-flex; border: 1px solid var(--bd); border-radius: var(--r); overflow: hidden; }
+.dxc-role button { border: 0; background: var(--wh); color: var(--sl); padding: 8px 10px; font-size: .857rem; cursor: pointer; min-height: 36px; }
+.dxc-role button.on { background: var(--done-d); color: var(--wh); font-weight: 700; }
+.dxc-x { border: 1px solid var(--ms); border-radius: var(--r); background: var(--wh); color: var(--sl); width: 38px; min-height: 38px; cursor: pointer; }
+.dxc-x:hover { border-color: var(--ink); color: var(--ink); }
+.dxc-add { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--fg); }
+.dxc-add input { flex: 1 1 220px; min-width: 0; }
+.dxc-link { border: 0; background: none; padding: 3px 4px; color: var(--done-d); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: .857rem; }
+.dxc-more { margin-top: 12px; font-size: .866rem; color: var(--sl); }
+.dxc-more summary { cursor: pointer; padding: 5px 0; }
+.dxc-line { padding: 3px 0; font-size: .866rem; }
+.dxs-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.dxs-act .btn { font-size: .857rem; padding: 7px 12px; }
+.dxs-in { font-size: .857rem; font-weight: 700; color: var(--done-d); background: var(--done-bg); padding: 4px 8px; border-radius: var(--r); }
+.dxs-out { font-size: .857rem; font-weight: 700; color: var(--urgent); }
+
+/* ── The report ── */
+.rpt { background: var(--wh); border: 1px solid var(--ms); border-radius: var(--r); padding: 24px 28px; font-size: .92rem; line-height: 1.55; color: var(--ink); }
+.rpt-head { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--bk); }
+.rpt-clinic, .rpt-title { font-weight: 700; font-size: 1.1rem; }
+.rpt-title { text-align: right; }
+.rpt-title div { font-weight: 400; font-size: .874rem; }
+.rpt-pt { display: flex; flex-wrap: wrap; gap: 2px 20px; padding: 10px 0; border-bottom: 1px solid var(--ms); }
+.rpt-pt b { font-weight: 400; color: var(--sl); }
+.rpt-sum, .nv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.rpt-sum { padding: 2px 14px 12px; margin: 14px 0 4px; background: var(--done-bg); border-left: 4px solid var(--done); }
+.rpt-h { font-weight: 700; font-size: .964rem; color: var(--bk); margin: 14px 0 3px; }
+.rpt-h span { font-weight: 400; font-size: .857rem; color: var(--sl); }
+.rpt-dx { font-weight: 700; font-size: 1rem; }
+.rpt ol, .nv ul { margin: 0 0 0 1.2em; padding: 0; }
+.rpt .rpt-line { font-size: inherit; color: inherit; }
+.rpt-t { width: 100%; border-collapse: collapse; font-size: .901rem; margin: 2px 0 6px; }
+.rpt-t th, .rpt-t td { padding: 5px 8px; border-bottom: 1px solid var(--fg); text-align: left; font-weight: 400; vertical-align: top; }
+.rpt-t tr:first-child th { font-weight: 700; border-bottom-color: var(--ms); }
+.rpt-t th:first-child { color: var(--sl); width: 32%; }
+.rpt-foot { margin-top: 16px; border-top: 1px solid var(--ms); padding-top: 8px; font-size: .803rem; color: var(--sl); }
+
+/* ── The next-visit summary ── */
+.nv { border: 1px solid var(--ms); border-left: 4px solid var(--done); border-radius: var(--r); padding: 14px 16px; margin-bottom: 16px; background: var(--wh); font-size: .901rem; line-height: 1.5; }
+.nv-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.nv-t { font-weight: 700; font-size: 1.1rem; color: var(--bk); }
+.nv-sub { font-size: .866rem; color: var(--sl); margin-top: 4px; }
+.nv-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+.nv-act .btn { font-size: .857rem; padding: 7px 12px; }
+.nv-open { background: var(--note-bg); border-left: 3px solid var(--note); padding: 0 10px 8px; margin-top: 12px; }
+.nv-open .rpt-h { color: var(--note-d); margin-top: 6px; }
+.nv-scroll { overflow-x: auto; margin-top: 12px; }
+.nv .rpt-t th:first-child { width: 24%; }
+.nv .rpt-t td span { white-space: nowrap; margin-right: 10px; }
+.nv-strip summary { cursor: pointer; }
+.nv-strip .nv-act { margin-top: 10px; }
+
+@media (max-width: 640px) {
+  .rpt { padding: 16px; }
+  .rpt-sum, .nv-grid { grid-template-columns: 1fr; }
+  .rpt-head { flex-direction: column; gap: 4px; }
+  .rpt-title { text-align: left; }
+}
+
+@media print {
+  .rpt, .nv { border: 0; padding: 0; font-size: 9.5pt; }
+  .rpt-sum { break-inside: avoid; background: none; }
+  .rpt-t { font-size: 9pt; }
+  .rpt-t tr { break-inside: avoid; }
+  .rpt-foot, .nv-sub { font-size: 8.5pt; }
+  /* The card holding the report is longer than a page; forbidding a break
+     inside it pushed the whole report to page two. */
+  .card { page-break-inside: auto !important; }
+  body.print-nv #chartContent > :not(#nvCard) { display: none !important; }
+}

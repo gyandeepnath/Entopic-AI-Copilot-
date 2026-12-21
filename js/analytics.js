@@ -25,7 +25,9 @@ function anTop(map, n) {
   return (n ? out.slice(0, n) : out);
 }
 
-/* Leading diagnosis of a stored visit (from the engine output it saved). */
+/* The engine's first suggestion on a stored visit. For counting what the
+   engine suggested, and never to be shown as a patient's diagnosis: that is
+   dxSummary() (js/clinician-dx.js). */
 function anVisitLeadDx(v) {
   var d = v && v.data && v.data.dxList;
   if (d && d.length && d[0] && d[0].cat !== "system" && d[0].cat !== "error") return d[0];
@@ -192,7 +194,7 @@ if (typeof document !== "undefined") {
     return _anPractice() + _anSection("Caseload",
       '<div class="stats">' + _anStat(d.patients.real, "Patients") + _anStat(d.visits.total, "Visits") +
         _anStat(d.visits.completed, "Completed") + _anStat(_anPct(d.visits.redFlagRate), "Red-flag rate") + '</div>') +
-      _anSection("Most frequent impressions", _anBars(d.visits.topDx)) +
+      _anSection("What Entopic suggested first, most often", _anBars(d.visits.topDx)) +
       _anSection("Caseload by specialty area", _anBars(d.visits.byDomain));
   }
 
@@ -248,7 +250,7 @@ if (typeof document !== "undefined") {
       _anSection("Encounter volume",
         '<div class="stats">' + _anStat(d.visits.total, "Encounters") + _anStat(d.visits.completed, "Completed") +
           _anStat(_anPct(d.visits.redFlagRate), "Red-flag rate") + _anStat((d.visits.avgSteps).toFixed(1), "Avg steps/exam") + '</div>') +
-      _anSection("Diagnosis distribution", _anBars(d.visits.topDx)) +
+      _anSection("What Entopic suggested first", _anBars(d.visits.topDx)) +
       _anSection("Distribution by specialty area", _anBars(d.visits.byDomain)) +
       _anSection("De-identified teaching corpus",
         '<div class="stats">' + _anStat(d.casebook.total, "Cases") + _anStat(d.casebook.reviewed, "Peer-reviewed") + '</div>' +
@@ -268,7 +270,7 @@ if (typeof document !== "undefined") {
           _anStat(d.visits.total, "Visits") + _anStat(d.casebook.total, "Teaching cases") + '</div>') +
       _anSection("Clinical safety",
         '<div class="stats">' + _anStat(d.visits.redFlagVisits, "Red-flag visits") + _anStat(_anPct(d.visits.redFlagRate), "Red-flag rate") + '</div>') +
-      _anSection("Diagnosis distribution (all visits)", _anBars(d.visits.topDx)) +
+      _anSection("What Entopic suggested first (all visits)", _anBars(d.visits.topDx)) +
       _anSection("Activity by specialty area", _anBars(d.visits.byDomain)) +
       _anSection("Knowledge base coverage",
         '<div class="stats">' + _anStat(d.kb.total, "Conditions") + _anStat(d.kb.verified, "Verified") +
@@ -405,9 +407,8 @@ function practiceDashboard(patients, visits, nowMs) {
     if (days === null) { noDate++; return; }
     var dueAt = L.t + days * DAY_MS;
     if (dueAt - now <= 14 * DAY_MS) {
-      var lead = anVisitLeadDx(L.v);
       due.push({ pid: pid, name: names[pid], due: new Date(dueAt).toISOString().slice(0, 10),
-                 overdue: dueAt < now, plan: String(plan.followup).slice(0, 60), lead: lead ? lead.n : "" });
+                 overdue: dueAt < now, plan: String(plan.followup).slice(0, 60), lead: dxSummary(L.v.data) });
     }
   });
   due.sort(function (a, b) { return a.due < b.due ? -1 : 1; });
@@ -423,8 +424,7 @@ function practiceDashboard(patients, visits, nowMs) {
     var t = anVisitTime(v);
     return t !== null && now - t <= 30 * DAY_MS && anVisitHadRedFlag(v);
   }).map(function (v) {
-    var lead = anVisitLeadDx(v);
-    return { pid: v.patient_id, name: names[v.patient_id], date: new Date(anVisitTime(v)).toISOString().slice(0, 10), lead: lead ? lead.n : "" };
+    return { pid: v.patient_id, name: names[v.patient_id], date: new Date(anVisitTime(v)).toISOString().slice(0, 10), lead: dxSummary(v.data) };
   });
 
   var refBy = {}, refs = [];

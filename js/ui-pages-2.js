@@ -333,21 +333,11 @@ function pgDx() {
     h += '</div>';
   }
 
-  /* ── THE CLINICIAN'S DIAGNOSIS ──
-     Entopic has never had anywhere to record what the clinician concluded.
-     The printed report called the engine's top five "Assessment", the
-     referral letter sent its top three as the "Provisional Assessment", and
-     the audit trail, archive and impact preview all read a final_dx field
-     that nothing ever wrote — so each silently fell back to the engine's
-     guess. The differential below is decision support; this is the
-     decision. The engine never fills it. */
-  h += '<div style="padding:10px 12px;border:1px solid var(--bk);border-radius:var(--r);margin-bottom:12px">' +
-    '<div style="font-weight:600;font-size:.76rem;margin-bottom:4px">Clinician\'s diagnosis</div>' +
-    '<div style="font-size:.58rem;color:var(--sl);margin-bottom:6px">In your own words. This — not the list below — is what the report ' +
-      'and referral letter give as the clinical impression. Use a suggestion as a starting point with <b>＋ Use</b>, then edit.</div>' +
-    '<textarea aria-label="Clinician\'s diagnosis" oninput="V.final_dx=this.value" style="min-height:44px;width:100%" ' +
-      'placeholder="e.g. Dry eye disease (evaporative), both eyes">' + escH(V.final_dx || "") + '</textarea>' +
-  '</div>';
+  /* ── WHAT THE CLINICIAN DECIDED ──
+     The engine's list further down is decision support. This is the
+     decision, and the only thing the report and the letter print
+     (js/clinician-dx.js). The engine never fills it. */
+  h += dxChoiceCard();
 
   /* Nudges */
   if (V.nudges && V.nudges.length > 0) {
@@ -358,7 +348,8 @@ function pgDx() {
   }
 
   /* Differential list */
-  h += '<div class="dv"><span>Differential Considerations</span></div>';
+  h += '<div class="dv"><span>Entopic\'s suggestions</span></div>' +
+    '<div class="card-s">These stay on this screen. A suggestion goes into the report only when you add it.</div>';
 
   if (!V.dxList || V.dxList.length === 0) {
     h += '<div style="padding:16px;text-align:center;color:var(--sv);border:1px dashed var(--ms);border-radius:var(--r);font-size:.76rem">' +
@@ -376,9 +367,7 @@ function pgDx() {
       h += '<div style="display:flex;justify-content:space-between;align-items:center">';
       /* escHtml on every KB-sourced value: names, codes and domains all come
          from the knowledge base, which overlays and published bundles extend. */
-      h += '<div><div style="font-weight:600;font-size:.8rem">' + escH(d.n) +
-        ' <button class="btn btn-s" style="font-size:.52rem;padding:1px 6px;margin-left:6px" ' +
-        'title="Add to the clinician\'s diagnosis" onclick="dxUseAsFinal(\'' + escAttrJs(d.n) + '\')">＋ Use</button></div>';
+      h += '<div><div style="font-weight:600;font-size:.8rem">' + escH(d.n) + '</div>';
       h += '<div style="font-size:.52rem;color:var(--sv);font-family:var(--mono)">' + escH(d.icd) + ' · ' + escH(d.cat) + (d.domain ? ' · ' + escH(d.domain) : '') + '</div></div>';
       h += '<div style="font-family:var(--mono);font-weight:600;font-size:.92rem"' +
         (d.safetyOnly ? ' title="Listed by a safety rule — its own findings are not yet recorded">safety' : '>' + pct + '%') + '</div>';
@@ -402,6 +391,8 @@ function pgDx() {
         h += '<div style="font-size:.54rem;color:var(--md);margin-top:2px">Tests: ' + escH(ev.suggestedTests.join(", ")) + '</div>';
       }
 
+      h += dxSuggestionButtons(d);
+
       h += '</div>'; /* close dx card */
     }
   }
@@ -421,18 +412,6 @@ function pgDx() {
 }
 
 
-/* Add a differential entry to the clinician's diagnosis. Appends rather
-   than replaces, and never duplicates; the clinician edits from there. */
-function dxUseAsFinal(name) {
-  name = String(name || "").trim();
-  if (!name) return;
-  var cur = String(V.final_dx || "").trim();
-  if (cur.toLowerCase().indexOf(name.toLowerCase()) < 0) V.final_dx = cur ? cur + "; " + name : name;
-  if (typeof markDone === "function") markDone("diagnosis");
-  renderMain();
-}
-
-
 /* ═══════════════════════════════════════════════════════════════ */
 /* PAGE 19: PLAN / MANAGEMENT                                     */
 /* ═══════════════════════════════════════════════════════════════ */
@@ -442,19 +421,7 @@ function pgPlan() {
     '<div class="card-t">Plan / Management</div>' +
     '<div class="card-s">Treatment approach — prescribing per scope of practice</div>' +
 
-    '<div class="fi full" style="margin-bottom:10px">' +
-      '<label>Management</label>' +
-      '<textarea oninput="V.plan.mgmt=this.value" style="min-height:80px" placeholder="Treatment plan...">' + esc(V.plan.mgmt) + '</textarea>' +
-    '</div>' +
-
-    /* Quick-add management chips */
-    '<div class="chips" style="margin-bottom:12px">' +
-      ["PF artificial tears", "Warm compress + lid hygiene", "20-20-20 rule", "UV protection",
-       "AREDS2 supplementation", "Vision therapy referral", "Ergonomic advice",
-       "Anti-allergy drops", "Lubricant gel at night", "Review in 2 weeks"].map(function(r) {
-        return '<span class="chip" onclick="V.plan.mgmt+=(V.plan.mgmt?\'\\n\':\'\')+ \'• ' + r + '\';renderMain()">' + r + '</span>';
-      }).join("") +
-    '</div>' +
+    planItemsCard() +
 
     '<div class="fg">' +
       '<div class="fi"><label>Follow-up</label>' +
@@ -505,45 +472,25 @@ function pgPlan() {
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* PAGE 20: ICD-10 CODING                                          */
-/* Auto-suggested from differential                                */
 /* ═══════════════════════════════════════════════════════════════ */
 
 function pgCode() {
+  /* The codes that print belong to the diagnoses the clinician chose. Codes
+     for suggestions nobody chose are kept below, closed, for reference. */
   var h = '<div class="card">' +
     '<div class="card-t">ICD-10 Coding</div>' +
-    '<div class="card-s">Auto-suggested from differential — select laterality</div>';
+    '<div class="card-s">Codes for the diagnoses you chose</div>' +
+    dxCodingRows();
 
-  if (!V.dxList || V.dxList.length === 0) {
-    h += '<p style="color:var(--sv);padding:12px">No codes available — enter clinical data first.</p>';
-  } else {
-    var filtered = V.dxList.filter(function(d) { return d.prob > 0.05; }).slice(0, 8);
-    var anyProvisional = false;
-    for (var ci = 0; ci < filtered.length; ci++) {
-      var d = filtered[ci];
-      var codeCell = d.icd
-        ? '<span style="font-family:var(--mono);font-weight:600" title="' + escH(d.icd_label || '') + '">' + escH(d.icd) + '</span>'
-        : '<span style="color:var(--sv);font-style:italic" title="No default code mapped yet">— </span>';
-      var flag = '';
-      if (d.icd && d.icd_status === 'NEEDS_CLINICAL_REVIEW') {
-        anyProvisional = true;
-        flag = '<span title="Provisional default (unspecified laterality/stage) — verify before use" ' +
-               'style="color:var(--wn,#b8860b);font-size:.6rem;font-weight:600">⚠ verify</span>';
-      }
-      h += '<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--fg);font-size:.72rem;align-items:center">' +
-        '<span style="min-width:60px">' + codeCell + '</span>' +
-        '<span style="flex:1">' + escH(d.n) + '</span>' +
-        flag +
-        '<select style="font-size:.62rem;padding:2px 4px;border:1px solid var(--fg);border-radius:2px">' +
-          '<option>OU</option><option>OD</option><option>OS</option><option>Unspecified</option>' +
-        '</select>' +
-        '<span style="font-family:var(--mono);font-size:.62rem;min-width:30px;text-align:right">' + (d.prob * 100).toFixed(0) + '%</span>' +
-      '</div>';
-    }
-    if (anyProvisional) {
-      h += '<p style="color:var(--sv);font-size:.6rem;padding:8px 0 0">' +
-        '⚠ Codes are provisional ICD-10-CM defaults (unspecified eye/stage) for clinician review. ' +
-        'Confirm the code and set laterality/stage before finalizing. Advisory only — not a billing decision.</p>';
-    }
+  var others = (V.dxList || []).filter(function (d) { return d.prob > 0.05 && !dxChoiceFor(V, d.n); }).slice(0, 8);
+  if (others.length) {
+    h += '<details class="dxc-more"><summary>Codes for suggestions you haven\'t chosen</summary>' +
+      others.map(function (d) {
+        var provisional = d.icd && d.icd_status === "NEEDS_CLINICAL_REVIEW";
+        return '<div class="dxc-line"><b title="' + escH(d.icd_label || "") + '">' + (d.icd ? escH(d.icd) : "No code") + '</b> ' +
+          escH(d.n) + (provisional ? ' <span title="Provisional default, with no eye or stage. Check before use.">⚠ verify</span>' : '') + '</div>';
+      }).join("") +
+      '<div class="dxc-from">Advisory only. These are not printed.</div></details>';
   }
 
   h += '<div class="btn-g">' +

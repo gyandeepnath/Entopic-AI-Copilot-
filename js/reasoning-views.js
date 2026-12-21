@@ -189,6 +189,9 @@ function buildExamState() {
     });
   }
 
+  /* ── What the clinician chose from it, or wrote ── */
+  state.clinicianDx = dxChosen(v);
+
   /* ── Red-flag / safety alerts (un-suppressible; shown verbatim) ── */
   state.alerts = (v.alerts || []).slice();
 
@@ -292,35 +295,11 @@ function stateToNoteText(state) {
   if (o.orbit) oLines.push("Orbit: " + o.orbit.join("; "));
   if (oLines.length) { line("O — OBJECTIVE"); for (var oi = 0; oi < oLines.length; oi++) line("  " + oLines[oi]); line(""); }
 
-  /* A — Assessment (with the engine's reasoning trail) */
-  line("A — ASSESSMENT" + (state.assessment.length ? " (advisory differential)" : ""));
-  if (state.assessment.length) {
-    for (var ai = 0; ai < state.assessment.length && ai < 5; ai++) {
-      var d = state.assessment[ai];
-      var head = "  " + (ai + 1) + ". " + d.n + (d.icd ? " [" + d.icd + (d.icd_status && /review/i.test(d.icd_status) ? " · provisional" : "") + "]" : "");
-      if (d.confidence) head += " — " + d.confidence;
-      if (d.urgent) head += "  [URGENT]";
-      line(head);
-      if (d.matched && d.matched.length)         line("       supported by: " + d.matched.join(", "));
-      if (d.contradicted && d.contradicted.length) line("       against: " + d.contradicted.join(", "));
-      if (d.setAside && d.setAside.length)       line("       not counted against (separate problem): " + d.setAside.join(", "));
-      if (d.lessLikelyGiven)                     line("       less likely given: " + d.lessLikelyGiven);
-      if (d.missing && d.missing.length)         line("       not yet confirmed: " + d.missing.join(", "));
-    }
-  } else {
-    line("  No differential yet — insufficient clinical evidence entered.");
-  }
+  /* A — Assessment. A clinical note states what the CLINICIAN concluded; the
+     engine's full list belongs only to a teaching case, under its own
+     heading (js/clinician-dx.js dxNoteLines). */
+  dxNoteLines(state).forEach(line);
   line("");
-
-  /* Next discriminating tests — the narrowing loop, in the note. */
-  if (state.nextTests && state.nextTests.length) {
-    line("  Suggested next tests to narrow the differential:");
-    for (var ni = 0; ni < state.nextTests.length && ni < 4; ni++) {
-      var nt = state.nextTests[ni];
-      line("       • " + (nt.label || nt.test || nt.n || nt));
-    }
-    line("");
-  }
 
   /* P — Plan */
   var p = state.plan, pLines = [];
@@ -375,6 +354,7 @@ function deidentifyState(state) {
     return out;
   }
   if (d.subjective && d.subjective.cc) d.subjective.cc = scrub(d.subjective.cc);
+  (d.clinicianDx || []).forEach(function (x) { x.text = scrub(x.text); x.by = ""; });
   if (d.plan) {
     if (d.plan.mgmt) d.plan.mgmt = scrub(d.plan.mgmt);
     if (d.plan.education) d.plan.education = scrub(d.plan.education);

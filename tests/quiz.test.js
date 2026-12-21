@@ -21,7 +21,7 @@ const { createEngine } = require("../tools/lib/load-engine");
 
 const eng = createEngine();
 /* Quiz reads condition-info (explanations), reasoning-views (casebook) */
-["knowledge/condition-info.js", "js/clinical-record.js", "js/reasoning-views.js", "js/ui-quiz.js"].forEach((f) => {
+["knowledge/condition-info.js", "js/clinician-dx.js", "js/clinical-record.js", "js/reasoning-views.js", "js/ui-quiz.js"].forEach((f) => {
   vm.runInContext(
     fs.readFileSync(path.resolve(__dirname, "..", f), "utf8"),
     eng.context,

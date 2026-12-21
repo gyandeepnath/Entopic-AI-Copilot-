@@ -11,6 +11,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
+Object.assign(globalThis, require("../js/clinician-dx.js"));
 const an = require("../js/analytics.js");
 
 function fixture() {

@@ -19,6 +19,7 @@ const vm = require("node:vm");
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+Object.assign(globalThis, require("../js/clinician-dx.js"));
 const an = require("../js/analytics.js");
 const bi = require("../js/build-info.js");
 
@@ -89,6 +90,7 @@ test("the practice dashboard lists who is due, unfinished exams, urgent cases an
   assert.strictEqual(d.due.length, 1);
   assert.strictEqual(d.due[0].name, "Asha Rao");
   assert.strictEqual(d.due[0].overdue, true);
+  assert.strictEqual(d.due[0].lead, "", "a suggestion nobody chose is not listed as the patient's diagnosis");
   assert.strictEqual(d.dueNoDate, 1, "an unreadable plan is counted, not guessed");
   assert.deepStrictEqual(d.unfinished.map((x) => x.pid), ["p2"], "practice records are not the clinician's caseload");
   assert.strictEqual(d.urgent.length, 0, "an urgent case older than 30 days drops off that list");

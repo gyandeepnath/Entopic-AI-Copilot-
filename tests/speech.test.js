@@ -487,7 +487,7 @@ test("Discreet hides the condition names from a patient nearby, but never the ur
 test("the report and its History section use the written-up history", () => {
   const b = setup();
   b.run('P = { first_name: "T", age: 50, sex: "M", visits: [] }; CP = "x"; CU = { name: "Dr" }; escH = _cEsc;');
-  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "ui-report.js"), "utf8"), b.ctx, { filename: "ui-report.js" });
+  for (const f of ["dom-escape.js", "clinician-dx.js", "ui-report.js"]) vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", f), "utf8"), b.ctx, { filename: f });
   b.run('V = blankVisit(); V.cc = "sudden floaters"; V.cc_doc = "HPI: Presents with floaters.\\nAllergies: No known allergies.";');
   const h = b.run("pgRpt()");
   assert.match(h, /<b>History<\/b><br><div><b>HPI:<\/b> Presents with floaters\.<\/div><div><b>Allergies:<\/b> No known allergies\.<\/div>/);
@@ -676,6 +676,6 @@ test("the clinician confirms the age for the near add, and it prints in the pres
   assert.match(h, /An add of \+3\.00 is outside that range/);
   assert.match(h, /Update the record to 52/);
   b.run('P.first_name = "T"; P.visits = []; CP = "x"; escH = _cEsc;');
-  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "ui-report.js"), "utf8"), b.ctx, { filename: "ui-report.js" });
+  for (const f of ["dom-escape.js", "clinician-dx.js", "ui-report.js"]) vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", f), "utf8"), b.ctx, { filename: f });
   assert.match(b.run("pgRpt()"), /Age confirmed by the clinician: 52 years/, "and in the report");
 });

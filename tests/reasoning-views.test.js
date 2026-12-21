@@ -26,7 +26,7 @@ const eng = createEngine();
    engine runs in, so views read the real V / P / ENGINE_STATE globals and the
    authored summaries. document is undefined here, so the browser DOM-wiring
    block is skipped (as intended). */
-["knowledge/condition-info.js", "js/clinical-record.js", "js/reasoning-views.js"].forEach(function (f) {
+["knowledge/condition-info.js", "js/clinician-dx.js", "js/clinical-record.js", "js/reasoning-views.js"].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", f), "utf8"), eng.context, { filename: f });
 });
 
@@ -46,11 +46,19 @@ function evalIn(expr) {
 
 /* ═══ The note is a faithful projection of the engine ═══ */
 
-test("SOAP note carries the engine's leading dx, its evidence trail, and the advisory banner", () => {
-  const note = noteFor({
+test("SOAP note carries the chosen diagnosis, its evidence trail, and the advisory banner", () => {
+  eng.runCase({
     symptoms: ["pain_severe", "halos", "vomiting", "reduced_vision"],
     iop: { od: "48", os: "16" }
   }, { first_name: "Test", last_name: "Patient" });
+  const unchosen = evalIn("stateToNoteText(buildExamState())");
+  const asmt = (n) => n.slice(n.indexOf("A — ASSESSMENT"));
+  assert.match(asmt(unchosen), /No diagnosis recorded/, "nothing chosen is said plainly");
+  assert.ok(!/Acute Angle Closure|Endophthalmitis/.test(asmt(unchosen)), "a suggestion nobody chose is not in the assessment");
+
+  evalIn('dxPut(V, "dx", V.dxList[0].n, V.dxList[0])');
+  const note = evalIn("stateToNoteText(buildExamState())");
+  assert.ok(!/Endophthalmitis/.test(asmt(note)), "nor are the suggestions beside the chosen one");
 
   assert.ok(/CLINICAL NOTE \(SOAP\)/.test(note), "note has a header");
   assert.ok(/A — ASSESSMENT/.test(note), "note has an assessment section");
@@ -196,7 +204,7 @@ test("buildExamState() does not alter V.dxList / V.alerts (display-only)", () =>
 test("empty visit produces a valid note with no fabricated content", () => {
   const note = noteFor({});
   assert.ok(/CLINICAL NOTE \(SOAP\)/.test(note), "still a well-formed note");
-  assert.ok(/insufficient clinical evidence/i.test(note), "assessment states there is nothing yet");
+  assert.ok(/No diagnosis recorded/i.test(note), "assessment states there is nothing yet");
   assert.ok(!/WNL|ISNT|White and quiet/.test(note), "nothing fabricated");
 });
 

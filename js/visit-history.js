@@ -200,6 +200,114 @@ function trendsAvailable(patientId) {
   return out;
 }
 
+/* ═══════════════════════════════════════════════════════════════ */
+/* NEXT-VISIT SUMMARY                                               */
+/*                                                                  */
+/* What a practitioner needs in front of them when a patient comes  */
+/* back, picked out of the stored visits (founder request,          */
+/* 2026-12-21). It selects; it never interprets and never adds. The */
+/* complete record is untouched and one step away on the chart.     */
+/*                                                                  */
+/* A diagnosis here is the clinician's own (js/clinician-dx.js). The */
+/* engine's list is not in the summary at all; an urgent ALERT that  */
+/* was raised is, named as an alert.                                */
+/*                                                                  */
+/* WHICH ITEMS BELONG HERE is a clinical judgement, listed for the  */
+/* founder in NEEDS_REVIEW.md ("Next-visit summary").               */
+/* ═══════════════════════════════════════════════════════════════ */
+var NV_NUMBER_VISITS = 3;             /* how many visits the numbers table compares */
+
+/* Completed visits with their data, newest first. An archived visit is a
+   stub without data and cannot be summarised. */
+function _nvDone(visits, openId) {
+  return (visits || []).filter(function (v) {
+    return v && v.status === "completed" && !v.deleted && v.data && v.id !== openId;
+  }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+}
+function _nvEyes(od, os) {
+  var t = function (x) { return String(x === null || x === undefined ? "" : x).trim(); };
+  return (t(od) || t(os)) ? { od: t(od) || "—", os: t(os) || "—" } : null;
+}
+function _nvRx(rx, eye) {
+  if (!rx) return "";
+  var read = function (pre) {
+    var k = function (x) { return String(rx[pre + eye + "_" + x] || "").trim(); };
+    var p = [k("sph"), k("cyl"), k("ax") ? "x " + k("ax") : ""].filter(Boolean).join(" ");
+    return p + (k("add") ? (p ? ", " : "") + "add " + k("add") : "");
+  };
+  return read("fin_") || read("");
+}
+
+/* The measured values a clinician compares between visits. */
+var NV_NUMBERS = [
+  ["Best corrected vision", function (d) { return d.va && _nvEyes(d.va.od_bva, d.va.os_bva); }],
+  ["Vision, unaided", function (d) { return d.va && _nvEyes(d.va.od_un, d.va.os_un); }],
+  ["Prescription", function (d) { return _nvEyes(_nvRx(d.rx, "od"), _nvRx(d.rx, "os")); }],
+  ["IOP (mmHg)", function (d) { return d.iop && _nvEyes(d.iop.od, d.iop.os); }],
+  ["Cup:disc, vertical", function (d) { return d.fun && _nvEyes(d.fun.od && d.fun.od.cd_v, d.fun.os && d.fun.os.cd_v); }],
+  ["Visual field MD (dB)", function (d) { return d.inv && _nvEyes(d.inv.vf_md_od, d.inv.vf_md_os); }],
+  ["RNFL (µm)", function (d) { return d.inv && _nvEyes(d.inv.oct_rnfl_od, d.inv.oct_rnfl_os); }]
+];
+
+function nextVisitSummary(visits, patient, opts) {
+  opts = opts || {};
+  var done = _nvDone(visits, opts.openId);
+  if (!done.length) return null;
+  var now = opts.now || Date.now(), last = done[0], d = last.data, plan = d.plan || {}, hx = d.hxM || {};
+  var t = function (x) { return String(x === null || x === undefined ? "" : x).trim(); };
+  var seen = Date.parse(last.date);
+
+  /* Diagnoses from earlier visits that the last one does not repeat. */
+  var known = {}, earlier = [];
+  dxDiagnoses(d).forEach(function (x) { known[x.text.toLowerCase()] = 1; });
+  done.slice(1).forEach(function (v) {
+    dxDiagnoses(v.data).forEach(function (x) {
+      if (known[x.text.toLowerCase()]) return;
+      known[x.text.toLowerCase()] = 1;
+      earlier.push({ date: v.date || "", text: dxItemText(x) });
+    });
+  });
+
+  var due = null, days = (t(plan.followup) && typeof anFollowupDays === "function") ? anFollowupDays(plan.followup) : null;
+  if (days !== null && !isNaN(seen)) {
+    due = { date: new Date(seen + days * 864e5).toISOString(), overdue: seen + days * 864e5 < now };
+  }
+
+  var cols = done.slice(0, NV_NUMBER_VISITS);
+  var numbers = NV_NUMBERS.map(function (m) {
+    return { label: m[0], cells: cols.map(function (v) { return m[1](v.data) || null; }) };
+  }).filter(function (r) { return r.cells.some(Boolean); });
+
+  var flags = [["dm", "Diabetes"], ["htn", "Hypertension"], ["thyroid", "Thyroid disease"], ["autoimmune", "Autoimmune disease"],
+    ["asthma", "Asthma"], ["ra", "Rheumatoid arthritis"], ["sle", "SLE"], ["ms", "Multiple sclerosis"], ["migraine", "Migraine"]]
+    .filter(function (f) { return hx[f[0]] === true; }).map(function (f) { return f[1]; });
+  var drugs = [t(hx.medications)].concat((Array.isArray(hx.drug_list) ? hx.drug_list : []).map(function (x) {
+    return t(x && typeof x === "object" ? (x.name || x.n || x.drug || x.label) : x);
+  })).filter(Boolean);
+  var texts = function (f) { return typeof recFindingTexts === "function" ? recFindingTexts(f) : []; };
+
+  return {
+    id: last.id, date: last.date || "", by: last.authored_by || last.updated_by || "",
+    days: isNaN(seen) ? null : Math.max(0, Math.floor((now - seen) / 864e5)),
+    visits: done.length, amended: typeof recIsAmended === "function" && recIsAmended(last),
+    diagnoses: dxDiagnoses(d).map(dxItemText), differentials: dxDifferentials(d).map(dxItemText),
+    earlier: earlier.slice(0, 5),
+    complaint: t(d.cc),
+    plan: planItems(d), followup: t(plan.followup), due: due, advice: t(plan.education),
+    referral: t(plan.ref_to) ? t(plan.ref_to) + (t(plan.ref_urgency) ? " (" + t(plan.ref_urgency) + ")" : "") : "",
+    findings: texts(d.sl && d.sl.findings).concat(texts(d.fun && d.fun.findings))
+      .concat(d.pupil && t(d.pupil.rapd) && d.pupil.rapd !== "None" ? ["RAPD " + d.pupil.rapd] : []),
+    not_done: typeof sectionStatusNotDone === "function" ? sectionStatusNotDone(d) : [],
+    tests: ((patient && Array.isArray(patient.orders)) ? patient.orders : []).filter(function (o) {
+      return o && (o.status === "ordered" || o.status === "in_progress" || o.status === "completed");
+    }),
+    alerts: (d.alerts || []).filter(function (a) { return a && a.l === "urgent" && a.m; }).map(function (a) { return a.m; }),
+    allergies: t(hx.allergies), conditions: [t(hx.conditions)].concat(flags).filter(Boolean),
+    medicines: drugs.filter(function (x, i) { return drugs.indexOf(x) === i; }),
+    dates: cols.map(function (v) { return v.date || ""; }), numbers: numbers
+  };
+}
+
 /* ── A VISIT SAVED BY AN EARLIER BUILD ─────────────────────────────
    Opening a saved visit assigned its data straight to V. A visit saved
    before a section existed (orbit, modules, the expanded binocular block,
@@ -258,6 +366,6 @@ if (typeof module !== "undefined" && module.exports) {
     TREND_METRICS: TREND_METRICS,
     carryForward: carryForward, isCarried: isCarried,
     confirmCarried: confirmCarried, carriedCount: carriedCount,
-    trendSeries: trendSeries, trendsAvailable: trendsAvailable
+    trendSeries: trendSeries, trendsAvailable: trendsAvailable, nextVisitSummary: nextVisitSummary
   };
 }

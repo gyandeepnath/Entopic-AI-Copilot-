@@ -102,7 +102,7 @@ function exportRecordsRows(patients, visits, leadDxFn) {
     var pt = patients[p]; if (!pt || pt.practice) continue;   /* real records only */
     var vs = byPatient[pt.id] || [];
     if (!vs.length) {
-      rows.push([pt.mrn || "", ((pt.first_name || "") + " " + (pt.last_name || "")).trim(), pt.age || "", pt.sex || "", "", "", "", "", ""]);
+      rows.push([pt.mrn || "", ((pt.first_name || "") + " " + (pt.last_name || "")).trim(), pt.age || "", pt.sex || "", "", "", "", "", "", "", "", ""]);
       continue;
     }
     for (var k = 0; k < vs.length; k++) {
@@ -112,13 +112,17 @@ function exportRecordsRows(patients, visits, leadDxFn) {
       rows.push([
         pt.mrn || "", ((pt.first_name || "") + " " + (pt.last_name || "")).trim(), pt.age || "", pt.sex || "",
         (vv.date || "").slice(0, 10), vv.status || "",
+        /* the clinician's own, then what the engine suggested, kept apart */
+        dxSummary(vv.data), dxDifferentials(vv.data).map(dxItemText).join("; "),
+        dxChosen(vv.data).map(function (x) { return x.code; }).filter(Boolean).join("; "),
         lead ? lead.n : "", lead ? (lead.icd || "") : "", redFlag ? "yes" : ""
       ]);
     }
   }
   return rows;
 }
-var EXPORT_RECORDS_COLS = ["mrn", "name", "age", "sex", "visit_date", "status", "leading_impression", "icd10", "red_flag"];
+var EXPORT_RECORDS_COLS = ["mrn", "name", "age", "sex", "visit_date", "status", "diagnosis", "differential", "diagnosis_codes",
+  "suggested_by_entopic", "suggested_icd10", "red_flag"];
 
 /* De-identified research dataset — aggregate distributions only, no rows
    that could identify a patient. */

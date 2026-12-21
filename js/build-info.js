@@ -185,8 +185,13 @@
      the wider differential. No KB change.
    1.15.0 / KB 1.19.2 (2026-12-21): Arial throughout with no web fonts to
      load, a legible type scale, two complementary muted colours and one bold
-     one, and a Continue with Google button that is always shown. No KB change. */
-var APP_VERSION = "1.15.0";
+     one, and a Continue with Google button that is always shown. No KB change.
+   1.16.0 / KB 1.19.2 (2026-12-21): only what the clinician chose or wrote is
+     printed as a diagnosis, on every document; choices and plan items can be
+     added, worded, deleted and put back; a next-visit summary on the chart
+     and at the start of a follow-up. Two stored visit fields added (dx_items,
+     dx_removed). No KB change. */
+var APP_VERSION = "1.16.0";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

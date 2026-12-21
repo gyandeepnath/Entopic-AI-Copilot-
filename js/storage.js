@@ -934,8 +934,8 @@ function completeVisit() {
   }
 
   if (typeof logAudit === "function") {
-    var lead = (V.dxList && V.dxList.length) ? V.dxList[0].n : "no diagnosis";
-    logAudit("visit_completed", "Visit completed — leading impression: " + lead, { patient_id: CP, visit_id: CV });
+    /* The clinician's diagnosis, never the engine's first suggestion. */
+    logAudit("visit_completed", "Visit completed — " + (String(V.final_dx || "").trim() ? "diagnosis: " + V.final_dx : "no diagnosis recorded"), { patient_id: CP, visit_id: CV });
   }
 
   /* Contribute to the research corpus.

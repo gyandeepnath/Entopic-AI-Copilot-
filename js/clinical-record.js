@@ -374,20 +374,27 @@ function recVisitSections(visit) {
     if (cd) add("Cup:disc (vertical)", cd);
   }
 
-  /* What the CLINICIAN concluded — first, and flagged as theirs. */
-  if (String(d.final_dx || "").trim()) add("Clinician's diagnosis", recVal(d.final_dx));
+  /* What the CLINICIAN concluded, and only that (js/clinician-dx.js). A
+     completed visit without one says so. */
+  var _dx = (typeof dxDiagnoses === "function") ? dxDiagnoses(d).map(dxItemText).join("; ") : recVal(d.final_dx);
+  var _ddx = (typeof dxDifferentials === "function") ? dxDifferentials(d).map(dxItemText).join("; ") : "";
+  if (_dx) add("Clinician's diagnosis", _dx);
+  else if (visit && visit.status === "completed" && visit.data) add("Clinician's diagnosis", "No diagnosis recorded");
+  add("Differential diagnosis", _ddx);
 
-  /* Impression as it was SHOWN at the time (provenance), falling back to the
-     stored list. Never recomputed — a record must show what was seen. */
+  /* What the engine suggested, as it was SHOWN at the time (provenance),
+     falling back to the stored list. Never recomputed — a record must show
+     what was seen. Flagged "engine", so the screen keeps it closed and
+     nobody reads it as the clinician's opinion. */
   var pv = d.engine_provenance;
   if (pv && pv.shown_top && pv.shown_top.length) {
-    add("Engine impression (as shown)", pv.shown_top.slice(0, 3).map(function (x) {
+    add("Suggested by Entopic (as shown)", pv.shown_top.slice(0, 3).map(function (x) {
       return x.name + " " + (x.prob != null ? Math.round(x.prob * 100) + "%" : "");
-    }).join("; "));
+    }).join("; "), "engine");
   } else if (d.dxList && d.dxList.length) {
-    add("Engine impression", d.dxList.slice(0, 3).map(function (x) {
+    add("Suggested by Entopic", d.dxList.slice(0, 3).map(function (x) {
       return x.n + (typeof x.prob === "number" ? " " + Math.round(x.prob * 100) + "%" : "");
-    }).join("; "));
+    }).join("; "), "engine");
   }
   if (d.alerts && d.alerts.length) {
     var urgent = d.alerts.filter(function (a) { return a.l === "urgent"; });
@@ -625,6 +632,11 @@ if (typeof document !== "undefined") {
         h += '<div style="font-size:.66rem;color:var(--md)">Nothing recorded in this visit.</div>';
       } else {
         v.sections.forEach(function (s) {
+          if (s.flag === "engine") {
+            h += '<details class="dxc-more"><summary>What Entopic suggested (not the diagnosis)</summary>' +
+                 '<div class="dxc-line">' + escHtml(s.value) + '</div></details>';
+            return;
+          }
           var c = s.flag ? (flagColour[s.flag] || "var(--ink)") : "var(--ink)";
           h += '<div style="display:flex;gap:8px;font-size:.68rem;padding:2px 0;border-top:1px solid var(--cl)">' +
                '<span style="flex:0 0 150px;color:var(--sl)">' + escHtml(s.label) + '</span>' +

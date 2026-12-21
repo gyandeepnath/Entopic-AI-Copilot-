@@ -6,6 +6,71 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Only what the clinician chose is printed; a next-visit summary (v1.16.0)
+
+**Why:** the founder found conditions on the Examination Report that Entopic
+had only suggested and nobody had selected, and asked for select, edit and
+delete, and for practitioner reports organised for the next visit: short to
+read, with everything still stored for research.
+
+**Found:** the report always printed the engine's top five, and the referral
+letter its top three, whether or not anything was chosen. The label
+"advisory" did not change how a reader takes a condition named on a patient's
+report. The same list stood in for a diagnosis in the SOAP note, the chart
+("Leading impression"), the audit line written when a visit is completed, the
+practice lists and their CSV, and the records export. The ICD-10 step's eye
+boxes were connected to nothing. The report sat in a box 500px high, which a
+printer would also have cut, and left out gonioscopy, fields, corneal
+thickness, colour vision and the advice given even when they were recorded.
+
+**What:**
+- **The clinician's choices (new js/clinician-dx.js; script budget 143 to
+  144, reason in tests/boot-performance.test.js).** `V.dx_items` holds what
+  the clinician chose or wrote: wording, diagnosis or differential, eye, the
+  suggestion it came from, and a code if they accepted one. `V.dx_removed`
+  keeps what they deleted, so it can be put back. `V.final_dx` stays as the
+  one-line version that search, archive, audit and older builds read. The
+  engine writes none of these. `V.dxList` and `engine_provenance` are stored
+  with the visit as before.
+- **Diagnosis step:** a box headed "Diagnosis for the report" shows exactly
+  what will be printed. Each suggestion has "＋ Diagnosis" and
+  "＋ Differential". The last visit's diagnosis is offered, never carried in.
+- **Plan step:** one line per item, with edit, delete, put back and common
+  items that toggle. Items are the lines of `plan.mgmt`, so no field was added
+  and old plans read as they were.
+- **Coding step:** codes belong to the chosen diagnoses, and only a code in
+  the box prints.
+- **Report and letter:** diagnosis and plan first, then history, one findings
+  table for both eyes, refraction, and what was not assessed. With nothing
+  chosen they say "No diagnosis recorded". The SOAP note follows the same
+  rule; a de-identified teaching case still shows the engine's list, named as
+  the engine's.
+- **Urgent signs:** alerts are untouched. On the Diagnosis and Report steps,
+  urgent suggestions that are not in the report are listed on the screen for
+  as long as that is so, with no way to dismiss them. They do not print.
+- **Next-visit summary (js/visit-history.js nextVisitSummary, js/ui-chart.js):**
+  on the chart and, closed to one line, at the start of a follow-up. It holds
+  the diagnosis, the plan, what is still open, allergies, conditions and
+  medicines, and the last three visits' numbers side by side. It selects from
+  the record and adds nothing. "Open that visit" and "Full record" give the
+  rest; the full record is now closed until opened, and what Entopic suggested
+  sits inside it under its own heading.
+- **Old visits:** a typed diagnosis is kept word for word; stored suggestions
+  stay suggestions. If an older build edits a visit, its text wins.
+- **Records CSV:** new columns diagnosis, differential, diagnosis_codes;
+  leading_impression and icd10 are now suggested_by_entopic and suggested_icd10.
+- Styles in css/record.css, using only the names in css/entopic.css.
+  tools/sync-docs.js now fails when it cannot find the header it updates.
+
+**Tests:** tests/clinician-dx.test.js (16), tools/e2e/clinician-decision.js
+rewritten to choose, edit, delete and restore with the real buttons.
+
+**For the founder:** what belongs in the next-visit summary is a clinical
+judgement; the choices made are in NEEDS_REVIEW.md. The research corpus still
+records only the engine's list, because the patient's consent wording names
+that and not the clinician's diagnosis.
+
+---
 ## 2026-12-21 — Arial, three colours, and a Google button that is always there (v1.15.0)
 
 **Why:** the founder could not find the Google sign-in, and asked for plain,

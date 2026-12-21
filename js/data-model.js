@@ -1655,9 +1655,12 @@ function blankVisit() {
       notes: ""
     },
 
-    /* The CLINICIAN's diagnosis, in their own words — distinct from the
-       engine's advisory dxList. Written only by the clinician (Diagnosis
-       step); the engine never sets it. */
+    /* What the CLINICIAN chose or wrote, as distinct from the engine's
+       advisory dxList. The engine never sets these. dx_items is the list,
+       dx_removed what was taken out of it, final_dx its one-line mirror for
+       search, archive and older builds (js/clinician-dx.js). */
+    dx_items: [],
+    dx_removed: [],
     final_dx: "",
 
     /* Tracking */

@@ -46,179 +46,151 @@ function rptAny() {
   return false;
 }
 
+/* One row of the findings table: a label, then the right and the left eye.
+   Returns "" when neither eye has a value, so nothing unrecorded is printed. */
+function rptEyes(label, od, os, unit) {
+  if (!rptAny(od, os)) return "";
+  var u = unit ? " " + unit : "";
+  var cell = function (v) { return "<td>" + (rptAny(v) ? rptVal(v) + u : "—") + "</td>"; };
+  return "<tr><th>" + label + "</th>" + cell(od) + cell(os) + "</tr>";
+}
+function rptLine(label, value) {
+  return rptAny(value) ? '<div class="rpt-line"><b>' + label + ":</b> " + escH(value) + "</div>" : "";
+}
+function rptList(items) {
+  return items.length === 1 ? "<div>" + escH(items[0]) + "</div>"
+    : "<ol>" + items.map(function (t) { return "<li>" + escH(t) + "</li>"; }).join("") + "</ol>";
+}
+
+/* Diagnosis and plan, first on the page: what the next reader looks for.
+   Only what the clinician chose or wrote (js/clinician-dx.js). The engine's
+   list is never read here: a report says what the clinician concluded, or
+   that no diagnosis is recorded. */
+function rptSummaryBlock() {
+  var dx = dxDiagnoses(V), ddx = dxDifferentials(V), plan = planItems(V), pl = V.plan || {};
+  var name = function (it) { return dxItemText(it) + (it.code ? " [" + it.code + "]" : ""); };
+  var edit = function (step) { return ' <button type="button" class="dxc-link no-print" onclick="nav(\'' + step + '\')">Edit</button>'; };
+  var h = '<div class="rpt-sum"><div><div class="rpt-h">Diagnosis' + edit("diagnosis") + "</div>" +
+    (dx.length ? '<div class="rpt-dx">' + rptList(dx.map(name)) + "</div>" : "<div>" + DX_NONE_TEXT + ".</div>") +
+    (ddx.length ? '<div class="rpt-h">Differential diagnosis</div>' + rptList(ddx.map(name)) : "") +
+    '</div><div><div class="rpt-h">Plan' + edit("plan") + "</div>" +
+    (plan.length ? rptList(plan) : "<div>No plan recorded.</div>") +
+    rptLine("Follow-up", pl.followup) +
+    rptLine("Referral", pl.ref_to ? pl.ref_to + (pl.ref_urgency ? " (" + pl.ref_urgency + ")" : "") : "") +
+    rptLine("Advice given", pl.education) + "</div></div>";
+  return h;
+}
+
 function pgRpt() {
-  var nm = (P.first_name || "") + " " + (P.last_name || "");
-  var dx = V.dxList || [];
+  var nm = ((P.first_name || "") + " " + (P.last_name || "")).trim();
 
   var h = '<div class="card">' +
-    '<div class="card-t">Clinical Report</div>' +
-    '<div class="card-s">Formatted for print — all entered data summarized</div>';
+    '<div class="card-t no-print">Clinical Report</div>' +
+    '<div class="card-s no-print">What prints is below. It holds only what you recorded and chose. Everything else stays in the visit record.</div>' +
+    dxUrgentStrip();
 
-  /* Report content */
-  h += '<div id="reportContent" style="font-family:var(--mono);font-size:.7rem;line-height:1.65;background:var(--wh);border:1px solid var(--ms);padding:24px;border-radius:var(--r);max-height:500px;overflow-y:auto">';
+  h += '<div id="reportContent" class="rpt">';
 
-  /* Print header (hidden on screen, visible in print) */
-  h += '<div class="print-only print-header">';
-  h += '<div class="clinic-name">' + (CU ? escH(CU.clinic) : "") + '</div>';
-  h += '<div class="clinic-info">' + (CU ? escH(CU.name) + ", " + escH(CU.cred) : "") + '</div>';
-  h += '</div>';
+  /* Letterhead */
+  h += '<div class="rpt-head"><div><div class="rpt-clinic">' + (CU ? escH(CU.clinic) : "") + '</div>' +
+    '<div>' + (CU ? escH(CU.name) + (CU.cred ? ", " + escH(CU.cred) : "") : "—") + '</div></div>' +
+    '<div class="rpt-title">Examination report<div>Examined ' + escH(rptExamDate()) + '</div></div></div>';
 
-  /* Report title */
-  h += '<div style="text-align:center;font-weight:600;font-size:.85rem;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--bk)">CLINICAL EXAMINATION REPORT</div>';
-
-  /* Clinician + Date */
-  h += '<div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:.68rem">';
-  h += '<span>Clinician: ' + (CU ? escH(CU.name) + ", " + escH(CU.cred) : "—") + '</span>';
-  h += '<span>Examined: ' + escH(rptExamDate()) + '</span>';
-  h += '</div>';
-
-  /* Patient info box */
-  h += '<div style="border:1px solid var(--ms);padding:8px;border-radius:var(--r);margin-bottom:12px">';
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.68rem">';
-  h += '<div><b>Name:</b> ' + escH(nm.trim()) + '</div>';
-  h += '<div><b>MRN:</b> ' + escH(P.mrn) + '</div>';
   /* escH on age/sex too — see the note in updateHdr (js/app.js). A report is
      printed, exported and sent onward, so an unescaped field here travels. */
-  h += '<div><b>Age:</b> ' + escH(P.age || "—") + '</div>';
-  h += '<div><b>Sex:</b> ' + escH(P.sex || "—") + '</div>';
-  if (P.occupation) h += '<div><b>Occupation:</b> ' + escH(P.occupation) + '</div>';
-  h += '</div></div>';
+  h += '<div class="rpt-pt"><div><b>Name</b> ' + escH(nm || "—") + '</div>' +
+    '<div><b>MRN</b> ' + escH(P.mrn || "—") + '</div>' +
+    '<div><b>Age</b> ' + escH(P.age || "—") + '</div>' +
+    '<div><b>Sex</b> ' + escH(P.sex || "—") + '</div>' +
+    (P.occupation ? '<div><b>Occupation</b> ' + escH(P.occupation) + '</div>' : '') + '</div>';
 
-  /* Chief Complaint */
-  if (V.cc) {
-    h += '<div class="report-section"><b>Chief Complaint:</b> ' + escH(V.cc).replace(/\n/g, "<br>") + '</div>';
-  }
-  /* The history as written up (js/smart-intake.js speechDocNote): HPI in
-     clinical language, then the history steps. Absent when nothing was taken. */
+  h += rptSummaryBlock();
+
+  /* Complaint and history. The history as written up comes from
+     js/smart-intake.js speechDocNote; absent when nothing was taken. */
   var _doc = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+  if (V.cc || _doc) h += '<div class="rpt-h">Complaint and history</div>';
+  if (V.cc) h += '<div class="report-section"><b>Chief complaint:</b> ' + escH(V.cc).replace(/\n/g, "<br>") + '</div>';
   if (_doc) {
     h += '<div class="report-section"><b>History</b><br>' + _doc.split("\n").map(function (l) {
       var m = /^([^:]{2,30}):\s*(.*)$/.exec(l);
       return m ? '<div><b>' + escH(m[1]) + ':</b> ' + escH(m[2]) + '</div>' : '<div>' + escH(l) + '</div>';
     }).join("") + '</div>';
   }
+  var tp = V.temporal || {}, temp = [];
+  if (tp.onset) temp.push("Onset: " + tp.onset);
+  if (tp.duration) temp.push("Duration: " + tp.duration);
+  if (tp.course) temp.push("Course: " + tp.course);
+  h += rptLine("Pattern", temp.join(" · "));
 
-  /* Temporal */
-  if (V.temporal && (V.temporal.onset || V.temporal.duration || V.temporal.course)) {
-    var temp = [];
-    if (V.temporal.onset) temp.push("Onset: " + V.temporal.onset);
-    if (V.temporal.duration) temp.push("Duration: " + V.temporal.duration);
-    if (V.temporal.course) temp.push("Course: " + V.temporal.course);
-    h += '<div class="report-section"><b>Pattern:</b> ' + escH(temp.join(" · ")) + '</div>';
-  }
+  /* Findings, one table for everything measured in each eye. Either eye alone
+     is enough for a row (an OS-only acuity used to omit the section). */
+  var va = V.va || {}, bv = V.bv || {}, fun = V.fun || {}, inv = V.inv || {}, neu = V.neuro || {}, gon = V.gon || {};
+  var fOd = fun.od || {}, fOs = fun.os || {}, gOd = gon.od || {}, gOs = gon.os || {};
+  var ang = function (g) {
+    return ["s", "n", "i", "t"].filter(function (k) { return rptAny(g[k]); })
+      .map(function (k) { return k.toUpperCase() + " " + g[k]; }).join(", ");
+  };
+  var rows = rptEyes("Vision, unaided", va.od_un, va.os_un) +
+    rptEyes("Vision, own correction", va.od_aid, va.os_aid) +
+    rptEyes("Pinhole", va.od_ph, va.os_ph) +
+    rptEyes("Best corrected", va.od_bva, va.os_bva) +
+    rptEyes("Near", va.od_near, va.os_near) +
+    rptEyes("IOP" + (rptAny(V.iop.method) ? " (" + escH(V.iop.method) + (V.iop.time ? ", " + escH(V.iop.time) : "") + ")" : ""), V.iop.od, V.iop.os, "mmHg") +
+    rptEyes("Gonioscopy", ang(gOd), ang(gOs)) +
+    rptEyes("Cup:disc, vertical", fOd.cd_v, fOs.cd_v) +
+    rptEyes("Accommodation", bv.acc_od, bv.acc_os, "D") +
+    rptEyes("Confrontation field", neu.cvf_od, neu.cvf_os) +
+    rptEyes("Corneal thickness", inv.pachymetry_od, inv.pachymetry_os, "µm") +
+    rptEyes("RNFL", inv.oct_rnfl_od, inv.oct_rnfl_os, "µm") +
+    rptEyes("Visual field MD", inv.vf_md_od, inv.vf_md_os, "dB");
+  var eyeHead = '<tr><th></th><th>Right (OD)</th><th>Left (OS)</th></tr>';
 
-  /* Visual Acuity — either eye (an OS-only acuity used to omit the section) */
-  if (rptAny(V.va.od_un, V.va.os_un, V.va.od_bva, V.va.os_bva, V.va.od_ph, V.va.os_ph, V.va.od_near, V.va.os_near)) {
-    h += '<div class="report-section"><b>Visual Acuity</b> (' + escH(V.va.chart || "") + ' @ ' + escH(V.va.dist || "") + ')<br>';
-    h += '<table style="border-collapse:collapse;width:100%;margin-top:4px">';
-    h += '<tr style="border-bottom:1px solid var(--ms)"><th style="text-align:left;padding:3px 8px;width:100px"></th><th style="padding:3px 8px">OD</th><th style="padding:3px 8px">OS</th></tr>';
-    [["Unaided", "un"], ["Pinhole", "ph"], ["BVA", "bva"], ["Near", "near"]].forEach(function (row) {
-      var od = V.va["od_" + row[1]], os = V.va["os_" + row[1]];
-      if (!rptAny(od, os)) return;
-      h += '<tr><td style="padding:3px 8px">' + row[0] + '</td><td style="text-align:center;padding:3px 8px">' + rptVal(od) +
-        '</td><td style="text-align:center;padding:3px 8px">' + rptVal(os) + '</td></tr>';
-    });
-    h += '</table></div>';
+  /* Pupils — an empty RAPD value is not an RAPD */
+  var _rapdOn = (typeof rapdPresent === "function") ? rapdPresent(V.pupil.rapd) : (V.pupil.rapd && V.pupil.rapd !== "None");
+  var _bv = [];
+  if (bv.ct_d) _bv.push("cover test distance " + bv.ct_d);
+  if (bv.ct_n) _bv.push("near " + bv.ct_n);
+  if (bv.npc_b) _bv.push("NPC " + bv.npc_b + " cm");
+  if (bv.stereo) _bv.push("stereopsis " + bv.stereo);
+  var _fuF = rptFindings(fun.findings);
+  var _fuM = [fun.method, fun.dilated ? "dilated" : ""].filter(Boolean).join(", ");
+  var _cv = (neu.cv && neu.cv.status) ? neu.cv.status + (neu.cv.test ? " (" + neu.cv.test + ")" : "") : "";
+  var lines = rptLine("Pupils", _rapdOn ? "RAPD " + V.pupil.rapd + (V.pupil.rapd_grade ? ", grade " + V.pupil.rapd_grade : "") : "") +
+    rptLine("Anterior segment", rptFindings(V.sl.findings)) +
+    (_fuF ? rptLine("Fundus" + (_fuM ? " (" + escH(_fuM) + ")" : ""), _fuF) : "") +
+    rptLine("Binocular vision", _bv.join(", ")) +
+    rptLine("Motility", [V.mot && V.mot.versions !== "Full" ? V.mot.versions : "", V.mot && V.mot.notes].filter(Boolean).join(". ")) +
+    rptLine("Colour vision", _cv) +
+    rptLine("Investigations", inv.notes);
+  if (rows || lines) {
+    h += '<div class="rpt-h">Findings' + (rptAny(va.chart) && rptAny(va.od_un, va.os_un, va.od_bva, va.os_bva)
+      ? '<span> vision: ' + escH(va.chart) + (va.dist ? " at " + escH(va.dist) : "") + '</span>' : '') + '</div>' +
+      (rows ? '<table class="rpt-t">' + eyeHead + rows + '</table>' : '') + lines;
   }
 
   /* Refraction — the subjective, and the final prescription where one was
      written. Gated on ANY value (a pure astigmat has a blank sphere, and an
-     OS-only refraction a blank OD — both used to omit the section), and
-     every value escaped. */
+     OS-only refraction a blank OD), and every value escaped. */
   var _rxRows = function (pre) {
-    var cell = function (v) { return '<td style="text-align:center">' + (String(v == null ? "" : v).trim() ? escH(v) : "—") + '</td>'; };
     return ["od", "os"].map(function (e) {
-      return '<tr><td style="padding:3px 6px">' + e.toUpperCase() + '</td>' +
-        cell(V.rx[pre + e + "_sph"]) + cell(V.rx[pre + e + "_cyl"]) + cell(V.rx[pre + e + "_ax"]) +
-        cell(V.rx[pre + e + "_add"]) + cell(V.rx[pre + e + "_prism"]) + '</tr>';
+      return '<tr><th>' + (e === "od" ? "Right (OD)" : "Left (OS)") + '</th>' + ["sph", "cyl", "ax", "add", "prism"].map(function (k) {
+        return '<td>' + rptVal(V.rx[pre + e + "_" + k]) + '</td>';
+      }).join("") + '</tr>';
     }).join("");
   };
-  var _rxHead = '<tr style="border-bottom:1px solid var(--ms)"><th style="text-align:left;padding:3px 6px">Eye</th><th style="padding:3px 6px">Sph</th><th style="padding:3px 6px">Cyl</th><th style="padding:3px 6px">Axis</th><th style="padding:3px 6px">Add</th><th style="padding:3px 6px">Prism</th></tr>';
+  var _rxHead = '<tr><th></th><th>Sph</th><th>Cyl</th><th>Axis</th><th>Add</th><th>Prism</th></tr>';
   var _hasSub = rxHasAnyRefraction(V.rx);
   var _hasFin = (typeof rxStageHasData === "function") && rxStageHasData("fin");
+  if (_hasSub) {
+    h += '<div class="rpt-h">Refraction' + (V.rx.method ? '<span> ' + escH(V.rx.method) + '</span>' : '') + '</div>' +
+      '<table class="rpt-t">' + _rxHead + _rxRows("") + '</table>';
+  }
+  if (_hasFin) h += '<div class="rpt-h">Prescription issued</div><table class="rpt-t">' + _rxHead + _rxRows("fin_") + '</table>';
   if (_hasSub || _hasFin) {
-    h += '<div class="report-section"><b>Refraction</b> (' + escH(V.rx.method || "") + ')<br>';
-    h += '<table style="border-collapse:collapse;width:100%;margin-top:4px">' + _rxHead + _rxRows("") + '</table>';
-    if (_hasFin) {
-      h += '<div style="margin-top:6px"><b>Prescription issued</b></div>' +
-        '<table style="border-collapse:collapse;width:100%;margin-top:2px">' + _rxHead + _rxRows("fin_") + '</table>';
-    }
-    if (typeof rxAgeRemark === "function" && rxAgeRemark()) h += '<div style="margin-top:4px">' + escH(rxAgeRemark()) + '</div>';
-    var pd = V.rx.pd_bi ? ("PD: " + escH(V.rx.pd_bi) + " mm") : (V.rx.pd_od ? ("PD: OD " + escH(V.rx.pd_od) + " / OS " + escH(V.rx.pd_os || "—") + " mm") : "");
-    if (pd) h += '<div style="margin-top:4px">' + pd + '</div>';
-    h += '</div>';
+    if (typeof rxAgeRemark === "function" && rxAgeRemark()) h += '<div class="rpt-line">' + escH(rxAgeRemark()) + '</div>';
+    h += rptLine("PD", V.rx.pd_bi ? V.rx.pd_bi + " mm" : (V.rx.pd_od ? "OD " + V.rx.pd_od + " / OS " + (V.rx.pd_os || "—") + " mm" : ""));
   }
-
-  /* IOP */
-  if (rptAny(V.iop.od, V.iop.os)) {
-    h += '<div class="report-section"><b>IOP</b> (' + escH(V.iop.method || "") + '): OD ' + rptVal(V.iop.od) + ' mmHg · OS ' + rptVal(V.iop.os) + ' mmHg';
-    if (V.iop.time) h += ' @ ' + escH(V.iop.time);
-    h += '</div>';
-  }
-
-  /* Pupils — an empty RAPD value is not an RAPD */
-  var _rapdOn = (typeof rapdPresent === "function") ? rapdPresent(V.pupil.rapd) : (V.pupil.rapd && V.pupil.rapd !== "None");
-  if (_rapdOn) {
-    h += '<div class="report-section"><b>Pupils:</b> RAPD ' + escH(V.pupil.rapd);
-    if (V.pupil.rapd_grade) h += ' Grade ' + escH(V.pupil.rapd_grade);
-    h += '</div>';
-  }
-
-  /* Slit Lamp */
-  var _slF = rptFindings(V.sl.findings);
-  if (_slF) {
-    h += '<div class="report-section"><b>Anterior Segment:</b> ' + escH(_slF) + '</div>';
-  }
-
-  /* BV Summary */
-  if (rptAny(V.bv.npc_b, V.bv.ct_n, V.bv.ct_d, V.bv.acc_od, V.bv.acc_os)) {
-    var bvSummary = [];
-    if (V.bv.ct_d) bvSummary.push("CT Dist: " + V.bv.ct_d);
-    if (V.bv.ct_n) bvSummary.push("CT Near: " + V.bv.ct_n);
-    if (V.bv.npc_b) bvSummary.push("NPC: " + V.bv.npc_b + " cm");
-    if (V.bv.acc_od) bvSummary.push("Acc OD: " + V.bv.acc_od + " D");
-    if (V.bv.acc_os) bvSummary.push("Acc OS: " + V.bv.acc_os + " D");
-    h += '<div class="report-section"><b>Binocular Vision:</b> ' + escH(bvSummary.join(" · ")) + '</div>';
-  }
-
-  /* Fundus */
-  var _fuF = rptFindings(V.fun.findings);
-  if (rptAny(V.fun.od.cd_v, V.fun.os.cd_v) || _fuF) {
-    h += '<div class="report-section"><b>Fundus</b> (' + escH(V.fun.method || "") + (V.fun.dilated ? ', dilated' : '') + '):<br>';
-    if (rptAny(V.fun.od.cd_v, V.fun.os.cd_v)) h += 'C/D: OD ' + rptVal(V.fun.od.cd_v) + ' · OS ' + rptVal(V.fun.os.cd_v) + '<br>';
-    if (_fuF) h += 'Findings: ' + escH(_fuF);
-    h += '</div>';
-  }
-
-  /* Assessment */
-  h += '<div style="margin-top:12px;border-top:1px solid var(--ms);padding-top:8px">';
-  /* The clinician's diagnosis first, then the engine's differential under a
-     label that says what it is. This used to print the engine's top five as
-     "Assessment" — decision-support output presented as the visit's
-     conclusion — and the names were not escaped. */
-  h += '<b>Assessment:</b><br>';
-  var _own = String(V.final_dx || "").trim();
-  h += '<div style="margin:2px 0 6px"><b>Clinician\'s diagnosis:</b> ' +
-    (_own ? escH(_own) : '<span style="color:var(--sv)">not recorded</span>') + '</div>';
-  if (dx.length > 0 && dx[0].cat !== "system" && dx[0].cat !== "error") {
-    h += '<div style="font-size:.9em;color:var(--sl)">Decision-support differential (advisory — not a diagnosis):</div>';
-    for (var di = 0; di < Math.min(dx.length, 5); di++) {
-      h += (di + 1) + '. ' + escH(dx[di].n) + (dx[di].icd ? ' (' + escH(dx[di].icd) + ')' : '');
-      if (dx[di].evidence && dx[di].evidence.confidence) {
-        h += ' — ' + escH(dx[di].evidence.confidence);
-      }
-      h += '<br>';
-    }
-  } else if (!_own) {
-    h += 'Pending further evaluation<br>';
-  }
-  h += '</div>';
-
-  /* Plan */
-  h += '<div class="report-section"><b>Plan:</b><br>' + escH(V.plan.mgmt || "—") + '<br>';
-  if (V.plan.followup) h += 'Follow-up: ' + escH(V.plan.followup) + '<br>';
-  if (V.plan.ref_to) h += 'Referral: ' + escH(V.plan.ref_to) + ' (' + escH(V.plan.ref_urgency) + ')';
-  h += '</div>';
 
   /* What was, and was NOT, assessed. A report that lists only findings lets a
      reader assume everything unmentioned was examined and normal. This says
@@ -236,11 +208,8 @@ function pgRpt() {
   /* Signature (print only) */
   h += '<div class="print-only print-sign"><div>Clinician Signature</div><div>Date</div></div>';
 
-  /* Footer */
-
-  h += '<div style="margin-top:12px;border-top:1px solid var(--ms);padding-top:6px;font-size:.54rem;color:var(--sv);text-align:center">';
-  h += 'Generated by Entopic — Advisory clinical decision support. All diagnoses require clinical correlation.';
-  h += '</div>';
+  h += '<div class="rpt-foot">Prepared with Entopic, an advisory clinical decision support tool. The diagnosis and plan are the clinician\'s own. ' +
+    'Clinical correlation is required.</div>';
 
   h += '</div>'; /* close reportContent */
 
@@ -562,7 +531,6 @@ function pgRxP() {
 
 function generateReferralLetter() {
   var nm = (P.first_name || "") + " " + (P.last_name || "");
-  var dx = V.dxList || [];
 
   if (!V.plan.ref_to) {
     alert("No referral specified. Set a referral in the Plan section first.");
@@ -624,23 +592,19 @@ function generateReferralLetter() {
   }
   letter += "\n";
 
-  /* The referring clinician's impression, then — clearly labelled — the
-     decision-support differential. The letter used to send the engine's top
-     three as the "Provisional Assessment", with no advisory wording anywhere
-     in it: to the receiving clinician that reads as the referrer's own
-     opinion. */
-  var ownDx = String(V.final_dx || "").trim();
-  letter += "Clinical impression: " + (ownDx || "not recorded — please see findings above") + "\n\n";
-  if (dx.length > 0 && dx[0].cat !== "system") {
-    letter += "Decision-support differential (advisory, generated by Entopic — clinical correlation required):\n";
-    for (var di = 0; di < Math.min(dx.length, 3); di++) {
-      letter += "  " + (di + 1) + ". " + dx[di].n + (dx[di].icd ? " (" + dx[di].icd + ")" : "") + "\n";
-    }
-    letter += "\n";
-  }
+  /* The referring clinician's opinion and nothing else. The letter used to
+     add the engine's top three; to the clinician receiving it, a condition
+     named in a colleague's letter is that colleague's opinion. */
+  var _own = dxDiagnoses(V).map(dxItemText), _ddx = dxDifferentials(V).map(dxItemText);
+  letter += "Clinical impression: " + (_own.length ? _own.join("; ") : "no diagnosis recorded. Please see the findings above.") + "\n";
+  if (_ddx.length) letter += "Differential diagnosis: " + _ddx.join("; ") + "\n";
+  letter += "\n";
 
   /* Reason */
-  letter += "Reason for Referral: " + (V.plan.mgmt || "Further evaluation and management") + "\n\n";
+  var _plan = planItems(V);
+  letter += _plan.length
+    ? "Reason for referral and plan so far:\n" + _plan.map(function (t) { return "  - " + t; }).join("\n") + "\n\n"
+    : "Reason for referral: Further evaluation and management\n\n";
 
   /* Sign off */
   letter += "Thank you for seeing this patient.\n\n";

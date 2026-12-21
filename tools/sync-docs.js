@@ -59,10 +59,17 @@ if (start < 0 || end < 0) {
 }
 doc = doc.slice(0, start) + inv.join("\n") + "\n\n---\n\n" + doc.slice(end);
 
-doc = doc.replace(
-  /\*\*Covers build:\*\* Entopic v[0-9.]+, KB v[0-9.]+ — \d+ loaded files \(\d+ in `js\/`, \d+ in\n`knowledge\/`\), (\d+) conditions across 9 domains, \d+ test files\./,
-  "**Covers build:** Entopic v" + appVersion + ", KB v" + kbVersion + " — " + order.length +
-  " loaded files (" + js.length + " in `js/`, " + knowledge.length + " in\n`knowledge/`), $1 conditions across 9 domains, " +
+/* Two small replacements rather than one long pattern: the long one stopped
+   matching when a clause was added to the sentence, and the header went stale
+   without an error. Now a header it cannot find is an error. */
+const HEAD_RE = /\*\*Covers build:\*\* Entopic v[0-9.]+, KB v[0-9.]+ — \d+ loaded files \(\d+ in `js\/`, \d+ in\n`knowledge\/`\)/;
+if (!HEAD_RE.test(doc)) {
+  console.error("ARCHITECTURE.md: could not find the \"Covers build\" line.");
+  process.exit(2);
+}
+doc = doc.replace(HEAD_RE, "**Covers build:** Entopic v" + appVersion + ", KB v" + kbVersion + " — " + order.length +
+  " loaded files (" + js.length + " in `js/`, " + knowledge.length + " in\n`knowledge/`)");
+doc = doc.replace(/\d+ test files\./,
   fs.readdirSync(path.join(ROOT, "tests")).filter((f) => f.endsWith(".js")).length + " test files.");
 
 if (process.argv.includes("--check")) {

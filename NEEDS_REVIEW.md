@@ -11,6 +11,27 @@ Legend: 🟥 clinical-safety-adjacent · 🟧 clinical accuracy · 🟦 product/
 
 ## Clinical content to verify
 
+### 🟧 Next-visit summary: is this what you want to see first? — 2026-12-21
+The summary on the chart and at the start of a follow-up (v1.16.0) picks from
+what was recorded. These choices are engineering defaults, not clinical advice:
+1. **Order:** diagnosis and plan, then what is still open, then allergies,
+   conditions and medicines, then complaint and findings, then numbers.
+2. **Still open:** the review asked for, a referral, tests without a result or
+   not yet reviewed, and sections marked not assessed.
+3. **Numbers compared:** best corrected and unaided vision, prescription, IOP,
+   vertical cup:disc, field MD and RNFL, for the last 3 completed visits.
+4. **Left out, one step away in the full record:** gonioscopy, corneal
+   thickness, binocular vision, normal findings and family history.
+5. **Urgent alerts** from the last visit show on the screen but do not print,
+   on the summary or the report.
+
+### 🟦 Should research records include your chosen diagnosis? — 2026-12-21
+The de-identified research record holds the engine's suggestions only. The
+clinician's diagnosis would make it possible to measure how often Entopic is
+right, but the patient's consent wording lists "the engine's differential" and
+not the diagnosis. Adding it means a new consent version that patients agree to
+again. The diagnosis is already stored with each visit either way.
+
 ### 🟧 Two supporting signs replaced (KB 1.19.1) — 2026-12-15
 Conjunctival Lymphoma now takes "Salmon-pink conjunctival mass" in place of
 a red patch, and Sclerochoroidal Calcification "Yellow-white plaques along

@@ -58,12 +58,11 @@ function renderMain() {
      clinician is working, not only on the report. */
   var ndTop = (typeof sectionNotDoneBanner === "function") ? sectionNotDoneBanner(V.step) : "";
 
-  if (fn) {
-    el.innerHTML = simTop + ndTop + fn();
-  } else {
-    el.innerHTML = simTop + ndTop + '<div class="card"><div class="card-t">Section</div>' +
-      '<p style="color:var(--sv);margin-top:8px">This section is under development.</p></div>';
-  }
+  /* The last visit in short, at the start of a follow-up (js/ui-chart.js). */
+  if (typeof nextVisitStrip === "function") ndTop += nextVisitStrip(V.step);
+
+  el.innerHTML = simTop + ndTop + (fn ? fn() : '<div class="card"><div class="card-t">Section</div>' +
+    '<p style="color:var(--sv);margin-top:8px">This section is under development.</p></div>');
 }
 
 

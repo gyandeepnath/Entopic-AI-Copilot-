@@ -106,8 +106,11 @@ test("the script count and payload stay within a stated budget", () => {
      and js/cloud-sync.js have other jobs; a CDN SDK would break offline use.
      142 -> 143 (2026-12-21): js/speech-record.js, voice typing through Sarvam
      (recording cut at pauses, sent to the server, browser voice as fallback).
-     js/speech.js is at its 800-line cap. */
-  assert.ok(scripts.length <= 143,
+     js/speech.js is at its 800-line cap.
+     143 -> 144 (2026-12-21): js/clinician-dx.js, the clinician's chosen
+     diagnoses and plan items. Every document reads them, so they load early
+     and belong to none of the pages that print them. */
+  assert.ok(scripts.length <= 144,
     scripts.length + " scripts — past ~140 the request count starts to matter " +
     "over anything but file:// or HTTP/2, and ADR-001 should be revisited");
   assert.ok(bytes < 4 * 1024 * 1024,

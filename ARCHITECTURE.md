@@ -1,9 +1,9 @@
 # Entopic — System Architecture & Scaling Blueprint
 
 **Document version:** 1.1
-**Covers build:** Entopic v1.15.0, KB v1.19.2 — 143 loaded files (120 in `js/`, 23 in
+**Covers build:** Entopic v1.16.0, KB v1.19.2 — 144 loaded files (121 in `js/`, 23 in
 `knowledge/`), 818 conditions across 9 domains (394 before the 2026-12-15 clinic
-expansion), 134 test files.
+expansion), 139 test files.
 **Counts last verified:** 2026-10-27, regenerated from `index.html` and the repo.
 **Purpose:** A ground-truth teardown of everything in the current system, followed by a target architecture that keeps the same UI and concept but rebuilds the foundations for scale, onboarding, a stable backend, an independent continuously-looping diagnostic engine, and a trustworthy evidence-based knowledge base.
 **Standing constraint:** Entopic is advisory decision-support. Every diagnostic output requires clinical correlation. Nothing here changes that contract.
@@ -79,7 +79,7 @@ The entire UI is a function of `P` and `V`. Every interaction mutates `V` (or `P
 
 **Consequence to keep in mind:** because state is global and rendering is full-panel `innerHTML`, the app is simple and fast for one user but has no isolation, no reactivity primitives, and no way to update a sub-region without redrawing its container. This is fine at current scale and is one of the things Part II modernizes *without changing the visible UI*.
 
-**Install and offline from the web link (v1.12.0).** `manifest.webmanifest` and `icons/` make the hosted link installable. `sw.js` (registered from `js/build-info.js`, only over https or localhost) is a network-first runtime cache of same-origin GETs: online every file comes fresh, offline the copy saved on the last good load is served. It never touches other hosts (Supabase, the Claude API, fonts) and caches no patient data, which lives in IndexedDB/localStorage. Opened from a folder (`file://`) nothing is registered. It is not a `<script>` tag, so it does not count toward the 143-file budget.
+**Install and offline from the web link (v1.12.0).** `manifest.webmanifest` and `icons/` make the hosted link installable. `sw.js` (registered from `js/build-info.js`, only over https or localhost) is a network-first runtime cache of same-origin GETs: online every file comes fresh, offline the copy saved on the last good load is served. It never touches other hosts (Supabase, the Claude API, fonts) and caches no patient data, which lives in IndexedDB/localStorage. Opened from a folder (`file://`) nothing is registered. It is not a `<script>` tag, so it does not count toward the 144-file budget.
 
 **Introduction and help (v1.14.0).** A device with no accounts opens on `#pgWelcome` (static markup in `index.html`). `js/ui-a11y.js` now also holds first use (moved from `roles.js`), the help system (`HELP_TOPICS`; an "i" is added at run time beside anything with `data-help` or whose card title or page heading names a topic, and Help lists them all) and the text size setting (`--ts`, which scales the root font size; the base also follows the screen width in `css/entopic.css`).
 
@@ -292,7 +292,16 @@ The full audit found the engine's commonest failure was not in its reasoning but
 
 ### 6.2 The clinician's decision is a field, not an inference
 
-`V.final_dx` (the "Clinician's diagnosis" box on the Diagnosis step, with "＋ Use" buttons that copy an engine suggestion into it) is what the report, the referral letter, the clinical record, the chart summary and the overlay-impact measurement all show as **the** diagnosis. The engine's list is printed beneath it as "Decision-support differential (advisory — not a diagnosis)". Before this, the paperwork presented the engine's top guess as the finding.
+Two lists, never mixed (`js/clinician-dx.js`, v1.16.0):
+
+- `V.dxList` is what the **engine suggested**. It is stored with the visit (with `engine_provenance.shown_top`) for audit and research, shown on the Diagnosis step and in the advisory panel, and **never printed as a diagnosis**.
+- `V.dx_items` is what the **clinician chose or wrote**: `{id, text, role: "dx"|"ddx", eye, src, engine, icd, code, at, by}`. The report, the letter, the SOAP note, the chart, the next-visit summary and the exports read it through `dxDiagnoses(visit)`, `dxDifferentials(visit)` and `dxSummary(visit)`. `V.dx_removed` holds deleted choices. `V.final_dx` is the one-line mirror of the "dx" items; where the two disagree an older build edited the visit, and `final_dx` wins. That is also how visits saved before v1.16.0 read correctly.
+
+With nothing chosen a document says "No diagnosis recorded". `dxUrgentLeftOut(visit)` lists urgent suggestions that are not in the report; the Diagnosis and Report steps show them on screen, with no way to dismiss them. Plan items are the lines of `V.plan.mgmt` (`planItems`).
+
+### 6.3 The next-visit summary
+
+`nextVisitSummary(visits, patient)` (`js/visit-history.js`) selects from the stored visits what a returning patient's practitioner needs; `nextVisitCard` / `nextVisitStrip` (`js/ui-chart.js`) draw it on the chart and at the start of a follow-up. It never interprets, and the complete record is unchanged behind it.
 
 **Assessment of the engine.** The architecture is sound and the intent is right: deterministic, evidence-carrying, safety-gated, workflow-aware. The weaknesses are specific and fixable (§10): universal scoring constants, single-list competition, and dependence on an unmanaged token vocabulary. *(The broken exclusion matcher listed here previously is fixed — see §10 gap 2.)*
 
@@ -836,9 +845,9 @@ Each phase is independently shippable and independently valuable; none requires 
 
 Generated by `node tools/sync-docs.js` from the `<script>` order in
 `index.html`, which IS the dependency graph in a build-step-free app.
-143 loaded files.
+144 loaded files.
 
-**Root** — `index.html` (1122), `css/entopic.css` (2962)
+**Root** — `index.html` (1106), `css/entopic.css` (3015)
 
 **`/knowledge`** — 23 files, loaded first, in this order:
 
@@ -866,16 +875,17 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `clinical-scales.js` (206)
 - `loader.js` (421)
 
-**`/js`** — 120 files, in load order:
+**`/js`** — 121 files, in load order:
 
 - `dom-escape.js` (93)
-- `build-info.js` (321)
+- `build-info.js` (329)
 - `browser-io.js` (101)
 - `kb-authoring.js` (312)
 - `data-classification.js` (310)
 - `events.js` (86)
 - `record-store.js` (685)
-- `data-model.js` (1742)
+- `data-model.js` (1745)
+- `clinician-dx.js` (468)
 - `wnl-templates.js` (78)
 - `section-status.js` (208)
 - `ui-section-status.js` (127)
@@ -891,7 +901,7 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `cloud-crypto.js` (282)
 - `cloud-sync.js` (646)
 - `cloud-replication.js` (438)
-- `clinical-record.js` (641)
+- `clinical-record.js` (653)
 - `consent.js` (237)
 - `research-corpus.js` (629)
 - `insights.js` (278)
@@ -905,7 +915,7 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `storage-archive.js` (477)
 - `privacy.js` (674)
 - `storage-archive-auto.js` (186)
-- `visit-history.js` (264)
+- `visit-history.js` (372)
 - `clinical-contradictions.js` (284)
 - `kb-overlay.js` (436)
 - `competency.js` (602)
@@ -931,8 +941,8 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `clinical-scales.js` (396)
 - `medication-checker.js` (377)
 - `ui-advisory.js` (557)
-- `ui-pages.js` (1300)
-- `ui-pages-2.js` (577)
+- `ui-pages.js` (1299)
+- `ui-pages-2.js` (524)
 - `module-links.js` (222)
 - `simulation-progress.js` (236)
 - `simulation-presentation.js` (412)
@@ -951,11 +961,11 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `clinics.js` (399)
 - `clinics-ui.js` (111)
 - `ui-modules.js` (307)
-- `ui-report.js` (668)
-- `reasoning-views.js` (900)
+- `ui-report.js` (632)
+- `reasoning-views.js` (880)
 - `ui-quiz.js` (415)
 - `analytics.js` (784)
-- `data-export.js` (221)
+- `data-export.js` (225)
 - `ui-flowmap.js` (800)
 - `ui-age-brackets.js` (140)
 - `ui-thresholds.js` (398)
@@ -966,7 +976,7 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `ui-feedback.js` (251)
 - `ui-deployment.js` (425)
 - `ui-vault.js` (447)
-- `ui-chart.js` (369)
+- `ui-chart.js` (473)
 - `file-store.js` (563)
 - `ui-attach.js` (200)
 - `speech.js` (797)
@@ -986,7 +996,7 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 - `ui-teaching.js` (134)
 - `ui-a11y.js` (797)
 - `app.js` (2020)
-- `google-signin.js` (224)
+- `google-signin.js` (254)
 - `error-boundary.js` (188)
 
 ---

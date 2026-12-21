@@ -34,16 +34,11 @@ function _inProgressVisit() {
   return vs[0] || null;
 }
 
-/* Leading diagnosis recorded on a visit (from its saved differential). */
-/* The clinician's own diagnosis when one was recorded; otherwise the
-   engine's leader, labelled as the engine's — the chart must never present
-   a decision-support suggestion as what the clinician concluded. */
-function _leadingDx(visit) {
-  var d = (visit && visit.data) || {};
-  var own = String(d.final_dx || "").trim();
-  if (own) return own + " (clinician)";
-  var dl = d.dxList || [];
-  return dl.length ? dl[0].n + " (" + Math.round((dl[0].prob || 0) * 100) + "%, engine — advisory)" : "—";
+/* The diagnosis the CLINICIAN recorded at a visit, or a plain statement that
+   there is none. What the engine suggested is never shown in its place. */
+function _visitDx(visit) {
+  if (visit && visit.archived) return "In the archive file";
+  return dxSummary(visit && visit.data) || DX_NONE_TEXT;
 }
 
 /* Which exam areas hold data — a compact "what was done" summary. */
@@ -55,7 +50,7 @@ function _filledSections(v) {
   if (d.sl && d.sl.findings && d.sl.findings.length) out.push("slit-lamp");
   if (d.iop && d.iop.od) out.push("IOP");
   if (d.fun && ((d.fun.od && d.fun.od.cd_v) || (d.fun.findings && d.fun.findings.length))) out.push("fundus");
-  if (d.dxList && d.dxList.length) out.push("diagnosis");
+  if (dxChosen(d).length) out.push("diagnosis");
   if (d.plan && (d.plan.mgmt || d.plan.ref_to)) out.push("plan");
   return out;
 }
@@ -80,7 +75,7 @@ function visitDigest(v, full) {
   if (d.cc) h += '<div style="font-size:.68rem;margin-bottom:2px"><b>C/O:</b> ' + esc(d.cc) + '</div>';
   else if (d.symptoms && d.symptoms.length) h += '<div style="font-size:.68rem;margin-bottom:2px"><b>Symptoms:</b> ' + esc(d.symptoms.slice(0, 6).join(", ").replace(/_/g, " ")) + '</div>';
 
-  h += '<div style="font-size:.68rem;margin-bottom:2px"><b>Leading impression:</b> ' + esc(_leadingDx(v)) + '</div>';
+  h += '<div style="font-size:.68rem;margin-bottom:2px"><b>Diagnosis:</b> ' + escH(_visitDx(v)) + '</div>';
 
   var secs = _filledSections(v);
   if (secs.length) h += '<div style="font-size:.58rem;color:var(--sv)">Recorded: ' + esc(secs.join(" · ")) + '</div>';
@@ -91,6 +86,110 @@ function visitDigest(v, full) {
     if (d.plan && d.plan.ref_to) h += '<div style="font-size:.62rem;color:var(--md)"><b>Referral:</b> ' + esc(d.plan.ref_to) + (d.plan.ref_urgency ? ' (' + esc(d.plan.ref_urgency) + ')' : '') + '</div>';
   }
   return h;
+}
+
+/* ── NEXT-VISIT SUMMARY ────────────────────────────────────────────
+   Draws nextVisitSummary() (js/visit-history.js): what was concluded and
+   planned, what is still open, what to know before starting, and the numbers
+   side by side. `inExam` is the closed strip at the start of a follow-up. */
+function _nvAgo(days) {
+  if (days === null) return "";
+  if (days < 1) return "today";
+  if (days < 14) return days + " day" + (days === 1 ? "" : "s") + " ago";
+  if (days < 60) return Math.round(days / 7) + " weeks ago";
+  if (days < 730) return Math.round(days / 30.4) + " months ago";
+  return Math.round(days / 365) + " years ago";
+}
+function _nvList(items) {
+  return '<ul>' + items.map(function (t) { return '<li>' + escH(t) + '</li>'; }).join("") + '</ul>';
+}
+function _nvShort(t, n) { return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; }
+
+function nextVisitBody(s) {
+  var h = '<div class="nv-grid"><div><div class="rpt-h">Diagnosis</div>' +
+    (s.diagnoses.length ? '<div class="rpt-dx">' + s.diagnoses.map(function (t) { return '<div>' + escH(t) + '</div>'; }).join("") + '</div>'
+      : '<div>' + DX_NONE_TEXT + '</div>') +
+    (s.differentials.length ? '<div class="nv-sub">Differential: ' + escH(s.differentials.join("; ")) + '</div>' : '') +
+    (s.earlier.length ? '<div class="nv-sub">Earlier: ' + s.earlier.map(function (e) {
+      return escH(e.text) + ' (' + escH(dxDate(e.date)) + ')'; }).join("; ") + '</div>' : '') + '</div>';
+
+  h += '<div><div class="rpt-h">Plan last time</div>' +
+    (s.plan.length ? _nvList(s.plan) : '<div>No plan recorded</div>') +
+    (s.advice ? '<div class="nv-sub">Advice given: ' + escH(s.advice) + '</div>' : '') + '</div>';
+
+  var open = [];
+  if (s.followup) open.push("Review asked for: " + s.followup + (s.due ? " (" + (s.due.overdue ? "was due " : "due ") + dxDate(s.due.date) + ")" : ""));
+  if (s.referral) open.push("Referred to " + s.referral);
+  s.tests.forEach(function (o) {
+    var names = (Array.isArray(o.items) ? o.items : []).map(function (it) {
+      var t = typeof invTest === "function" ? invTest(it.code) : null; return t ? t.name : it.code; }).filter(Boolean).join(", ");
+    open.push((o.status === "completed" ? "Results ready to review: " : "Tests ordered, no result yet: ") + (names || "investigation"));
+  });
+  s.not_done.forEach(function (x) { open.push("Not assessed: " + x.label + (x.reason ? " (" + x.reason.toLowerCase() + ")" : "")); });
+  h += '<div' + (open.length ? ' class="nv-open"' : '') + '><div class="rpt-h">Still open</div>' + (open.length ? _nvList(open) : '<div>Nothing left open</div>') + '</div>';
+
+  var know = [];
+  if (s.allergies) know.push('<li><b>Allergies:</b> ' + escH(s.allergies) + '</li>');
+  if (s.conditions.length) know.push('<li><b>Conditions:</b> ' + escH(s.conditions.join(", ")) + '</li>');
+  if (s.medicines.length) know.push('<li><b>Medicines:</b> ' + escH(s.medicines.join(", ")) + '</li>');
+  h += '<div><div class="rpt-h">Know before you start</div>' +
+    (know.length ? '<ul>' + know.join("") + '</ul>' : '<div>No allergies, conditions or medicines recorded</div>') + '</div></div>';
+
+  if (s.complaint) h += '<div class="nv-sub"><b>Came with:</b> ' + escH(_nvShort(s.complaint, 160)) + '</div>';
+  if (s.findings.length) h += '<div class="nv-sub"><b>Findings:</b> ' + escH(s.findings.join(", ")) + '</div>';
+
+  if (s.numbers.length) {
+    h += '<div class="nv-scroll"><table class="rpt-t"><tr><th></th>' + s.dates.map(function (x, i) {
+      return '<th>' + escH(dxDate(x)) + (i ? '' : ' (last)') + '</th>'; }).join("") + '</tr>' +
+      s.numbers.map(function (r) {
+        return '<tr><th>' + escH(r.label) + '</th>' + r.cells.map(function (c) {
+          return '<td>' + (c ? '<span>OD ' + escH(c.od) + '</span> <span>OS ' + escH(c.os) + '</span>' : '—') + '</td>'; }).join("") + '</tr>';
+      }).join("") + '</table></div>';
+  }
+  return h;
+}
+
+/* An urgent alert was the engine's, so it is named as an alert and stays on
+   the screen. What prints is the clinician's record. */
+function _nvAlerts(s) {
+  return s.alerts.length ? '<div class="alert-box urgent no-print"><b>Urgent alert at that visit</b>' +
+    s.alerts.map(function (m) { return '<div>' + escH(m) + '</div>'; }).join("") + '</div>' : '';
+}
+
+function nextVisitCard(s) {
+  return '<div class="nv" id="nvCard">' +
+    '<div class="print-only"><b>' + escH(((P.first_name || "") + " " + (P.last_name || "")).trim()) + '</b> · MRN ' + escH(P.mrn || "") +
+      (P.age ? ' · ' + escH(String(P.age)) + 'y' : '') + (P.sex ? ' · ' + escH(P.sex) : '') + '</div>' +
+    '<div class="nv-top"><div><div class="nv-t">For this visit</div>' +
+      '<div class="nv-sub">Last seen ' + escH(dxDate(s.date)) + (s.days !== null ? ', ' + _nvAgo(s.days) : '') + (s.by ? ', by ' + escH(s.by) : '') +
+        (s.amended ? '. Amended since.' : '') + '</div></div>' +
+      '<div class="nv-act no-print"><button class="btn btn-s" onclick="viewPastVisit(\'' + escAttrJs(s.id) + '\')">Open that visit</button>' +
+        '<button class="btn btn-s" onclick="openFullRecord()">Full record</button>' +
+        '<button class="btn btn-s" onclick="printNextVisit()">Print summary</button></div></div>' +
+    _nvAlerts(s) + nextVisitBody(s) + '</div>';
+}
+
+/* The same summary at the start of a follow-up, closed to one line. */
+function nextVisitStrip(step) {
+  if ((step !== "demographics" && step !== "chief_complaint") || typeof CP === "undefined" || !CP) return "";
+  var s = null;
+  try { s = nextVisitSummary(getPatientVisits(CP), P, { openId: CV }); } catch (e) { s = null; }
+  if (!s) return "";
+  return '<details class="nv nv-strip"><summary><b>Last visit, ' + escH(dxDate(s.date)) + '</b> ' +
+    escH(s.diagnoses.join("; ") || DX_NONE_TEXT) + '</summary>' + _nvAlerts(s) + nextVisitBody(s) +
+    '<div class="nv-act"><button class="btn btn-s" onclick="viewPastVisit(\'' + escAttrJs(s.id) + '\')">Open that visit</button></div></details>';
+}
+
+function openFullRecord() {
+  var el = document.getElementById("fullRecord");
+  if (!el) return;
+  el.open = true;
+  if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+/* Print the summary alone, not the whole chart. */
+function printNextVisit() {
+  document.body.classList.add("print-nv");
+  try { window.print(); } finally { document.body.classList.remove("print-nv"); }
 }
 
 function renderChart() {
@@ -116,13 +215,11 @@ function renderChart() {
     'MRN ' + escH(P.mrn || "") + (P.age ? ' · ' + escH(String(P.age)) + 'y' : '') + (P.sex ? ' · ' + escH(P.sex) : '') +
     ' · ' + completed.length + ' completed visit' + (completed.length === 1 ? '' : 's') + '</div>';
 
-  /* — PREVIOUS VISIT (shown first, prominently) — */
+  /* — FOR THIS VISIT (shown first): the summary of what matters from last
+     time. The complete visit and the full record are one step away. — */
   if (prev) {
-    h += '<div class="adv-sec" style="font-size:.7rem">Previous visit — summary</div>';
-    h += '<div style="border:1px solid var(--fg);border-left:3px solid var(--bk,#333);border-radius:var(--r);padding:12px;margin-bottom:14px;background:var(--card,transparent)">' +
-      visitDigest(prev, true) +
-      '<div style="margin-top:6px"><button class="btn btn-s" style="font-size:.58rem" onclick="viewPastVisit(\'' + escAttrJs(prev.id) + '\')">View full previous visit</button></div>' +
-      '</div>';
+    var sum = nextVisitSummary(visits, P, { openId: inProg ? inProg.id : null });
+    h += sum ? nextVisitCard(sum) : '<div class="nv">' + visitDigest(prev, true) + '</div>';
     if (!inProg && completed.length) {
       h += '<div style="font-size:.62rem;color:var(--sv);margin:-6px 0 14px">Starting a follow-up carries this patient\'s history (ocular, medical, family, social) forward automatically — you record only what\'s new.</div>';
     }
@@ -181,11 +278,11 @@ function renderChart() {
    patient needs to read, rather than a set of separate visit cards. */
 function renderContinuousRecord() {
   if (typeof recContinuousHtml !== "function" || !CP) return '';
-  return '<div class="home-settings" style="margin-top:10px">' +
-    '<div class="home-settings-title">📋 Continuous clinical record</div>' +
-    '<div class="home-settings-desc">Every visit in order, as recorded. Entries amended after the day they were written are marked.</div>' +
+  return '<details class="home-settings" id="fullRecord" style="margin-top:10px">' +
+    '<summary class="home-settings-title" style="cursor:pointer">Full record: every visit, everything recorded</summary>' +
+    '<div class="home-settings-desc">In order, as recorded. Entries amended after the day they were written are marked.</div>' +
     '<div style="max-height:60vh;overflow-y:auto;margin-top:6px">' + recContinuousHtml(CP) + '</div>' +
-  '</div>';
+  '</details>';
 }
 
 function renderPatientAudit() {
@@ -310,8 +407,14 @@ function fullVisitHTML(v) {
   var d = v.data || {};
   var out = "";
   function sec(title, inner) { if (inner) out += '<div style="margin-bottom:10px"><div style="font-size:.56rem;text-transform:uppercase;letter-spacing:.6px;color:var(--sv);border-bottom:1px solid var(--fg);margin-bottom:3px">' + title + '</div>' + inner + '</div>'; }
-  function row(label, val) { return val ? '<div style="font-size:.66rem"><b>' + esc(label) + ':</b> ' + esc(String(val)) + '</div>' : ''; }
+  function row(label, val) { return val ? '<div style="font-size:.66rem">' + (label ? '<b>' + esc(label) + ':</b> ' : '&emsp;') + esc(String(val)) + '</div>' : ''; }
   function eyes(label, od, os) { return (od || os) ? '<div style="font-size:.66rem"><b>' + esc(label) + ':</b> OD ' + esc(od || "—") + ' · OS ' + esc(os || "—") + '</div>' : ''; }
+
+  /* What was concluded, first: it is what the reader opened the visit for. */
+  var asmt = row("Diagnosis", _visitDx(v)) + row("Differential", dxDifferentials(d).map(dxItemText).join("; "));
+  if (d.plan) asmt += planItems(d).map(function (t, i) { return row(i ? "" : "Plan", t); }).join("") + row("Follow-up", d.plan.followup) +
+    row("Referral", d.plan.ref_to ? d.plan.ref_to + (d.plan.ref_urgency ? " (" + d.plan.ref_urgency + ")" : "") : "") + row("Advice given", d.plan.education);
+  sec("Diagnosis & plan", asmt);
 
   /* Complaint */
   var comp = row("Chief complaint", d.cc);
@@ -354,14 +457,15 @@ function fullVisitHTML(v) {
   if (d.inv && (d.inv.oct_rnfl_od || d.inv.vf_md_od || d.inv.notes)) post += row("Investigations", (d.inv.notes || "") + (d.inv.oct_rnfl_od ? " RNFL OD " + d.inv.oct_rnfl_od : ""));
   sec("Posterior segment & neuro", post);
 
-  /* Assessment & plan */
-  var asmt = "";
+  /* What the engine suggested, closed and named as such: kept with the visit,
+     never read as what the clinician concluded. */
   if (d.dxList && d.dxList.length) {
-    asmt += '<div style="font-size:.66rem;margin-bottom:2px"><b>Differential (recorded):</b></div>';
-    for (var i = 0; i < Math.min(d.dxList.length, 6); i++) asmt += '<div style="font-size:.62rem;color:var(--sl);padding-left:8px">' + (i + 1) + '. ' + esc(d.dxList[i].n) + ' — ' + Math.round((d.dxList[i].prob || 0) * 100) + '%' + (d.dxList[i].urgent ? ' ⚠' : '') + '</div>';
+    out += '<details class="dxc-more"><summary>What Entopic suggested (not the diagnosis)</summary>' +
+      d.dxList.slice(0, 8).map(function (x) {
+        return '<div class="dxc-line">' + escH(x.n) + (typeof x.prob === "number" ? ' <span>match ' + Math.round(x.prob * 100) + '</span>' : '') +
+          (x.urgent ? ' <span>urgent</span>' : '') + (dxChoiceFor(d, x.n) ? ' <b>✓ chosen</b>' : '') + '</div>';
+      }).join("") + '</details>';
   }
-  if (d.plan) asmt += row("Management", d.plan.mgmt) + row("Follow-up", d.plan.followup) + row("Referral", d.plan.ref_to ? d.plan.ref_to + (d.plan.ref_urgency ? " (" + d.plan.ref_urgency + ")" : "") : "") + row("Patient education", d.plan.education);
-  sec("Assessment & plan", asmt);
 
   if (!out) out = '<div style="color:var(--sv);font-size:.66rem">No recorded details for this visit.</div>';
   return out;
