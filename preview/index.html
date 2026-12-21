@@ -105,8 +105,6 @@
     <div class="sp-stage" id="spStage">
       <div class="sp-beam" id="spBeam"></div>
       <div class="sp-eyes" id="spEyes"></div>
-      <p class="sp-mm sp-mm-r"><span>Right pupil</span><b><i id="spMmR">6.2</i> mm</b></p>
-      <p class="sp-mm sp-mm-l"><span>Left pupil</span><b><i id="spMmL">6.2</i> mm</b></p>
     </div>
     <div class="sp-stage-c">
       <div class="sp-stage-b">
@@ -118,6 +116,7 @@
           <button type="button" class="sp-link" onclick="spLightGo('R')">light the right eye</button>
           <button type="button" class="sp-link" onclick="spLightGo('L')">light the left eye</button></p>
       </div>
+      <p class="sp-mm"><b><i id="spMm">6.2</i> mm</b> <span>both pupils</span></p>
       <div class="sp-stage-s" id="spLightSays" role="status"></div>
     </div>
   </section>
@@ -150,11 +149,11 @@
       <div class="sp-voice-l">
         <div class="sp-seg" id="spLangs" role="group" aria-label="Language"></div>
         <p class="sp-words" id="spWords"></p>
-        <button type="button" class="sp-btn sp-btn-main" onclick="spVoicePlay()">Play</button>
+        <div class="sp-play"><button type="button" class="sp-btn sp-btn-main" onclick="spVoicePlay()">Play</button>
+        <button type="button" class="sp-link" onclick="startTryStep('chief_complaint')">Try your own voice in a practice record</button></div>
       </div>
       <div class="sp-note" id="spNote" aria-live="polite"></div>
     </div>
-    <p class="sp-after"><button type="button" class="sp-link" onclick="startTryStep('chief_complaint')">Try it with your own voice, in a practice record</button></p>
   </section>
 
   <section class="sp-sec" id="spSteps">
@@ -236,7 +235,7 @@
   </section>
 
   <section class="sp-end">
-    <h2>Start with a made-up patient.</h2>
+    <h2>Start with a <span class="sp-nb">made-up patient.</span></h2>
     <div class="sp-cta">
       <button type="button" class="sp-btn sp-btn-black" onclick="startTryStep('demographics')">Open a practice exam</button>
       <button type="button" class="sp-btn sp-btn-line" onclick="welcomeGo('create')">Create a free account</button>
@@ -256,11 +255,11 @@
 
 <div class="page active" id="pgLogin">
   <div class="login-wrap">
+    <div class="login-side" aria-hidden="true"><div class="login-beam"></div><div id="loginEye"></div></div>
     <div class="login-box">
 
       <!-- Branding -->
-      <div class="login-logo">Entopic</div>
-      <div class="login-tag">Clinical Vision Assessment</div>
+      <button type="button" class="login-logo" title="Back to the first page" onclick="welcomeShow()">Entopic</button>
 
       <!-- Vault unlock (shown instead of sign-in when records are encrypted
            and the device is locked — records, INCLUDING the account list,
@@ -373,7 +372,10 @@
       <!-- Setup Form (hidden by default) -->
       <div id="setupView" style="display:none">
         <h2 class="login-setup-t">Create your account</h2>
-        <p class="login-setup-s">Takes a minute. It is kept on this device, and learning is free.</p>
+        <p class="login-setup-s">It takes a minute, and learning is free.</p>
+        <button type="button" class="btn gsi-btn" onclick="gsiStart(false, this)"><svg class="gsi-g" aria-hidden="true"><use href="#gsiG"/></svg> Continue with Google</button>
+        <div class="gsi-msg" role="status"></div>
+        <div class="gsi-or"><span>or make an account on this device</span></div>
         <div class="fi" style="margin-bottom:8px">
           <label data-help="roles">Using Entopic as</label>
           <select id="inp_sr">

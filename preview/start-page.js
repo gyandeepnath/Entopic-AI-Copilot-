@@ -51,6 +51,7 @@ function welcomeGo(where) {
     if (where === "create") showView("setupView", "loginView");
     else showView("loginView", "setupView");
   }
+  loginEyeDraw();
   if (where === "signin" && typeof loginIntroRefresh === "function") loginIntroRefresh();
   if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
 }
@@ -165,8 +166,15 @@ function spEye(o) {
   return h + '<path d="M52,150 C104,180 150,189 194,188 C252,187 306,177 346,157" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round" opacity=".8"/>';
 }
 function spEyeSvg(o) {
-  return '<svg viewBox="0 -48 400 248" class="sp-eye" aria-hidden="true" focusable="false">' +
+  return '<svg viewBox="' + (o.brow === false ? "0 16 400 182" : "0 -48 400 248") + '" class="sp-eye" aria-hidden="true" focusable="false">' +
     (o.left ? '<g transform="translate(400,0) scale(-1,1)">' : "<g>") + spEye(o) + "</g></svg>";
+}
+
+/* The eye beside the sign-in form. The light goes off, and the pupil opens,
+   while a password is being typed (css/start.css). */
+function loginEyeDraw() {
+  var el = _spEl("loginEye");
+  if (el && !el.firstChild) el.innerHTML = spEyeSvg({ id: "spG", seed: 11, pupil: 19 });
 }
 
 /* ── 1. The penlight ──────────────────────────────────────────────
@@ -202,7 +210,8 @@ function spLightTick(now) {
   if (beam) { beam.style.left = (SPL.x * 100) + "%"; beam.style.top = (SPL.y * 100) + "%"; }
   var ps = st.querySelectorAll(".sp-pupil"), out = SPL.mm.toFixed(1);
   for (var i = 0; i < ps.length; i++) ps[i].setAttribute("r", (SPL.mm * SP_EYE.mm).toFixed(1));
-  ["spMmR", "spMmL"].forEach(function (id) { var e = _spEl(id); if (e && e.textContent !== out) e.textContent = out; });
+  var mm = _spEl("spMm");
+  if (mm && mm.textContent !== out) mm.textContent = out;
   if (SPL.sick && litL > .6) SPL.found = true;
   spLightSay(litR, litL);
   if (SPL.queue.length || Math.abs(goal - SPL.mm) > .02) spLightRun();
@@ -272,7 +281,7 @@ function spStageInit() {
 var SP_FINDS = [
   { id: "redness",  who: "say", label: "Redness",                 sym: "redness", tok: /^redness$/, sign: "red" },
   { id: "pain",     who: "say", label: "Pain",                    sym: "pain", tok: /^pain/ },
-  { id: "light",    who: "say", label: "Light hurts",             sym: "photophobia", tok: /^photophobia/ },
+  { id: "light",    who: "say", label: "Light hurts", as: "light sensitivity", sym: "photophobia", tok: /^photophobia/ },
   { id: "itch",     who: "say", label: "Itching",                 sym: "itching_dominant", tok: /^itch/ },
   { id: "blur",     who: "say", label: "Blurred vision",          sym: "reduced_vision", tok: /^reduced_vision/ },
   { id: "water",    who: "see", label: "Watering",                sym: "watery_discharge", tok: /^water/, sign: "water" },
@@ -307,7 +316,7 @@ function spBenchRun(on) {
         var m = (d.evidence && d.evidence.matched) || [];
         return { name: d.n, bar: d.prob, urgent: !!d.urgent, from: SP_FINDS.filter(function (f) {
           return on[f.id] && m.some(function (t) { return f.tok.test(t); });
-        }).map(function (f) { return f.label.toLowerCase(); }) };
+        }).map(function (f) { return f.as || f.label.toLowerCase(); }) };
       }),
       alert: urgent.length ? String(urgent[0].m).replace(/\s*\(match[^)]*\)/, "").replace(/\s+—\s+/, ": ") : "",
       more: Math.max(0, urgent.length - 1),
@@ -348,7 +357,7 @@ function spBenchClear() { SPB.on = {}; spBenchDraw(); }
 function spBenchInit() {
   var eye = _spEl("spBenchEye"), box = _spEl("spFinds");
   if (!eye || !box) return;
-  eye.innerHTML = spEyeSvg({ id: "spB", seed: 9, pupil: 22, signs: true });
+  eye.innerHTML = spEyeSvg({ id: "spB", seed: 9, pupil: 22, signs: true, brow: false });
   var row = function (who, title) {
     return '<div class="sp-finds-r"><h3>' + title + "</h3><div>" + SP_FINDS.filter(function (f) { return f.who === who; }).map(function (f) {
       return '<button type="button" class="sp-chip" data-f="' + f.id + '" aria-pressed="false" onclick="spBenchTap(\'' + f.id + '\')">' + f.label + "</button>";
@@ -380,7 +389,7 @@ function spVoiceWrite(text) {
       var i = l.indexOf(": ");
       return i > 0 ? [l.slice(0, i).replace(/^HPI$/, "Present complaint"), l.slice(i + 2)] : null;
     }).filter(Boolean);
-    var ask = speechAskNext(text, 5).filter(function (q) { return q.token !== "reduced_vision"; }).map(function (q) {
+    var ask = speechAskNext(text, 5).filter(function (q) { return !/^(reduced_vision|sudden)/.test(q.token); }).map(function (q) {
       var a = speechAskPlain(q.token);
       return a && a.en;
     }).filter(Boolean).slice(0, 3);
@@ -543,11 +552,11 @@ var SP_ROLES = [
   { id: "student", t: "Students", go: "Look around as a student",
     says: ["Made-up patients to examine. Findings stay hidden until you look for them.", "Your answer against the case, and what you missed.", "Quizzes and a syllabus.", "Everything for learning is free."] },
   { id: "faculty", t: "Teachers", go: "Look around as a teacher",
-    says: ["Classes that students join with a code or a link.", "Cases to teach from and to set as work.", "A gradebook and a logbook to sign.", "Built to be used on a phone in the clinic or a projector in class."] },
+    says: ["Classes that students join with a code or a link.", "Cases to teach from and to set as work.", "A gradebook and a logbook to sign.", "What each student has done, and what is still due."] },
   { id: "researcher", t: "Researchers", go: "Look around as a researcher",
     says: ["Counts and patterns across records, with no names.", "Exports that a spreadsheet or a statistics package can open.", "Structured findings, so nothing has to be typed again."] },
   { id: "technician", t: "Investigation units", go: "Look around as an investigation unit",
-    says: ["The tests each clinician asked for, in one list.", "Values and report files go back into the patient's record.", "A certificate or report to print."] }
+    says: ["The tests each clinician asked for, in one list.", "Values and report files go back into the patient's record.", "The clinician sees them in the exam, where they are needed."] }
 ];
 function spRolePick(id) {
   spPress("spRoles", id);
@@ -619,6 +628,10 @@ function startPageInit() {
     var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); spStepsInit(); } }, { rootMargin: "600px 0px" });
     io.observe(st);
   } else if (st) spStepsInit();
+}
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loginEyeDraw); else loginEyeDraw();
 }
 
 if (typeof module !== "undefined" && module.exports) {
