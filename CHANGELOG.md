@@ -6,6 +6,19 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — The exam header fits a phone (v1.17.6)
+
+**Why:** seen while checking the exam marks at phone width. With "✓ Normal" and
+"⊘ Not assessed" in the header, the patient's name was squeezed out and
+"← Home" ran off the edge.
+
+**What:** at 640px and narrower the header holds the patient, "Advisory Only",
+the engine and "← Home". The two whole-step buttons stand in the state bar under
+the step's title. Wider screens are unchanged. `tools/e2e/exam-marks.js` now
+checks that all of these are on the screen at both sizes.
+
+---
+
 ## 2026-12-21 — A missing part is never silent; a save survives a closed page (v1.17.5)
 
 **Why:** two faults met while checking 1.17.3 on the live link.

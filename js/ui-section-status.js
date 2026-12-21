@@ -205,6 +205,13 @@ function ssBarHtml(step) {
         (b.count ? " " + b.count : "") + (b.eye ? " " + b.eye + " only" : "") + '</button>';
     }).join("") + '</span>';
   }
+  /* On a phone the header has no room for these two beside the patient's name,
+     so they stand here instead (CSS shows one pair or the other). */
+  if (sectionStatusApplies(step)) {
+    h += '<span class="ss-phone">' +
+      (typeof stepHasWNL === "function" && stepHasWNL(step) ? '<button type="button" class="ss-btn" onclick="markStepWNL()">✓ Normal</button>' : '') +
+      '<button type="button" class="ss-btn" onclick="sectionUiAskNotDone()">⊘ Not assessed' + (st.cover === "skipped" ? ": undo" : "") + '</button></span>';
+  }
   return h + '</div>';
 }
 

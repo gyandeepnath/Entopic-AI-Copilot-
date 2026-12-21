@@ -71,6 +71,16 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
     check("typing a finding updates the marks and keeps the cursor", /findings/.test(typed.bar) && typed.focus, JSON.stringify(typed));
     check("the step list shows the finding in words", /OS cornea: Ulcer 2 mm/.test(typed.row), typed.row);
 
+    /* The patient's name and both whole-step buttons must be in reach. */
+    const head = await page.evaluate(() => {
+      nav("slit_lamp");
+      const on = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; };
+      const pat = document.getElementById("hdrPat"), b = [...document.querySelectorAll("button")].filter((e) => on(e) && /^(✓ Normal|⊘ Not assessed)$/.test(e.textContent));
+      return { name: pat.getBoundingClientRect().width, home: on(document.querySelector("#pgExam .hdr-home")),
+        advisory: on(document.querySelector("#pgExam .hdr-badge")), buttons: b.length };
+    });
+    check("the header fits: name, advisory label, way home, Normal and Not assessed", head.name >= 90 && head.home && head.advisory && head.buttons === 2, JSON.stringify(head));
+
     /* Voice typing writes the complaint and redraws only the step list. */
     const spoken = await page.evaluate(() => {
       nav("chief_complaint");

@@ -2970,6 +2970,7 @@ body.tour-lock { overflow: hidden; }
 .ss-btn:hover { background: var(--note-d); color: var(--wh); }
 .ss-btn.ss-undo { border: 1px solid var(--bd); color: var(--sl); font-weight: 400; }
 .ss-btn.ss-undo:hover { background: var(--sl); color: var(--wh); }
+.ss-phone { display: none; }
 
 /* ── Headings inside a step: a band, a bar, and the part's own mark ── */
 .page-exam .main-area .dv { gap: 10px; margin: 22px 0 11px; padding: 8px 11px; background: var(--cl); border-left: 6px solid var(--bd); border-radius: 0 var(--r) var(--r) 0; scroll-margin-top: 70px; }
@@ -3008,6 +3009,14 @@ body.tour-lock { overflow: hidden; }
   .page-exam .main-area .card { padding: 14px; }
   .page-exam .main-area .card-t { font-size: 1.4rem; }
   .ss-pt, .ss-btn { min-height: 40px; }
+  /* The header keeps the patient's name, the advisory label, the engine and the
+     way home. Normal and Not assessed move to the bar under the step's title. */
+  .page-exam .header { padding: 0 10px; gap: 8px; }
+  .page-exam .hdr-logo, .page-exam .hdr-wnl { display: none !important; }
+  .page-exam .hdr-pat { flex: 1; min-width: 0; max-width: none; margin-left: 0; padding-left: 0; border-left: 0; font-size: .92rem; }
+  .page-exam .hdr-badge { margin-left: 0; white-space: normal; text-align: center; line-height: 1.1; }
+  .page-exam .hdr-home { padding: 4px 2px; white-space: nowrap; }
+  .ss-phone { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
   .page-exam .main-area .dv, .page-exam .main-area .col-trig { flex-wrap: wrap; }
   .ss-slot { margin-left: 0; justify-content: flex-start; }
   .mstep-all { font-size: 1.1rem; }
