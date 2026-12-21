@@ -224,6 +224,36 @@ test("history is per visit — a different visit never diffs against the last on
   assert.strictEqual(D.engineRunHistory().length, 1);
 });
 
+test("two open visits with no id of their own are still two patients", () => {
+  /* An open visit's data carries no id. All of them used to share one key, so
+     a new patient's panel said "dropped … it was marked urgent" about the
+     patient before (seen on the live app, v1.19.1). */
+  D.ENGINE_RUNS.key = null; D.ENGINE_RUNS.list = []; D.ENGINE_RUNS.lastDiff = null;
+  const first = { dxList: [{ n: "A", prob: 0.5, urgent: true }], alerts: [] }, second = { dxList: [], alerts: [] };
+  D.engineRecordRun(first, ["a"]);
+  first.dxList = [{ n: "B", prob: 0.5 }];
+  D.engineRecordRun(first, ["a", "b"]);
+  assert.ok(D.engineLastDiff(first), "the same visit still gets its own diff");
+  assert.strictEqual(D.engineLastDiff(second), null, "the next patient is shown nothing from the last one");
+  D.engineRecordRun(second, ["z"]);
+  assert.strictEqual(D.engineLastDiff(second), null, "and their first entry is not compared with it");
+  assert.strictEqual(D.engineRunHistory().length, 1);
+});
+
+test("opening an exam puts away what was worked out for someone else, and only that", () => {
+  const vm = require("node:vm"), eng = createEngine();
+  eng.runCase({ symptoms: ["pain", "redness"] });
+  assert.ok(vm.runInContext("ENGINE_STATE.tokens.length", eng.context) > 0);
+  const kept = vm.runInContext("V.dxList.length", eng.context);
+  assert.strictEqual(vm.runInContext("engineOpenVisit(V)", eng.context), false, "the same exam opened again keeps its map");
+  assert.ok(vm.runInContext("ENGINE_STATE.tokens.length", eng.context) > 0);
+  assert.strictEqual(vm.runInContext("engineOpenVisit({ dxList: [] })", eng.context), true);
+  assert.strictEqual(vm.runInContext("ENGINE_STATE.tokens.length + ENGINE_STATE.results.length", eng.context), 0);
+  assert.strictEqual(vm.runInContext("V.dxList.length", eng.context), kept, "the visit's own list is untouched");
+  assert.match(read("js/app.js"), /function openExam\(\) \{\s*if \(typeof engineOpenVisit === "function"\) engineOpenVisit\(V\)/);
+  assert.match(read("js/ui-advisory.js"), /engineLastDiff\(V\)/);
+});
+
 test("no-op re-runs do not fill the ring", () => {
   D.ENGINE_RUNS.key = null; D.ENGINE_RUNS.list = []; D.ENGINE_RUNS.lastDiff = null;
   const visit = { id: "v3", date: "d", dxList: [{ n: "A", prob: 0.5 }], alerts: [] };

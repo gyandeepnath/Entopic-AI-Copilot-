@@ -55,7 +55,7 @@ function renderFlowMap() {
         '◇ Hide Diagnostic Reasoning' +
       '</button>' +
       '<div style="padding:10px;font-size:.6rem;color:var(--sv);text-align:center;border:1px dashed var(--ms);border-radius:var(--r);margin-top:6px">' +
-        'No data entered yet — reasoning map will appear as you enter clinical data.' +
+        (V && V.engine_tokens && V.engine_tokens.length ? 'The reasoning map appears after your next entry.' : 'No data entered yet — reasoning map will appear as you enter clinical data.') +
       '</div>' +
     '</div>';
   }

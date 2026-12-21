@@ -27,6 +27,11 @@ function advisoryHiddenPanel() {
       'Teaching mode on a simulated patient. The engine is running normally on real exams.</div>';
 }
 
+/* Findings as a clinician says them ("near blur"), not as the engine files them. */
+function _inWords(list) {
+  return escH(list.map(function (t) { return (typeof engineTokenLabel === "function") ? engineTokenLabel(t) : t; }).join(", "));
+}
+
 function renderAdvisory() {
   var el = document.getElementById("advEl");
   if (!el) return;
@@ -143,7 +148,7 @@ function renderAdvisory() {
      Placed ABOVE the differential deliberately: an urgent alert that stopped
      showing is reported here, and that must be read before the new list. */
   if (typeof engineLastDiff === "function" && typeof engineDiffNarrate === "function") {
-    var _lines = engineDiffNarrate(engineLastDiff());
+    var _lines = engineDiffNarrate(engineLastDiff(V));
     if (_lines.length) {
       h += '<div class="adv-sec">What changed</div>';
       /* Several lines with the same cause read as one repeated sentence;
@@ -313,16 +318,16 @@ function renderAdvisory() {
       }
       /* A finding that would count against it, explained by a second problem. */
       if (ev.setAside && ev.setAside.length) {
-        h += '<div class="dx-evidence"><span class="missing">Not counted against (separate problem): ' + escH(ev.setAside.join(", ")) + '</span></div>';
+        h += '<div class="dx-evidence"><span class="missing">Not counted against (separate problem): ' + _inWords(ev.setAside) + '</span></div>';
       }
       /* Demoted, not removed, by a better-supported condition (stage 8). */
       if (d.lessLikelyGiven) {
         h += '<div class="dx-evidence"><span class="missing">Less likely given ' + escH(d.lessLikelyGiven) + '</span></div>';
       }
       if (ev.matched && ev.matched.length > 0) {
-        h += '<div class="dx-evidence"><span class="matched">' + ev.matched.slice(0, 4).join(", ") + '</span>' +
+        h += '<div class="dx-evidence"><span class="matched">' + _inWords(ev.matched.slice(0, 4)) + '</span>' +
           (ev.matched.length > 4 ? '<span class="matched"> +' + (ev.matched.length - 4) + '</span>' : '') +
-          (ev.missing && ev.missing.length > 0 ? ' · <span class="missing">need: ' + ev.missing.slice(0, 3).join(", ") + '</span>' : '') + '</div>';
+          (ev.missing && ev.missing.length > 0 ? ' · <span class="missing">check for: ' + _inWords(ev.missing.slice(0, 3)) + '</span>' : '') + '</div>';
       }
       h += dxInfoToggle(d.n, "d" + di, d);
       h += '</div>';

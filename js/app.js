@@ -1385,6 +1385,7 @@ function openPatient(pid) {
 }
 
 function openExam() {
+  if (typeof engineOpenVisit === "function") engineOpenVisit(V);   /* nothing worked out for another patient stays on screen */
   showPage("pgExam");
   updateHdr();
   renderSidebar();
@@ -1662,7 +1663,7 @@ function _stepHasDataInner(sid, v, p) {
       has = !!(v.inv.oct_rnfl_od || v.inv.vf_md_od || v.inv.notes);
       break;
     case "diagnosis":
-      has = !!String(v.final_dx || "").trim() || v.dxList.length > 0;
+      has = !!String(v.final_dx || "").trim() || (typeof dxChosen === "function" && dxChosen(v).length > 0);   /* chosen, not merely suggested */
       break;
     case "plan":
       has = !!(v.plan.mgmt || v.plan.ref_to);
@@ -1680,7 +1681,6 @@ function markDone(sid) {
     V.completed.push(sid);
   }
 }
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* TOGGLE HELPERS                                                  */

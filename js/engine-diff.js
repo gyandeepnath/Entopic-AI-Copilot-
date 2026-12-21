@@ -48,10 +48,33 @@ var ENGINE_RUNS = { key: null, list: [], lastDiff: null };
 
 /* Which visit these snapshots belong to. A snapshot from another patient
    must never be diffed against this one, so the key changes when the visit
-   does and the history restarts. */
+   does and the history restarts.
+
+   v1.19.2: an open visit's data carries no id of its own, so every patient
+   used to share one key, and a new patient's panel opened with "dropped …
+   it was marked urgent" about the patient before. Data without an id is now
+   told apart by the object itself (held weakly, so it is not kept alive). */
+var _DIFF_IDS = new WeakMap(), _DIFF_NEXT = 1;
 function _diffKeyOf(visit) {
   if (!visit) return "none";
-  return String(visit.id || visit._id || "") + "|" + String(visit.date || "");
+  var id = String(visit.id || visit._id || "");
+  if (id) return id + "|" + String(visit.date || "");
+  if (!_DIFF_IDS.has(visit)) _DIFF_IDS.set(visit, "open:" + (_DIFF_NEXT++));
+  return _DIFF_IDS.get(visit);
+}
+
+/* An exam is being opened: whatever the engine last worked out for someone
+   else (another patient, or the start page's demo) is put away, so no part of
+   the screen can show it beside this patient. The visit's own list and
+   alerts are saved in the visit and are not touched. */
+function engineOpenVisit(visit) {
+  if (ENGINE_RUNS.key === _diffKeyOf(visit)) return false;
+  ENGINE_RUNS.key = null; ENGINE_RUNS.list = []; ENGINE_RUNS.lastDiff = null;
+  if (typeof ENGINE_STATE !== "undefined" && ENGINE_STATE) {
+    ENGINE_STATE.tokens = []; ENGINE_STATE.routes = []; ENGINE_STATE.results = [];
+    ENGINE_STATE.overlayResults = []; ENGINE_STATE.evidence = {};
+  }
+  return true;
 }
 
 /* Everything the diff needs, and nothing else. Deliberately a copy: the
@@ -290,8 +313,11 @@ function engineDiffNarrate(diff) {
   return out;
 }
 
-/* The most recent diff, for a UI that renders after the engine has run. */
-function engineLastDiff() { return ENGINE_RUNS.lastDiff; }
+/* The most recent diff, for a UI that renders after the engine has run. Given
+   a visit, only that visit's own. */
+function engineLastDiff(visit) {
+  return (visit && ENGINE_RUNS.key !== _diffKeyOf(visit)) ? null : ENGINE_RUNS.lastDiff;
+}
 function engineRunHistory() { return ENGINE_RUNS.list.slice(); }
 
 if (typeof module !== "undefined" && module.exports) {
@@ -300,6 +326,7 @@ if (typeof module !== "undefined" && module.exports) {
     ENGINE_RUNS: ENGINE_RUNS,
     engineSnapshotOf: engineSnapshotOf,
     engineRecordRun: engineRecordRun,
+    engineOpenVisit: engineOpenVisit,
     engineDiff: engineDiff,
     engineDiffNarrate: engineDiffNarrate,
     engineTokenLabel: engineTokenLabel,

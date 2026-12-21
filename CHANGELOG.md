@@ -6,6 +6,25 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — One patient's suggestions never show beside the next (v1.19.4)
+
+**Why:** a practice exam on the live app. A new, empty exam opened with "What
+changed: dropped Acute Retinal Necrosis, it was marked urgent", which was about
+the start page's demo. The same happened between two patients examined one after
+the other: an open visit's data carries no id, so every patient shared one
+history of the engine's runs.
+
+**What:**
+- "What changed" and the reasoning map belong to the open exam only. Opening
+  another exam puts away what was worked out before; the visit's own saved list
+  and alerts are untouched. Checked in tests/engine-diff.test.js.
+- The side panel names findings in words ("near blur", not "near_blur") and
+  says "check for" in place of "need", as the Diagnosis step already did.
+- The Diagnosis step counts as done only when a diagnosis was chosen, not when
+  one was suggested.
+- A visitor without an account no longer reads "no exams are left unfinished"
+  above a list of unfinished practice exams.
+
 ## 2026-12-22 — A visitor cannot restore a backup (v1.19.3)
 
 **Why:** seen on the live page. "Look around without an account" showed the new

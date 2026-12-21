@@ -310,6 +310,9 @@ if (typeof document !== "undefined") {
 
   /* Patients tab: one line on who needs attention, opening the dashboard. */
   window.practiceAttentionHtml = function () {
+    /* Practice exams are never counted here, so to a visitor, who has nothing
+       else, "no exams are left unfinished" would read as wrong. */
+    if (typeof isGuest === "function" && isGuest()) return "";
     var pd = practiceDashboard((typeof visiblePatients === "function") ? visiblePatients() : (typeof loadPatients === "function") ? loadPatients() : [],
                                (typeof loadVisits === "function") ? loadVisits() : []);
     var over = anCount(pd.due, function (x) { return x.overdue; });
