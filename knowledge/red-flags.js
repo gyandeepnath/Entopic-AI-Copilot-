@@ -192,6 +192,16 @@ var RED_FLAG_RULES = [
     status: "UNVERIFIED"
   },
   {
+    id: "vitreous_haemorrhage",
+    fires_when: "A vitreous haemorrhage is recorded",
+    match: "Vitreous haemorrhage — URGENT: if the retina cannot be seen",
+    level: "urgent", uses: [],
+    why: "A new vitreous haemorrhage can hide a retinal tear or detachment. It fires on the " +
+         "sign itself, so it does not depend on how many conditions list the sign (founder " +
+         "decision 4, 2026-12-21: change the partial-match rule so common signs can be listed).",
+    status: "UNVERIFIED"
+  },
+  {
     id: "leukocoria",
     fires_when: "A white red-reflex is recorded in either eye in the paediatric module",
     match: "Leukocoria (white pupil reflex) — URGENT referral",

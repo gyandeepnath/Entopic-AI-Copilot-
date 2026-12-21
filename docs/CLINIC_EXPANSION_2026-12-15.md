@@ -321,7 +321,7 @@ How they were made:
 
 ## Macula, inherited and drug-related retinal disease — 39 conditions (5 urgent)
 
-**Check first:** Quinine toxicity, pre-eclampsia choroidopathy, PCV, myopic CNV and RAP are urgent, like existing wet AMD (the three CNV types by the founder, 2026-12-21). PAMM is not. Quinine requires a pupil sign plus the quinine chip, not sudden loss of vision, to keep existing alerts working.
+**Check first:** Quinine toxicity, pre-eclampsia choroidopathy, PCV, myopic CNV and RAP are urgent, like existing wet AMD (the three CNV types by the founder, 2026-12-21). PAMM is not. Quinine requires a pupil sign plus the quinine chip; sudden loss of vision is a supporting sign again since decision 4 (2026-12-21).
 
 | Condition | Domain | Urgent | Source (PMID) |
 |---|---|---|---|
@@ -367,7 +367,7 @@ How they were made:
 
 ## Retinal vessels, periphery, tumours, children and trauma — 40 conditions (11 urgent)
 
-**Check first:** Leukaemic, hyperviscosity and hypertensive choroidopathy, cilioretinal artery occlusion and retinal dialysis are urgent. Vitreous haemorrhage and sudden loss of vision were kept out of these entries so existing urgent alerts still fire.
+**Check first:** Leukaemic, hyperviscosity and hypertensive choroidopathy, cilioretinal artery occlusion and retinal dialysis are urgent. Vitreous haemorrhage and sudden loss of vision are listed again where clinically true since decision 4 (2026-12-21): both now raise their own urgent alert.
 
 | Condition | Domain | Urgent | Source (PMID) |
 |---|---|---|---|

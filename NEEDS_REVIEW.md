@@ -54,11 +54,22 @@ Decisions that are yours:
    routes are unchanged, so the exam still prompts the fundus exam for the
    three CNV types. The change cleared their 2026-12-16 sign-offs, so all
    eight are back in the review queue: please re-sign them in the Admin panel.
-2. **Alert threshold.** A partial-match urgent alert fires only when the
-   matched required finding is used by 5 conditions or fewer. To keep every
-   existing alert, common signs such as sudden loss of vision and vitreous
-   haemorrhage were left out of new entries where they are clinically true.
-   Either accept that, or change the threshold rule so those signs can go back.
+2. ✅ **Alert threshold — DECIDED 2026-12-21 (founder: "Change the rule").**
+   Vitreous haemorrhage now raises its own urgent alert ("Vitreous haemorrhage
+   — URGENT: if the retina cannot be seen, same-day B-scan ultrasound to rule
+   out a retinal tear or detachment"), as sudden vision loss already did, so
+   neither sign's early warning depends on a count. Sudden vision loss is
+   listed again in 7 new entries (cilioretinal, ophthalmic and combined artery
+   and vein occlusion, PION, methanol, quinine, suprachoroidal haemorrhage) and
+   vitreous haemorrhage in 6 (giant retinal tear, abusive head trauma, IRVAN,
+   PEHCR, vasoproliferative tumour, radiation retinopathy). The limit of 5 for
+   banners that NAME a condition on a partial match stays: three looser rules
+   were measured and each named an urgent condition on a benign picture
+   (choroidal naevus → conjunctival melanoma, CRVO → leukaemic retinopathy,
+   nystagmus → skew deviation). Terson syndrome is still named with a
+   headache; on vitreous haemorrhage alone the new alert stands in for it, and
+   sickle cell retinopathy no longer names Terson. For you: confirm the alert
+   wording (UNVERIFIED in knowledge/red-flags.js) and re-sign the 13 entries.
 3. **Weaker sources.** Some entries cite a case report, an image article or an
    older paper. The review list names them; swap in a review where you prefer.
 4. **ICD-10 codes.** None were added for the new entries.

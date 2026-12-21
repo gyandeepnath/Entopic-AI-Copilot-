@@ -6,6 +6,34 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Vitreous haemorrhage raises its own urgent alert; common signs listed again (v1.17.6, KB 1.19.4)
+
+**Why:** decision 4 of the review list. The founder chose to change the rule
+that kept sudden vision loss and vitreous haemorrhage out of new conditions:
+both were listed by exactly 5 conditions, the limit at which a finding still
+counts as distinctive for a partial-match urgent banner.
+
+**What:**
+- `js/engine.js` / `knowledge/red-flags.js`: a hand-written alert fires on a
+  recorded vitreous haemorrhage. Sudden vision loss already had one. Neither
+  sign's early warning now depends on how many conditions list it.
+- `knowledge/expansion.js`: sudden vision loss is a supporting sign again in
+  7 entries and vitreous haemorrhage in 6. Their 2026-12-16 sign-offs were
+  cleared (`knowledge/verified.js`), so all 13 are back in the review queue.
+- The limit of 5 for condition-named partial-match banners is unchanged.
+  Measured alternatives, each over every urgent condition and every benign
+  condition's own picture: counting only required listings with a cap of 8 to
+  15 added 3 to 13 partial banners and 1 to 6 banners on benign pictures
+  (choroidal naevus named conjunctival melanoma, CRVO named leukaemic
+  retinopathy, congenital and periodic alternating nystagmus named skew
+  deviation); "every condition that requires it is urgent" did not recover
+  Terson syndrome. The chosen change keeps all 134 own-picture banners, adds no
+  condition-named banner anywhere, and removes one wrong one (sickle cell
+  retinopathy named Terson syndrome).
+- `tests/alert-rule-decision4.test.js` pins the decision.
+
+---
+
 ## 2026-12-21 — A missing part is never silent; a save survives a closed page (v1.17.5)
 
 **Why:** two faults met while checking 1.17.3 on the live link.

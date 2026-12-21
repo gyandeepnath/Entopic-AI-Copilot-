@@ -214,9 +214,14 @@
    1.17.5 / KB 1.19.3 (2026-12-21): a part of the app that does not arrive is
      fetched again and otherwise said in red (one load came up without the
      retina conditions, silently); a save survives the page closing at once.
-     No KB change. */
-var APP_VERSION = "1.17.5";
-var KB_VERSION = "1.19.3";
+     No KB change.
+   1.17.6 / KB 1.19.4 (2026-12-21): founder decision 4: vitreous haemorrhage raises
+     its own urgent alert, like sudden vision loss, so neither sign's early
+     warning depends on how many conditions list it; both are listed again in
+     13 clinic-expansion conditions where clinically true. The partial-match
+     limit for condition-named banners stays at 5. */
+var APP_VERSION = "1.17.6";
+var KB_VERSION = "1.19.4";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 
