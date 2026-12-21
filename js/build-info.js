@@ -210,8 +210,12 @@
      No KB change.
    1.17.4 (2026-12-21): the step list names the eye beside each value ("OD 6/9,
    OS 6/18"), a not-assessed reason has its own line, and refraction boxes line
-   up under their headings. No KB change. */
-var APP_VERSION = "1.17.4";
+   up under their headings. No KB change.
+   1.17.5 / KB 1.19.3 (2026-12-21): a part of the app that does not arrive is
+     fetched again and otherwise said in red (one load came up without the
+     retina conditions, silently); a save survives the page closing at once.
+     No KB change. */
+var APP_VERSION = "1.17.5";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

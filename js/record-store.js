@@ -246,16 +246,19 @@ function _rsMarkDirty(key) {
 }
 
 /* Write everything pending. Resolves true when every write made before the
-   call has reached IndexedDB, false if any was refused. */
-function storeRawFlush() {
+   call has reached IndexedDB, false if any was refused. `leaving` is for a
+   page being closed: nothing that waits for a promise runs after that, so the
+   write starts now, behind the one in flight (IndexedDB runs write
+   transactions on one store in the order they were made). */
+function storeRawFlush(leaving) {
   if (_rs.state !== "open") return Promise.resolve(true);
   if (_rs.timer) { clearTimeout(_rs.timer); _rs.timer = null; }
-  return _rsFlush();
+  return _rsFlush(leaving === true);
 }
 
-function _rsFlush() {
+function _rsFlush(leaving) {
   if (_rs.state !== "open") return Promise.resolve(true);
-  if (_rs.inflight) {
+  if (_rs.inflight && !(leaving && _rs.dirty.size)) {
     return _rs.inflight.then(function (ok1) {
       return _rsFlush().then(function (ok2) { return ok1 && ok2; });
     });
@@ -268,7 +271,8 @@ function _rsFlush() {
   });
   _rs.dirty = new Set();
 
-  _rs.inflight = new Promise(function (resolve) {
+  var before = _rs.inflight;
+  var write = new Promise(function (resolve) {
     var settled = false;
     function done(ok, why) {
       if (settled) return;
@@ -283,12 +287,19 @@ function _rsFlush() {
       batch.forEach(function (b) {
         if (b.v === null) os.delete(b.k); else os.put({ k: b.k, v: b.v });
       });
+      /* Commit now, not when this page next gets a turn: a transaction still
+         waiting to commit is thrown away with the page, so a visit completed
+         an instant before a reload could come back unsaved (2026-12-21). */
+      if (typeof tx.commit === "function") tx.commit();
       tx.oncomplete = function () { done(true); };
       tx.onabort = function () { done(false, tx.error); };
       tx.onerror = function () { /* abort follows */ };
     } catch (e) { done(false, e); }
-  }).then(function (ok) { _rs.inflight = null; return ok; });
-  return _rs.inflight;
+  });
+  var all = (before ? Promise.all([before, write]).then(function (r) { return r[0] && r[1]; }) : write)
+    .then(function (ok) { if (_rs.inflight === all) _rs.inflight = null; return ok; });
+  _rs.inflight = all;
+  return all;
 }
 
 function _rsCommitted(batch) {
@@ -446,10 +457,10 @@ function _rsActivate(db, rows) {
      connection; reads keep working from memory and the next start reopens. */
   db.onversionchange = function () { try { db.close(); } catch (e) {} };
   if (typeof window !== "undefined" && window.addEventListener) {
-    window.addEventListener("pagehide", function () { try { storeRawFlush(); } catch (e) {} });
+    window.addEventListener("pagehide", function () { try { storeRawFlush(true); } catch (e) {} });
     if (typeof document !== "undefined" && document.addEventListener) {
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "hidden") { try { storeRawFlush(); } catch (e) {} }
+        if (document.visibilityState === "hidden") { try { storeRawFlush(true); } catch (e) {} }
       });
     }
   }

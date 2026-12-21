@@ -6,6 +6,33 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — A missing part is never silent; a save survives a closed page (v1.17.5)
+
+**Why:** two faults met while checking 1.17.3 on the live link.
+
+**Conditions missing without a word.** One load came up with 796 conditions
+instead of 818: `knowledge/retina.js` had not arrived, and `knowledge/loader.js`
+skips a domain that is not there. Its 22 core retinal conditions were absent from the
+suggestions and from the conditions that raise urgent alerts, and the screen
+looked normal.
+- A small script in `index.html` hears any script or stylesheet that fails,
+  reloads the page twice at most as it opens, and then says in red on every
+  screen that suggestions and urgent alerts may be missing conditions.
+- `sw.js`: when the host answers "busy" (429 or 5xx) for a file, it is asked
+  once more and then the copy from the last good load is used. The error answer
+  used to be handed to the page as if it were the file.
+
+**A completed visit could come back unsaved.** Browser check
+`patient-journey.js` failed in 3 of 11 runs: a visit completed an instant before
+a reload was lost. The write had been handed to the browser but not committed,
+and an uncommitted write goes with the page. `js/record-store.js` now commits at
+once, and a page that is closing no longer waits for an earlier write first.
+
+**Tests:** tools/e2e/delivery.js serves the app with files missing, with an old
+page beside new scripts, and with 24 saves each followed at once by a reload.
+
+---
+
 ## 2026-12-21 — Exam marks: values name the eye (v1.17.4)
 
 **Why:** second look at the live pages with a practice record.

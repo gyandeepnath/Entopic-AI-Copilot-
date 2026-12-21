@@ -46,6 +46,19 @@ self.addEventListener("activate", function (event) {
   );
 });
 
+/* The host answering "too busy" (429, 5xx) for one file used to be passed on
+   as that file: the script did not run and its part of the app was missing.
+   Ask once more, then fall back to the copy saved on the last good load. */
+function fetchCurrent(req) {
+  var busy = function (res) { return !!res && (res.status === 429 || res.status >= 500); };
+  return fetch(req, { cache: "no-cache" }).then(function (res) {
+    if (!busy(res)) return res;
+    return new Promise(function (go) { setTimeout(go, 400); })
+      .then(function () { return fetch(req, { cache: "no-cache" }); })
+      .then(function (again) { if (busy(again)) throw new Error("host busy"); return again; });
+  });
+}
+
 self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
@@ -54,7 +67,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req, { cache: "no-cache" }).then(function (res) {
+    fetchCurrent(req).then(function (res) {
       if (res && res.ok && res.type === "basic") {
         var copy = res.clone();
         caches.open(SW_CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});

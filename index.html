@@ -23,9 +23,46 @@
   base-uri 'self';
   form-action 'self';">
 <title>Entopic — Clinical Vision Assessment</title>
+<!-- A part of Entopic that did not arrive is never silent (v1.17.5). One
+     knowledge file failing to load used to leave its conditions out of every
+     suggestion and alert with nothing on screen to say so: the loader skips a
+     domain that is not there. Here the page reloads itself, twice at most, as
+     it opens; if a part is still missing it says so in red on every screen.
+     Written in the page, so it works whichever file is the missing one. -->
+<script>
+(function () {
+  var missing = window.ENTOPIC_NOT_LOADED = [], KEY = "entopic_part_retries";
+  window.addEventListener("error", function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    if (t.tagName === "SCRIPT" && t.getAttribute("src")) missing.push(t.getAttribute("src"));
+    if (t.tagName === "LINK" && t.getAttribute("rel") === "stylesheet") missing.push(t.getAttribute("href"));
+  }, true);
+  window.addEventListener("load", function () {
+    var tries = 2;
+    try { tries = Number(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
+    if (!missing.length) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    if (tries < 2) {
+      sessionStorage.setItem(KEY, String(tries + 1));
+      setTimeout(function () { location.reload(); }, tries * 1500);
+      return;
+    }
+    var d = document.createElement("div"), b = document.createElement("button");
+    d.id = "partMissing";
+    d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;padding:12px 16px;background:#b3261e;color:#fff;font:700 15px/1.4 Arial,sans-serif;text-align:center";
+    d.textContent = "Part of Entopic did not load, so suggestions and urgent alerts may be missing conditions. Check the connection, then reload. ";
+    b.type = "button"; b.textContent = "Reload";
+    b.style.cssText = "margin-left:8px;padding:6px 14px;font:700 14px Arial,sans-serif;cursor:pointer";
+    b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+    d.appendChild(b);
+    document.body.appendChild(d);
+  });
+})();
+</script>
 <!-- The release this page belongs to. Written by tools/sync-docs.js; compared
      with the scripts' own version in js/build-info.js as the page opens. -->
-<meta name="entopic-version" content="1.17.4">
+<meta name="entopic-version" content="1.17.5">
 <!-- Install as an app (v1.12.0): manifest, icons and theme colour. The service
      worker that makes the web link work offline is registered in js/build-info.js. -->
 <link rel="manifest" href="manifest.webmanifest">

@@ -107,6 +107,58 @@ test("online it serves the network copy and saves it; offline it serves the save
   assert.deepStrictEqual(await ev.responded, { body: "new" }, "offline falls back to the saved copy");
 });
 
+test("a busy host is asked again, and then the saved copy is served rather than an error page", async () => {
+  const h = swHarness();
+  h.ctx.setTimeout = (fn) => { fn(); };
+  const url = "https://example.github.io/Entopic-AI-Copilot-/knowledge/retina.js";
+  const good = { ok: true, status: 200, type: "basic", clone() { return { body: "retina" }; } };
+  const busy = { ok: false, status: 503, type: "basic" };
+  let answers = [busy, good];
+  h.ctx.fetch = () => Promise.resolve(answers.shift());
+  let ev = fetchEvent(url);
+  h.handlers.fetch(ev);
+  assert.strictEqual(await ev.responded, good, "the second answer is used");
+  await new Promise((r) => setImmediate(r));
+  answers = [busy, busy];
+  ev = fetchEvent(url);
+  h.handlers.fetch(ev);
+  assert.deepStrictEqual(await ev.responded, { body: "retina" }, "still busy: the copy from the last good load");
+  answers = [{ ok: false, status: 404, type: "basic" }];
+  ev = fetchEvent(url);
+  h.handlers.fetch(ev);
+  assert.strictEqual((await ev.responded).status, 404, "a file that is gone is reported as gone");
+});
+
+/* The loader skips a knowledge file that is not there, so a failed load left
+   its conditions out of every suggestion and alert without a word. */
+test("a part that did not load is retried twice and then said in red, on whatever page is open", () => {
+  const src = /<script>\s*(\(function \(\) \{\s*var missing = window\.ENTOPIC_NOT_LOADED[\s\S]*?)<\/script>/.exec(read("index.html"))[1];
+  assert.ok(read("index.html").indexOf("ENTOPIC_NOT_LOADED") < read("index.html").indexOf('<link rel="stylesheet"'),
+    "it must be listening before the first file is asked for");
+  const store = {};
+  const load = (failed) => {
+    const on = {}, added = []; let reloads = 0;
+    const el = () => ({ style: {}, setAttribute(k, v) { this[k] = v; }, appendChild(c) { this.child = c; } });
+    const w = { addEventListener: (t, fn) => { on[t] = fn; } };
+    vm.runInNewContext(src, { window: w, setTimeout: (fn) => fn(), location: { reload: () => { reloads++; } },
+      sessionStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+      document: { createElement: el, body: { appendChild: (d) => added.push(d) } }, Number, String });
+    failed.forEach((f) => on.error({ target: { tagName: "SCRIPT", getAttribute: (a) => (a === "src" ? f : null) } }));
+    on.error({ target: { tagName: "IMG", getAttribute: () => "x.png" } });
+    on.load();
+    return { reloads, added };
+  };
+  assert.deepStrictEqual([load([]).reloads, load([]).added.length], [0, 0], "a whole load, or a missing picture, changes nothing");
+  assert.strictEqual(load(["knowledge/retina.js"]).reloads, 1);
+  assert.strictEqual(load(["knowledge/retina.js"]).reloads, 1);
+  const third = load(["knowledge/retina.js"]);
+  assert.strictEqual(third.reloads, 0, "never in a loop");
+  assert.match(third.added[0].textContent, /urgent alerts may be missing conditions/);
+  assert.strictEqual(third.added[0].role, "alert");
+  load([]);
+  assert.strictEqual(load(["knowledge/retina.js"]).reloads, 1, "a whole load starts the count again");
+});
+
 test("the app registers the worker only over https or localhost, never from a folder", () => {
   const src = read("js/build-info.js");
   const run = (protocol, hostname) => {
