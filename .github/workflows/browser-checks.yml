@@ -1,0 +1,49 @@
+name: Browser checks
+
+# The checks that need a real browser: the XSS sweep, red flags reaching the
+# screen, rendered output, and the eight user journeys in tools/e2e. They need
+# Chromium, which the development containers no longer have, so from
+# 2026-12-14 to 2026-12-21 they did not run anywhere. Here they run on every
+# push, in a workflow of their own so a browser hiccup never blocks the test
+# gate in ci.yml. Playwright is installed for the run only; the app itself
+# still has no dependencies.
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright, Chromium and the JavaScript parser (this run only)
+        run: |
+          set -e
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1 espree@10
+          npx playwright install --with-deps chromium
+
+      - name: Browser stress suites and user journeys
+        env:
+          ENTOPIC_PLAYWRIGHT: /tmp/pw/node_modules/playwright
+          ENTOPIC_ESPREE: /tmp/pw/node_modules/espree
+        run: |
+          fail=0
+          for f in tools/stress/xss.js tools/stress/redflag-screen.js tools/stress/output.js tools/e2e/*.js; do
+            echo "::group::$f"
+            if ! node "$f"; then echo "::error file=$f::$f failed"; fail=1; fi
+            echo "::endgroup::"
+          done
+          exit $fail

@@ -235,6 +235,20 @@ check("taking the class offline removes everything under it",
   as(ALICE, `delete from public.edu_classes where id='${CLS}' returning 1`).out === "1" &&
   psql(DB, `select (select count(*) from public.edu_logbook) + (select count(*) from public.edu_progress) + (select count(*) from public.edu_class_members)`).out === "0");
 
+console.log("\nGoogle sign-in: who is the founder (011)");
+psql(DB, `insert into private.founders (email) values ('mallory@nowhere') on conflict do nothing;
+  insert into auth.identities (user_id, provider, identity_data) values
+   ('${MAL}', 'email', '{"email":"mallory@nowhere","email_verified":true}'),
+   ('${BOB}', 'google', '{"email":"MALLORY@nowhere","email_verified":false}'),
+   ('${ALICE}', 'google', '{"email":"alice@clinic-a","email_verified":true}')`);
+check("a password account with the founder's address is not the founder", as(MAL, "select public.am_i_founder()").out === "f");
+check("an unverified Google address is not the founder", as(BOB, "select public.am_i_founder()").out === "f");
+check("a verified Google account not on the list is not the founder", as(ALICE, "select public.am_i_founder()").out === "f");
+psql(DB, `insert into auth.identities (user_id, provider, identity_data) values ('${MAL}', 'google', '{"email":"Mallory@Nowhere","email_verified":true}')`);
+check("the listed address through a verified Google sign-in is the founder", as(MAL, "select public.am_i_founder()").out === "t");
+check("anon cannot ask", !as(null, "select public.am_i_founder()").ok);
+check("no signed-in user can read the founders list", !as(ALICE, "select 1 from private.founders").ok);
+
 psql("postgres", `drop database if exists ${DB}`);
 console.log("\n" + "═".repeat(66));
 console.log("db-migrations — held: " + held + "    BROKE: " + broke.length);
