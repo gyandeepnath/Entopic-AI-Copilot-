@@ -21,6 +21,8 @@
 #pgWelcome :focus-visible { outline: 3px solid var(--bk); outline-offset: 3px; }
 #pgWelcome .sp-small { font-size: 15px; color: var(--md); }
 
+.ent-mark { width: 1em; height: 1em; margin-right: .28em; vertical-align: -.13em; border-radius: 50%; box-shadow: 0 0 0 2px var(--bk); }
+
 /* Buttons: yellow is the main one, once per screenful. */
 .sp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border: 2px solid var(--bk); border-radius: 4px;
   font-size: 17px; font-weight: 700; line-height: 1.2; cursor: pointer; background: transparent; color: var(--bk); }
@@ -268,4 +270,72 @@
   .login-beam { width: 220px; }
   .login-side #loginEye { width: 250px; transform: translate(-50%, -58%); }
   .login-box { align-self: start; padding: 24px 20px 36px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* HOME                                                             */
+/* Same voice as the start page: one yellow thing (where you are,   */
+/* then the one thing to press), figures in bold, rules in place of */
+/* boxes. No shadows, no icons that only decorate.                  */
+/* ═══════════════════════════════════════════════════════════════ */
+#pgHome.active, #pgChart.active { background: #fff; }
+.home-bar { min-height: 58px; padding: 8px clamp(16px, 3vw, 36px); }
+.home-bar-logo { font-size: 1.4rem; letter-spacing: -.04em; }
+.home-bar-btn { border-radius: 4px !important; border: 2px solid rgba(255,255,255,.55) !important; min-height: 38px; font-weight: 700; }
+.home-bar-btn:hover { background: #fff !important; color: var(--bk) !important; }
+#homeContent { padding-top: 26px; }
+
+.role-strip { padding: 0; margin-bottom: 18px; border: 0; border-radius: 0; }
+.role-strip-label { font-size: 1.067rem; font-weight: 700; }
+.role-strip-tier { font-size: .933rem; color: var(--sl); }
+.role-switch-btn { background: none; border: 0; padding: 0; min-height: 44px; font-size: 1rem !important; color: var(--bk); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.home-tabs { gap: 0; border-bottom: 2px solid var(--bk); margin-bottom: 30px; }
+.home-tab { min-height: 46px; padding: 0 18px; margin: 0; border: 0; border-radius: 4px 4px 0 0; color: var(--bk); font-size: 1.067rem; font-weight: 700; }
+.home-tab:hover { background: var(--slate-t); }
+.home-tab-on, .home-tab-on:hover { background: var(--light); color: var(--light-ink); font-weight: 700; }
+
+.home-hd { margin-bottom: 22px; }
+.home-hd h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); letter-spacing: -.045em; line-height: 1; }
+.home-hd .btn { min-height: 46px; font-size: 1rem !important; border-radius: 4px; border: 2px solid var(--bk); padding: 0 18px; }
+.home-hd .btn-p, .first-use .btn-p { background: var(--light); color: var(--light-ink); border: 2px solid var(--bk); }
+.home-hd .btn-p:hover, .first-use .btn-p:hover { background: #ffdf57; }
+.home-hd .btn-s { background: #fff; }
+
+#homeContent .stats, #chartContent .stats { gap: 0; margin-bottom: 30px; border-top: 2px solid var(--bk); border-bottom: 2px solid var(--bk); }
+#homeContent .stat, #chartContent .stat { border: 0; border-radius: 0; background: none; padding: 16px 18px 14px; border-left: 2px solid var(--fg); }
+#homeContent .stat:first-child, #chartContent .stat:first-child { border-left: 0; padding-left: 0; }
+#homeContent .stat .v { font-size: clamp(2rem, 4.6vw, 3.2rem); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+#homeContent .stat .l { font-size: 1rem; color: var(--bk); margin-top: 6px; }
+
+.p-list { border: 0; border-radius: 0; overflow: visible; }
+.p-list-h { padding: 0 0 10px; border-bottom: 2px solid var(--bk); font-size: 1.2rem; letter-spacing: -.02em; }
+.p-row { padding: 14px 10px 14px 0; border-bottom: 1px solid var(--ms); font-size: 1.067rem; }
+.p-row:hover { background: var(--slate-t); }
+.p-empty { padding: 26px 0; text-align: left; color: var(--sl); font-size: 1.067rem; }
+
+.home-wrap .home-settings { margin-top: 0 !important; padding: 20px 0 22px; border: 0; border-top: 2px solid var(--fg); border-radius: 0; background: none; }
+.home-settings-title { font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 6px; }
+.home-settings-desc { font-size: 1rem; line-height: 1.5; color: var(--sl); margin-bottom: 12px; max-width: 46em; }
+.home-wrap .home-settings .btn { min-height: 42px; font-size: .967rem !important; border-radius: 4px; padding: 0 16px; }
+.study-hero { font-size: 1.067rem; line-height: 1.5; padding: 0 0 22px; margin: 0; border: 0; background: none; color: var(--bk); max-width: 46em; }
+.study-hero[style] { padding: 20px 22px; margin-bottom: 22px; border-radius: 4px; background: var(--slate-t) !important; border: 0; max-width: none; }
+
+.first-use { border: 0; border-radius: 4px; background: var(--slate-t); padding: 22px 24px; margin-bottom: 26px; font-size: 1rem; }
+.first-use-t { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+.first-use-step { border: 0; border-top: 2px solid var(--slate-l); border-radius: 0; background: none; padding: 13px 0; margin: 0; }
+.first-use-step:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.first-use-step b { font-size: 1.067rem; }
+
+.role-card { border: 2px solid var(--fg); border-radius: 4px; box-shadow: none !important; }
+.role-card-on { border-color: var(--bk); background: var(--light); }
+.role-card-on .role-card-blurb { color: var(--bk); }
+.role-card-label { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+.role-card-blurb { font-size: .967rem; }
+@media (max-width: 640px) {
+  .home-tabs { margin-left: -14px; margin-right: -14px; padding: 0 14px; scrollbar-width: none; flex-wrap: nowrap; }
+  .home-tab { padding: 0 14px; flex: none; }
+  .home-hd { flex-wrap: wrap; gap: 14px; }
+  #homeContent .stat, #chartContent .stat { padding: 12px 10px; }
+  .p-row { flex-wrap: wrap; gap: 4px 12px; }
 }
