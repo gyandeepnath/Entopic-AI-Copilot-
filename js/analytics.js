@@ -301,7 +301,7 @@ if (typeof document !== "undefined") {
   window.adminAnalyticsCard = function () {
     var d = _anData();
     return '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📊 Analytics &amp; data</div>' +
+      '<div class="home-settings-title">Analytics &amp; data</div>' +
       '<div class="home-settings-desc">' + d.visits.total + ' visits · ' + d.casebook.total + ' cases · ' +
         d.accounts.total + ' accounts. Diagnosis mix, red-flag rate, coverage, per-role views.</div>' +
       '<button class="btn btn-p" onclick="showAnalytics(\'admin\')" style="font-size:.62rem">Open analytics</button>' +
@@ -325,7 +325,7 @@ if (typeof document !== "undefined") {
   /* A compact analytics card any role can drop on its home tab. */
   window.analyticsRoleCard = function () {
     return '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📊 My analytics</div>' +
+      '<div class="home-settings-title">My analytics</div>' +
       '<div class="home-settings-desc">Your progress and activity, visualised.</div>' +
       '<button class="btn btn-s" onclick="showAnalytics()" style="font-size:.62rem">Open analytics</button>' +
     '</div>';

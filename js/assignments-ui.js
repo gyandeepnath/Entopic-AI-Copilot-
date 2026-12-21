@@ -50,7 +50,7 @@ function assignFacultyCard() {
   if (typeof assignLoad !== "function") return "";
   var list = assignLoad();
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">📌 Assignments</div>' +
+    '<div class="home-settings-title">Assignments</div>' +
     '<div class="home-settings-desc">' +
       'Set practice work for your students — a scope, a difficulty and a number of cases. ' +
       'Cases are drawn from the knowledge base when the student starts, so an assignment never goes stale. ' +

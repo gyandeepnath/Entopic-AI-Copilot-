@@ -109,8 +109,11 @@ test("the script count and payload stay within a stated budget", () => {
      js/speech.js is at its 800-line cap.
      143 -> 144 (2026-12-21): js/clinician-dx.js, the clinician's chosen
      diagnoses and plan items. Every document reads them, so they load early
-     and belong to none of the pages that print them. */
-  assert.ok(scripts.length <= 144,
+     and belong to none of the pages that print them.
+     144 -> 145 (2026-12-21): js/start-page.js, the website part. It loads
+     first so the page answers while the other files are still arriving;
+     js/ui-a11y.js, which held the old introduction, was at its cap. */
+  assert.ok(scripts.length <= 145,
     scripts.length + " scripts — past ~140 the request count starts to matter " +
     "over anything but file:// or HTTP/2, and ADR-001 should be revisited");
   assert.ok(bytes < 4 * 1024 * 1024,

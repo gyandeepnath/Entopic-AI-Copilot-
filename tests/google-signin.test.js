@@ -77,7 +77,8 @@ test("the Google button is always there; a press says so plainly when Google is 
   assert.strictEqual(cut.ctx.went, undefined);
   /* Pressed before the first check came back: it asks, then goes. */
   const early = setup({ fetch: () => res({ external: { google: true } }) });
-  early.run("gsiStart(false)"); await tick();
+  early.run("gsiStart(false)");
+  for (let i = 0; i < 100 && !early.ctx.went; i++) await tick();
   assert.match(String(early.ctx.went), /\/auth\/v1\/authorize\?provider=google/);
   const on = setup({ fetch: () => res({ external: { google: true } }) });
   on.run("gsiCheck()"); await tick();

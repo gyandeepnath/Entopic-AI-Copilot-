@@ -69,12 +69,12 @@ function homeSecStudy() {
         'so you practise <i>deciding what to do next</i>, not just naming an answer. Nothing you do here ' +
         'is a real patient record, and nothing counts against you.' +
         '<div style="margin-top:8px"><button class="btn btn-p" style="font-size:.64rem" ' +
-          'onclick="simSetTier(\'guided\');simLaunch(\'common\')">▶ Start my first guided case</button></div>' +
+          'onclick="simSetTier(\'guided\');simLaunch(\'common\')">Start my first guided case</button></div>' +
       '</div>'
     : '';
 
   return '<div class="home-hd"><h1>Study</h1></div>' +
-    '<div class="study-hero">Learn by reasoning. The full diagnostic engine, glass-box "why", knowledge base and casebook are open and free — no restrictions on learning.</div>' +
+    '<div class="study-hero">Learn by examining. Every case, the reasons behind each suggestion and the whole condition library are free.</div>' +
     studyProvisionalNotice() +
     startHere +
 
@@ -89,12 +89,12 @@ function homeSecStudy() {
        (This card also carries the OSCE circuit and any set assignments.) */
     ((typeof simLauncherCard === "function") ? simLauncherCard() : "") +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🧠 Quiz — guess the diagnosis</div>' +
+      '<div class="home-settings-title">Quiz — guess the diagnosis</div>' +
       '<div class="home-settings-desc">' + escH(quizLine) + ' A continuous session — answer with 1–4, Enter for the next.</div>' +
       '<button class="btn btn-p" onclick="startQuiz()" style="font-size:.62rem">Start quiz session</button>' +
     '</div>' +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🩺 Full practice exam</div>' +
+      '<div class="home-settings-title">Full practice exam</div>' +
       '<div class="home-settings-desc">Run a whole mock exam through the live engine and watch the reasoning build, step by step. Practice records are clearly labelled and never count against a save limit.</div>' +
       '<button class="btn btn-s" onclick="newPatient()" style="font-size:.62rem">Start a practice exam</button>' +
     '</div>' +
@@ -109,7 +109,7 @@ function homeSecStudy() {
     /* ── GROUP 3: LEARN & REFERENCE ── read-and-study material, not drills. */
     studySectionHead("Learn & reference", "Worked cases and the full condition library") +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📚 Study casebook</div>' +
+      '<div class="home-settings-title">Study casebook</div>' +
       '<div class="home-settings-desc">' + (caseCount ? caseCount + ' worked cases to study — grouped by condition, filterable by sign.' : 'Load a ready-made library of example cases (one per common condition) to study, or save your own.') + '</div>' +
       '<button class="btn btn-p" onclick="seedExampleCases()" style="font-size:.62rem">Load example cases</button> ' +
       '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Open casebook</button>' +
@@ -163,7 +163,7 @@ function studySyllabusCard() {
   var curr = studyCurriculum();
   if (!curr) return "";
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🗺 My syllabus</div>';
+    '<div class="home-settings-title">My syllabus</div>';
   if (!curr.total) {
     return h + '<div class="home-settings-desc">Your class is limited to clinician-reviewed conditions, and none ' +
       'have been reviewed yet. Your set work and free practice still work as normal.</div></div>';

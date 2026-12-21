@@ -9,7 +9,7 @@
 function simLauncherCard() {
   var pr = (typeof simProgressSummary === "function") ? simProgressSummary() : null;
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🩺 Clinical simulation</div>' +
+    '<div class="home-settings-title">Clinical simulation</div>' +
     '<div class="home-settings-desc">' +
       'Work a virtual patient through the real exam. Findings stay <b>hidden until you examine</b>, ' +
       'so you practise deciding <i>what to do next</i> — not just naming the answer.' +
@@ -81,7 +81,7 @@ function simLaunchRec(i) {
 /* OSCE launcher. */
 function osceLauncherCard() {
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">⏱ OSCE circuit</div>' +
+    '<div class="home-settings-title">OSCE circuit</div>' +
     '<div class="home-settings-desc">' +
       OSCE_CONFIG.stations + ' timed stations, ' + Math.round(OSCE_CONFIG.stationSeconds / 60) + ' minutes each, ' +
       '<b>engine hidden</b>. Marked separately on data gathering, finding the decisive sign, the diagnosis, and safety — ' +
@@ -103,7 +103,7 @@ function assignStudentCard() {
   var list = assignForUser(u);
   if (!list.length) return "";
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">📌 Assigned to you</div>';
+    '<div class="home-settings-title">Assigned to you</div>';
   list.forEach(function (a) {
     var p = assignProgress(a, u);
     h += '<div style="border-top:1px solid var(--fg);padding:6px 0">' +

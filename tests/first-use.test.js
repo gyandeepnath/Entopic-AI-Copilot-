@@ -265,7 +265,7 @@ test("a device with no accounts opens on the introduction, not on the sign-up fo
   assert.match(read("js/app.js"), /welcomeBoot\(\)\) showView\("loginView", "setupView"\)/);
   const ctx = { loadUsers: () => [], shown: null, showPage: (id) => { ctx.shown = id; } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/ui-a11y.js"), ctx);
+  vm.runInContext(read("js/start-page.js"), ctx);
   assert.strictEqual(vm.runInContext("welcomeBoot()", ctx), true);
   assert.strictEqual(ctx.shown, "pgWelcome");
   ctx.loadUsers = () => [{ username: "a" }];

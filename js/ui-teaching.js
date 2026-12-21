@@ -52,7 +52,7 @@ function homeSecTeaching() {
     /* ── 4. TEACHING MATERIAL ── */
     head("Teaching material", "Build the casebook and refine the knowledge base") +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📚 Build the casebook</div>' +
+      '<div class="home-settings-title">Build the casebook</div>' +
       '<div class="home-settings-desc">' + cases.length + ' teaching case' + (cases.length === 1 ? '' : 's') +
         ' covering ' + conds + ' condition' + (conds === 1 ? '' : 's') + '. Run an exemplar exam through the engine and ' +
         'save it as a de-identified teaching case with its learning point, or curate what is there.</div>' +
@@ -60,7 +60,7 @@ function homeSecTeaching() {
       '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Open &amp; curate casebook</button>' +
     '</div>' +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">✎ Knowledge base</div>' +
+      '<div class="home-settings-title">Knowledge base</div>' +
       '<div class="home-settings-desc">Browse the conditions students study; editors can refine evidence and About notes, and publish updates to all devices.</div>' +
       '<button class="btn btn-s" onclick="showKBInfo()" style="font-size:.62rem">Browse conditions</button>' +
       '<span id="kbEditorCardSlot"></span>' +
@@ -68,7 +68,7 @@ function homeSecTeaching() {
 
     /* Online classes: what they add over files, and what they need. */
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🎓 Online classes</div>' +
+      '<div class="home-settings-title">Online classes</div>' +
       '<div class="home-settings-desc">With your department\'s server connected (Account › Cloud Sync), put a class online from ' +
         'My classes: students join with a code, new work reaches them without a new file, their progress fills your gradebook ' +
         'live, and logbook claims are signed off by you or a co-tutor at another site, recorded on the server with the ' +
@@ -90,7 +90,7 @@ function teachingCurriculumCard() {
   function rev(list) { return list.filter(function (n) { return verified[n]; }).length; }
 
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🗺 Syllabus coverage</div>' +
+    '<div class="home-settings-title">Syllabus coverage</div>' +
     '<div class="home-settings-desc">Students see the knowledge base as ' + curr.modules.length + ' modules in teaching order, ' +
       'each in three stages: Core (common presentations), Red flags (conditions the knowledge base marks urgent) and Extended. ' +
       '<b>' + curr.reviewed + ' of ' + curr.total + '</b> conditions are clinician-reviewed; students are told the rest are provisional. ' +
@@ -126,7 +126,7 @@ function reviewQueueCard() {
         ? "All " + list.length + " cases reviewed ✓"
         : pending + " of " + list.length + " case" + (list.length === 1 ? "" : "s") + " awaiting your review — open the casebook to annotate and sign off.");
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🗂 Case review</div>' +
+    '<div class="home-settings-title">Case review</div>' +
     '<div class="home-settings-desc">' + escH(desc) + '</div>' +
     '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Review cases</button>' +
   '</div>';

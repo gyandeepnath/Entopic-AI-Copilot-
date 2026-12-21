@@ -36,7 +36,7 @@ function thresholdScreen() {
               (typeof SCORING_THRESHOLDS !== "undefined" ? Object.keys(SCORING_THRESHOLDS).length : 0);
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">📐 Clinical thresholds — review</div>' +
+    '<div class="home-settings-title">Clinical thresholds — review</div>' +
     '<div class="home-settings-desc">' +
       'These are the numbers the engine compares your measurements against. ' +
       'Until now they were JavaScript literals inside the engine: signing off 394 conditions ' +
@@ -134,7 +134,7 @@ function redFlagScreen() {
   var open = all.filter(function (r) { return r.status !== "VERIFIED"; }).length;
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🚩 Red flags — what raises an alert</div>' +
+    '<div class="home-settings-title">Red flags — what raises an alert</div>' +
     '<div class="home-settings-desc">' +
       'Every alert this product can show, in one list. These rules live in the ' +
       'engine\'s code, not in the knowledge base, so signing off 394 conditions ' +
@@ -234,7 +234,7 @@ function performanceScreen() {
   }
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">⏱ How fast is this device?</div>' +
+    '<div class="home-settings-title">How fast is this device?</div>' +
     '<div class="home-settings-desc">' +
       'Measured on <b>this</b> computer while you work, not on a developer\'s machine. ' +
       'Kept in memory only — the last ' + esc(String(typeof PERF_RING_SIZE !== "undefined" ? PERF_RING_SIZE : 64)) +
@@ -276,7 +276,7 @@ function archiveScreen() {
   var past = archiveList();
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🗄 Archive older records</div>' +
+    '<div class="home-settings-title">Archive older records</div>' +
     '<div class="home-settings-desc">' +
       /* MEASURED: ~1,900 visits / ~5 MB (tools/bench/storage-bench.js). This
          said "roughly 3,000 patients", which was an estimate made before the

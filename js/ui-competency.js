@@ -121,7 +121,7 @@ function competencyClaimCard(visitId, simulated) {
     : "";
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🎯 Record competency evidence</div>' +
+    '<div class="home-settings-title">Record competency evidence</div>' +
     '<div class="home-settings-desc">Link this encounter to a competency. Your supervisor reviews it ' +
       'and agrees a level — which may differ from the one you claim, and that difference is the ' +
       'useful part. <b>No patient details are copied</b>: the entry references this visit only.</div>' +
@@ -218,7 +218,7 @@ function competencyProgressCard(student) {
   if (sum.not_started)    parts.push(sum.not_started + " not started");
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🎯 My competencies</div>' +
+    '<div class="home-settings-title">My competencies</div>' +
     '<div class="home-settings-desc">' +
       '<b>' + sum.met + '</b> of <b>' + sum.total + '</b> met' +
       (parts.length ? ' · ' + parts.join(" · ") : '') + '. ' +
@@ -270,7 +270,7 @@ function competencyFeedbackCard(student) {
   }).join("");
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">💬 Feedback over time</div>' +
+    '<div class="home-settings-title">Feedback over time</div>' +
     '<div class="home-settings-desc">Across every signed-off encounter, not one at a time. ' +
       '"Recurring" means it was flagged on more than one occasion — a single off day is not a gap.</div>' +
     tRows +
@@ -302,7 +302,7 @@ function competencyReviewCard() {
 
   if (!pending.length) {
     return '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🎓 Competency sign-off</div>' +
+      '<div class="home-settings-title">Competency sign-off</div>' +
       '<div class="home-settings-desc">Nothing waiting. Evidence a student submits on this device ' +
       'appears here for you to review at the chair. Reviewing across accounts and sites needs the ' +
       'shared backend (not yet built); this is the on-device path.</div>' +
@@ -327,7 +327,7 @@ function competencyReviewCard() {
   }).join("");
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🎓 Competency sign-off · ' + pending.length + ' waiting</div>' +
+    '<div class="home-settings-title">Competency sign-off · ' + pending.length + ' waiting</div>' +
     '<div class="home-settings-desc">Evidence submitted on this device. Reviewing across accounts and ' +
       'sites needs the shared backend; this is the at-the-chair path, which is where the judgement ' +
       'is freshest anyway.</div>' + rows +
@@ -446,7 +446,7 @@ function competencySetupCard() {
 
   if (!may) {
     return '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🎯 Competency logbook</div>' + body + '</div>';
+      '<div class="home-settings-title">Competency logbook</div>' + body + '</div>';
   }
 
   /* The one institutional switch this file exposes — and it is a switch, not a
@@ -461,7 +461,7 @@ function competencySetupCard() {
       (simOn ? "stop counting them" : "count them") + '</a></div>';
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🎯 Competency framework</div>' + body +
+    '<div class="home-settings-title">Competency framework</div>' + body +
     '<button class="btn btn-' + (has ? 's' : 'p') + '" style="font-size:.6rem" ' +
       'onclick="competencyUiImport()">' + (has ? 'Replace framework' : 'Import a framework') + '</button> ' +
     '<button class="btn btn-s" style="font-size:.6rem" onclick="competencyUiTemplate()">' +

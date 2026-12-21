@@ -1,7 +1,7 @@
 {
-  "name": "Entopic — Clinical Vision Assessment",
+  "name": "Entopic",
   "short_name": "Entopic",
-  "description": "Offline-first eye exam copilot. Advisory only: it supports a clinician's judgment and never replaces it.",
+  "description": "An exam record for eye care that shows what fits your findings, and why. Advisory only: it supports a clinician's judgment and never replaces it.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

@@ -6,6 +6,39 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+
+## 2026-12-21 — A new start page, sign-in and home (v1.18.0)
+
+**Why:** founder, 2026-12-21: the website and first pages "feels plain AI slop";
+wanted plain bold Arial, two muted colours and one bold one, the features shown
+and interactive, Google sign-in from the first page on, "top notch" visuals for
+distribution, and nothing on show that helps someone copy or misuse the app.
+
+**What:**
+- **Start page** (`#pgWelcome`, `css/start.css`, `js/start-page.js`). One idea,
+  the examiner's penlight. People swing the light between two drawn eyes and see
+  a relative afferent pupillary defect; mark ten findings on a red eye and watch
+  the list change; play a history in English, Hindi, Bengali or Assamese into the
+  record; open any of the 22 steps. None of it is a mock-up: the list is the
+  engine running on the page, the history is the voice code, the screens are the
+  exam's own page functions on one made-up patient. The swipeable tour, the
+  gradients, the example cards and the scroll effects are gone.
+- It loads before the clinical files, so it answers at once on a slow
+  connection; a press that needs the app is kept until the app is up. A device
+  with no account no longer flashes the sign-in form first.
+- **Left out on purpose:** scores and percentages, rules, limits, how many
+  conditions are signed off, admin and server words. A test holds the page to it.
+- **Sign-in and Create account** in the same look, with Continue with Google on
+  both. "Admin sign-in" is a small link under the form.
+- **Home:** the chosen tab and the main button are the yellow ones, figures are
+  large, boxes are rules, and card titles lost their emoji.
+- **For sharing:** a new app icon (a pupil in the light), a picture and text for
+  when the link is shared, a page description.
+- `js/ui-a11y.js` gave its introduction code to `js/start-page.js` (145 scripts;
+  the budget in `tests/boot-performance.test.js` says why).
+
+**Tests:** `tests/start-page.test.js`. Two timing-dependent waits in
+`tests/google-signin.test.js` now wait for the answer.
 ## 2026-12-21 — The exam header fits a phone (v1.17.6)
 
 **Why:** seen while checking the exam marks at phone width. With "✓ Normal" and

@@ -238,14 +238,14 @@ if (typeof document !== "undefined") {
 
     if (state === "unavailable") {
       return '<div class="home-settings" style="margin-top:8px">' +
-        '<div class="home-settings-title">🔒 Record encryption</div>' +
+        '<div class="home-settings-title">Record encryption</div>' +
         '<div class="home-settings-desc" style="color:#b9770e">This browser does not provide Web Crypto, so records cannot be encrypted here. ' +
         'Use a current Chrome or Edge, and rely on full-disk encryption meanwhile.</div></div>';
     }
 
     if (state === "off") {
       return '<div class="home-settings" style="margin-top:8px">' +
-        '<div class="home-settings-title">🔒 Record encryption — <span style="color:#c0392b">OFF</span></div>' +
+        '<div class="home-settings-title">Record encryption — <span style="color:#c0392b">OFF</span></div>' +
         '<div class="home-settings-desc">Patient records are stored on this device <b>in the clear</b>. Anyone with the machine, or a copy of the browser profile, can read them. ' +
         'Turning encryption on scrambles patients, visits, the audit trail and accounts so they are unreadable without the clinic passphrase.' +
         '<br><br><b>You will be given a recovery code.</b> Write it down and keep it somewhere safe and separate — it is the only way back in if the passphrase is forgotten.</div>' +
@@ -260,7 +260,7 @@ if (typeof document !== "undefined") {
     /* enabled (unlocked, since an admin is signed in) */
     var meta = (typeof vaultMeta === "function") ? vaultMeta() : null;
     return '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🔒 Record encryption — <span style="color:#2e7d46">ON</span></div>' +
+      '<div class="home-settings-title">Record encryption — <span style="color:#2e7d46">ON</span></div>' +
       '<div class="home-settings-desc">Patients, visits, the audit trail and accounts are stored encrypted (AES-GCM-256) on this device' +
         (meta && meta.created ? ', since ' + _vue(String(meta.created).slice(0, 10)) : '') + '. ' +
         'They are unreadable without the clinic passphrase or the recovery code.' +

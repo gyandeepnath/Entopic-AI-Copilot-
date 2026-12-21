@@ -32,7 +32,7 @@ function ageBracketScreen() {
   }).length;
 
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">👶 Age brackets — clinical review</div>' +
+    '<div class="home-settings-title">Age brackets — clinical review</div>' +
     '<div class="home-settings-desc">' +
       'The knowledge base had one token for "young", which the engine reads as <b>under 18</b>. ' +
       'Many conditions used it where a <b>young adult</b> is meant — which is why a simulated ' +

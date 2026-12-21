@@ -31,7 +31,7 @@ function classTeachingCard() {
   var list = classesTaught();
   var reports = classReportsLoad();
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">👥 My classes</div>' +
+    '<div class="home-settings-title">My classes</div>' +
     '<div class="home-settings-desc">Run a whole cohort from this device, with no server and no student accounts to create. ' +
       '<b>1.</b> Make a class and set its work. <b>2.</b> Send the class file to your students the way you send any file ' +
       '(LMS, email, shared drive). <b>3.</b> They send back a progress report file; import them all at once for a gradebook ' +
@@ -276,7 +276,7 @@ function classStudentCard() {
   var list = classesJoined();
   var u = (typeof CU !== "undefined" && CU) ? (CU.username || "") : "";
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">👥 My class</div>';
+    '<div class="home-settings-title">My class</div>';
   if (!list.length) {
     return h + '<div class="home-settings-desc">If your tutor uses Entopic, they will send you a class file. ' +
       'Join with it to get your set work and your course syllabus here. When you have done the work, send ' +

@@ -526,7 +526,7 @@ function privacyDownloadNotice() {
 /* Account tab — every role. */
 function privacyAccountCard() {
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🔒 Privacy notice</div>' +
+    '<div class="home-settings-title">Privacy notice</div>' +
     '<div class="home-settings-desc">What this clinic records about patients and staff, why, how long it is kept, and how to ask about it. ' +
       'Draft for the clinic\'s review.</div>' +
     '<button class="btn btn-s" onclick="privacyShowNotice(true)" style="font-size:.62rem">Read the privacy notice</button>' +
@@ -567,7 +567,7 @@ function privacyAdminScreen() {
       '<input id="' + id + '" value="' + _privEsc(val) + '" placeholder="' + _privEsc(ph) + '" style="font-size:.6rem;padding:3px 5px;width:100%;max-width:360px;display:block"></label>';
   }
   var h = '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🔒 Privacy and record retention</div>' +
+    '<div class="home-settings-title">Privacy and record retention</div>' +
     '<div class="home-settings-desc">India\'s DPDP Act expects patients to be told how their data is used and whom to ask, records to be erased once no longer needed, and data breaches to be reported. ' +
       'The wording, the period and the plan are drafts for you to check with a lawyer. ' +
       'Breach steps: docs/DPDP_BREACH_RESPONSE_PLAN.md.</div>' +

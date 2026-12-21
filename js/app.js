@@ -430,7 +430,6 @@ function roleSwitcherStrip(role) {
   var tier = (typeof tierLabel === "function") ? tierLabel() : "Free";
   return '<div class="role-strip">' +
       '<div class="role-strip-id">' +
-        '<span class="role-strip-icon">' + (def.icon || "") + '</span>' +
         '<div><div class="role-strip-label">' + escH(def.label || role) + '</div>' +
         '<div class="role-strip-tier">' + escH(tier) + ' plan · learning always free</div></div>' +
       '</div>' +
@@ -470,9 +469,9 @@ function homeSecResearch() {
   var visits = (typeof loadVisits === "function") ? loadVisits().length : 0;
   var cases  = (typeof casebookLoad === "function") ? casebookLoad().length : 0;
   return '<div class="home-hd"><h1>Research</h1></div>' +
-    '<div class="study-hero">De-identified aggregate research view — diagnosis distributions, red-flag rates and the reviewed teaching corpus. No patient identifiers anywhere.</div>' +
+    '<div class="study-hero">Counts and patterns across records: which diagnoses, how often something urgent, and the teaching cases. No names or numbers that identify a patient.</div>' +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📊 Aggregate analytics</div>' +
+      '<div class="home-settings-title">Aggregate analytics</div>' +
       '<div class="home-settings-desc">' + visits + ' encounters · ' + cases + ' de-identified cases on this device.</div>' +
       '<button class="btn btn-p" onclick="showAnalytics(\'researcher\')" style="font-size:.62rem">Open research analytics</button>' +
     '</div>' +
@@ -492,7 +491,7 @@ function homeSecResearch() {
 /* ── Reusable cards ── */
 function homeCardCasebook() {
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">📚 Teaching Casebook</div>' +
+    '<div class="home-settings-title">Teaching Casebook</div>' +
     '<div class="home-settings-desc">' + (typeof casebookHomeSummary === "function" ? casebookHomeSummary() : "De-identified teaching cases.") + '</div>' +
     '<button class="btn btn-s" onclick="showCasebook()" style="font-size:.62rem">Open casebook</button>' +
   '</div>';
@@ -500,7 +499,7 @@ function homeCardCasebook() {
 function homeCardKB() {
   var n = (typeof KNOWLEDGE_ALL !== "undefined" && Array.isArray(KNOWLEDGE_ALL)) ? KNOWLEDGE_ALL.length : 0;
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">📋 Knowledge Base</div>' +
+    '<div class="home-settings-title">Knowledge Base</div>' +
     '<div class="home-settings-desc">' + n + ' conditions across ' + (typeof KNOWLEDGE_DOMAINS !== "undefined" ? Object.keys(KNOWLEDGE_DOMAINS).length : "—") + ' domains</div>' +
     '<button class="btn btn-s" onclick="showKBInfo()" style="font-size:.62rem">Browse conditions</button>' +
     '<span id="kbEditorCardSlot"></span>' +
@@ -515,7 +514,7 @@ function homeCardTier() {
     ? ('Learning is always free and unrestricted — the engine, reasoning, knowledge base and casebook are fully open. The Free plan saves up to ' + pcap + ' patient records and ' + ccap + ' teaching cases.')
     : 'Unlimited saving on your plan.';
   return '<div class="home-settings">' +
-    '<div class="home-settings-title">🪪 Plan — ' + escH(tier) + '</div>' +
+    '<div class="home-settings-title">Plan — ' + escH(tier) + '</div>' +
     '<div class="home-settings-desc">' + line + '</div>' +
     (isFree ? '<span class="soon-badge">Pro / Institutional upgrade — coming soon</span>' : '') +
   '</div>';
@@ -593,7 +592,7 @@ function homeSecAccount() {
         '</div>'
       : "") +
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">🔑 AI Interpretive Engine (Claude API)</div>' +
+      '<div class="home-settings-title">AI Interpretive Engine (Claude API)</div>' +
       '<div class="home-settings-desc">Optional. Provides clinical remarks and speech parsing. The diagnostic engine runs fully offline without this.</div>' +
       '<button class="btn btn-s" onclick="openModal(\'modalApiKey\')" style="font-size:.62rem">' + ((API_KEY || viaProxy) ? "Update AI connection" : "Configure AI connection") + '</button>' +
       apiStatus +
@@ -620,7 +619,7 @@ function homeSecAdmin() {
     /* First on the page: open reports, clinical concerns at the top. */
     (typeof feedbackAdminCard === "function" ? feedbackAdminCard() : "") +
     (typeof insightsCardHtml === "function" ? insightsCardHtml() : "") +
-    '<div class="study-hero">Super admin — every feature unlocked, unlimited saving, all modes available. This gate is a convenience lock on a local offline app; real authentication arrives with the backend.</div>' +
+    '<div class="study-hero">Administrator. Every mode is open to you, and saving is not limited.</div>' +
 
     '<div class="stats">' +
       '<div class="stat"><div class="v">' + users.length + '</div><div class="l">Accounts</div></div>' +
@@ -643,7 +642,7 @@ function homeSecAdmin() {
       ((typeof authPlaintextCount === "function") ? (function () {
         var n = authPlaintextCount();
         return '<div class="home-settings" style="margin-top:8px">' +
-          '<div class="home-settings-title">🔑 Stored credentials</div>' +
+          '<div class="home-settings-title">Stored credentials</div>' +
           '<div class="home-settings-desc">' +
             'Passwords are salted and stretched with PBKDF2-SHA-256 before they are stored — ' +
             'a copied store or backup no longer reveals anyone\'s actual password. ' +
@@ -667,7 +666,7 @@ function homeSecAdmin() {
             '<div style="width:' + su.pct + '%;height:100%;background:' + (su.pct >= 80 ? "#c0392b" : (su.pct >= 60 ? "#b8860b" : "#2e7d32")) + '"></div></div></div>'
         ) : "";
         return '<div class="home-settings" style="margin-top:8px">' +
-          '<div class="home-settings-title">🩹 App health</div>' +
+          '<div class="home-settings-title">App health</div>' +
           '<div class="home-settings-desc">' +
             (recent.length
               ? '<b>' + recent.length + ' recent screen fault(s) caught.</b> The app recovered rather than crashing. ' +
@@ -683,7 +682,7 @@ function homeSecAdmin() {
       ((typeof redFlagScreen === "function") ? redFlagScreen() : "") +
       ((typeof thresholdScreen === "function") ? thresholdScreen() : "") +
       ((typeof replayScreen === "function") ? replayScreen() : "") +
-      '<div class="home-settings-title">🔐 Change admin password</div>' +
+      '<div class="home-settings-title">Change admin password</div>' +
       '<div class="home-settings-desc">Salted PBKDF2-SHA-256 (never plaintext, no longer the old lightweight hash). Minimum 8 characters.' +
         ((typeof adminUsingLegacyCredential === "function" && adminUsingLegacyCredential())
           ? ' <b style="color:#c0392b">The admin password is still the built-in default — change it now.</b>' : '') +
@@ -699,13 +698,13 @@ function homeSecAdmin() {
     reviewQueueAdminCard() +
 
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">✎ Knowledge Base Editor</div>' +
+      '<div class="home-settings-title">Knowledge Base Editor</div>' +
       '<div class="home-settings-desc">Full authoring access — add or refine conditions, evidence and About notes.</div>' +
       '<button class="btn btn-s" onclick="openKbEditor()" style="font-size:.62rem">Open KB Editor</button>' +
     '</div>' +
 
     '<div class="home-settings" style="margin-top:8px">' +
-      '<div class="home-settings-title">📁 Data Management</div>' +
+      '<div class="home-settings-title">Data Management</div>' +
       '<div class="home-settings-desc">Full export / import of everything on this device.</div>' +
       '<button class="btn btn-s" onclick="exportBackup()" style="font-size:.62rem">Export all</button> ' +
       '<input type="file" accept=".json" onchange="if(this.files[0])importData(this.files[0])" style="font-size:.62rem">' +
@@ -776,7 +775,7 @@ function reviewQueueAdminCard() {
     : n + " of " + total + " conditions are provisional (AI-drafted ICD codes, summaries or urgency flags) awaiting YOUR clinical verification.";
   var verified = (typeof kbBuildVerifiedExport === "function") ? kbBuildVerifiedExport().count : 0;
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">🩺 Clinical validation</div>' +
+    '<div class="home-settings-title">Clinical validation</div>' +
     '<div class="home-settings-desc">' + escH(desc) +
       ' Open the validation workspace to see the engine logic behind each condition in plain language, verify it, or edit its tokens.</div>' +
     '<button class="btn btn-p" onclick="openValidation()" style="font-size:.62rem">Open validation workspace</button>' +
@@ -822,7 +821,6 @@ function showRolePicker() {
   for (var i = 0; i < live.length; i++) {
     var r = live[i];
     h += '<div class="role-card' + (r.id === cur ? ' role-card-on' : '') + '" onclick="pickRole(\'' + escAttrJs(r.id) + '\')">' +
-      '<div class="role-card-icon">' + (r.icon || "") + '</div>' +
       '<div class="role-card-label">' + escH(r.label) + (r.id === cur ? ' <span class="role-card-now">Current</span>' : '') + '</div>' +
       '<div class="role-card-blurb">' + escH(r.blurb || "") + '</div>' +
     '</div>';
@@ -832,7 +830,7 @@ function showRolePicker() {
   if (soon.length) {
     h += '<div class="role-soon-title">More modes coming</div><div class="role-soon-row">';
     for (var s = 0; s < soon.length; s++) {
-      h += '<span class="role-soon-chip">' + (soon[s].icon || "") + ' ' + escH(soon[s].label) + '</span>';
+      h += '<span class="role-soon-chip">' + escH(soon[s].label) + '</span>';
     }
     h += '</div>';
   }
@@ -1977,6 +1975,7 @@ function entopicInit() {
      owns the start-up path. Critically, we must NOT fall through to the
      "do any users exist?" check below — with a locked vault the account list
      is unreadable, so it would read zero accounts and offer to create one. */
+  if (typeof startPageBoot === "function") startPageBoot();
   if (typeof vaultUiBootGate !== "function" || !vaultUiBootGate()) {
     /* If no users exist, show setup form */
     var users = loadUsers();

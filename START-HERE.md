@@ -24,7 +24,7 @@ working with no internet.
 
 It then opens like any other app, in its own window.
 
-**Just looking?** Tap **Look around first, no account**. Nothing you try is
+**Just looking?** Tap **Look around without an account** on the first page. Nothing you try is
 kept as a real record. If someone sent you an invite link for a class or a
 clinic, open that link instead: the code fills itself in after you sign up.
 

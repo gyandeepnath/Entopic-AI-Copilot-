@@ -50,7 +50,7 @@ function replayScreen() {
   }
 
   return '<div class="home-settings" style="margin-top:8px">' +
-    '<div class="home-settings-title">⏱ Knowledge drift — replay past visits</div>' +
+    '<div class="home-settings-title">Knowledge drift — replay past visits</div>' +
     '<div class="home-settings-desc">' +
       'Re-runs completed visits through today\'s engine and knowledge base, using the findings ' +
       'that were recorded at the time, and reports what would come out differently. ' +

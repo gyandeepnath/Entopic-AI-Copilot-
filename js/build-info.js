@@ -217,8 +217,9 @@
      No KB change.
    1.17.6 (2026-12-21): on a phone the exam header keeps the patient's name and
    the way home on the screen; Normal and Not assessed stand under the step's
-   title there. No KB change. */
-var APP_VERSION = "1.17.6";
+   title there. No KB change.
+   New start page with live demos, new sign-in and home look, app icon and share picture */
+var APP_VERSION = "1.18.0";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
