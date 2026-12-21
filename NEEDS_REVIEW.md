@@ -32,7 +32,7 @@ right, but the patient's consent wording lists "the engine's differential" and
 not the diagnosis. Adding it means a new consent version that patients agree to
 again. The diagnosis is already stored with each visit either way.
 
-### 🟧 Two supporting signs replaced (KB 1.19.1) — 2026-12-15
+### ✅ Two supporting signs replaced (KB 1.19.1) — CONFIRMED by the founder 2026-12-21
 Conjunctival Lymphoma now takes "Salmon-pink conjunctival mass" in place of
 a red patch, and Sclerochoroidal Calcification "Yellow-white plaques along
 vascular arcades" in place of choroidal folds, because each old sign could
@@ -46,10 +46,14 @@ entry is AI-drafted, has a PubMed source read back from PubMed, and is
 NEEDS_CLINICAL_REVIEW. The full list, by subspecialty, with each source and
 what to check first, is in **`docs/CLINIC_EXPANSION_2026-12-15.md`**.
 Decisions that are yours:
-1. **Urgent flags.** 66 are flagged urgent. Several cancers (eyelid SCC,
-   Merkel cell, Kaposi, lacrimal sac tumour) and several CNV-type macular
-   conditions (PCV, myopic CNV, RAP) are *not* flagged, unlike their existing
-   neighbours (eyelid BCC, wet AMD). Confirm or change each.
+1. ✅ **Urgent flags — DECIDED 2026-12-21 (founder: "All 8").** Eyelid SCC,
+   eyelid Merkel cell carcinoma, eyelid and conjunctival Kaposi sarcoma,
+   lacrimal sac tumour, PCV, RAP (type 3 MNV) and myopic CNV are now flagged
+   urgent, like eyelid BCC and wet AMD (74 urgent in the expansion). Each
+   raises its own urgent banner on its own picture and leads the list. Their
+   routes are unchanged, so the exam still prompts the fundus exam for the
+   three CNV types. The change cleared their 2026-12-16 sign-offs, so all
+   eight are back in the review queue: please re-sign them in the Admin panel.
 2. **Alert threshold.** A partial-match urgent alert fires only when the
    matched required finding is used by 5 conditions or fewer. To keep every
    existing alert, common signs such as sudden loss of vision and vitreous

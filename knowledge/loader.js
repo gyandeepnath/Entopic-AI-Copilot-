@@ -174,8 +174,8 @@ if (typeof KB_EXPANSION !== "undefined") {
    engine-only sandbox sees; tests/build-info.test.js keeps it equal to
    KB_VERSION so the two cannot drift again. */
 var KB_META = {
-  version: "1.19.2",
-  date: "2026-12-16",
+  version: "1.19.3",
+  date: "2026-12-21",
   conditions: KNOWLEDGE_ALL.length,
   domains: Object.keys(KNOWLEDGE_DOMAINS).length,
   author: "Entopic Clinical Team",

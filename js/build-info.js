@@ -194,9 +194,13 @@
    1.17.0 / KB 1.19.2 (2026-12-21): the step list and every exam page show what
      was examined, part by part and eye by eye, counting only what the
      clinician did; prefilled words are dashed until confirmed; numbered
-     titles, banded headings and framed key boxes. No KB change. */
-var APP_VERSION = "1.17.0";
-var KB_VERSION = "1.19.2";
+     titles, banded headings and framed key boxes. No KB change.
+   1.17.1 / KB 1.19.3 (2026-12-21): the founder flagged eight clinic-expansion
+     conditions urgent (eyelid SCC, eyelid Merkel cell carcinoma, eyelid and
+     conjunctival Kaposi sarcoma, lacrimal sac tumour, PCV, RAP, myopic CNV),
+     like eyelid BCC and wet AMD. Their sign-offs were cleared for re-signing. */
+var APP_VERSION = "1.17.1";
+var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 

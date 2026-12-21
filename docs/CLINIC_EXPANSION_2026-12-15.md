@@ -16,18 +16,18 @@ How they were made:
   under F, M and G below).
 - No ICD-10 codes were added. None was guessed.
 
-## Eyelids and tear drainage — 41 conditions (1 urgent)
+## Eyelids and tear drainage — 41 conditions (5 urgent)
 
-**Check first:** Eyelid SCC, Merkel cell carcinoma, Kaposi sarcoma and lacrimal sac tumour are not flagged urgent, unlike the existing eyelid BCC and sebaceous carcinoma. Eyelid angioedema and congenital dacryocele carry airway risk but are not urgent. Lid-margin and canalicular lacerations say same-day repair but are not urgent.
+**Check first:** Eyelid SCC, Merkel cell carcinoma, Kaposi sarcoma and lacrimal sac tumour are flagged urgent, like the existing eyelid BCC and sebaceous carcinoma (founder, 2026-12-21). Eyelid angioedema and congenital dacryocele carry airway risk but are not urgent. Lid-margin and canalicular lacerations say same-day repair but are not urgent.
 
 | Condition | Domain | Urgent | Source (PMID) |
 |---|---|---|---|
-| Eyelid Squamous Cell Carcinoma | Surface & Lids |  | Watson AH, et al. Adnexal squamous cell carcinoma: incidence of eyelid margin involvement. Orbit. 2023. (35766103) |
-| Merkel Cell Carcinoma of the Eyelid | Surface & Lids |  | North VS, et al. Merkel cell carcinoma of the eyelid: A review. Surv Ophthalmol. 2019. (30871952) |
+| Eyelid Squamous Cell Carcinoma | Surface & Lids | yes | Watson AH, et al. Adnexal squamous cell carcinoma: incidence of eyelid margin involvement. Orbit. 2023. (35766103) |
+| Merkel Cell Carcinoma of the Eyelid | Surface & Lids | yes | North VS, et al. Merkel cell carcinoma of the eyelid: A review. Surv Ophthalmol. 2019. (30871952) |
 | Keratoacanthoma (Eyelid) | Surface & Lids |  | Hintschich CR, et al. [Keratoacanthoma of the eyelid area. Problems and risks in diagnosis and therapy]. Klin Monbl Augenheilkd. 1997. (9235396) |
 | Seborrhoeic Keratosis of the Eyelid | Surface & Lids |  | Jara K, et al. Clinicopathological comparison of benign eyelid tumours in tertiary care centers in Lima and Montreal from 2010 to 2019. Can J Ophthalmol. 2025. (39900113) |
 | Actinic Keratosis of the Eyelid | Surface & Lids |  | Rossato LA, et al. Relationship between actinic keratosis and malignant skin lesions on the eyelid. Arq Bras Oftalmol. 2023. (35170648) |
-| Kaposi Sarcoma of the Eyelid | Surface & Lids |  | Moharer OA, et al. Eyelid margin Kaposi sarcoma leading to AIDS diagnosis. Proc (Bayl Univ Med Cent). 2020. (33456161) |
+| Kaposi Sarcoma of the Eyelid | Surface & Lids | yes | Moharer OA, et al. Eyelid margin Kaposi sarcoma leading to AIDS diagnosis. Proc (Bayl Univ Med Cent). 2020. (33456161) |
 | Eyelid Dermal Naevus | Surface & Lids |  | Custer PL, et al. Clinical features and management of eyelid margin nevi. Orbit. 2024. (36688501) |
 | Eyelid Hidrocystoma (Apocrine / Eccrine) | Surface & Lids |  | Cape HT, et al. Apocrine Hidrocystoma of the Upper Eyelid. Eplasty. 2022. (36072057) |
 | Syringoma (Periorbital) | Surface & Lids |  | Al Aradi IK. Periorbital syringoma: a pilot study of the efficacy of low-voltage electrocoagulation. Dermatol Surg. 2006. (17034373) |
@@ -59,7 +59,7 @@ How they were made:
 | Primary Acquired Nasolacrimal Duct Obstruction (Adult) | Surface & Lids |  | Ali MJ. Etiopathogenesis of primary acquired nasolacrimal duct obstruction (PANDO). Prog Retin Eye Res. 2023. (37394093) |
 | Chronic Dacryocystitis with Mucocele | Surface & Lids |  | Robert PY, et al. [Lacrimal duct infections]. J Fr Ophtalmol. 2024. (39488146) |
 | Congenital Dacryocele | Surface & Lids |  | Ali MJ, et al. Congenital dacryocele with large intranasal cyst: efficacy of cruciate marsupialization, adjunctive procedures, and outcomes. Ophthalmic Plast Reconstr Surg. 2014. (24918546) |
-| Lacrimal Sac Tumour | Surface & Lids |  | Krishna Y, et al. Lacrimal Sac Tumors--A Review. Asia Pac J Ophthalmol (Phila). 2017. (28399337) |
+| Lacrimal Sac Tumour | Surface & Lids | yes | Krishna Y, et al. Lacrimal Sac Tumors--A Review. Asia Pac J Ophthalmol (Phila). 2017. (28399337) |
 | Canalicular Obstruction | Surface & Lids |  | Satchi K, et al. Idiopathic Acquired Lacrimal Canalicular Obstruction. Ophthalmic Plast Reconstr Surg. 2019. (30234837) |
 | Lacrimal Pump Failure (Functional Epiphora) | Surface & Lids |  | Usmani E, et al. Functional epiphora: an under-reported entity. Int Ophthalmol. 2023. (36952153) |
 | Gustatory Lacrimation (Crocodile Tears) | Surface & Lids |  | Pattanayak S, et al. Transconjunctival botulinum toxin injection into the lacrimal gland in crocodile tears syndrome. Indian J Ophthalmol. 2022. (35326051) |
@@ -142,7 +142,7 @@ How they were made:
 | Brown-McLean Syndrome | Cornea |  | Kam KW, et al. Brown-McLean syndrome. BMJ Case Rep. 2013. (24108775) |
 | Furrow Degeneration | Cornea |  | Rumelt S, et al. Computerized corneal topography of furrow corneal degeneration. J Cataract Refract Surg. 1997. (9292668) |
 
-## Conjunctiva, contact lenses and ocular surface — 27 conditions (1 urgent)
+## Conjunctiva, contact lenses and ocular surface — 27 conditions (2 urgent)
 
 **Check first:** Gonococcal conjunctivitis and Kawasaki disease are urgent. The new one-eye acquired pigmentation finding also counts as pigmented_lesion, which the existing naevus and melanoma entries require.
 
@@ -157,7 +157,7 @@ How they were made:
 | Conjunctival Papilloma | Surface & Lids |  | Hanbazazh M, et al. Ocular Human Papillomavirus Infections. Arch Pathol Lab Med. 2018. (29848037) |
 | Primary Acquired Melanosis (Conjunctiva) | Surface & Lids |  | Shields JA, et al. Primary acquired melanosis of the conjunctiva: risks for progression to melanoma in 311 eyes. The 2006 Lorenz E. Zimmerman lecture. Ophthalmology. 2008. (17884168) |
 | Complexion-Associated (Racial) Melanosis | Surface & Lids |  | McLean IW. Differential diagnosis of the conjunctival melanoses. Ann Diagn Pathol. 1998. (9845747) |
-| Conjunctival Kaposi Sarcoma | Surface & Lids |  | Donovan C, et al. Aggressive conjunctival Kaposi sarcoma as the initial manifestation of acquired immunodeficiency syndrome. Am J Ophthalmol Case Rep. 2020. (32715160) |
+| Conjunctival Kaposi Sarcoma | Surface & Lids | yes | Donovan C, et al. Aggressive conjunctival Kaposi sarcoma as the initial manifestation of acquired immunodeficiency syndrome. Am J Ophthalmol Case Rep. 2020. (32715160) |
 | Conjunctival Amyloidosis | Surface & Lids |  | Suesskind D, et al. Conjunctival amyloidosis -- clinical and histopathologic features. Graefes Arch Clin Exp Ophthalmol. 2015. (25619666) |
 | Conjunctival Lymphangiectasia | Surface & Lids |  | Welch J, et al. Conjunctival lymphangiectasia: a report of 11 cases and review of literature. Surv Ophthalmol. 2012. (22019374) |
 | Pseudopterygium | Surface & Lids |  | Urbinati F, et al. Pseudopterygium: An Algorithm Approach Based on the Current Evidence. Diagnostics (Basel). 2022. (36010195) |
@@ -319,15 +319,15 @@ How they were made:
 | Ocular Melanocytosis (Naevus of Ota) | Anterior / Uveitis |  | Shields CL, et al. Association of ocular and oculodermal melanocytosis with the rate of uveal melanoma metastasis: analysis of 7872 consecutive eyes. JAMA Ophthalmol. 2013. (23681424) |
 | Ocular Ochronosis (Alkaptonuria) | Anterior / Uveitis |  | Giansanti F, et al. Ocular Ochronosis in Alkaptonuria. Ophthalmology. 2022. (35773072) |
 
-## Macula, inherited and drug-related retinal disease — 39 conditions (2 urgent)
+## Macula, inherited and drug-related retinal disease — 39 conditions (5 urgent)
 
-**Check first:** Only quinine toxicity and pre-eclampsia choroidopathy are urgent. PCV, myopic CNV, RAP and PAMM are not, while existing wet AMD is. Quinine requires a pupil sign plus the quinine chip, not sudden loss of vision, to keep existing alerts working.
+**Check first:** Quinine toxicity, pre-eclampsia choroidopathy, PCV, myopic CNV and RAP are urgent, like existing wet AMD (the three CNV types by the founder, 2026-12-21). PAMM is not. Quinine requires a pupil sign plus the quinine chip, not sudden loss of vision, to keep existing alerts working.
 
 | Condition | Domain | Urgent | Source (PMID) |
 |---|---|---|---|
-| Polypoidal Choroidal Vasculopathy | Retina |  | Cheung CMG, et al. Polypoidal Choroidal Vasculopathy: Definition, Pathogenesis, Diagnosis, and Management. Ophthalmology. 2018. (29331556) |
-| Retinal Angiomatous Proliferation (Type 3 MNV) | Retina |  | Yannuzzi LA, et al. Review of retinal angiomatous proliferation or type 3 neovascularization. Retina. 2008. (18327130) |
-| Myopic Choroidal Neovascularisation | Retina |  | Cheung CMG, et al. Myopic Choroidal Neovascularization: Review, Guidance, and Consensus Statement on Management. Ophthalmology. 2017. (28655539) |
+| Polypoidal Choroidal Vasculopathy | Retina | yes | Cheung CMG, et al. Polypoidal Choroidal Vasculopathy: Definition, Pathogenesis, Diagnosis, and Management. Ophthalmology. 2018. (29331556) |
+| Retinal Angiomatous Proliferation (Type 3 MNV) | Retina | yes | Yannuzzi LA, et al. Review of retinal angiomatous proliferation or type 3 neovascularization. Retina. 2008. (18327130) |
+| Myopic Choroidal Neovascularisation | Retina | yes | Cheung CMG, et al. Myopic Choroidal Neovascularization: Review, Guidance, and Consensus Statement on Management. Ophthalmology. 2017. (28655539) |
 | Adult-Onset Foveomacular Vitelliform Dystrophy | Retina |  | Chowers I, et al. Adult-onset foveomacular vitelliform dystrophy: A fresh perspective. Prog Retin Eye Res. 2015. (25681578) |
 | Pattern Dystrophy of the RPE | Retina |  | Tsang SH, et al. Pattern Dystrophy. Adv Exp Med Biol. 2018. (30578490) |
 | Sorsby Fundus Dystrophy | Retina |  | Anand-Apte B, et al. Sorsby fundus dystrophy: Insights from the past and looking to the future. J Neurosci Res. 2019. (30129971) |

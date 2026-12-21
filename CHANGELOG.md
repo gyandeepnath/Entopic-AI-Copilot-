@@ -6,6 +6,31 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Eight new conditions flagged urgent (v1.17.1, KB 1.19.3)
+
+**Why:** decision 1 of the clinic-expansion review (NEEDS_REVIEW.md). The
+founder chose "All 8": four eyelid and tear-sac cancers, conjunctival Kaposi
+sarcoma and three CNV-type macular conditions were listed without an urgent
+flag, unlike their neighbours eyelid basal cell carcinoma and wet AMD.
+
+**What:**
+- `knowledge/expansion.js`: `"urgent": true` on Eyelid Squamous Cell Carcinoma,
+  Merkel Cell Carcinoma of the Eyelid, Kaposi Sarcoma of the Eyelid, Lacrimal
+  Sac Tumour, Conjunctival Kaposi Sarcoma, Polypoidal Choroidal Vasculopathy,
+  Retinal Angiomatous Proliferation (Type 3 MNV) and Myopic Choroidal
+  Neovascularisation. On its own picture, and on its required finding alone,
+  each now leads the list marked URGENT and raises its own urgent banner
+  (each required finding is distinctive, so the partial-match rule lets it
+  through). The clinic expansion now has 74 urgent entries (was 66).
+- Routes are unchanged (`surface`, `retina`), so the three CNV types still
+  prompt a dilated fundus exam.
+- `knowledge/verified.js`: the eight 2026-12-16 sign-offs no longer matched
+  the content and were removed, so the entries are back in the review queue
+  for the founder to re-sign.
+- `docs/CLINIC_EXPANSION_2026-12-15.md`: urgent column and counts updated.
+
+---
+
 ## 2026-12-21 — What was examined, readable without opening the step (v1.17.0)
 
 **Why:** the founder asked for the assessed sections of the 22-step exam to be
@@ -125,6 +150,7 @@ records only the engine's list, because the patient's consent wording names
 that and not the clinician's diagnosis.
 
 ---
+
 ## 2026-12-21 — Arial, three colours, and a Google button that is always there (v1.15.0)
 
 **Why:** the founder could not find the Google sign-in, and asked for plain,
