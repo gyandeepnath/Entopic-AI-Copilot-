@@ -2794,6 +2794,7 @@ input, select, textarea, button {
 .sb-line { font-size: .78rem; font-weight: 400; color: var(--slate-l); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .sb-item.act .sb-line { color: var(--here-ink); }
 .sb-alert { flex: none; width: 18px; height: 18px; border-radius: 3px; background: var(--urgent); color: #fff; font-size: .84rem; line-height: 18px; text-align: center; }
+.sb-alert.soft { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
 .sb-prog { margin: 14px 10px 8px; padding: 10px; border: 1px solid var(--done); border-radius: var(--r); font-size: .84rem; color: var(--slate-l); }
 .sb-prog b { color: var(--wh); }
 .sb-next { display: block; width: 100%; min-height: 36px; margin: 8px 0 2px; padding: 6px 10px; font: inherit; font-weight: 700; text-align: left; border: 1px solid var(--slate-l); border-radius: var(--r); background: transparent; color: var(--wh); cursor: pointer; }

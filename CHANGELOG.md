@@ -7,6 +7,18 @@ strong hypothesis, not a contract — the code is the source of truth).
 ---
 
 
+## 2026-12-21 — Solid red in the step list means urgent (v1.18.2)
+
+**Why:** a diabetic patient with no findings had the same solid red "!" beside
+Fundus as a patient with a relative afferent pupillary defect has beside
+Pupils. The first is a reminder to dilate; the side panel already drew it in
+grey. A red mark that is not urgent teaches people to pass over the ones that
+are.
+
+**What:** the step list follows the alert's own level: solid red for urgent, an
+outlined "!" for a reminder. Every alert still shows. Nothing in the engine or
+its alerts changed (`js/ui-sidebar.js`, `.sb-alert.soft`).
+
 ## 2026-12-21 — The step list no longer cuts what is still needed (v1.18.1)
 
 **Why:** a last look at the live exam pages at phone and laptop size. "Not yet:

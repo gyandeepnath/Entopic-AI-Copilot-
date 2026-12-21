@@ -289,6 +289,18 @@ test("an alert stays on its step after the step is finished", () => {
   c.renderSidebar();
   assert.strictEqual(cover(c, "iop"), "full");
   assert.ok(/class="sb-alert"/.test(c.els.sidebarEl.innerHTML));
+  assert.ok(/has an urgent alert/.test(c.els.sidebarEl.innerHTML));
+});
+
+test("only an urgent alert is solid red in the step list; a reminder is an outline", () => {
+  const c = load();
+  c.V.alerts = [{ m: "Diabetic patient — dilated fundus examination indicated", l: "warn" }];
+  c.renderSidebar();
+  assert.ok(/class="sb-alert soft"/.test(c.els.sidebarEl.innerHTML));
+  assert.ok(!/class="sb-alert"/.test(c.els.sidebarEl.innerHTML));
+  c.V.alerts.push({ m: "Swollen optic disc", l: "urgent" });
+  c.renderSidebar();
+  assert.ok(/class="sb-alert"/.test(c.els.sidebarEl.innerHTML), "the urgent one wins on the same step");
 });
 
 test("a change that only redraws the step list also updates the open page's marks", () => {

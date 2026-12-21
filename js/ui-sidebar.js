@@ -32,13 +32,17 @@ function sbToggleGroup(cat) {
 }
 
 /* Does an alert belong to this step? Shown whether or not the step is done:
-   a finished pressure check with an urgent reading still needs acting on. */
+   a finished pressure check with an urgent reading still needs acting on.
+   Answers "urgent" (solid red, as in the side panel), "warn" (an outline, so
+   a reminder never looks like an emergency) or "". */
 function sbStepAlert(id) {
-  if (id === "pupil" && V.pupil && (V.pupil.rapd === "OD" || V.pupil.rapd === "OS")) return true;
+  if (id === "pupil" && V.pupil && (V.pupil.rapd === "OD" || V.pupil.rapd === "OS")) return "urgent";
   var words = { iop: ["IOP"], fundus: ["fundus", "disc"] }[id];
-  return !!(words && (V.alerts || []).some(function (a) {
-    return words.some(function (w) { return String(a.m || "").indexOf(w) >= 0; });
-  }));
+  if (!words) return "";
+  return (V.alerts || []).reduce(function (worst, a) {
+    if (worst === "urgent" || !words.some(function (w) { return String(a.m || "").indexOf(w) >= 0; })) return worst;
+    return a.l === "warn" || a.l === "info" ? "warn" : "urgent";
+  }, "");
 }
 
 /* Counted as finished: examined in full, or deliberately not assessed.
@@ -96,14 +100,14 @@ function renderSidebar() {
     grp.steps.forEach(function (s) {
       var st = states[s.id], active = V.step === s.id, line = ssLine(st, s.id), alertOn = sbStepAlert(s.id);
       var words = ssWords(st, s.id), lines = line ? line.split("\n") : [];
-      var said = [s.l, words].concat(lines.filter(function (x) { return x !== words; }), alertOn ? "has an alert" : []).filter(Boolean).join(". ");
+      var said = [s.l, words].concat(lines.filter(function (x) { return x !== words; }), alertOn ? "has an " + (alertOn === "urgent" ? "urgent " : "") + "alert" : []).filter(Boolean).join(". ");
       h += '<div class="sb-item ss-' + st.cover + (active ? " act" : "") + '"' + (active ? ' aria-current="step"' : '') +
         ' aria-label="' + escHtml(said) + '" title="' + escHtml(lines.join(". ") || words) + '"' +
         ' onclick="sbGo(\'' + escAttrJs(s.id) + '\')">' +
         '<span class="sb-num">' + escHtml(s.n) + '</span>' +
         '<span class="sb-tx"><span class="sb-l">' + escHtml(s.l) + '</span>' +
           lines.map(function (x) { return '<span class="sb-line">' + escHtml(x) + '</span>'; }).join("") + '</span>' +
-        (alertOn ? '<b class="sb-alert" aria-hidden="true">!</b>' : '') +
+        (alertOn ? '<b class="sb-alert' + (alertOn === "urgent" ? "" : " soft") + '" aria-hidden="true">!</b>' : '') +
         (st.cover === "view" ? '' : ssMarkHtml(st.cover, st.finding)) +
       '</div>';
     });
