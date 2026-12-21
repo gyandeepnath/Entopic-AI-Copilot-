@@ -179,8 +179,11 @@
      asked only on Android when a dictation starts. Typed complaints read
      reduced vision, haloes, nausea and vomiting, and stringy discharge as
      mucus rather than pus. Browser checks run on GitHub. Token registry
-     regenerated; no condition changed. */
-var APP_VERSION = "1.14.2";
+     regenerated; no condition changed.
+   1.14.3 / KB 1.19.2 (2026-12-21): the leukocoria alert gives the referral
+     timeframe the founder confirmed (within 2 weeks, phone the eye unit) and
+     the wider differential. No KB change. */
+var APP_VERSION = "1.14.3";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

@@ -194,11 +194,12 @@ var RED_FLAG_RULES = [
   {
     id: "leukocoria",
     fires_when: "A white red-reflex is recorded in either eye in the paediatric module",
-    match: "Leukocoria — URGENT referral",
+    match: "Leukocoria (white pupil reflex) — URGENT referral",
     level: "urgent", uses: [],
-    why: "⚠ Alert wording was drafted by engineering, not by a clinician. " +
-         "The referral urgency in particular needs the founder's judgement.",
-    status: "UNVERIFIED"
+    why: "Retinoblastoma until proven otherwise; congenital cataract, Coats disease, persistent " +
+         "fetal vasculature and retinopathy of prematurity also present this way.",
+    src: "CHECT leaflet for opticians, citing NICE NG12 (urgent referral within two weeks; phone the department)",
+    status: "VERIFIED", verified_by: "founder", verified_on: "2026-12-21"
   }
 ];
 

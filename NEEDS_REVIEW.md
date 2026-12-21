@@ -116,12 +116,8 @@ ICD-10 codes for all seven were looked up as real/billable (FY2026) but
 default to unspecified eye/laterality and some are site/neurologic buckets —
 same review status as the rest of `icd-map.js`.
 
-### 🟥 Leukocoria alert wording
-`js/engine.js` now fires an urgent alert on the `leukocoria` token:
-> "Leukocoria — URGENT referral: rule out retinoblastoma / congenital cataract"
-
-Engineering added this phrasing. Please confirm the wording and the referral
-urgency are what you want a clinician to see.
+### ✅ Leukocoria alert wording — CONFIRMED 2026-12-21
+The founder chose: "Leukocoria (white pupil reflex) — URGENT referral to paediatric ophthalmology within 2 weeks; phone the eye unit. Rule out retinoblastoma first; also congenital cataract, Coats disease, persistent fetal vasculature, retinopathy of prematurity". Source: CHECT's leaflet for opticians, citing NICE NG12 (urgent referral for an appointment within two weeks; phone the department).
 
 ### ✅ Unresolvable exclusion targets — none remaining (2026-12-14)
 ~~**Dry Eye (Evaporative/MGD)** excludes `acute_keratitis` — no such

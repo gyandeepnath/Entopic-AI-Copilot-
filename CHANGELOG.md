@@ -6,6 +6,18 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Leukocoria alert wording confirmed (v1.14.3)
+
+**Why:** first of the open items in NEEDS_REVIEW.md, decided by the founder.
+**What:** the urgent alert now reads "Leukocoria (white pupil reflex) — URGENT
+referral to paediatric ophthalmology within 2 weeks; phone the eye unit. Rule
+out retinoblastoma first; also congenital cataract, Coats disease, persistent
+fetal vasculature, retinopathy of prematurity". Source: CHECT's leaflet for
+opticians, citing NICE NG12. Still urgent and un-suppressible;
+tests/red-flag-wording.test.js pins the new text.
+
+---
+
 ## 2026-12-21 — Whole-repository check: a page crash and typed-complaint gaps (v1.14.2)
 
 **Why:** the founder asked what is still pending across the repository and

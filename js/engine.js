@@ -1472,11 +1472,10 @@ function computeAlerts(tokens, visit) {
     alerts.push({ m: "Rubeosis iridis — URGENT: neovascular glaucoma risk", l: "urgent" });
   }
 
-  /* Leukocoria — classic pediatric red flag (retinoblastoma / congenital
-     cataract until proven otherwise). NEEDS_CLINICAL_REVIEW: alert wording
-     added by engineering; founder to verify phrasing and referral urgency. */
+  /* Leukocoria — classic pediatric red flag. Wording confirmed by the founder
+     2026-12-21 (NICE NG12 / CHECT: urgent referral within 2 weeks, phone ahead). */
   if (tokens.indexOf("leukocoria") >= 0) {
-    alerts.push({ m: "Leukocoria — URGENT referral: rule out retinoblastoma / congenital cataract", l: "urgent" });
+    alerts.push({ m: "Leukocoria (white pupil reflex) — URGENT referral to paediatric ophthalmology within 2 weeks; phone the eye unit. Rule out retinoblastoma first; also congenital cataract, Coats disease, persistent fetal vasculature, retinopathy of prematurity", l: "urgent" });
   }
 
   return alerts;

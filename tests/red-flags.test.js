@@ -107,9 +107,10 @@ test("ids are unique — the test that pins this to the code depends on it", () 
 
 test("redFlagsUnverified lists everything still awaiting the founder", () => {
   /* + derived + overlay + the two engine-failure notices */
-  assert.strictEqual(R.redFlagsUnverified().length, R.RED_FLAG_RULES.length + 2 + R.RED_FLAG_SYSTEM_RULES.length,
-    "not one red-flag rule has been clinically signed off yet; if that changes, " +
-    "this number changes with it, deliberately");
+  /* Signed off by the founder so far: leukocoria (2026-12-21). */
+  assert.deepStrictEqual(R.RED_FLAG_RULES.filter((r) => r.status === "VERIFIED").map((r) => r.id), ["leukocoria"]);
+  assert.strictEqual(R.redFlagsUnverified().length, R.RED_FLAG_RULES.length - 1 + 2 + R.RED_FLAG_SYSTEM_RULES.length,
+    "when the founder signs off another rule, this number changes with it, deliberately");
 });
 
 

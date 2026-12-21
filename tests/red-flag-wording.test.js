@@ -78,7 +78,7 @@ const RED_FLAGS = [
     "Rubeosis iridis — URGENT: neovascular glaucoma risk"],
   ["leukocoria",
     { fun: { findings: ["Leukocoria (white pupillary reflex)"] } }, { age: "3" },
-    "Leukocoria — URGENT referral: rule out retinoblastoma / congenital cataract"],
+    "Leukocoria (white pupil reflex) — URGENT referral to paediatric ophthalmology within 2 weeks; phone the eye unit. Rule out retinoblastoma first; also congenital cataract, Coats disease, persistent fetal vasculature, retinopathy of prematurity"],
   ["bilateral disc edema",
     { fun: { findings: ["Disc edema — bilateral"] } }, { age: "35" },
     "Bilateral disc edema — URGENT: rule out raised ICP"]
