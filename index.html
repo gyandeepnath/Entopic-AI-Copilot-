@@ -15,8 +15,8 @@
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline';
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  font-src 'self' https://fonts.gstatic.com;
+  style-src 'self' 'unsafe-inline';
+  font-src 'self';
   img-src 'self' data: blob:;
   connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.anthropic.com;
   object-src 'none';
@@ -32,44 +32,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entopic">
 
-<!-- Fonts — loaded NON-BLOCKING, and this is a correctness fix, not a tweak.
-
-     MEASURED (Chromium, no network, tools/bench + a Playwright probe):
-
-       as shipped, render-blocking : first paint 12,600 ms, load 12,986 ms
-       with the request failing fast: first paint     64 ms, load    573 ms
-       penalty on an offline device: 12.4 SECONDS
-
-     A render-blocking stylesheet from a third-party host stalls first paint
-     until the request times out. On a clinic laptop with no internet — the
-     deployment this product exists for, and the one ADR-006 calls sacred —
-     that is twelve seconds of blank screen before the sign-in box appears.
-     The diagnostic engine was network-free; the PAGE was not.
-
-     media="print" makes the browser fetch it at low priority without blocking
-     render; onload promotes it to all media once it arrives. Offline it simply
-     never arrives, and the fallback stack in css/entopic.css (system-ui /
-     Georgia / Consolas) is what the clinician sees — a slightly different
-     typeface instead of a twelve-second stall.
-
-     The <noscript> copy keeps the fonts for a browser with JavaScript off,
-     where nothing else works anyway but the page should still look right.
-
-     PROPER FIX, not done here because this container has no network to fetch
-     them with: self-host the three families under fonts/ and drop the external
-     origin entirely. That also removes two hosts from the CSP and one more
-     third party from the privacy story. ~4 hours. -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap">
-<noscript><link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap"></noscript>
+<!-- Fonts: none to load (v1.15.0). Entopic is set in Arial, which the device
+     already has, so the first paint never waits on a network and no font
+     company learns that a clinic opened the page. Do not add a web font from
+     another host back: render-blocking, it once held first paint for 12,600 ms
+     on a device with no internet, against 64 ms without it. -->
 
 <!-- Styles -->
 <link rel="stylesheet" href="css/entopic.css">
 
 </head>
 <body>
+
+<!-- Google's mark, drawn once and reused by every Continue with Google button. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gsiG" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></symbol></svg>
 
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- SAVE INDICATOR (fixed position, bottom-right)                 -->
@@ -196,7 +172,9 @@
         <p class="wl-lead">Record the exam as you go. Entopic suggests the likely conditions, shows the evidence for each, tells you which test would settle it, and flags urgent signs the moment they appear.</p>
         <div class="wl-cta">
           <button class="btn wl-btn-light wl-big" onclick="welcomeGo('create')">Create a free account</button>
+          <button type="button" class="btn gsi-btn wl-big" style="width:auto" onclick="gsiStart(false, this)"><svg class="gsi-g" aria-hidden="true"><use href="#gsiG"/></svg> Continue with Google</button>
           <button class="btn wl-btn-ghost wl-big" onclick="welcomeGo('guest')">Look around first</button>
+          <div class="gsi-msg" role="status"></div>
         </div>
         <div class="wl-trust"><span>Advisory only: you decide</span><span>Works offline</span><span>Free for learning</span></div>
       </div>
@@ -361,14 +339,17 @@
            the username box is hidden and entopic-admin is used. -->
       <div id="loginView">
         <div id="loginAdminNote" class="login-admin-note" style="display:none">Administrator sign-in</div>
-        <!-- Google sign-in (js/google-signin.js): shown only when the server has it on. -->
-        <div id="loginGoogle" style="display:none">
-          <button type="button" class="btn gsi-btn" onclick="gsiStart(false)"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Continue with Google</button>
+        <!-- Google sign-in (js/google-signin.js): always here; a press says so if
+             the server does not have it on yet. -->
+        <div id="loginGoogle">
+          <button type="button" class="btn gsi-btn" onclick="gsiStart(false, this)"><svg class="gsi-g" aria-hidden="true"><use href="#gsiG"/></svg> Continue with Google</button>
+          <div class="gsi-msg" role="status"></div>
           <div class="gsi-note">The same account on every device, with nothing to remember.</div>
           <div class="gsi-or"><span>or use an account on this device</span></div>
         </div>
         <div id="loginGoogleAdmin" style="display:none">
-          <button type="button" class="btn gsi-btn" onclick="gsiStart(true)"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Sign in as admin with Google</button>
+          <button type="button" class="btn gsi-btn" onclick="gsiStart(true, this)"><svg class="gsi-g" aria-hidden="true"><use href="#gsiG"/></svg> Sign in as admin with Google</button>
+          <div class="gsi-msg" role="status"></div>
           <div class="gsi-or"><span>or the admin password on this device</span></div>
         </div>
         <!-- First use (v1.13.0): a device with no accounts opens here. -->

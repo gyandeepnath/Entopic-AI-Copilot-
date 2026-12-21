@@ -70,8 +70,10 @@ test("the CSS declares a local fallback for every font family", () => {
      default and looks broken rather than merely different. */
   const css = read("css/entopic.css");
   for (const v of ["--body", "--mono", "--disp"]) {
-    const m = new RegExp(v + ":\\s*([^;]+);").exec(css);
+    let m = new RegExp(v + ":\\s*([^;]+);").exec(css);
     assert.ok(m, v + " is not declared");
+    /* Since v1.15.0 all three names are one Arial stack. */
+    if (/^var\(--body\)$/.test(m[1])) m = /--body:\s*([^;]+);/.exec(css);
     const stack = m[1].split(",").map((s) => s.trim());
     assert.ok(stack.length >= 2, v + " has no fallback: " + m[1]);
     const generic = /(sans-serif|serif|monospace|system-ui|-apple-system)/.test(m[1]);

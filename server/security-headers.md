@@ -41,7 +41,7 @@ server {
 
     # Must MATCH the <meta> CSP in index.html. If you add an LLM proxy on
     # another host, add it to connect-src in BOTH places or requests will fail.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.anthropic.com; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.anthropic.com; object-src 'none'; base-uri 'self'; form-action 'self'" always;
 
     root /var/www/entopic;
     index index.html;

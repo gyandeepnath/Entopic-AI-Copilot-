@@ -12,8 +12,15 @@
 /* How: the PKCE flow, with no SDK. The browser goes to Google      */
 /* through /auth/v1/authorize with a one-time challenge, comes back */
 /* with ?code=, and the code is traded for a session only by the    */
-/* tab holding the matching verifier. The button appears only when  */
-/* the server reports Google switched on (/auth/v1/settings).       */
+/* tab holding the matching verifier.                               */
+/*                                                                  */
+/* The button is always there (v1.15.0): on the first page, on the  */
+/* sign-in screen and on Create account. It used to hide itself     */
+/* until the server reported Google switched on (/auth/v1/settings),*/
+/* so the founder looked for it and found nothing. Now a press asks */
+/* the server; if Google is off, or there is no connection, the     */
+/* line under the button says so and offers an account on this      */
+/* device instead.                                                  */
 /*                                                                  */
 /* On this device the Google account becomes an ordinary local      */
 /* account with no password (google: true), so records, roles and   */
@@ -55,11 +62,30 @@ function gsiB64url(bytes) {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/* Off to Google. asAdmin: came from Admin sign-in, so the founder check runs. */
-function gsiStart(asAdmin) {
+/* What a press says when Google cannot be used right now. */
+var GSI_OFF = "Google sign-in isn't switched on yet. You can make an account on this device now; it takes a minute.";
+var GSI_NO_NET = "No connection to Entopic's server. Check the internet and try again, or use an account on this device.";
+
+/* Off to Google. asAdmin: came from Admin sign-in, so the founder check runs.
+   btn: the button pressed; its own .gsi-msg line, when it has one, carries
+   the answer, so it shows where the person is looking. */
+function gsiStart(asAdmin, btn) {
   if (GSI.busy) return;
-  var say = function (m) { var e = document.getElementById("loginErr"); if (e) { e.textContent = m; e.style.display = "block"; } };
-  if (!gsiOn() || GSI.enabled !== true) { say("Google sign-in is not switched on for this server yet."); return; }
+  var line = btn && btn.parentNode && btn.parentNode.querySelector ? btn.parentNode.querySelector(".gsi-msg") : null;
+  var say = function (m) { var e = line || document.getElementById("loginErr"); if (e) { e.textContent = m; e.style.display = m ? "block" : "none"; } };
+  if (GSI.enabled !== true) {
+    if (!gsiOn()) { say(GSI_OFF); return; }
+    if (GSI.enabled === false) { say(asAdmin ? "Google sign-in isn't switched on yet. Use the admin password." : GSI_OFF); return; }
+    /* Not known yet (still loading, or the first look failed): look now. */
+    say("Checking with Entopic's server…");
+    GSI.checking = false;
+    gsiCheck(function (on) {
+      if (on) { say(""); gsiStart(asAdmin, btn); return; }
+      say(GSI.enabled === false ? (asAdmin ? "Google sign-in isn't switched on yet. Use the admin password." : GSI_OFF) : GSI_NO_NET);
+    });
+    return;
+  }
+  say("");
   if (typeof crypto === "undefined" || !crypto.subtle) { say("This browser cannot sign in with Google. Use Chrome, Safari or Edge."); return; }
   GSI.busy = true;
   var raw = new Uint8Array(32); crypto.getRandomValues(raw);
@@ -84,6 +110,9 @@ function gsiHandleReturn() {
   /* A class or clinic invite (?join=class&code=…) also carries a code. It is
      not a return from Google: leave it to inviteCapture (js/analytics.js). */
   if (q.get("join")) return false;
+  /* On a device with no accounts the first page is showing; everything from
+     here on (messages, the two first questions) is on the sign-in screen. */
+  if (typeof showPage === "function") showPage("pgLogin");
   var verifier = "", asAdmin = false;
   try { verifier = sessionStorage.getItem(GSI_VERIFIER_KEY) || ""; asAdmin = sessionStorage.getItem(GSI_ADMIN_KEY) === "1";
         sessionStorage.removeItem(GSI_VERIFIER_KEY); sessionStorage.removeItem(GSI_ADMIN_KEY); } catch (e) {}
@@ -208,11 +237,12 @@ function gsiSignOut() {
   if (typeof cloudSignOut === "function") cloudSignOut();
 }
 
-/* The start screen's Google buttons, shown only when Google is on. */
+/* The sign-in screen's Google buttons: shown whenever this copy of Entopic
+   has a server, whether or not Google is on there (see gsiStart). */
 function gsiRefreshUi() {
   if (typeof document === "undefined") return;
   var show = function (id, yes) { var e = document.getElementById(id); if (e) e.style.display = yes ? "" : "none"; };
-  var on = GSI.enabled === true && gsiOn();
+  var on = gsiOn();
   var admin = typeof LOGIN_ADMIN_MODE !== "undefined" && LOGIN_ADMIN_MODE;
   show("loginGoogle", on && !admin);
   show("loginGoogleAdmin", on && admin);

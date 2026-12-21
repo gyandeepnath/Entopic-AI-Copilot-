@@ -47,19 +47,13 @@ function check(name, cond, detail) {
   const browser = await chromium.launch({ executablePath: CHROME });
   const page = await browser.newPage();
 
-  /* The ONLY external request the app is permitted to make is the cosmetic
-     web-font stylesheet, and it is loaded non-blocking (media="print" onload,
-     Phase 7): offline it simply fails and the app falls back to system fonts.
-     Anything else — and in particular anything that could carry clinical data —
-     is an offline-first violation. So the fonts host is allow-listed by name
-     and every other host is a failure. */
-  const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+  /* No external request is permitted except the anonymous reads named below.
+     (The web fonts that used to be allowed here went in v1.15.0: Entopic is
+     set in Arial, which the device already has.) */
   const netHits = [];
-  const fontHits = [];
   page.on("request", (r) => {
     const u = r.url();
     if (u.startsWith("file:") || u.startsWith("data:") || u.startsWith("blob:")) return;
-    if (FONT_HOSTS.some((h) => u.indexOf(h) >= 0)) { fontHits.push(u); return; }
     /* Since v1.11.0 Entopic has a built-in server. Three anonymous reads that
        carry nothing about anyone are allowed: is Google sign-in on, is the
        Sarvam voice service set up, and is there a newer knowledge base. Every
@@ -245,11 +239,8 @@ function check(name, cond, detail) {
 
   console.log("\n── offline integrity ──");
   console.log("  info  anonymous checks to Entopic's server: " + serverChecks.length);
-  check("no network request except the font stylesheet and Entopic's anonymous checks", netHits.length === 0,
+  check("no network request except Entopic's anonymous checks", netHits.length === 0,
     netHits.slice(0, 3).join(", "));
-  check("the only external host contacted is the cosmetic font host",
-    fontHits.length === 0 || netHits.length === 0,
-    "font requests (non-blocking, harmless offline): " + fontHits.length);
   check("no uncaught page error occurred", pageErrors.length === 0,
     pageErrors.slice(0, 2).join(" | "));
 

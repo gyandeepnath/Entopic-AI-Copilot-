@@ -6,6 +6,41 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Arial, three colours, and a Google button that is always there (v1.15.0)
+
+**Why:** the founder could not find the Google sign-in, and asked for plain,
+bold, Arial-like letters and two complementary muted colours with one bold
+contrasting one, keeping Entopic's look.
+
+**What:**
+- **Google sign-in (js/google-signin.js, index.html).** The button hid itself
+  until the server reported Google switched on, so it was nowhere to be found.
+  It is now always shown. A press asks the server; if Google is off or there is
+  no connection, a line under the button says so and offers an account on the
+  device. On a device with no accounts, coming back from Google left the person
+  on the first page with the two set-up questions hidden behind it; the return
+  now opens the sign-in screen.
+- **Typeface.** Arial, regular and bold, for everything (`--body`; `--disp` and
+  `--mono` point to it). DM Sans, Fraunces and JetBrains Mono are gone, and with
+  them the two Google font hosts from the page and its Content-Security-Policy:
+  nothing is downloaded, and nothing looks different offline. Small labels are
+  in sentence case instead of tracked capitals.
+- **Legibility.** The base size is 15px (was 14px). The type scale ran from
+  .42rem (5.9px) to 1rem; it now runs from .74rem (11px) to 1rem. About 700
+  sizes written inline in js/ are put on the same scale by rules at the end of
+  css/entopic.css, so no screen file had to change. Text greys are 5:1 or better
+  on white (`--sv` was 2.8:1), and boxes you type in have a 3:1 edge.
+- **Colour (css/entopic.css `:root`).** `--slate-*` (hue 196) and `--iris-*`
+  (hue 16) are exact opposites and lie on the blue–yellow axis, which people
+  with red–green colour deficiency still tell apart. `--light` #ffd21a, the
+  penlight, is the bold one: a fill with black on it, never text. Screens use
+  the meaning names: `--here`, `--done`, `--note`, `--urgent`. Red stays for
+  urgent signs only.
+
+**Checked:** contrast ratios computed for every pair named above (WCAG 2.2
+formula).
+
+---
 ## 2026-12-21 — Leukocoria alert wording confirmed (v1.14.3)
 
 **Why:** first of the open items in NEEDS_REVIEW.md, decided by the founder.

@@ -41,6 +41,7 @@ function setup(o) {
     loadUsers: () => users.slice(), saveUsers: (u) => { users.length = 0; u.forEach((x) => users.push(x)); },
     newRecordId: () => "u_1", recordsNotReadyMessage: () => "",
     showHomePage: () => { ctx.home = true; },
+    showPage: (id) => { ctx.page = id; },
     showView: (a, b) => { els[a].style.display = "block"; els[b].style.display = "none"; },
     adminSessionUser: () => ({ id: "admin", username: "entopic-admin", name: "Administrator", admin: true }),
     roleSessionReset: () => {}, setActiveRole: () => {}, clinicIdleReset: () => {},
@@ -56,10 +57,28 @@ function setup(o) {
 const tick = () => new Promise((r) => setTimeout(r, 20));
 const res = (body, ok) => ({ ok: ok !== false, json: () => Promise.resolve(body) });
 
-test("the Google buttons show only when the server has Google switched on", async () => {
+test("the Google button is always there; a press says so plainly when Google is off or unreachable", async () => {
+  const html = fs.readFileSync(path.resolve(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /<div id="loginGoogle">/, "not hidden in the page itself");
   const off = setup({ fetch: () => res({ external: { google: false } }) });
   off.run("gsiCheck()"); await tick();
-  assert.strictEqual(off.els.loginGoogle.style.display, "none");
+  assert.strictEqual(off.els.loginGoogle.style.display, "", "still shown");
+  off.run("gsiStart(false)"); await tick();
+  assert.strictEqual(off.ctx.went, undefined, "nobody is sent to a sign-in that cannot work");
+  assert.match(off.els.loginErr.textContent, /isn't switched on yet\. You can make an account on this device/);
+  /* The answer goes on the line under the button that was pressed. */
+  const line = { textContent: "", style: {} };
+  off.ctx.btn = { parentNode: { querySelector: () => line } };
+  off.run("gsiStart(false, btn)");
+  assert.match(line.textContent, /isn't switched on yet/);
+  const cut = setup({ fetch: () => Promise.reject(new Error("offline")) });
+  cut.run("gsiStart(false)"); await tick();
+  assert.match(cut.els.loginErr.textContent, /No connection to Entopic's server/);
+  assert.strictEqual(cut.ctx.went, undefined);
+  /* Pressed before the first check came back: it asks, then goes. */
+  const early = setup({ fetch: () => res({ external: { google: true } }) });
+  early.run("gsiStart(false)"); await tick();
+  assert.match(String(early.ctx.went), /\/auth\/v1\/authorize\?provider=google/);
   const on = setup({ fetch: () => res({ external: { google: true } }) });
   on.run("gsiCheck()"); await tick();
   assert.match(on.calls[0].url, /\/auth\/v1\/settings$/);
@@ -93,6 +112,7 @@ test("the first Google sign-in asks two things, then makes a passwordless accoun
   assert.strictEqual(b.ctx.replaced, "https://x.github.io/Entopic-AI-Copilot-/", "the code leaves the address bar");
   assert.strictEqual(b.store.entopic_gsi_verifier, undefined, "the verifier is used once");
   assert.strictEqual(b.ctx.CLOUD.session.user_id, "g-1");
+  assert.strictEqual(b.ctx.page, "pgLogin", "a new device opens on the first page; the two questions are on the sign-in screen");
   assert.strictEqual(b.els.googleSetupView.style.display, "block");
   assert.strictEqual(b.els.inp_gn.value, "Asha Das");
   b.els.inp_gr.value = "student";

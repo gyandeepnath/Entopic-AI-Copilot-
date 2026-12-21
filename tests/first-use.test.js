@@ -280,7 +280,7 @@ test("text size scales the whole page from one setting", () => {
   assert.deepStrictEqual(h.TEXT_SIZES.map((t) => t.id), ["s", "m", "l", "xl"]);
   assert.strictEqual(h.textSizeApply("xl"), 1.3);
   assert.strictEqual(h.textSizeApply("bogus"), 1);
-  assert.match(read("css/entopic.css"), /font-size: calc\(14px \* var\(--ts, 1\)\)/);
+  assert.match(read("css/entopic.css"), /font-size: calc\(15px \* var\(--ts, 1\)\)/);
 });
 
 test("the backup warning waits until there are real records to lose", () => {

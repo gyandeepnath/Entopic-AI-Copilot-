@@ -449,7 +449,7 @@ function drawGuideHtml() {
 /* Clock hours around a circle, 12 at the top. */
 function drawClockHours(ctx, cx, cy, r) {
   ctx.fillStyle = "#aaaaaa";
-  ctx.font = "10px 'DM Sans', sans-serif";
+  ctx.font = "10px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (var hh = 1; hh <= 12; hh++) {
@@ -476,7 +476,7 @@ function drawAnteriorVariant(ctx, canvas, variant) {
 
 function drawTitle(ctx, canvas, text) {
   ctx.fillStyle = "#bbbbbb";
-  ctx.font = "11px 'DM Sans', sans-serif";
+  ctx.font = "11px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(DRAW_STATE.eye + " — " + text, canvas.width / 2, 20);
 }
@@ -501,7 +501,7 @@ function drawCorneaSectionTemplate(ctx, canvas) {
   });
   drawClockHours(ctx, cx, cy, limbus);
   ctx.fillStyle = "#aaaaaa";
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("frontal view", cx, cy + limbus + 44);
 
@@ -521,18 +521,18 @@ function drawCorneaSectionTemplate(ctx, canvas) {
     ctx.stroke();
   });
   ctx.fillStyle = "#aaaaaa";
-  ctx.font = "8px 'DM Sans', sans-serif";
+  ctx.font = "8px Arial, Helvetica, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("epithelium", sx + sw + 6, sy - 6);
   ctx.fillText("stroma", sx + sw + 6, sy + th * 0.5 - 20);
   ctx.fillText("endothelium", sx + sw + 6, sy + th - 2);
   ctx.textAlign = "center";
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.fillText("cross-section (depth)", sx + sw / 2, sy + th + 40);
 
   /* Measurement prompt — sources stress recording size for comparability */
   ctx.fillStyle = "#cccccc";
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("Size  H ____ mm  ×  V ____ mm", 60, canvas.height - 30);
   ctx.fillText("Depth: epi / ant stroma / mid / deep / endo", 380, canvas.height - 30);
@@ -557,7 +557,7 @@ function drawCorneaUlcerTemplate(ctx, canvas) {
 
   /* Prompts down the right, so the chart records what follow-up needs */
   ctx.fillStyle = "#aaaaaa";
-  ctx.font = "10px 'DM Sans', sans-serif";
+  ctx.font = "10px Arial, Helvetica, sans-serif";
   ctx.textAlign = "left";
   var px = cx + limbus + 60, py = 120;
   ["Infiltrate  ____ × ____ mm",
@@ -569,7 +569,7 @@ function drawCorneaUlcerTemplate(ctx, canvas) {
    "Perforation:  no / impending / yes"].forEach(function (t) {
     ctx.fillText(t, px, py); py += 26;
   });
-  ctx.font = "8px 'DM Sans', sans-serif";
+  ctx.font = "8px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#c8c8c8";
   ctx.fillText("yellow = infiltrate · green = epithelial defect · red = vessels", px, py + 8);
   ctx.fillText("black = scar / outline · blue = oedema", px, py + 22);
@@ -602,14 +602,14 @@ function drawLidsTemplate(ctx, canvas) {
   ctx.moveTo(cx - 190, cy - 150); ctx.quadraticCurveTo(cx, cy - 190, cx + 190, cy - 150); ctx.stroke();
 
   ctx.fillStyle = "#aaaaaa";
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("upper lid", cx, cy - 96);
   ctx.fillText("lower lid", cx, cy + 104);
   ctx.fillText("brow", cx, cy - 158);
 
   ctx.textAlign = "left";
-  ctx.font = "10px 'DM Sans', sans-serif";
+  ctx.font = "10px Arial, Helvetica, sans-serif";
   var py = canvas.height - 150;
   ["MRD1 ____ mm      MRD2 ____ mm",
    "Palpebral aperture ____ mm",
@@ -642,7 +642,7 @@ function drawGonioTemplate(ctx, canvas) {
   drawClockHours(ctx, cx, cy, outer);
 
   ctx.fillStyle = "#aaaaaa";
-  ctx.font = "10px 'DM Sans', sans-serif";
+  ctx.font = "10px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("SUPERIOR", cx, cy - (outer + inner) / 2 + 4);
   ctx.fillText("INFERIOR", cx, cy + (outer + inner) / 2 + 4);
@@ -650,7 +650,7 @@ function drawGonioTemplate(ctx, canvas) {
   ctx.fillText("TEMPORAL", cx + (outer + inner) / 2, cy + 4);
 
   ctx.textAlign = "left";
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#c0c0c0";
   ctx.fillText("Record per quadrant: structures seen · Shaffer grade · pigment · PAS · NVA", 60, canvas.height - 28);
 }
@@ -678,17 +678,17 @@ function drawAnteriorTemplate(ctx, canvas) {
   drawClockHours(ctx, cx, cy, limbus);
 
   ctx.fillStyle = "#bbbbbb";
-  ctx.font = "11px 'DM Sans', sans-serif";
+  ctx.font = "11px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(DRAW_STATE.eye + " — anterior segment", cx, 22);
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.fillText("limbus", cx, cy - limbus - 30);
   ctx.fillText("iris", cx + (iris + pupil) / 2, cy + 3);
   ctx.fillText("pupil", cx, cy + 3);
 
   var nasalLeft = (DRAW_STATE.eye === "OD") === (DRAW_DISC_SIDE_OD === "left");
   ctx.fillStyle = "#999999";
-  ctx.font = "10px 'DM Sans', sans-serif";
+  ctx.font = "10px Arial, Helvetica, sans-serif";
   ctx.fillText("S", cx, cy - limbus - 44);
   ctx.fillText("I", cx, cy + limbus + 48);
   ctx.fillText(nasalLeft ? "N" : "T", cx - limbus - 38, cy + 4);
@@ -754,10 +754,10 @@ function drawFundusTemplate(ctx, canvas) {
   });
 
   ctx.fillStyle = "#bbbbbb";
-  ctx.font = "11px 'DM Sans', sans-serif";
+  ctx.font = "11px Arial, Helvetica, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(DRAW_STATE.eye + " — fundus", cx, 20);
-  ctx.font = "9px 'DM Sans', sans-serif";
+  ctx.font = "9px Arial, Helvetica, sans-serif";
   ctx.fillText("disc", discX, cy + 40);
   ctx.fillText("macula", macX, cy + 38);
   ctx.fillStyle = "#aaaaaa";
@@ -766,7 +766,7 @@ function drawFundusTemplate(ctx, canvas) {
   ctx.fillText("ora serrata", cx, cy - ora + 12);
 
   ctx.fillStyle = "#999999";
-  ctx.font = "10px 'DM Sans', sans-serif";
+  ctx.font = "10px Arial, Helvetica, sans-serif";
   ctx.fillText(discLeft ? "N" : "T", cx - ora - 38, cy + 4);
   ctx.fillText(discLeft ? "T" : "N", cx + ora + 38, cy + 4);
 }
