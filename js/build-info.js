@@ -235,8 +235,10 @@
    1.19.1 (2026-12-22): the step list keeps the current step in view, and names
    what was copied from the last visit. No KB change.
    1.19.2 (2026-12-22): every screen opens at its top; sign-in, Create
-     account and home tidied; the start page opens a practice patient. No KB change. */
-var APP_VERSION = "1.19.2";
+     account and home tidied; the start page opens a practice patient. No KB change.
+   1.19.3 (2026-12-22): a visitor without an account cannot restore a backup
+   over the records on the device. No KB change. */
+var APP_VERSION = "1.19.3";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

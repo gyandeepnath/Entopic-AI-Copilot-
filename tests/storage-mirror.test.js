@@ -119,7 +119,8 @@ test("recovery restores the records, not the snapshots — even when snapshots w
   const { ctx, ls, reloads } = recoveryWorld(entries, clinic.length * 3);
   vm.createContext(ctx);
   vm.runInContext(src, ctx, { filename: "storage-mirror.js" });
-  await new Promise((r) => setTimeout(r, 20));
+  /* Until it reloads: a fixed 20 ms was too short on a busy machine. */
+  for (let i = 0; i < 100 && !reloads.length; i++) await new Promise((r) => setTimeout(r, 20));
 
   assert.ok(ls.has("entopic_users"), "the accounts were not restored");
   assert.ok(ls.has("entopic_vault_meta"), "the vault key wrapper was not restored — every record unreadable");

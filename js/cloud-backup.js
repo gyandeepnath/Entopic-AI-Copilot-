@@ -380,8 +380,10 @@ function cloudBackupOpen(row) {
   });
 }
 /* Restoring replaces every record on this device. On a shared clinic terminal
-   that is the administrator's to do; on a person's own device it is theirs. */
+   that is the administrator's to do; on a person's own device it is theirs.
+   Never for a visitor without an account: the records are not theirs. */
 function cloudRestoreAllowed() {
+  if (typeof isGuest === "function" && isGuest()) return false;
   return (typeof isAdmin === "function" && isAdmin()) || !(typeof clinicModeOn === "function" && clinicModeOn());
 }
 function cloudBackupRestore(row) {

@@ -189,7 +189,9 @@ test("restoring is the administrator's on a shared clinic terminal, and anyone's
   const d = await device();
   d.run("isAdmin = function () { return false; }");
   assert.strictEqual(d.run("cloudRestoreAllowed()"), true);
-  d.run("clinicModeSet(true)");
+  d.run("isGuest = function () { return true; }");
+  assert.strictEqual(d.run("cloudRestoreAllowed()"), false, "a visitor never replaces the records on somebody's device");
+  d.run("isGuest = function () { return false; }; clinicModeSet(true)");
   assert.strictEqual(d.run("cloudRestoreAllowed()"), false);
 });
 

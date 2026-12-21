@@ -6,6 +6,14 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — A visitor cannot restore a backup (v1.19.3)
+
+**Why:** seen on the live page. "Look around without an account" showed the new
+"Restore a copy" button, which replaces every record on the device.
+
+**What:** a visitor sees what is copied and where, without the buttons, and
+`cloudRestoreAllowed()` refuses them (js/cloud-backup.js, js/ui-backups.js).
+
 
 ## 2026-12-22 — Sign-in, Create account and home tidied (v1.19.2)
 

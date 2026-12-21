@@ -150,6 +150,7 @@ if (typeof document !== "undefined") {
       }
       h += bkRowHtml(r.name, r.word, r.tone, r.text, after);
     });
+    if (typeof isGuest === "function" && isGuest()) return h + '<div style="' + BK_SMALL + ';margin-top:6px">You are looking around, so backing up and restoring are off. They come with an account.</div>';
     h += '<div class="btn-g" style="margin-top:10px;flex-wrap:wrap">' +
       (ready ? bkBtn("Back up now", "bkNow()", true, !syncSwitchOn("server_backups")) : "") +
       bkBtn("Restore a copy…", "bkRestoreList()") +
@@ -203,6 +204,7 @@ if (typeof document !== "undefined") {
   /* ── Restore ── */
   var _bkList = { server: [], device: [] };
   window.bkRestoreList = function () {
+    if (typeof isGuest === "function" && isGuest()) return;
     var ready = cloudFilesReady();
     try { _bkList.device = autobackupSnapshots(); } catch (e) { _bkList.device = []; }
     _bkList.server = [];
