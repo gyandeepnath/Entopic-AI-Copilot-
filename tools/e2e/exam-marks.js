@@ -127,7 +127,7 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
     });
     check("the step list is on screen", list.shown);
     check("it shows done, part done, not assessed, last visit and not yet", list.states.every((n) => n > 0), list.states.join("/"));
-    check("the reading and the reason can be read without opening the step", /15 \/ 17 mmHg/.test(list.text) && /Patient declined/.test(list.text));
+    check("the reading and the reason can be read without opening the step", /OD 15, OS 17 mmHg/.test(list.text) && /Patient declined/.test(list.text));
     check("the RAPD alert shows on the Pupils row", list.alert);
     if (size.name === "phone") {
       await page.click('.sb-item[onclick*="pupil"]');

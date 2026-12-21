@@ -2988,6 +2988,8 @@ body.tour-lock { overflow: hidden; }
 .ss-slot .ss-badge.ss-part { color: var(--note-d); font-weight: 700; }
 .ss-sub { font-size: .92rem; font-weight: 700; color: var(--ink); margin: 11px 0 5px; }
 .page-exam .main-area .e-h { font-size: .92rem; font-weight: 700; color: var(--bk); }
+/* Refraction tables: each box fills its column, under its own heading. */
+.page-exam .main-area td > .e-in { display: block; width: 100% !important; max-width: 130px; margin: 3px auto; padding: 6px 3px; }
 
 /* ── Key boxes: a heavier frame and a bold label. Prefilled boxes: dashed and
       slanted until confirmed, so normal words never pass for an examination. ── */

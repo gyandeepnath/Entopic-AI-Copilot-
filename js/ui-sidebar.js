@@ -95,11 +95,10 @@ function renderSidebar() {
 
     grp.steps.forEach(function (s) {
       var st = states[s.id], active = V.step === s.id, line = ssLine(st, s.id), alertOn = sbStepAlert(s.id);
-      var lines = line ? line.split("\n") : [];
-      line = lines.join(". ");
-      var said = [s.l, ssWords(st, s.id), line && line !== ssWords(st, s.id) ? line : "", alertOn ? "has an alert" : ""].filter(Boolean).join(". ");
+      var words = ssWords(st, s.id), lines = line ? line.split("\n") : [];
+      var said = [s.l, words].concat(lines.filter(function (x) { return x !== words; }), alertOn ? "has an alert" : []).filter(Boolean).join(". ");
       h += '<div class="sb-item ss-' + st.cover + (active ? " act" : "") + '"' + (active ? ' aria-current="step"' : '') +
-        ' aria-label="' + escHtml(said) + '" title="' + escHtml(line || ssWords(st, s.id)) + '"' +
+        ' aria-label="' + escHtml(said) + '" title="' + escHtml(lines.join(". ") || words) + '"' +
         ' onclick="sbGo(\'' + escAttrJs(s.id) + '\')">' +
         '<span class="sb-num">' + escHtml(s.n) + '</span>' +
         '<span class="sb-tx"><span class="sb-l">' + escHtml(s.l) + '</span>' +

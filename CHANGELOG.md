@@ -6,6 +6,21 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Exam marks: values name the eye (v1.17.4)
+
+**Why:** second look at the live pages with a practice record.
+
+**What:**
+- The step list wrote acuity as "6/9 / 6/18" and one-eye pressure as "16 / –".
+  Values now name the eye: "OD 6/9, OS 6/18", "OD 16 mmHg".
+- "Not assessed" and its reason have a line each; together they were cut off.
+- Refraction boxes sat to the left of their centred column headings and "Base"
+  was cut short. Each box now fills its column under its heading.
+- A starting value is recognised on boxes that save on change as well as on
+  input (`ssPathOf()`).
+
+---
+
 ## 2026-12-21 — What a look at the live report and letter found (v1.17.3)
 
 **Why:** a practice patient taken through the whole exam on the live link, to

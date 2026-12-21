@@ -207,8 +207,11 @@
      noticed as the app opens and the page is fetched again; a letter states an
      urgency only when one was chosen; a visit without a refraction can be
      completed, and one left open on an earlier day completed from the chart.
-     No KB change. */
-var APP_VERSION = "1.17.3";
+     No KB change.
+   1.17.4 (2026-12-21): the step list names the eye beside each value ("OD 6/9,
+   OS 6/18"), a not-assessed reason has its own line, and refraction boxes line
+   up under their headings. No KB change. */
+var APP_VERSION = "1.17.4";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

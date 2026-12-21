@@ -167,7 +167,7 @@ function ssMarkHtml(cover, finding) {
    line of its own so that "RAPD OS" is never read as still to do. */
 function ssLine(st, step) {
   if (st.cover === "view") return "";
-  if (st.cover === "skipped") return "Not assessed" + (st.reason ? ": " + st.reason : "");
+  if (st.cover === "skipped") return "Not assessed" + (st.reason ? "\n" + st.reason : "");
   if (st.cover === "carried") return "From last visit, not confirmed";
   if (st.cover === "none") return "";
   var brief = examStepBrief(step);
@@ -248,9 +248,10 @@ function sectionUiJump(id) {
 
 /* Which visit field an input writes to, read from its own handler. */
 function ssPathOf(el) {
-  var m = /\b([VP]\.[\w.]+(?:\[['"]\w+['"]\])?)\s*=\s*this\.value/.exec(el.getAttribute("oninput") || "");
+  var said = (el.getAttribute("oninput") || "") + " " + (el.getAttribute("onchange") || "");
+  var m = /\b([VP]\.[\w.]+(?:\[['"]\w+['"]\])?)\s*=\s*this\.value/.exec(said);
   if (m) return m[1].replace(/\[['"](\w+)['"]\]/, ".$1");
-  m = /var p='([\w.]+)'/.exec(el.getAttribute("oninput") || "");
+  m = /var p='([\w.]+)'/.exec(said);
   return m ? "V." + m[1] : "";
 }
 

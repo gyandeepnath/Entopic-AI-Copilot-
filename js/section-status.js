@@ -581,7 +581,8 @@ function examStepBrief(step, visit, patient) {
   var v = visit || (typeof V !== "undefined" ? V : null);
   if (!v) return "";
   var st = examStepState(step, v, patient), g = function (p) { return _ssText(_ssGet(v, p)); };
-  var pair = function (a, b, unit) { return (a || b) ? (a || "–") + " / " + (b || "–") + (unit ? " " + unit : "") : ""; };
+  /* Named eyes: "6/9 / 6/18" is hard to read, and "– / 22" easy to misread. */
+  var pair = function (a, b, unit) { return [a ? "OD " + a : "", b ? "OS " + b : ""].filter(Boolean).join(", ") + (unit && (a || b) ? " " + unit : ""); };
   var first = function () { for (var i = 0; i < arguments.length; i++) if (g(arguments[i])) return g(arguments[i]); return ""; };
   var finds = function (list) {
     if (!list || !list.length) return "";

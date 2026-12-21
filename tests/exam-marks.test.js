@@ -277,7 +277,7 @@ test("the step list shows each state in words, and escapes what was typed", () =
   c.V.final_dx = '<img src=x onerror="alert(1)">';
   c.renderSidebar();
   const h = c.els.sidebarEl.innerHTML;
-  assert.ok(/16 \/ 18 mmHg/.test(h), "the reading itself, so the step need not be opened");
+  assert.ok(/OD 16, OS 18 mmHg/.test(h), "the reading itself, so the step need not be opened");
   assert.ok(/aria-current="step"/.test(h));
   assert.ok(!/<img/.test(h) && !/<img/.test(c.els.mstepEl.innerHTML));
 });
