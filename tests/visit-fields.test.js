@@ -113,3 +113,21 @@ test("the view of one past visit and the full record use it, and neither invents
   assert.match(all, /<details[^>]*><summary>Everything recorded at this visit<\/summary>[\s\S]*Diabetes Mellitus/);
   assert.doesNotMatch(all, /Cornea|AC cells/);
 });
+
+test("a follow-up holding only copied history says so, and shows no internal stamp", () => {
+  const first = blank(), next = blank();
+  Object.assign(first.hxM, { dm: true, meds: "Metformin" });
+  ctx.__f = first; ctx.__n = next;
+  run("carryForward(__n, __f)");
+  next.carried_from = "v1"; next.carried_at = "2026-12-01T10:00:00.000Z";
+  next.age_confirmed_at = "";
+  ctx.__vs = [{ id: "v1", patient_id: "p1", status: "completed", date: "2026-12-01T09:00:00.000Z", data: first },
+    { id: "v2", patient_id: "p1", status: "in_progress", date: "2026-12-01T10:00:00.000Z", data: next }];
+  run("loadVisits = function () { return __vs; }");
+  const all = run("recContinuousHtml('p1')");
+  assert.match(all, /The same day/);
+  assert.doesNotMatch(all, /0 days/);
+  assert.match(all, /Diabetes Mellitus \(copied from the last visit, not confirmed\)/);
+  assert.match(all, /No main points recorded\. The rest is below\./);
+  assert.doesNotMatch(all, /Nothing recorded in this visit|Carried (at|from)|T10:00:00/);
+});

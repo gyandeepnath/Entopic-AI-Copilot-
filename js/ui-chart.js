@@ -311,7 +311,7 @@ function renderContinuousRecord() {
   return '<details class="home-settings" id="fullRecord" style="margin-top:10px">' +
     '<summary class="home-settings-title" style="cursor:pointer">Full record: every visit</summary>' +
     '<div class="home-settings-desc">Every visit in order, with its main points. Open “Everything recorded” under a visit for all of it. Entries amended after the day they were written are marked.</div>' +
-    '<div style="max-height:60vh;overflow-y:auto;margin-top:6px">' + recContinuousHtml(CP) + '</div>' +
+    '<div style="margin-top:6px">' + recContinuousHtml(CP) + '</div>' +
   '</details>';
 }
 

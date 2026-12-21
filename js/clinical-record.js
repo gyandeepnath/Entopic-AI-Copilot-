@@ -613,7 +613,7 @@ if (typeof document !== "undefined") {
       /* Between-visit separator: the interval is clinical context in itself. */
       if (v.gap_days !== null) {
         h += '<div style="text-align:center;font-size:.58rem;color:var(--md);margin:10px 0 6px">' +
-             '— ' + v.gap_days + ' day' + (v.gap_days === 1 ? "" : "s") + ' later —</div>';
+             (v.gap_days === 0 ? 'The same day' : v.gap_days + ' day' + (v.gap_days === 1 ? "" : "s") + ' later') + '</div>';
       }
       h += '<div style="border:1px solid var(--fg);border-radius:var(--rl);padding:10px 12px;margin-bottom:8px;background:var(--wh)">';
       h += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;border-bottom:1px solid var(--cl);padding-bottom:5px;margin-bottom:6px">' +
@@ -637,8 +637,9 @@ if (typeof document !== "undefined") {
              }).join("") + '</div>';
       }
 
+      var all = (typeof visitFieldsHtml === "function") ? visitFieldsHtml(held[v.id]) : "";
       if (!v.sections.length) {
-        h += '<div style="font-size:.66rem;color:var(--md)">Nothing recorded in this visit.</div>';
+        h += '<div style="font-size:.66rem;color:var(--md)">' + (all ? 'No main points recorded. The rest is below.' : 'Nothing recorded in this visit.') + '</div>';
       } else {
         v.sections.forEach(function (s) {
           if (s.flag === "engine") {
@@ -654,7 +655,6 @@ if (typeof document !== "undefined") {
         });
       }
       /* The rows above are the main points. Every field is one tap away. */
-      var all = (typeof visitFieldsHtml === "function") ? visitFieldsHtml(held[v.id]) : "";
       if (all) { h += '<details class="dxc-more"><summary>Everything recorded at this visit</summary>'; h += all; h += '</details>'; }
       h += '</div>';
     });

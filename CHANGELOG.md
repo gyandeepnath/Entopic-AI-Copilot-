@@ -6,6 +6,16 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — The full record reads as one page (v1.19.8)
+
+- The full record was a box that scrolled inside the page, so opening "Everything
+  recorded" showed two lines at a time. It now takes the room it needs.
+- A follow-up that so far holds only history copied from the last visit said
+  "Nothing recorded in this visit" above that history. It now says that the main
+  points are missing and the rest is below, and two visits on one day read "The
+  same day", not "0 days later".
+- The time a visit's history was copied is no longer listed as a finding.
+
 ## 2026-12-22 — The full record holds every field (v1.19.7)
 
 **Why:** the founder asked for short reports at the next visit with every detail

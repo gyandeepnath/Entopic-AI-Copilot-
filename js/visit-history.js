@@ -506,7 +506,7 @@ var VF_SETTINGS = {
 var VF_RX = [["hab_", "Current correction"], ["ar_", "Autorefraction"], ["ret_", "Retinoscopy"], ["cyclo_", "Cycloplegic refraction"], ["", "Subjective refraction"], ["fin_", "Final prescription"]];
 /* Not the clinician's record of the patient: the screen's position, the
    engine's working (shown apart, as suggestions), and copies of the above. */
-var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|carried$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
+var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|carried(_at|_from)?$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
 
 function _vfText(x) {
   if (x === null || x === undefined) return "";
@@ -514,6 +514,7 @@ function _vfText(x) {
   if (x === false) return "No";
   if (Array.isArray(x)) return x.map(function (y) { return _vfText(y) || "–"; }).join(", ").replace(/^(–, )*–$/, "");
   if (typeof x === "object") return Object.keys(x).map(function (k) { var t = _vfText(x[k]); return t ? _vfName(k) + " " + t : ""; }).filter(Boolean).join(", ");
+  if (/^\d{4}-\d\d-\d\dT\d\d:/.test(x) && typeof recWhen === "function") return recWhen(x);
   return String(x).trim();
 }
 function _vfName(key) {
