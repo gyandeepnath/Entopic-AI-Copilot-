@@ -33,6 +33,12 @@
 .dxc-link { border: 0; background: none; padding: 3px 4px; color: var(--done-d); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: .857rem; }
 .dxc-more { margin-top: 12px; font-size: .866rem; color: var(--sl); }
 .dxc-more summary { cursor: pointer; padding: 5px 0; }
+/* Every field of a visit, under headings (js/visit-history.js). */
+.vf { margin-bottom: 14px; }
+.vf-t { font-weight: 700; font-size: .92rem; color: var(--bk); border-bottom: 1px solid var(--fg); padding-bottom: 3px; margin-bottom: 2px; }
+.vf-r { display: grid; grid-template-columns: minmax(110px, 200px) 1fr; gap: 12px; font-size: .866rem; padding: 3px 0; }
+.vf-r span:first-child { color: var(--sl); }
+.vf-r span:last-child { color: var(--bk); overflow-wrap: anywhere; white-space: pre-line; }
 .dxc-line { padding: 3px 0; font-size: .866rem; }
 .dxs-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .dxs-act .btn { font-size: .857rem; padding: 7px 12px; }

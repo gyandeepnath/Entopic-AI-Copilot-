@@ -437,6 +437,14 @@ function recBuildContinuous(patientId, visits) {
   });
 }
 
+/* A stored time as the clinic's clock showed it. The stamp is kept in UTC and
+   used to be printed so: a 9 AM exam in India read "03:30". */
+function recWhen(iso) {
+  var d = new Date(iso), two = function (n) { return (n < 10 ? "0" : "") + n; };
+  if (!iso || isNaN(d.getTime()) || String(iso).length <= 10) return String(iso || "");
+  return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes());
+}
+
 function recDayGap(a, b) {
   var t1 = Date.parse(a), t2 = Date.parse(b);
   if (isNaN(t1) || isNaN(t2)) return null;
@@ -530,7 +538,7 @@ if (typeof module !== "undefined" && module.exports) {
     recStampVisit: recStampVisit, recIsAmended: recIsAmended, recAmendments: recAmendments,
     recNormName: recNormName, recNormPhone: recNormPhone,
     recComparePatients: recComparePatients, recFindDuplicates: recFindDuplicates,
-    recVisitSections: recVisitSections, recBuildContinuous: recBuildContinuous,
+    recVisitSections: recVisitSections, recBuildContinuous: recBuildContinuous, recWhen: recWhen,
     recDayGap: recDayGap,
     recFindingLabel: recFindingLabel, recFindingEye: recFindingEye,
     recFindingText: recFindingText, recCycleFinding: recCycleFinding,
@@ -594,7 +602,8 @@ if (typeof document !== "undefined") {
      continuing a patient actually needs to read. */
   window.recContinuousHtml = function (patientId) {
     var visits = (typeof loadVisits === "function") ? loadVisits() : [];
-    var rec = recBuildContinuous(patientId, visits);
+    var rec = recBuildContinuous(patientId, visits), held = {};
+    visits.forEach(function (x) { if (x && x.patient_id === patientId) held[x.id] = x.data; });
     if (!rec.length) return '<div style="padding:12px;font-size:.72rem;color:var(--md)">No visits recorded yet.</div>';
 
     var flagColour = { urgent: "#c0392b", abnormal: "#b9770e", borderline: "#b9770e",
@@ -610,7 +619,7 @@ if (typeof document !== "undefined") {
       h += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;border-bottom:1px solid var(--cl);padding-bottom:5px;margin-bottom:6px">' +
            '<b style="font-size:.76rem">' + escHtml(v.type) + ' ' + escHtml(v.index) + '</b>' +
            '<span style="font-family:var(--mono);font-size:.62rem;color:var(--sl)">' +
-             escHtml(String(v.date).replace("T", " ").slice(0, 16)) + '</span>' +
+             escHtml(recWhen(v.date)) + '</span>' +
            (v.author ? '<span style="font-size:.62rem;color:var(--sl)">by <b>' + escHtml(v.author) + '</b></span>' : '') +
            (v.status === "completed" ? '<span style="font-size:.58rem;color:#2e7d46">✓ completed</span>'
                                      : '<span style="font-size:.58rem;color:var(--md)">● in progress</span>') +
@@ -623,7 +632,7 @@ if (typeof document !== "undefined") {
         h += '<div style="background:#fff4e5;border:1px solid #f0c58a;border-radius:var(--r);padding:5px 7px;font-size:.6rem;color:#8a5200;margin-bottom:6px">' +
              '⚠ This entry was amended after the day it was written:' +
              v.amendments.map(function (a) {
-               return '<br>· ' + escHtml(String(a.at).replace("T", " ").slice(0, 16)) + ' by <b>' + escHtml(a.by) + '</b>' +
+               return '<br>· ' + escHtml(recWhen(a.at)) + ' by <b>' + escHtml(a.by) + '</b>' +
                       (a.note ? ' — ' + escHtml(a.note) : '');
              }).join("") + '</div>';
       }
@@ -644,6 +653,9 @@ if (typeof document !== "undefined") {
                  escHtml(s.value) + '</span></div>';
         });
       }
+      /* The rows above are the main points. Every field is one tap away. */
+      var all = (typeof visitFieldsHtml === "function") ? visitFieldsHtml(held[v.id]) : "";
+      if (all) { h += '<details class="dxc-more"><summary>Everything recorded at this visit</summary>'; h += all; h += '</details>'; }
       h += '</div>';
     });
     h += '</div>';

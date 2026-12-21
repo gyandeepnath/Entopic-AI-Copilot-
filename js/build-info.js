@@ -243,8 +243,10 @@
    1.19.5 (2026-12-22): the start page keeps a reader's place while the app
      loads; its demos leave no trace in an open exam. No KB change.
    1.19.6 (2026-12-22): a diagnosis or plan item typed but not added is kept.
-   No KB change. */
-var APP_VERSION = "1.19.6";
+   No KB change.
+   1.19.7 (2026-12-22): the full record and the view of a past visit show every
+   field recorded, and no finding nobody made. No KB change. */
+var APP_VERSION = "1.19.7";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

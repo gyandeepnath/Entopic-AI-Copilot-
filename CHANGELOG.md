@@ -6,6 +6,28 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — The full record holds every field (v1.19.7)
+
+**Why:** the founder asked for short reports at the next visit with every detail
+kept. A look at a practice patient's chart showed that "Full record: every
+visit, everything recorded" was a hand-picked list. History, corneal thickness,
+pupil sizes, gonioscopy, binocular vision, lens grades, advice given and the
+paediatric, low vision, contact lens and specialty pages were stored but never
+shown. The view of a past visit left out as much, and it printed "Cornea: Clear,
+AC cells: 0" for a visit where no slit lamp was done.
+
+**What:**
+- `visitFields()` in js/visit-history.js walks everything a visit holds and
+  prints each value under the name its page uses, both eyes on one line. The
+  view of a past visit is now this; in the full record it opens under each visit,
+  below the main points.
+- A prefilled normal word is printed only where the clinician confirmed it. A
+  part left out says "Not recorded" or "Not assessed" with the reason.
+- tests/visit-fields.test.js puts a mark in every field of a visit, one at a
+  time, and fails if one does not come out, so a new field cannot be forgotten.
+- Times in the full record are the clinic's own. They were printed in UTC, so a
+  9 AM exam in India read 03:30.
+
 ## 2026-12-22 — A diagnosis typed but not added is kept (v1.19.6)
 
 **Why:** since v1.16.0 a diagnosis or plan item in the clinician's own words is

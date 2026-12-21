@@ -429,6 +429,216 @@ function visitUpgradeShape(v) {
   return v;
 }
 
+/* ═══════════════════════════════════════════════════════════════ */
+/* EVERYTHING RECORDED  (v1.19.7)                                   */
+/*                                                                  */
+/* The full record of one visit, field by field. It used to be a    */
+/* hand-picked list: history, corneal thickness, gonioscopy, pupil  */
+/* sizes, binocular vision and the module pages were stored and     */
+/* never shown, while "Cornea: Clear, AC cells: 0" was shown for    */
+/* visits where no slit lamp was done.                              */
+/*                                                                  */
+/* So nothing is picked here. It walks whatever the visit holds and */
+/* prints each value that differs from a blank visit. A prefilled   */
+/* normal word is printed only where the clinician confirmed it     */
+/* (js/section-status.js); a field with no name below still prints, */
+/* under its stored name. tests/visit-fields.test.js puts a mark in */
+/* EVERY field a visit has and fails if one does not come out.      */
+/* ═══════════════════════════════════════════════════════════════ */
+
+/* [root, heading, exam step that marks it normal or not assessed]. */
+var VF_GROUPS = [
+  ["temporal", "Complaint", "chief_complaint"], ["foldarq", "Complaint", "chief_complaint"], ["osdi", "Dry-eye score (OSDI)", ""],
+  ["va", "Visual acuity", "va"], ["rx", "Refraction and prescription", "refraction"], ["dil", "Dilation", "dilation"],
+  ["sl", "Slit lamp", "slit_lamp"], ["iop", "Eye pressure", "iop"], ["pupil", "Pupils", "pupil"], ["mot", "Eye movements", "motility"],
+  ["orbit", "Orbit", ""], ["bv", "Binocular vision", "bv"], ["gon", "Gonioscopy", "gonioscopy"], ["fun", "Fundus", "fundus"],
+  ["scales", "Risk scales", ""], ["neuro", "Neuro-ophthalmology", "neuro"], ["inv", "Investigations", "investigations"],
+  ["paed", "Paediatric assessment", ""], ["lv", "Low vision assessment", ""], ["cl", "Contact lens fitting", ""]
+];
+/* The names the exam pages use. "*" stands for the eye. */
+var VF_NAMES = {
+  temporal: "onset=Onset|duration=Duration|course=Course",
+  foldarq: "F=Frequency|O=Onset|L=Location|D=Duration|A=Associated with|R=Relieved by|S=Severity",
+  osdi: "total=Score|severity=Grade|scores=Answers, in order",
+  va: "*_un=Unaided|*_aid=Habitual correction|*_ph=Pinhole|*_bva=Best corrected|*_near=Near|ph_improves=With pinhole|chart=Chart|dist=Distance|near_chart=Near chart|near_dist=Near distance",
+  rx: "method=Method|pd_type=PD type|pd_bi=PD|pd_*=PD, one eye|lens_type=Lens type|lens_material=Lens material|lens_coating=Coating|lens_tint=Tint|validity_months=Valid for (months)|" +
+    "hab_type=Wears|hab_age=Age of current correction|hab_va_*=Vision with current correction|cl_bc=Contact lens base curve|cl_dia=Contact lens diameter|cl_modality=Contact lens wear|cl_material=Contact lens material|" +
+    "hab_notes=Current correction, notes|ar_*=Autorefraction, as typed|ret_*=Retinoscopy, as typed|ret_state=Retinoscopy done|ret_wd=Working distance|cyclo_agent=Cycloplegic|cyclo_drops=Cycloplegic drops|" +
+    "cyclo_instilled=Cycloplegic given at|cyclo_wait=Waited (minutes)|cyclo_notes=Cycloplegic, notes|sub_va_*=Vision with subjective|sub_balance=Balance|fin_lens_type=Lens advised|fin_advice=Advice with glasses|fin_notes=Prescription notes|" +
+    "age_confirmed=Age confirmed|age_confirmed_at=Age confirmed on|age_confirmed_by=Age confirmed by",
+  dil: "drug=Drops|time=Time|eye=Eye|drops=Number of drops",
+  sl: "*.conj=Conjunctiva|*.vh=Van Herick|*.cells=AC cells|*.flare=AC flare|*.ns=Lens, nuclear|*.c=Lens, cortical|*.psc=Lens, posterior subcapsular|*.but=Tear break-up (s)|*.schirmer=Schirmer (mm)",
+  iop: "*=IOP (mmHg)|*_cct=Corneal thickness (µm)|*_corrected=IOP, corrected|diurnal=Pressure through the day",
+  pupil: "*_l=Size in light|*_dk=Size in dark|*_dir=Direct reaction|*_cons=Consensual reaction|rapd=RAPD|rapd_grade=RAPD grade",
+  mot: "hirsch=Hirschberg",
+  orbit: "exoph_*=Exophthalmometry (mm)|lid_retraction=Lid retraction",
+  bv: "correction=Tested with|target_d=Distance target|target_n=Near target|ct_d=Cover test, distance|ct_n=Cover test, near|ct_type_d=Deviation, distance|ct_type_n=Deviation, near|ct_lat=Laterality|hirsch=Hirschberg|krimsky=Krimsky (Δ)|" +
+    "maddox_h=Maddox rod, horizontal|maddox_v=Maddox rod, vertical|vongraefe_d=von Graefe, distance horizontal|vongraefe_v_d=von Graefe, distance vertical|vongraefe_n=von Graefe, near horizontal|vongraefe_v_n=von Graefe, near vertical|" +
+    "thorington_d=Thorington, distance|thorington_n=Thorington, near|four_bo=4Δ base-out test|gaze_notes=Positions of gaze|parks=Park's 3-step|w4d=Worth 4-dot, distance|w4n=Worth 4-dot, near|bagolini=Bagolini lenses|" +
+    "stereo=Stereoacuity (sec arc)|stereo_test=Stereo test|correspondence=Retinal correspondence|fixation_*=Fixation|npc_b=NPC break (cm)|npc_r=NPC recovery (cm)|npc_target=NPC target|" +
+    "bo_d_bl=Base out, distance, blur|bo_d_bk=Base out, distance, break|bo_d_r=Base out, distance, recovery|bi_d_bl=Base in, distance, blur|bi_d_bk=Base in, distance, break|bi_d_r=Base in, distance, recovery|" +
+    "bo_n_bl=Base out, near, blur|bo_n_bk=Base out, near, break|bo_n_r=Base out, near, recovery|bi_n_bl=Base in, near, blur|bi_n_bk=Base in, near, break|bi_n_r=Base in, near, recovery|" +
+    "vf_cpm=Vergence facility (cpm)|vf_fail=Vergence facility fails on|fd_d=Fixation disparity, distance|fd_n=Fixation disparity, near|assoc_phoria=Associated phoria|aca=AC/A (calculated)|aca_grad=AC/A (gradient)|cac=CA/C|" +
+    "acc_*=Amplitude of accommodation (D)|amp_method=Amplitude method|maf_*=Monocular facility (cpm)|baf_od=Binocular facility (cpm)|facility_fail=Facility fails on|nra=NRA|pra=PRA|mem_*=Accommodative lag|lag_method=Lag method|" +
+    "sheard=Sheard's criterion|percival=Percival's criterion",
+  gon: "*.s=Superior|*.n=Nasal|*.i=Inferior|*.t=Temporal|*.pig=Pigment",
+  fun: "method=Method|dilated=Dilated|*.cd_v=Cup:disc, vertical|*.cd_h=Cup:disc, horizontal|*.nrr=Neuroretinal rim|*.margin=Disc margin|*.mac=Macula|*.periph=Periphery|*.vit=Vitreous",
+  neuro: "color_*=Colour vision, as typed|cv.status=Colour vision|cv.test=Colour test|cv.plates=Plates used|cv.*_score=Colour score|cv.nature=Colour defect, nature|cv.axis=Colour defect, axis|cv.severity=Colour defect, severity|" +
+    "cv.d15_*=D-15|cv.notes=Colour vision, notes|cvf_*=Fields to confrontation|amsler=Amsler",
+  inv: "oct_rnfl_*=OCT RNFL (µm)|oct_cst_*=OCT central thickness (µm)|oct_ganglion_*=OCT ganglion cells|vf_md_*=Visual field MD (dB)|vf_psd_*=Visual field PSD (dB)|vf_pattern=Visual field pattern|topo_*=Topography|pachymetry_*=Pachymetry (µm)",
+  paed: "birth_hx=Birth history|ga=Gestational age|bw=Birth weight|milestones=Milestones|systemic=Systemic history|fix_*=Fix and follow|fix_ou=Objects to one eye being covered|csm_*=CSM|objective_test=Objective acuity test|objective_*=Objective acuity|" +
+    "cycloplegic_done=Cycloplegic refraction|cyclo_agent=Cycloplegic|squint_present=Squint|amblyopia_suspected=Amblyopia|amblyopia_density=Difference between the eyes|occlusion_hx=Patching or atropine before|" +
+    "screening_referral=Referred from|school_perf=School and near work",
+  lv: "goals=Wants to be able to|onset=Onset and duration|diagnosis=Underlying diagnosis|va_dist_*=Distance acuity|va_near_*=Near acuity|va_best_binoc=Best acuity, both eyes|working_dist=Working distance|" +
+    "contrast_test=Contrast test|contrast_score=Contrast score|field_status=Functional field|lighting_pref=Lighting preferred|tint_trialled=Tint tried|mag_required=Magnification that worked|mag_calc=How that was worked out|" +
+    "aids_trialled=Aids tried|aid_issued=Aid issued|aid_outcome=Result with the aid|registration=Registration discussed|support_referral=Support services|driving_discussed=Driving discussed",
+  cl: "wear_hx=Wearing history|previous_lens=Previous lens|wear_time=Wearing time|brand=Brand or design|modality=Replacement|*_bc=Base curve|*_dia=Diameter|*_power=Power|*_cyl=Cylinder|*_axis=Axis|*_add=Add|" +
+    "k_*_1=K1|k_*_2=K2|hvid_*=HVID (mm)|tbut_*=Tear break-up (s)|over_ref_*=Over-refraction|va_*=Vision with the lens|solution=Care system|replacement=Replacement agreed|hygiene_advice=Hygiene advice given|aftercare=Aftercare"
+};
+/* A setting that starts filled in is worth printing only beside what it
+   describes: "Goldmann" with a pressure, never on its own. */
+var VF_SETTINGS = {
+  "va.chart": /^va\.o[dsu]_(un|aid|ph|bva)$/, "va.dist": /^va\.o[dsu]_(un|aid|ph|bva)$/, "va.near_chart": /^va\.o[ds]_near$/, "va.near_dist": /^va\.o[ds]_near$/,
+  "rx.method": /^rx\.o[ds]_/, "rx.pd_type": /^rx\.pd_(bi|o[ds])$/, "rx.ret_state": /^rx\.ret_o[ds]/, "rx.ret_wd": /^rx\.ret_o[ds]/, "rx.cyclo_wait": /^rx\.cyclo_(agent|drops|instilled)$/,
+  "dil.eye": /^dil\.(drug|time)$/, "dil.drops": /^dil\.(drug|time)$/, "iop.method": /^iop\.o[ds]$/, "bv.correction": /^bv\.(?!correction$)/,
+  "neuro.cv.test": /^neuro\.cv\.(status|o[ds]_score|plates)$/, "fun.method": /^fun\.(o[ds]\.|findings)/, "fun.dilated": /^fun\.(o[ds]\.|findings)/
+};
+var VF_RX = [["hab_", "Current correction"], ["ar_", "Autorefraction"], ["ret_", "Retinoscopy"], ["cyclo_", "Cycloplegic refraction"], ["", "Subjective refraction"], ["fin_", "Final prescription"]];
+/* Not the clinician's record of the patient: the screen's position, the
+   engine's working (shown apart, as suggestions), and copies of the above. */
+var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|carried$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
+
+function _vfText(x) {
+  if (x === null || x === undefined) return "";
+  if (x === true) return "Yes";
+  if (x === false) return "No";
+  if (Array.isArray(x)) return x.map(function (y) { return _vfText(y) || "–"; }).join(", ").replace(/^(–, )*–$/, "");
+  if (typeof x === "object") return Object.keys(x).map(function (k) { var t = _vfText(x[k]); return t ? _vfName(k) + " " + t : ""; }).filter(Boolean).join(", ");
+  return String(x).trim();
+}
+function _vfName(key) {
+  var t = String(key).replace(/^\*\.|[._]?\*$/, "").replace(/[_.*]+/g, " ").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function _vfLabel(root, key) {
+  if (root === "scales" && typeof scaleById === "function") {
+    var k = key.split("."), sc = scaleById(k[0]), inp = sc && scaleInputById(sc, k[k.length - 1]);
+    if (sc) return (sc.name || _vfName(k[0])) + (inp ? ": " + _vfName(inp.id).toLowerCase() : "");
+  }
+  var hit = ("|" + (VF_NAMES[root] || "") + "|").split("|" + key + "=")[1];
+  return hit ? hit.split("|")[0] : _vfName(key);
+}
+
+/* One group of the visit as rows. */
+function _vfRows(d, root, step) {
+  var blank = _ssBlank() || {}, rows = [], byKey = {}, shown = [], settings = [];
+  var blocks = EXAM_BLOCKS[step] || [];
+  var confirmed = function (path) {        /* a prefilled normal the clinician said yes to */
+    return blocks.some(function (b) {
+      return b.od.concat(b.os, b.any).indexOf(path) >= 0 && (_ssMark(d, step, "") || _ssMark(d, step, b.id));
+    });
+  };
+  var put = function (path, key, text) {
+    var m = ("|" + (VF_NAMES[root] || "")).indexOf("|" + key + "=") >= 0 ? null : /(^|[._])(od|os|ou)(?=$|[._])/.exec(key), k = m ? key.replace(m[0], m[1] + "*") : key;
+    if (d.carried && d.carried[path]) text += " (copied from the last visit, not confirmed)";
+    shown.push(path);
+    if (!byKey[k]) { byKey[k] = { label: _vfLabel(root, k), eyes: {} }; rows.push(byKey[k]); }
+    if (m) byKey[k].eyes[m[2]] = text; else byKey[k].value = text;
+  };
+
+  if (root === "rx" && d.rx) VF_RX.forEach(function (s) {
+    var eye = function (e) {
+      var g = function (x) { return _vfText(d.rx[s[0] + e + "_" + x]); };
+      var t = [g("sph"), g("cyl") && "/ " + g("cyl"), g("ax") && "x " + g("ax"), g("add") && "add " + g("add"), (g("prism") || g("base")) && "prism " + g("prism") + " " + g("base")];
+      return t.filter(Boolean).join(" ").trim();
+    };
+    if (eye("od") || eye("os")) { shown.push("rx." + s[0] + "od_"); rows.push({ label: s[1], eyes: { od: eye("od"), os: eye("os") } }); }
+  });
+
+  (function walk(o, def, pre) {
+    Object.keys(o || {}).forEach(function (k) {
+      var key = pre + k, path = root + "." + key, val = o[k], was = def ? def[k] : undefined;
+      if (root === "rx" && /^(hab_|ar_|ret_|cyclo_|fin_)?o[ds]_(sph|cyl|ax|add|prism|base)$/.test(key)) return;
+      if (k === "drawings" || k === "photos") { if (val && val.length) put(path, key, val.length + " saved with the visit"); return; }
+      if (k === "findings") { if (val && val.length) put(path, key, recFindingTexts(val).join(", ")); return; }
+      if (val && typeof val === "object" && !Array.isArray(val)) { walk(val, was, key + "."); return; }
+      var t = _vfText(val), same = t.toLowerCase() === _vfText(was).toLowerCase();
+      if (t && VF_SETTINGS[path] && same) { settings.push([path, key, t]); return; }
+      if (!t || (same && !confirmed(path)) || (val === false && root !== "scales" && !VF_SETTINGS[path])) return;
+      put(path, key, t);
+    });
+  })(d[root], blank[root], "");
+  settings.forEach(function (s) {
+    if (shown.some(function (p) { return VF_SETTINGS[s[0]].test(p); })) put(s[0], s[1], s[2]);
+  });
+
+  /* What the step list says about it: normal, left out on purpose, or partly done. */
+  if (step && blocks.length && step !== "chief_complaint") {
+    var st = examStepState(step, d);
+    if (_ssMark(d, step, "")) rows.push({ label: "Marked by the clinician", value: "normal" });
+    if (st.cover === "skipped") rows.push({ label: "Not assessed", value: st.reason || "no reason given" });
+    else if (st.cover === "part" && st.missing.length) rows.push({ label: "Not recorded", value: st.missing.join(", ") });
+  }
+  return rows.map(function (r) {
+    var e = r.eyes || {}, two = e.od || e.os;
+    return { label: r.label, value: [two ? "OD " + (e.od || "—") + " · OS " + (e.os || "—") : "", e.ou ? "OU " + e.ou : "", r.value].filter(Boolean).join(" · ") };
+  });
+}
+
+/* A page of a specialty clinic, under the names that page uses. */
+function _vfClinic(stepId, store) {
+  var def = (typeof clinicStepDef === "function") ? clinicStepDef(stepId) : null, names = {}, by = {}, rows = [];
+  ((def && def.groups) || []).forEach(function (g) { (g.fields || []).forEach(function (f) { names[f.k] = f.l; }); });
+  Object.keys(store || {}).forEach(function (k) {
+    var t = _vfText(store[k]), m = /^(.*)_(od|os)$/.exec(k), key = m && !names[k] ? m[1] : k;
+    if (!t) return;
+    if (!by[key]) { by[key] = { label: names[key] || _vfName(key), value: "" }; rows.push(by[key]); }
+    by[key].value += (by[key].value ? " · " : "") + (key !== k ? m[2].toUpperCase() + " " : "") + t;
+  });
+  return { title: (def && def.label) || _vfName(stepId), rows: rows };
+}
+
+/* [{ title, rows: [{ label, value }] }], the conclusion first. */
+function visitFields(d) {
+  var out = [], at = {};
+  var sec = function (title, rows) {
+    rows = (rows || []).filter(function (r) { return r && _vfText(r.value); });
+    if (!rows.length) return;
+    if (!at[title]) out.push(at[title] = { title: title, rows: [] });
+    at[title].rows = at[title].rows.concat(rows);
+  };
+  if (!d) return out;
+  var row = function (l, v) { return { label: l, value: _vfText(v) }; }, p = d.plan || {};
+  var dxText = function (x) { return dxItemText(x) + (x.code ? " [" + x.code + "]" : ""); };
+  var extra = Object.keys(p).filter(function (k) { return ["mgmt", "followup", "education", "ref_to", "ref_urgency", "ref_letter"].indexOf(k) < 0; });
+  sec("Diagnosis and plan", [row("Diagnosis", dxDiagnoses(d).map(dxText).join("; ")), row("Differential", dxDifferentials(d).map(dxText).join("; ")),
+    row("Added, then deleted", (Array.isArray(d.dx_removed) ? d.dx_removed : []).map(function (x) { return x && x.text; }).filter(Boolean).join("; "))]
+    .concat(planItems(d).map(function (t, i) { return row(i ? "" : "Plan", t); }),
+      [row("Follow-up", p.followup), row("Advice given", p.education), row("Referred to", p.ref_to), row("Referral urgency", p.ref_urgency), row("Referral letter", p.ref_letter)],
+      extra.map(function (k) { return row(_vfName(k), p[k]); })));
+  sec("Complaint", [row("Complaint", d.cc), row("Dictated words", d.cc_dictation && d.cc_dictation !== d.cc ? d.cc_dictation : ""),
+    row("Note, as edited", d.cc_doc_edited ? d.cc_doc : ""),
+    row("Symptoms", (d.symptoms || []).map(function (s) { return String(s).replace(/_/g, " "); })),
+    row("Denied", (d.sym_denied || []).map(function (s) { return String(s).replace(/_/g, " "); }))]);
+  sec("Complaint", _vfRows(d, "temporal", "").concat(_vfRows(d, "foldarq", "")));
+  sec("History", historyLines(d).map(function (x) { return row(x.label, x.text); }).concat(row("Medicines checked", d.hxM && d.hxM.drug_list)));
+  VF_GROUPS.slice(2).forEach(function (g) { sec(g[1], _vfRows(d, g[0], g[2])); });
+  Object.keys(d.clinic || {}).forEach(function (id) { var c = _vfClinic(id, d.clinic[id]); sec(c.title, c.rows); });
+  /* Anything else the visit holds, such as a field only an older build had. */
+  var known = VF_GROUPS.map(function (g) { return g[0]; });
+  Object.keys(d).forEach(function (k) {
+    if (known.indexOf(k) < 0 && !VF_NOT_SHOWN.test(k)) sec("Also stored", [row(k === "_legacy_values" ? "From an older version" : _vfName(k), d[k])]);
+  });
+  return out;
+}
+function visitFieldsHtml(d) {
+  return visitFields(d).map(function (s) {
+    return '<div class="vf"><div class="vf-t">' + escHtml(s.title) + '</div>' + s.rows.map(function (r) {
+      return '<div class="vf-r"><span>' + escHtml(r.label) + '</span><span>' + escHtml(r.value) + '</span></div>';
+    }).join("") + '</div>';
+  }).join("");
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     visitUpgradeShape: visitUpgradeShape,
@@ -437,6 +647,7 @@ if (typeof module !== "undefined" && module.exports) {
     carryForward: carryForward, isCarried: isCarried,
     confirmCarried: confirmCarried, carriedCount: carriedCount,
     trendSeries: trendSeries, trendsAvailable: trendsAvailable, nextVisitSummary: nextVisitSummary,
-    historyLines: historyLines, historyParts: historyParts
+    historyLines: historyLines, historyParts: historyParts,
+    visitFields: visitFields, visitFieldsHtml: visitFieldsHtml, VF_NOT_SHOWN: VF_NOT_SHOWN
   };
 }

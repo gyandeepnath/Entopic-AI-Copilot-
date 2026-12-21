@@ -309,8 +309,8 @@ function renderChart() {
 function renderContinuousRecord() {
   if (typeof recContinuousHtml !== "function" || !CP) return '';
   return '<details class="home-settings" id="fullRecord" style="margin-top:10px">' +
-    '<summary class="home-settings-title" style="cursor:pointer">Full record: every visit, everything recorded</summary>' +
-    '<div class="home-settings-desc">In order, as recorded. Entries amended after the day they were written are marked.</div>' +
+    '<summary class="home-settings-title" style="cursor:pointer">Full record: every visit</summary>' +
+    '<div class="home-settings-desc">Every visit in order, with its main points. Open “Everything recorded” under a visit for all of it. Entries amended after the day they were written are marked.</div>' +
     '<div style="max-height:60vh;overflow-y:auto;margin-top:6px">' + recContinuousHtml(CP) + '</div>' +
   '</details>';
 }
@@ -435,57 +435,11 @@ function viewPastVisit(vid) {
   host.style.display = "flex";
 }
 
-/* Full read-only clinical summary of a visit — every recorded section. */
+/* One visit, read only: every field it holds (js/visit-history.js), the
+   conclusion first. */
 function fullVisitHTML(v) {
   var d = v.data || {};
-  var out = "";
-  function sec(title, inner) { if (inner) out += '<div style="margin-bottom:10px"><div style="font-size:.56rem;text-transform:uppercase;letter-spacing:.6px;color:var(--sv);border-bottom:1px solid var(--fg);margin-bottom:3px">' + title + '</div>' + inner + '</div>'; }
-  function row(label, val) { return val ? '<div style="font-size:.66rem">' + (label ? '<b>' + esc(label) + ':</b> ' : '&emsp;') + esc(String(val)) + '</div>' : ''; }
-  function eyes(label, od, os) { return (od || os) ? '<div style="font-size:.66rem"><b>' + esc(label) + ':</b> OD ' + esc(od || "—") + ' · OS ' + esc(os || "—") + '</div>' : ''; }
-
-  /* What was concluded, first: it is what the reader opened the visit for. */
-  var asmt = row("Diagnosis", _visitDx(v)) + row("Differential", dxDifferentials(d).map(dxItemText).join("; "));
-  if (d.plan) asmt += planItems(d).map(function (t, i) { return row(i ? "" : "Plan", t); }).join("") + row("Follow-up", d.plan.followup) +
-    row("Referral", d.plan.ref_to ? d.plan.ref_to + (d.plan.ref_urgency ? ", " + d.plan.ref_urgency : "") : "") + row("Advice given", d.plan.education);
-  sec("Diagnosis & plan", asmt);
-
-  /* Complaint */
-  var comp = row("Chief complaint", d.cc);
-  if (d.symptoms && d.symptoms.length) comp += '<div style="font-size:.62rem;color:var(--sl)">Symptoms: ' + esc(d.symptoms.join(", ").replace(/_/g, " ")) + '</div>';
-  if (d.temporal && (d.temporal.onset || d.temporal.duration || d.temporal.course)) comp += '<div style="font-size:.62rem;color:var(--sl)">Onset ' + esc(d.temporal.onset || "—") + ' · ' + esc(d.temporal.duration || "—") + ' · ' + esc(d.temporal.course || "—") + '</div>';
-  sec("Presenting complaint", comp);
-
-  /* History */
-  /* Ticked and typed alike (js/visit-history.js). It used to print five of
-     the ten medical ticks as "DM, HTN" and none of the eye or family ones. */
-  var hx = historyLines(d).map(function (x) { return row(x.label, x.text); }).join("");
-  sec("History", hx);
-
-  /* Vision & refraction */
-  var vis = "";
-  if (d.va) { vis += eyes("VA unaided", d.va.od_un, d.va.os_un) + eyes("VA aided", d.va.od_aid, d.va.os_aid) + eyes("Best VA", d.va.od_bva, d.va.os_bva) + eyes("Near", d.va.od_near, d.va.os_near); }
-  if (d.rx && (d.rx.od_sph || d.rx.os_sph)) {
-    vis += '<div style="font-size:.66rem"><b>Rx OD:</b> ' + esc(d.rx.od_sph || "") + ' / ' + esc(d.rx.od_cyl || "") + ' x ' + esc(d.rx.od_ax || "") + (d.rx.od_add ? ' add ' + esc(d.rx.od_add) : '') + '</div>';
-    vis += '<div style="font-size:.66rem"><b>Rx OS:</b> ' + esc(d.rx.os_sph || "") + ' / ' + esc(d.rx.os_cyl || "") + ' x ' + esc(d.rx.os_ax || "") + (d.rx.os_add ? ' add ' + esc(d.rx.os_add) : '') + '</div>';
-  }
-  sec("Vision & refraction", vis);
-
-  /* Anterior segment / IOP */
-  var ant = "";
-  if (d.iop && (d.iop.od || d.iop.os)) ant += eyes("IOP", d.iop.od, d.iop.os);
-  if (d.sl && d.sl.od) ant += row("Cornea", (d.sl.od.cornea || "") + " / " + (d.sl.os ? d.sl.os.cornea || "" : "")) + row("AC cells", (d.sl.od.cells || "0"));
-  if (d.sl && d.sl.findings && d.sl.findings.length) ant += '<div style="font-size:.62rem;color:var(--sl)">SL findings: ' + esc(recFindingTexts(d.sl.findings).join(", ")) + '</div>';
-  if (d.gon && (d.gon.od && d.gon.od.s)) ant += row("Gonioscopy OD", d.gon.od.s);
-  sec("Anterior segment & IOP", ant);
-
-  /* Posterior / neuro */
-  var post = "";
-  if (d.fun && d.fun.od && d.fun.od.cd_v) post += eyes("C/D ratio", d.fun.od.cd_v, d.fun.os ? d.fun.os.cd_v : "");
-  if (d.fun && d.fun.findings && d.fun.findings.length) post += '<div style="font-size:.62rem;color:var(--sl)">Fundus findings: ' + esc(recFindingTexts(d.fun.findings).join(", ")) + '</div>';
-  if (d.pupil && d.pupil.rapd && d.pupil.rapd !== "None") post += row("RAPD", d.pupil.rapd);
-  if (d.neuro && d.neuro.notes) post += row("Neuro", d.neuro.notes);
-  if (d.inv && (d.inv.oct_rnfl_od || d.inv.vf_md_od || d.inv.notes)) post += row("Investigations", (d.inv.notes || "") + (d.inv.oct_rnfl_od ? " RNFL OD " + d.inv.oct_rnfl_od : ""));
-  sec("Posterior segment & neuro", post);
+  var out = visitFieldsHtml(d);
 
   /* What the engine suggested, closed and named as such: kept with the visit,
      never read as what the clinician concluded. */
