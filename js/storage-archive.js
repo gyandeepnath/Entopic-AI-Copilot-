@@ -151,8 +151,9 @@ function archiveStubOf(visit, archiveId) {
   var d = (visit && visit.data) || {};
   var lead = "";
   var pv = d.engine_provenance;
-  if (d.final_dx) lead = String(d.final_dx);
-  else if (pv && pv.shown_top && pv.shown_top.length) lead = String(pv.shown_top[0].name || "");
+  /* The clinician's own and the engine's suggestion are kept apart, so an old
+     visit never gains a diagnosis that nobody chose. */
+  if (pv && pv.shown_top && pv.shown_top.length) lead = String(pv.shown_top[0].name || "");
   else if (Array.isArray(d.dxList) && d.dxList.length) lead = String(d.dxList[0].n || "");
 
   return {
@@ -168,7 +169,8 @@ function archiveStubOf(visit, archiveId) {
     archived_at: new Date().toISOString(),
     /* Enough to read the chart honestly. */
     summary: {
-      leading_impression: lead,
+      leading_impression: d.final_dx ? String(d.final_dx) : "",
+      suggested: lead,
       had_urgent_alert: !!(Array.isArray(d.alerts) && d.alerts.some(function (a) { return a.l === "urgent"; })),
       kb_version: (pv && pv.kb_version) || ""
     }

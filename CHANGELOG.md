@@ -6,6 +6,13 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — An archived visit never gains a diagnosis (v1.19.11)
+
+- When an old visit moved to an archive file, the short entry left behind stored
+  Entopic's first suggestion as the "leading impression" if the clinician had
+  chosen none. It now stores the clinician's diagnosis only, and the suggestion
+  under its own name. The chart never showed this field.
+
 ## 2026-12-22 — A full-width diagnosis box on a phone (v1.19.10)
 
 - On a phone, the box for writing your own diagnosis was cut short beside its

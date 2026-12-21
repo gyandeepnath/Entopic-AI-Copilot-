@@ -277,6 +277,14 @@ test("a stub keeps the date, the type and the leading impression", () => {
   assert.ok(!stub.data, "but not the payload — that is the point");
 });
 
+test("a suggestion nobody chose is not stored as the impression", () => {
+  const ctx = sandbox();
+  ctx.__v = { id: "x", patient_id: "p1", data: { final_dx: "", dxList: [{ n: "Angle Closure" }] } };
+  const s = call(ctx, 'archiveStubOf(__v, "a")').summary;
+  assert.strictEqual(s.leading_impression, "");
+  assert.strictEqual(s.suggested, "Angle Closure");
+});
+
 test("a stub is far smaller than the record it replaces", () => {
   const ctx = sandbox();
   clinic(ctx, [{ id: "old", pid: "p1", date: iso(365 * 5) }, { id: "new", pid: "p1", date: iso(5) }]);
