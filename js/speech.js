@@ -9,22 +9,17 @@
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* STATE                                                           */
-/* Rebuilt in v1.14.0. What the old version got wrong, on phones:  */
-/*  - it asked getUserMedia for the microphone first and started    */
-/*    recognition in the promise, outside the tap, and while the    */
-/*    stream was still closing: Android refused or heard nothing;   */
-/*  - continuous mode on Android repeats earlier results, so words  */
-/*    came back doubled;                                            */
-/*  - "[Recording — speak now...]" was written INTO the box and     */
-/*    could be saved as the complaint; anything typed before was    */
-/*    wiped;                                                        */
-/*  - errors went to the console, so a blocked microphone looked    */
-/*    like nothing happening.                                       */
-/* Now: recognition starts inside the tap; on Android it runs one   */
-/* phrase at a time and restarts; the box only ever holds real      */
-/* words, added after what was there; what it is hearing and every  */
-/* problem is shown in plain words under the box; and when you stop,*/
-/* the words fill the boxes they describe (see speechAutoFill).     */
+/* Rebuilt in v1.14.0 and again for real phones (Dec 2026). On      */
+/* Android Chrome each recognizer start plays the system tone, ends */
+/* at the first pause, often drops its last words without a final   */
+/* result, and in continuous mode can repeat earlier phrases. So:   */
+/* one recognizer runs through pauses (continuous everywhere), its  */
+/* repeats are merged away (speechMergeFinal), a run that ends with */
+/* words still unconfirmed keeps them, a dropped connection is      */
+/* retried quietly (and on the device's own recogniser, when Chrome */
+/* has it), Assamese falls back to Bengali where the phone lacks    */
+/* it, and an app's built-in browser, which cannot take dictation,  */
+/* is caught before the tap and sent to Chrome.                     */
 /* ═══════════════════════════════════════════════════════════════ */
 
 var _sttRecognizer = null;
@@ -40,7 +35,10 @@ var _sttInterim = "";          /* words still being heard */
 var _sttStopping = false;      /* Stop tapped; waiting for the last words */
 var _sttEmptyRuns = 0;         /* runs in a row that heard nothing (phones) */
 var _sttStopTimer = null;
-var STT_MAX_MS = 3 * 60 * 1000;
+var _sttRetries = 0;           /* quiet retries after a dropped connection */
+var _sttLangNow = "";          /* the language actually in use this dictation */
+var _sttLocal = {};            /* lang -> on-device recogniser state (Chrome) */
+var STT_MAX_MS = 5 * 60 * 1000;
 
 function speechRecognitionCtor() {
   if (typeof window === "undefined") return null;
@@ -63,9 +61,9 @@ function speechLang(targetId) {
 /* The language the patient speaks (v1.14.0). The notes are always written
    in English; Hindi, Bengali and Assamese words are read by js/smart-intake.js. */
 var STT_LANGS = { en: "English", "hi-IN": "हिन्दी Hindi", "bn-IN": "বাংলা Bengali", "as-IN": "অসমীয়া Assamese" };
-function speechSetLang(c) { try { if (STT_LANGS[c] && c !== "en") localStorage.setItem("entopic_voice_lang", c); else localStorage.removeItem("entopic_voice_lang"); } catch (e) {} }
+function speechSetLang(c) { try { if (STT_LANGS[c] && c !== "en") localStorage.setItem("entopic_voice_lang", c); else localStorage.removeItem("entopic_voice_lang"); } catch (e) {} speechCheckLocal(speechLang("ccTA")); }
 function speechLangPicker() {
-  var cur = speechLang();
+  var cur = speechLang(); speechCheckLocal(speechLang("ccTA"));
   return '<select class="vb-lang" aria-label="Language the patient speaks" onchange="speechSetLang(this.value)">' + Object.keys(STT_LANGS).map(function (k) {
     return '<option value="' + k + '"' + ((k === cur || (k === "en" && !STT_LANGS[cur])) ? " selected" : "") + ">" + STT_LANGS[k] + "</option>";
   }).join("") + "</select>";
@@ -80,9 +78,14 @@ function speechErrorText(code) {
     case "audio-capture":
       return "No microphone was found, or another app is using it. Close the other app and try again.";
     case "network":
-      return "Voice typing needs an internet connection in this browser. You can still type, or use the microphone key on your phone's keyboard.";
+      return speechInAppBrowser() ? "Voice typing does not work inside another app's browser. Open Entopic in Chrome (tap ⋮, then Open in Chrome), or use the microphone key on your phone's keyboard."
+        : "Chrome could not reach its voice service, even after trying again. Check that Chrome is up to date and the Google app is turned on (phone Settings, Apps), or use the microphone key on your phone's keyboard, which also works offline once its language is downloaded.";
     case "no-speech":
-      return "Nothing was heard. Tap Voice and speak a little closer to the phone.";
+      return "Nothing was heard. Tap Voice, wait for the tone, and speak a little closer to the phone.";
+    case "inapp":
+      return "Voice typing does not work inside another app's browser. Open Entopic in Chrome to dictate, or use the microphone key on your phone's keyboard.";
+    case "offline":
+      return "You're offline, and voice typing in the browser needs the internet. The microphone key on your phone's keyboard works offline once its language is downloaded.";
     case "language-not-supported":
       return /^en/i.test(speechLang()) ? "This browser cannot take dictation in English here. Use the microphone key on your phone's keyboard instead."
         : "This phone's voice typing cannot take " + String(STT_LANGS[speechLang()] || "this language").replace(/^\S+ /, "") + " yet. Choose another language beside Voice (Bengali is closest to Assamese), or use the microphone key on your phone's keyboard.";
@@ -145,6 +148,8 @@ function togVoice(targetId) {
   if (_sttActive) { speechStop(); return; }
   var Ctor = speechRecognitionCtor();
   if (!Ctor) { speechSetStatus(targetId, speechErrorText("unsupported"), "error"); return; }
+  if (speechInAppBrowser()) { speechSetStatus(targetId, speechErrorText("inapp"), "error"); return; }
+  try { if (navigator.onLine === false && _sttLocal[speechLang(targetId)] !== "available") { speechSetStatus(targetId, speechErrorText("offline"), "error"); return; } } catch (e) {}
   if (typeof location !== "undefined" && location.protocol === "http:" &&
       !/^(localhost|127\.0\.0\.1)$/.test(location.hostname || "")) {
     speechSetStatus(targetId, "Voice typing needs the secure (https) address of Entopic.", "error");
@@ -165,27 +170,29 @@ function startSpeechRecognition(targetId) {
   _sttBase = el ? String(el.value || "").replace(/\n\(English\)[^\n]*/g, "") : "";
   _sttStarted = Date.now();
   _sttInterim = "";
-  _sttEmptyRuns = 0;
+  _sttEmptyRuns = 0; _sttRetries = 0; _sttLangNow = speechLang(targetId); speechCheckLocal(_sttLangNow);
   _sttStopping = false;
   _sttActive = true;
   _sttLiveAt = 0; _sttLiveWords = ""; _sttLiveText = ""; _sttLive = null;
   _sttLiveAI.at = 0; _sttLiveAI.words = 0; _sttLiveAI.last = null; _sttLiveAI.seq++;
   updateVoiceBtn(targetId, true);
-  speechSetStatus(targetId, "Listening. Speak, then tap Stop.", "live");
+  speechSetStatus(targetId, speechIsAndroid() ? "Listening. Speak after the tone, then tap Stop." : "Listening. Speak, then tap Stop.", "live");
   _sttRun(Ctor, targetId);
 }
 
 function _sttRun(Ctor, targetId) {
   var rec;
   try { rec = new Ctor(); } catch (e) { _sttFail(targetId, "unsupported"); return; }
-  var android = speechIsAndroid();
-  /* Android Chrome repeats earlier results in continuous mode; one phrase
-     per run, restarted on end, gives each phrase once. */
-  rec.continuous = !android;
+  /* One recognizer through pauses, on phones too: every restart costs a tone
+     and the words said during it. Android's repeats are merged away below. */
+  rec.continuous = true;
   rec.interimResults = true;
-  rec.lang = speechLang(targetId);
+  rec.lang = _sttLangNow || speechLang(targetId);
   rec.maxAlternatives = 1;
+  /* The device's own recogniser when offline or after the service failed. */
+  try { if (_sttLocal[rec.lang] === "available" && (_sttRetries > 1 || navigator.onLine === false)) rec.processLocally = true; } catch (e) {}
   _sttSession = "";
+  var retryIn = 0;
 
   rec.onresult = function (event) {
     if (!(_sttActive || _sttStopping) || rec !== _sttRecognizer) return;
@@ -194,12 +201,12 @@ function _sttRun(Ctor, targetId) {
     for (var i = 0; i < event.results.length; i++) {
       var r = event.results[i];
       var t = (r && r[0] && r[0].transcript) ? String(r[0].transcript) : "";
-      if (r.isFinal) fin += (fin && !/^\s/.test(t) ? " " : "") + t;
+      if (r.isFinal) fin = speechMergeFinal(fin, t);
       else interim += t;
     }
     _sttSession = fin.trim();
     _sttInterim = interim.trim();
-    if (_sttSession || _sttInterim) _sttEmptyRuns = 0;
+    if (_sttSession || _sttInterim) { _sttEmptyRuns = 0; _sttRetries = 0; }
     _sttShow(targetId, _sttInterim);
   };
 
@@ -208,8 +215,16 @@ function _sttRun(Ctor, targetId) {
     var code = event && event.error;
     if (code === "aborted") return;
     if (_sttStopping) { _sttFinishNow(); return; }
-    /* Silence on a phone ends a run; keep listening until Stop. */
-    if (code === "no-speech" && _sttActive && (_sttRawBuffer || android)) return;
+    /* Silence ends a run; keep listening until Stop. */
+    if (code === "no-speech" && _sttActive) return;
+    /* Phones without Assamese answer with these: carry on in Bengali. */
+    if ((code === "language-not-supported" || code === "network") && _sttLangNow === "as-IN") {
+      _sttLangNow = "bn-IN"; retryIn = 50;
+      speechSetStatus(targetId, "This phone cannot take Assamese, so it is listening in Bengali, the closest. Speak after the tone.", "live");
+      return;
+    }
+    /* A dropped connection is retried quietly, twice, before giving up. */
+    if (code === "network" && _sttActive && _sttRetries < 3) { _sttRetries++; retryIn = 400 * _sttRetries; return; }
     _sttCommitSession();
     _sttFail(targetId, code);
   };
@@ -217,13 +232,16 @@ function _sttRun(Ctor, targetId) {
   rec.onend = function () {
     if (rec !== _sttRecognizer) return;
     if (_sttStopping) { _sttFinishNow(); return; }
+    /* A phone often ends a run without confirming its last words: keep them. */
+    if (!_sttSession && _sttInterim) _sttSession = _sttInterim;
+    _sttInterim = "";
     var heard = !!_sttSession;
     _sttCommitSession();
-    /* A phone restarts after each phrase; two silent runs in a row means
-       the person has finished. */
-    if (android && !heard) _sttEmptyRuns++;
-    if (android && _sttEmptyRuns >= 2 && _sttRawBuffer) { speechStop(); return; }
+    if (!heard && !retryIn) _sttEmptyRuns++;
+    /* Three quiet runs in a row: the person has finished. */
+    if (_sttEmptyRuns >= 3) { speechStop(); return; }
     if (_sttActive && Date.now() - _sttStarted < STT_MAX_MS) {
+      if (retryIn) { var w = retryIn; retryIn = 0; setTimeout(function () { if (_sttActive && rec === _sttRecognizer) _sttRun(Ctor, targetId); }, w); return; }
       try { _sttRun(Ctor, targetId); return; } catch (e) { /* fall through */ }
     }
     if (_sttActive) speechStop();
@@ -237,7 +255,7 @@ function _sttRun(Ctor, targetId) {
 /* A run's final words join the dictation once, when the run ends. */
 function _sttCommitSession() {
   if (_sttSession) {
-    _sttRawBuffer = (_sttRawBuffer ? _sttRawBuffer + " " : "") + _sttSession;
+    _sttRawBuffer = speechMergeFinal(_sttRawBuffer, _sttSession);
     _sttSession = "";
   }
 }
@@ -773,18 +791,8 @@ function _sttAddAsk(id, words) {
 function updateVoiceBtn(targetId, isRecording) {
   var buttons = document.querySelectorAll(".vb");
   for (var i = 0; i < buttons.length; i++) {
-    var btn = buttons[i];
-    if (btn.getAttribute("data-t") === targetId) {
-      if (isRecording) {
-        btn.classList.add("rec");
-        btn.textContent = "⏹ Stop";
-      } else {
-        btn.classList.remove("rec");
-        btn.textContent = "🎤 Voice";
-      }
-    } else {
-      btn.classList.remove("rec");
-      btn.textContent = "🎤 Voice";
-    }
+    var on = isRecording && buttons[i].getAttribute("data-t") === targetId;
+    buttons[i].classList[on ? "add" : "remove"]("rec");
+    buttons[i].textContent = on ? "⏹ Stop" : "🎤 Voice";
   }
 }

@@ -253,3 +253,44 @@ function speechAskPlain(token) {
   var lang = typeof speechLang === "function" ? speechLang("ccTA") : "en", k = { "hi-IN": 1, "bn-IN": 2, "as-IN": 3 }[lang];
   return { en: q[0], local: k ? q[k] : "" };
 }
+
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* PHONE MICROPHONE HELPERS, used by js/speech.js                  */
+/* ═══════════════════════════════════════════════════════════════ */
+/* An app's own browser (WhatsApp, Instagram, Facebook, Gmail and other
+   Android WebViews) has the recogniser but cannot use it: it fails with
+   "network" or "not-allowed" however good the connection. */
+function speechInAppBrowser() {
+  try { var u = String(navigator.userAgent || ""); return /Android/i.test(u) && (/; wv\)|\bwv\b.*Chrome|FBAN|FBAV|Instagram|Line\/|GSA\//.test(u)); } catch (e) { return false; }
+}
+function speechOpenInChromeHref() {
+  try { return "intent://" + String(location.host + location.pathname + location.search).replace(/^\/+/, "") + "#Intent;scheme=https;package=com.android.chrome;end"; } catch (e) { return ""; }
+}
+/* Phrases from one run, merged: Android repeats a phrase, or sends it again
+   with more words, so a phrase that starts with the last one replaces it and
+   one already said is skipped. Words overlapping the end are joined once. */
+function _sttNorm(t) { return String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(); }
+function speechMergeFinal(acc, t) {
+  acc = String(acc || "").trim(); t = String(t || "").trim();
+  if (!t) return acc;
+  if (!acc) return t;
+  var na = _sttNorm(acc), nt = _sttNorm(t);
+  if (!nt || na === nt || (nt.indexOf(" ") > 0 && (" " + na).slice(-nt.length - 1) === " " + nt)) return acc;
+  if (nt.indexOf(na) === 0) return t;
+  var aw = acc.split(/\s+/), tw = t.split(/\s+/), naw = na.split(" "), ntw = nt.split(" ");
+  for (var k = Math.min(naw.length, ntw.length); k >= 2; k--) {
+    if (naw.slice(-k).join(" ") === ntw.slice(0, k).join(" ")) return aw.join(" ") + " " + tw.slice(tw.length - (ntw.length - k)).join(" ");
+  }
+  return acc + " " + t;
+}
+/* Chrome's own on-device recogniser (desktop Chrome 139+ and later phones):
+   checked ahead, because the tap must start recognition at once. */
+function speechCheckLocal(lang) {
+  var C = speechRecognitionCtor();
+  if (!C || typeof C.available !== "function" || !lang || _sttLocal[lang]) return;
+  _sttLocal[lang] = "checking";
+  try {
+    C.available({ langs: [lang], processLocally: true }).then(function (r) { _sttLocal[lang] = String(r || "unavailable"); }, function () { _sttLocal[lang] = "unavailable"; });
+  } catch (e) { _sttLocal[lang] = "unavailable"; }
+}

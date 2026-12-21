@@ -76,19 +76,90 @@ test("the box never holds a placeholder, and typed words are kept", () => {
   assert.strictEqual(b.els.ccTA.value, "Red eye, painful for two days");
 });
 
-test("on a phone, each phrase is taken once and the recognizer restarts after it", () => {
+test("on a phone, one recognizer runs through pauses and Android's repeats are merged away", () => {
   const b = setup({ android: true });
   b.run('togVoice("ccTA")');
-  assert.strictEqual(b.last().continuous, false);
-  b.say([["blurred vision", true]]);
+  assert.strictEqual(b.last().continuous, true, "no restart, so no tone, after every phrase");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /after the tone/);
+  /* Android sends a phrase again, and again with more words. */
+  b.say([["blurred vision", true], ["blurred vision", true], ["blurred vision in the right eye", true], ["since two days", true]]);
+  assert.strictEqual(b.els.ccTA.value, "Blurred vision in the right eye since two days");
   b.last().onend();
-  assert.strictEqual(b.made.length, 2, "restarted for the next phrase");
-  b.say([["in the right eye", true]]);
+  assert.strictEqual(b.made.length, 2, "restarted after the phone ended the run");
+  /* The next run repeats the end of the last one. */
+  b.say([["since two days and it is painful", true]]);
+  b.run("speechStop()"); b.last().onend();
+  assert.strictEqual(b.run("V.cc"), "Blurred vision in the right eye since two days and it is painful");
+});
+
+test("words a phone never confirmed are kept when it ends the run", () => {
+  const b = setup({ android: true });
+  b.run('togVoice("ccTA")');
+  b.say([["black spots floating", false]]);
   b.last().onend();
-  b.run("speechStop()");
-  return new Promise((r) => setTimeout(r, 1600)).then(() => {
-    assert.strictEqual(b.run("V.cc"), "Blurred vision in the right eye");
-  });
+  assert.strictEqual(b.made.length, 2);
+  b.say([["in front of the eye", true]]);
+  b.run("speechStop()"); b.last().onend();
+  assert.strictEqual(b.run("V.cc"), "Black spots floating in front of the eye");
+});
+
+test("a dropped connection is retried quietly before it is reported", async () => {
+  const b = setup({ android: true });
+  b.run('togVoice("ccTA")');
+  b.say([["red eye", true]]);
+  b.last().onerror({ error: "network" }); b.last().onend();
+  assert.strictEqual(b.run("_sttActive"), true, "still listening");
+  await new Promise((r) => setTimeout(r, 500));
+  assert.strictEqual(b.made.length, 2, "restarted after a short wait");
+  for (let i = 0; i < 3; i++) {
+    const n = b.made.length;
+    b.last().onerror({ error: "network" }); if (b.run("_sttActive")) { b.last().onend(); await new Promise((r) => setTimeout(r, 1300)); assert.strictEqual(b.made.length, n + 1); }
+  }
+  assert.strictEqual(b.run("_sttActive"), false, "gives up after three retries");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /could not reach its voice service, even after trying again/);
+  assert.match(b.run("V.cc"), /Red eye/, "the words heard are kept");
+});
+
+test("a phone without Assamese carries on in Bengali", async () => {
+  const b = setup({ android: true });
+  b.run('localStorage = { getItem: () => "as-IN", setItem() {}, removeItem() {} }');
+  b.run('togVoice("ccTA")');
+  assert.strictEqual(b.last().lang, "as-IN");
+  b.last().onerror({ error: "language-not-supported" }); b.last().onend();
+  await new Promise((r) => setTimeout(r, 100));
+  assert.strictEqual(b.last().lang, "bn-IN");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /cannot take Assamese, so it is listening in Bengali/);
+});
+
+test("an app's own browser is caught before the tap, and offline is said plainly", () => {
+  const b = setup();
+  b.run('navigator.userAgent = "Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 WhatsApp"');
+  b.run('togVoice("ccTA")');
+  assert.strictEqual(b.made.length, 0);
+  assert.match(b.els.vbLive_ccTA.innerHTML, /does not work inside another app&#39;s browser\. Open Entopic in Chrome/);
+  const o = setup({ android: true });
+  o.run("navigator.onLine = false");
+  o.run('togVoice("ccTA")');
+  assert.strictEqual(o.made.length, 0);
+  assert.match(o.els.vbLive_ccTA.innerHTML, /You&#39;re offline/);
+});
+
+test("three quiet runs in a row end the dictation instead of chiming on", () => {
+  const b = setup({ android: true });
+  b.run('togVoice("ccTA")');
+  b.say([["itching", true]]); b.last().onend();
+  for (let i = 0; i < 3; i++) { b.last().onerror({ error: "no-speech" }); if (b.run("_sttActive")) b.last().onend(); }
+  assert.strictEqual(b.run("_sttActive"), false);
+  b.last().onend();
+  assert.strictEqual(b.run("V.cc"), "Itching");
+});
+
+test("speechMergeFinal joins overlaps once and keeps real repeats apart", () => {
+  const b = setup();
+  assert.strictEqual(b.run('speechMergeFinal("pain in the right eye", "the right eye since morning")'), "pain in the right eye since morning");
+  assert.strictEqual(b.run('speechMergeFinal("red eye", "red eye with pain")'), "red eye with pain");
+  assert.strictEqual(b.run('speechMergeFinal("right eye red", "left eye red")'), "right eye red left eye red");
+  assert.strictEqual(b.run('speechMergeFinal("आँख लाल है", "आँख लाल है")'), "आँख लाल है");
 });
 
 test("words still being heard when Stop is tapped are kept", () => {
