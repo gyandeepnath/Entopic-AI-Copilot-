@@ -239,8 +239,10 @@
    1.19.3 (2026-12-22): a visitor without an account cannot restore a backup
    over the records on the device. No KB change.
    1.19.4 (2026-12-22): one patient's suggestions never show beside the next
-   patient; the side panel names findings in words. No KB change. */
-var APP_VERSION = "1.19.4";
+   patient; the side panel names findings in words. No KB change.
+   1.19.5 (2026-12-22): the start page keeps a reader's place while the app
+     loads; its demos leave no trace in an open exam. No KB change. */
+var APP_VERSION = "1.19.5";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

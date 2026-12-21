@@ -127,3 +127,16 @@ test("the closing button opens a practice patient, as the line above it says", (
   run("_spUp = true; var _log = []; guestStart = function () { _log.push('guest'); }; simSetTier = function (t) { _log.push(t); }; simLaunch = function (c) { _log.push(c); }; startPractice();");
   assert.strictEqual(run("_log.join(' ')"), "guest guided common");
 });
+
+test("a reader who scrolled while the app was loading keeps their place", async () => {
+  const moves = [], cls = new Set(["active"]);
+  const pg = { classList: { add: (x) => cls.add(x), remove: (x) => cls.delete(x), contains: (x) => cls.has(x) } };
+  const win = { pageYOffset: 640, scrollTo: (x, y) => moves.push(y) };
+  const c = { window: win, document: { getElementById: (id) => (id === "pgWelcome" ? pg : null) }, showPage: () => {}, loadUsers: () => [],
+    setTimeout: (f) => f(), localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } };
+  vm.createContext(c);
+  vm.runInContext(read("js/start-page.js"), c);
+  vm.runInContext("startPageBoot(); _spTop();", c);
+  await new Promise((go) => setImmediate(go));
+  assert.deepStrictEqual(moves, [0, 640]);
+});

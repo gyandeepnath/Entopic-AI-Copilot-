@@ -6,6 +6,15 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+
+## 2026-12-22 — The start page keeps your place on a slow connection (v1.19.5)
+
+**Why:** on the live site over a slow connection, a reader who had scrolled down
+the start page was sent back to its top when the app finished loading.
+
+**What:** `startPageBoot` remembers where the reader was and puts them back. The
+start page's demos now run in the replay sandbox (`_replayIsolated`), so an exam
+that is open behind the page learns nothing from them.
 ## 2026-12-22 — One patient's suggestions never show beside the next (v1.19.4)
 
 **Why:** a practice exam on the live app. A new, empty exam opened with "What

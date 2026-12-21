@@ -57,6 +57,8 @@ if (typeof gsiStart === "undefined") {
    whether this device has accounts, so the next visit paints the right page
    at once (the small script after the sign-in page in index.html). */
 function startPageBoot() {
+  /* On a slow line someone is already reading by now: keep their place. */
+  var at = (typeof window !== "undefined" && window.pageYOffset) || 0;
   if (typeof showPage === "function") showPage("pgLogin");
   var known = true;
   try {
@@ -67,6 +69,9 @@ function startPageBoot() {
   var fn = _spWait, pg = _spEl("pgWelcome");
   _spWait = null;
   if (pg) pg.classList.remove("sp-waiting");
+  if (at) Promise.resolve().then(function () {   /* once app.js has chosen the page, before it is drawn */
+    if (pg && pg.classList.contains("active")) window.scrollTo(0, at);
+  });
   if (fn) setTimeout(fn, 0);
 }
 
@@ -130,7 +135,10 @@ function startGoTo(id) {
 
 /* ── One made-up record at a time ─────────────────────────────── */
 
+/* The exam must never learn of these: its last list, its "what changed" and
+   its log are put back too (js/engine-replay.js does that for replays). */
 function spWith(p, v, fn) {
+  if (typeof _replayIsolated === "function") return _replayIsolated(v, p, fn);
   var keepP = P, keepV = V;
   try { P = p; V = v; return fn(); } finally { P = keepP; V = keepV; }
 }
