@@ -405,7 +405,7 @@ function recVisitSections(visit) {
   if (d.plan) {
     add("Management", recVal(d.plan.mgmt));
     add("Follow-up", recVal(d.plan.followup));
-    if (d.plan.ref_to) add("Referral", recVal(d.plan.ref_to) + (d.plan.ref_urgency ? " (" + recVal(d.plan.ref_urgency) + ")" : ""), "referral");
+    if (d.plan.ref_to) add("Referral", recVal(d.plan.ref_to) + (d.plan.ref_urgency ? ", " + recVal(d.plan.ref_urgency) : ""), "referral");
   }
 
   return S;

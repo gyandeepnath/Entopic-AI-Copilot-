@@ -34,6 +34,33 @@ function _inProgressVisit() {
   return vs[0] || null;
 }
 
+/* An exam from an EARLIER day that was never completed, with something in it.
+   Until it is completed the chart can only "continue" it, so today's findings
+   would be written into that day's exam, and it has no summary to show. */
+function _leftOpenVisit(now) {
+  var ip = _inProgressVisit();
+  if (!ip || !ip.data || !ip.date) return null;
+  if (new Date(ip.date).toDateString() === new Date(now || Date.now()).toDateString()) return null;
+  var used = !!String(ip.data.cc || "").trim() || dxChosen(ip.data).length > 0 ||
+    (typeof EXAM_BLOCKS !== "undefined" && Object.keys(EXAM_BLOCKS).some(function (k) {
+      return k !== "demographics" && sectionHasEvidence(k, ip.data); }));
+  return used ? ip : null;
+}
+function leftOpenCard(v) {
+  return '<div class="nv nv-left"><div class="nv-t">The exam of ' + escH(dxDate(v.date)) + ' was not completed</div>' +
+    '<div class="nv-sub">Complete it as it stands and its summary shows here, with today as a new visit. Continue it only if you are still adding to that day\'s findings.</div>' +
+    '<div class="nv-act"><button class="btn btn-p" onclick="completeLeftOpen()">Complete that exam</button>' +
+    '<button class="btn btn-s" onclick="continueInProgress()">Continue it</button></div></div>';
+}
+function completeLeftOpen() {
+  var ip = _leftOpenVisit();
+  if (!ip) return;
+  var pid = CP;
+  _takeUpVisit(ip);
+  var res = completeVisit();
+  if (res && res.ok) openChart(pid);
+}
+
 /* The diagnosis the CLINICIAN recorded at a visit, or a plain statement that
    there is none. What the engine suggested is never shown in its place. */
 function _visitDx(visit) {
@@ -83,7 +110,7 @@ function visitDigest(v, full) {
   if (full) {
     if (d.rx && d.rx.od_sph) h += '<div style="font-size:.62rem;margin-top:3px"><b>Rx OD:</b> ' + esc(d.rx.od_sph) + '/' + esc(d.rx.od_cyl || "") + 'x' + esc(d.rx.od_ax || "") + (d.rx.od_add ? ' add ' + esc(d.rx.od_add) : '') + '</div>';
     if (d.plan && d.plan.mgmt) h += '<div style="font-size:.62rem"><b>Plan:</b> ' + esc(d.plan.mgmt) + '</div>';
-    if (d.plan && d.plan.ref_to) h += '<div style="font-size:.62rem;color:var(--md)"><b>Referral:</b> ' + esc(d.plan.ref_to) + (d.plan.ref_urgency ? ' (' + esc(d.plan.ref_urgency) + ')' : '') + '</div>';
+    if (d.plan && d.plan.ref_to) h += '<div style="font-size:.62rem;color:var(--md)"><b>Referral:</b> ' + esc(d.plan.ref_to) + (d.plan.ref_urgency ? ', ' + esc(d.plan.ref_urgency) : '') + '</div>';
   }
   return h;
 }
@@ -217,6 +244,8 @@ function renderChart() {
 
   /* — FOR THIS VISIT (shown first): the summary of what matters from last
      time. The complete visit and the full record are one step away. — */
+  var left = _leftOpenVisit();
+  if (left) h += leftOpenCard(left);
   if (prev) {
     var sum = nextVisitSummary(visits, P, { openId: inProg ? inProg.id : null });
     h += sum ? nextVisitCard(sum) : '<div class="nv">' + visitDigest(prev, true) + '</div>';
@@ -354,6 +383,11 @@ function startFollowUpVisit() {
 function continueInProgress() {
   var ip = _inProgressVisit();
   if (!ip) { startFollowUpVisit(); return; }
+  _takeUpVisit(ip);
+  if (typeof logAudit === "function") logAudit("visit_continued", "Resumed in-progress visit", { patient_id: CP, visit_id: ip.id });
+  openExam();
+}
+function _takeUpVisit(ip) {
   /* Brought up to the current shape: a visit saved by an earlier build
      lacks sections added since, and every page reading one threw
      (visitUpgradeShape, js/visit-history.js). */
@@ -362,8 +396,6 @@ function continueInProgress() {
   /* Remember the stamp this tab opened the visit at, so a save can notice
      another window having written it in between (see recDetectConflict). */
   if (typeof setVisitSeenStamp === "function") setVisitSeenStamp(ip.updated || ip.date);
-  if (typeof logAudit === "function") logAudit("visit_continued", "Resumed in-progress visit", { patient_id: CP, visit_id: ip.id });
-  openExam();
 }
 
 /* View a completed visit read-only (as a printable-style summary modal). */
@@ -413,7 +445,7 @@ function fullVisitHTML(v) {
   /* What was concluded, first: it is what the reader opened the visit for. */
   var asmt = row("Diagnosis", _visitDx(v)) + row("Differential", dxDifferentials(d).map(dxItemText).join("; "));
   if (d.plan) asmt += planItems(d).map(function (t, i) { return row(i ? "" : "Plan", t); }).join("") + row("Follow-up", d.plan.followup) +
-    row("Referral", d.plan.ref_to ? d.plan.ref_to + (d.plan.ref_urgency ? " (" + d.plan.ref_urgency + ")" : "") : "") + row("Advice given", d.plan.education);
+    row("Referral", d.plan.ref_to ? d.plan.ref_to + (d.plan.ref_urgency ? ", " + d.plan.ref_urgency : "") : "") + row("Advice given", d.plan.education);
   sec("Diagnosis & plan", asmt);
 
   /* Complaint */

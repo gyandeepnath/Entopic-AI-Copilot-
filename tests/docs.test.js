@@ -59,6 +59,14 @@ test("ARCHITECTURE.md states the build it was verified against", () => {
     ". Update the header and the counts, or it will be believed and be wrong.");
 });
 
+test("index.html names the same release as the scripts", () => {
+  const m = /<meta name="entopic-version" content="([^"]*)">/.exec(read("index.html"));
+  assert.ok(m, "index.html must carry the entopic-version line");
+  assert.strictEqual(m[1], /var APP_VERSION = "([^"]+)"/.exec(read("js/build-info.js"))[1],
+    "index.html and js/build-info.js name different versions, so every visitor's page would be fetched twice. " +
+    "Run: node tools/sync-docs.js");
+});
+
 test("ARCHITECTURE.md's file count matches reality", () => {
   const doc = read("ARCHITECTURE.md");
   const claimed = /([0-9]+) loaded files/.exec(doc);

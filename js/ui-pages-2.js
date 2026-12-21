@@ -368,7 +368,10 @@ function pgDx() {
       /* escHtml on every KB-sourced value: names, codes and domains all come
          from the knowledge base, which overlays and published bundles extend. */
       h += '<div><div style="font-weight:600;font-size:.8rem">' + escH(d.n) + '</div>';
-      h += '<div style="font-size:.52rem;color:var(--sv);font-family:var(--mono)">' + escH(d.icd) + ' · ' + escH(d.cat) + (d.domain ? ' · ' + escH(d.domain) : '') + '</div></div>';
+      h += '<div style="font-size:.52rem;color:var(--sv);font-family:var(--mono)">' + escH([d.icd, d.cat, d.domain].filter(function (t, i, a) {
+        /* No code, or the domain only repeating the category: left out. */
+        return t && !a.slice(0, i).some(function (x) { return String(x).toLowerCase() === String(t).toLowerCase(); });
+      }).join(" · ")) + '</div></div>';
       h += '<div style="font-family:var(--mono);font-weight:600;font-size:.92rem"' +
         (d.safetyOnly ? ' title="Listed by a safety rule — its own findings are not yet recorded">safety' : '>' + pct + '%') + '</div>';
       h += '</div>';

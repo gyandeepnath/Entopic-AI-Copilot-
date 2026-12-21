@@ -281,3 +281,62 @@ test("no document reads the engine's list", () => {
   const src = fs.readFileSync(path.resolve(__dirname, "..", "js/ui-report.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.ok(!/dxList/.test(src));
 });
+
+test("corneal thickness is printed wherever it was entered", () => {
+  const b = setup();
+  angleClosure(b);
+  assert.ok(!/Corneal thickness/.test(printed(b)), "no row when it was not measured");
+  b.run('V.iop.od_cct = "542"; V.iop.os_cct = "538";');
+  assert.match(printed(b), /Corneal thickness 542 µm 538 µm/, "from the IOP step");
+  b.run('V.inv.pachymetry_od = "550";');
+  assert.match(printed(b), /Corneal thickness 550 µm 538 µm/, "an investigation's own value wins");
+});
+
+test("the letter never states an urgency nobody chose", () => {
+  const b = setup();
+  angleClosure(b);
+  b.els.reportContent = { style: {} };
+  b.run('V.plan.ref_to = REFERRAL_TARGETS[0]; V.plan.ref_urgency = ""; generateReferralLetter();');
+  assert.match(b.run("V.plan.ref_letter"), /Urgency: not stated/);
+  assert.ok(!/Routine/.test(b.run("V.plan.ref_letter")), "it used to say Routine beside a pressure of 48");
+  assert.match(letter(b), new RegExp("Urgency: " + b.run("REFERRAL_URGENCIES[0]").replace(/[()]/g, "\\$&")));
+});
+
+test("the complaint is not printed twice, and an asked or ticked history still is", () => {
+  const b = setup();
+  angleClosure(b);
+  const NOTE = "HPI: Presents with eye pain.\nAllergies: Sulfa.";
+  b.ctx.speechDocNote = () => NOTE;
+  b.run('V.cc = "Pain in the right eye"; V.symptoms = []; V.sym_yes = []; V.sym_denied = [];');
+  assert.ok(!/HPI:/.test(printed(b)), "only the complaint box behind it: the same sentence again");
+  assert.match(printed(b), /Allergies: Sulfa/, "the rest of the history stays");
+  b.run('V.symptoms = ["halos"];');
+  assert.match(printed(b), /HPI: Presents with eye pain/);
+  b.run('V.symptoms = []; V.cc_doc = "HPI: My own words."; V.cc_doc_edited = true;');
+  assert.match(printed(b), /My own words/, "what the clinician edited is never dropped");
+});
+
+test("report dates name the month, so no reader can swap day and month", () => {
+  const b = setup();
+  b.ctx.__visits = [{ id: "now", date: "2026-06-05T09:00:00Z", data: {} }];
+  assert.match(b.run("rptExamDate()"), /Jun/);
+  assert.match(b.run("rptExamDate()"), /2026/);
+});
+
+test("a visit with no refraction can be completed", () => {
+  const b = setup();
+  angleClosure(b);
+  assert.match(b.run("pgRxP()"), /No refraction has been recorded[\s\S]*onclick="completeVisit\(\)"/);
+});
+
+test("an exam left open on an earlier day can be completed from the chart; today's and an empty one are left alone", () => {
+  const b = setup();
+  const now = "Date.parse('2026-12-21T09:00:00Z')";
+  b.run("__visits = [{ id: 'a', status: 'in_progress', date: '2026-12-01T09:00:00Z', data: Object.assign(blankVisit(), { cc: 'Red eye' }) }]");
+  assert.strictEqual(b.run("_leftOpenVisit(" + now + ").id"), "a");
+  assert.match(b.run("leftOpenCard(_leftOpenVisit(" + now + "))"), /was not completed[\s\S]*completeLeftOpen\(\)[\s\S]*continueInProgress\(\)/);
+  b.run("__visits[0].date = '2026-12-21T08:00:00Z'");
+  assert.strictEqual(b.run("_leftOpenVisit(" + now + ")"), null, "today's exam is simply the one in progress");
+  b.run("__visits = [{ id: 'a', status: 'in_progress', date: '2026-12-01T09:00:00Z', data: blankVisit() }]");
+  assert.strictEqual(b.run("_leftOpenVisit(" + now + ")"), null, "an exam with nothing in it");
+});

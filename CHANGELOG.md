@@ -6,6 +6,46 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — What a look at the live report and letter found (v1.17.3)
+
+**Why:** a practice patient taken through the whole exam on the live link, to
+see the report, the letter and the next-visit summary as a clinician does.
+
+**The page after a release.** Checking 1.16.0 on the live link minutes after it was published, the
+Diagnosis step did not open ("dxChoiceCard is not defined"). The web host had
+handed out the previous page beside the new scripts, so the new file's script
+tag was missing. The service worker already asks for current files (v1.14.0),
+but the host keeps copies of its own for some minutes.
+
+- `index.html` carries its version (`<meta name="entopic-version">`, written by
+  `node tools/sync-docs.js`, pinned by tests/docs.test.js). When it is not the
+  scripts' version, js/build-info.js fetches the page again as it opens, under
+  an address the host has no copy of, once for each version, keeping any
+  invitation code in the address. Nothing can have been typed by then. Offline
+  and opened from a folder, nothing happens.
+
+**The documents (js/ui-report.js).**
+- **A referral letter stated "Urgency: Routine" when nobody had chosen an
+  urgency**, beside a pressure of 48 mmHg. It now says "not stated".
+- Corneal thickness entered beside the IOP was stored but not printed.
+- The history repeated the complaint in other words ("HPI: Presents with...")
+  when the complaint box was its only source. Dictated, asked, ticked or edited
+  history prints as before.
+- Dates on the report, prescription and letter name the month, so 05/06 cannot
+  be read as either May or June.
+
+**Visits that could never be completed.** "Complete Visit" was only on a
+printable prescription, so a visit with no refraction (an emergency, a pressure
+check) stayed open for good: no summary next time, and the chart could only
+reopen it, putting the next visit's findings into the old exam. The
+prescription page now completes a visit without one, and the chart offers to
+complete an exam left open on an earlier day, or continue it.
+
+**Anyone changing the version:** run `node tools/sync-docs.js` as before; it now
+updates index.html too.
+
+---
+
 ## 2026-12-21 — Exam marks: five corrections from the live check (v1.17.2)
 
 **Why:** v1.17.0 was checked on the live site with a practice record, at laptop

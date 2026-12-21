@@ -30,13 +30,29 @@ function rptFindings(list) {
 }
 /* The EXAMINATION date of the open visit, not today's. The prescription was
    fixed for this (RX-3); the report still stamped whatever day it was
-   printed, so re-printing a year-old visit misdated a clinical document. */
+   printed, so re-printing a year-old visit misdated a clinical document.
+   The month is written as a word (dxDate): 05/06/2026 is read as May in one
+   country and June in another, and a report travels. */
 function rptExamDate() {
   try {
     var vs = (typeof loadVisits === "function") ? loadVisits() : [];
-    for (var i = 0; i < vs.length; i++) if (vs[i].id === CV && vs[i].date) return new Date(vs[i].date).toLocaleDateString();
+    for (var i = 0; i < vs.length; i++) if (vs[i].id === CV && vs[i].date) return dxDate(vs[i].date);
   } catch (e) {}
-  return new Date().toLocaleDateString();
+  return dxDate(new Date().toISOString());
+}
+
+/* The written-up history for the report and the letter. Its first line (HPI)
+   is put together from the complaint; when the complaint box is its only
+   source it says the same thing again in other words, so it is left out.
+   Anything dictated, ticked, asked or edited keeps it. */
+function rptHistoryNote() {
+  var note = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+  var fq = V.foldarq || {}, tp = V.temporal || {};
+  var more = V.cc_doc_edited || V.cc_doc_ai || V.cc_dictation || (V.symptoms || []).length ||
+    (V.sym_yes || []).length || (V.sym_denied || []).length || tp.onset || tp.duration ||
+    Object.keys(fq).some(function (k) { return rptAny(fq[k]); });
+  if (more || !rptAny(V.cc)) return note;
+  return String(note).split("\n").filter(function (l) { return !/^HPI:/.test(l); }).join("\n");
 }
 function rptAny() {
   for (var i = 0; i < arguments.length; i++) {
@@ -76,7 +92,7 @@ function rptSummaryBlock() {
     '</div><div><div class="rpt-h">Plan' + edit("plan") + "</div>" +
     (plan.length ? rptList(plan) : "<div>No plan recorded.</div>") +
     rptLine("Follow-up", pl.followup) +
-    rptLine("Referral", pl.ref_to ? pl.ref_to + (pl.ref_urgency ? " (" + pl.ref_urgency + ")" : "") : "") +
+    rptLine("Referral", pl.ref_to ? pl.ref_to + (pl.ref_urgency ? ", " + pl.ref_urgency : "") : "") +
     rptLine("Advice given", pl.education) + "</div></div>";
   return h;
 }
@@ -108,7 +124,7 @@ function pgRpt() {
 
   /* Complaint and history. The history as written up comes from
      js/smart-intake.js speechDocNote; absent when nothing was taken. */
-  var _doc = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+  var _doc = rptHistoryNote();
   if (V.cc || _doc) h += '<div class="rpt-h">Complaint and history</div>';
   if (V.cc) h += '<div class="report-section"><b>Chief complaint:</b> ' + escH(V.cc).replace(/\n/g, "<br>") + '</div>';
   if (_doc) {
@@ -136,12 +152,14 @@ function pgRpt() {
     rptEyes("Pinhole", va.od_ph, va.os_ph) +
     rptEyes("Best corrected", va.od_bva, va.os_bva) +
     rptEyes("Near", va.od_near, va.os_near) +
-    rptEyes("IOP" + (rptAny(V.iop.method) ? " (" + escH(V.iop.method) + (V.iop.time ? ", " + escH(V.iop.time) : "") + ")" : ""), V.iop.od, V.iop.os, "mmHg") +
+    rptEyes("IOP" + (rptAny(V.iop.method) ? ", " + escH(V.iop.method) + (V.iop.time ? ", " + escH(V.iop.time) : "") : ""), V.iop.od, V.iop.os, "mmHg") +
     rptEyes("Gonioscopy", ang(gOd), ang(gOs)) +
     rptEyes("Cup:disc, vertical", fOd.cd_v, fOs.cd_v) +
     rptEyes("Accommodation", bv.acc_od, bv.acc_os, "D") +
     rptEyes("Confrontation field", neu.cvf_od, neu.cvf_os) +
-    rptEyes("Corneal thickness", inv.pachymetry_od, inv.pachymetry_os, "µm") +
+    /* Entered on the IOP step or with the investigations; the latter wins. */
+    rptEyes("Corneal thickness", rptAny(inv.pachymetry_od) ? inv.pachymetry_od : V.iop.od_cct,
+      rptAny(inv.pachymetry_os) ? inv.pachymetry_os : V.iop.os_cct, "µm") +
     rptEyes("RNFL", inv.oct_rnfl_od, inv.oct_rnfl_os, "µm") +
     rptEyes("Visual field MD", inv.vf_md_od, inv.vf_md_os, "dB");
   var eyeHead = '<tr><th></th><th>Right (OD)</th><th>Left (OS)</th></tr>';
@@ -368,6 +386,10 @@ function pgRxP() {
       '<div class="btn-g no-print">' +
       '<button class="btn btn-p" onclick="nav(\'refraction\')">Go to Refraction</button>' +
       '<button class="btn btn-s" onclick="nav(\'report\')">← Back</button>' +
+      /* An emergency or a pressure check has no refraction and is still a
+         finished visit. Without this it could never be completed, so it had
+         no summary next time and the chart kept reopening it. */
+      '<button class="btn btn-p" onclick="completeVisit()" style="background:var(--ch)">Complete visit without a prescription ✓</button>' +
       '</div></div>';
     return h;
   }
@@ -411,7 +433,7 @@ function pgRxP() {
     var _vs = (typeof loadVisits === "function") ? loadVisits() : [];
     for (var _i = 0; _i < _vs.length; _i++) if (_vs[_i].id === CV) { _examDate = _vs[_i].date || ""; break; }
   } catch (e) {}
-  var _dateStr = _examDate ? new Date(_examDate).toLocaleDateString() : new Date().toLocaleDateString();
+  var _dateStr = dxDate(_examDate || new Date().toISOString());
   h += '<td><b>Examined:</b> ' + escH(_dateStr) + '</td>';
   h += '<td><b>MRN:</b> ' + escH(P.mrn) + '</td>';
   h += '</tr></table>';
@@ -546,11 +568,13 @@ function generateReferralLetter() {
   /* From */
   letter += "From: " + (CU ? CU.name + ", " + CU.cred : "—") + "\n";
   letter += "Clinic: " + (CU ? CU.clinic : "—") + "\n";
-  letter += "Date: " + new Date().toLocaleDateString() + "\n\n";
+  letter += "Date: " + dxDate(new Date().toISOString()) + "\n\n";
 
   /* To */
   letter += "To: " + V.plan.ref_to + "\n";
-  letter += "Urgency: " + (V.plan.ref_urgency || "Routine") + "\n\n";
+  /* It used to say "Routine" when nobody had chosen an urgency: a triage
+     decision the clinician never made, in the line a triage desk reads first. */
+  letter += "Urgency: " + (V.plan.ref_urgency || "not stated") + "\n\n";
 
   /* Patient */
   letter += "RE: " + nm.trim() + "\n";
@@ -563,7 +587,7 @@ function generateReferralLetter() {
   /* CC */
   if (V.cc) {
     letter += "Presenting Complaint: " + V.cc + "\n\n";
-    var _ldoc = V.cc_doc || (typeof speechDocNote === "function" ? speechDocNote() : "");
+    var _ldoc = rptHistoryNote();
     if (_ldoc) letter += "History:\n" + _ldoc + "\n\n";
   }
 
@@ -578,7 +602,7 @@ function generateReferralLetter() {
   if (rptAny(V.va.od_bva, V.va.os_bva)) letter += "  VA (best corrected): OD " + _t(V.va.od_bva) + "  OS " + _t(V.va.os_bva) + "\n";
   if (rptAny(V.va.od_un, V.va.os_un))   letter += "  VA (unaided): OD " + _t(V.va.od_un) + "  OS " + _t(V.va.os_un) + "\n";
   if (rptAny(V.iop.od, V.iop.os)) {
-    letter += "  IOP: OD " + _t(V.iop.od) + "  OS " + _t(V.iop.os) + " mmHg (" + _t(V.iop.method) + ")\n";
+    letter += "  IOP: OD " + _t(V.iop.od) + "  OS " + _t(V.iop.os) + " mmHg" + (rptAny(V.iop.method) ? ", " + V.iop.method : "") + "\n";
   }
   var _slL = rptFindings(V.sl.findings);
   if (_slL) letter += "  Anterior: " + _slL + "\n";

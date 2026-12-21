@@ -73,7 +73,8 @@
 .nv .rpt-t th:first-child { width: 24%; }
 .nv .rpt-t td span { white-space: nowrap; margin-right: 10px; }
 .nv-strip summary { cursor: pointer; }
-.nv-strip .nv-act { margin-top: 10px; }
+.nv-strip .nv-act, .nv-left .nv-act { margin-top: 10px; }
+.nv-left { border-left-color: var(--note); background: var(--note-bg); }
 
 @media (max-width: 640px) {
   .rpt { padding: 16px; }

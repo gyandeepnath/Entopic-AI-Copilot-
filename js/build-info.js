@@ -202,8 +202,13 @@
    1.17.2 (2026-12-21): the open page's exam marks follow voice typing; the
    step list shows a result and what is missing on separate lines; boxes that
    only hold a starting value (a method) are dashed too. No change to the
-   engine or the knowledge base. */
-var APP_VERSION = "1.17.2";
+   engine or the knowledge base.
+   1.17.3 / KB 1.19.3 (2026-12-21): a page and scripts from two releases are
+     noticed as the app opens and the page is fetched again; a letter states an
+     urgency only when one was chosen; a visit without a refraction can be
+     completed, and one left open on an earlier day completed from the chart.
+     No KB change. */
+var APP_VERSION = "1.17.3";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
@@ -311,6 +316,56 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   window.addEventListener("load", buildWatchForUpdates);
 }
 
+/* ── The page and its scripts from one release (v1.17.1) ─────────
+   For some minutes after a release the web host can hand out the OLD page
+   beside the NEW scripts, whatever the service worker asks for: the host keeps
+   its own copies. The page then lacks a script tag the new files rely on, and
+   the step that needs it does not open (seen on the Diagnosis step minutes
+   after 1.16.0). index.html carries its version (written by
+   tools/sync-docs.js); when it is not the scripts' version, the page is
+   fetched again under an address the host has no copy of. That happens as the
+   page opens, before anything can be typed, and once for each version. */
+function buildPageVersion() {
+  if (typeof document === "undefined" || typeof document.querySelector !== "function") return APP_VERSION;
+  var m = document.querySelector('meta[name="entopic-version"]');
+  return m ? String(m.getAttribute("content") || "") : "";
+}
+function buildUrlWithout(href) {
+  var cut = String(href).split("#"), hash = cut.length > 1 ? "#" + cut.slice(1).join("#") : "";
+  var q = cut[0].split("?"), rest = q.slice(1).join("?").split("&").filter(function (p) {
+    return p && p.indexOf("release=") !== 0;
+  });
+  return { base: q[0], query: rest, hash: hash };
+}
+/* The address to open instead, or null when the page is right, was already
+   fetched again for this version, or is not served from the web. */
+function buildFreshPageUrl(pageVersion, href, alreadyTried) {
+  if (!/^https?:/.test(String(href)) || pageVersion === APP_VERSION || alreadyTried === APP_VERSION) return null;
+  var u = buildUrlWithout(href);
+  return u.base + "?" + u.query.concat("release=" + APP_VERSION).join("&") + u.hash;
+}
+function buildMatchPageToScripts() {
+  if (typeof location === "undefined" || typeof sessionStorage === "undefined") return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+  var KEY = "entopic_page_release", page = buildPageVersion();
+  try {
+    if (page === APP_VERSION) {
+      /* Tidy the address bar once the right page is here. */
+      if (/[?&]release=/.test(location.href) && typeof history !== "undefined" && history.replaceState) {
+        var u = buildUrlWithout(location.href);
+        history.replaceState(null, "", u.base + (u.query.length ? "?" + u.query.join("&") : "") + u.hash);
+      }
+      return false;
+    }
+    var next = buildFreshPageUrl(page, location.href, sessionStorage.getItem(KEY));
+    if (!next) return false;
+    sessionStorage.setItem(KEY, APP_VERSION);
+    location.replace(next);
+    return true;
+  } catch (e) { return false; }
+}
+buildMatchPageToScripts();
+
 /* Structured form for the deployment panel and for diagnostics. */
 function buildInfo() {
   return {
@@ -335,6 +390,7 @@ if (typeof module !== "undefined" && module.exports) {
     BUILD_COMMIT: BUILD_COMMIT, BUILD_DATE: BUILD_DATE,
     buildLabel: buildLabel, buildInfo: buildInfo, buildShowVersion: buildShowVersion,
     buildRegisterServiceWorker: buildRegisterServiceWorker,
-    buildVersionNewer: buildVersionNewer, buildCheckForUpdate: buildCheckForUpdate
+    buildVersionNewer: buildVersionNewer, buildCheckForUpdate: buildCheckForUpdate,
+    buildFreshPageUrl: buildFreshPageUrl, buildUrlWithout: buildUrlWithout
   };
 }

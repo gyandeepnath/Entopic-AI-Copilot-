@@ -294,7 +294,7 @@ function nextVisitSummary(visits, patient, opts) {
     earlier: earlier.slice(0, 5),
     complaint: t(d.cc),
     plan: planItems(d), followup: t(plan.followup), due: due, advice: t(plan.education),
-    referral: t(plan.ref_to) ? t(plan.ref_to) + (t(plan.ref_urgency) ? " (" + t(plan.ref_urgency) + ")" : "") : "",
+    referral: t(plan.ref_to) ? t(plan.ref_to) + (t(plan.ref_urgency) ? ", " + t(plan.ref_urgency) : "") : "",
     findings: texts(d.sl && d.sl.findings).concat(texts(d.fun && d.fun.findings))
       .concat(d.pupil && t(d.pupil.rapd) && d.pupil.rapd !== "None" ? ["RAPD " + d.pupil.rapd] : []),
     not_done: typeof sectionStatusNotDone === "function" ? sectionStatusNotDone(d) : [],

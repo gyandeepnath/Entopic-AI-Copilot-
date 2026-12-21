@@ -6,6 +6,8 @@
  * now fails when they drift, and this is the thing that fixes the drift, so
  * nobody has to count script tags by hand.
  *
+ * It also writes the version into index.html (the entopic-version line).
+ *
  *   node tools/sync-docs.js            update the doc to match the code
  *   node tools/sync-docs.js --check    exit 1 if it would change anything
  */
@@ -18,13 +20,23 @@ const ROOT = path.resolve(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const lines = (f) => read(f).split("\n").length;
 
-const html = read("index.html");
+let html = read("index.html");
 const order = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
 const knowledge = order.filter((f) => f.startsWith("knowledge/"));
 const js = order.filter((f) => f.startsWith("js/"));
 
 const appVersion = /var APP_VERSION = "([^"]+)"/.exec(read("js/build-info.js"))[1];
 const kbVersion = /var KB_VERSION = "([^"]+)"/.exec(read("js/build-info.js"))[1];
+
+/* The page carries the release it belongs to, so a page and scripts from two
+   releases are noticed as the app opens (js/build-info.js). */
+const PAGE_RE = /(<meta name="entopic-version" content=")[^"]*(">)/;
+if (!PAGE_RE.test(html)) {
+  console.error("index.html: could not find the entopic-version line.");
+  process.exit(2);
+}
+const pageBefore = html;
+html = html.replace(PAGE_RE, "$1" + appVersion + "$2");
 
 /* ── Appendix A, generated ── */
 const inv = [];
@@ -73,6 +85,10 @@ doc = doc.replace(/\d+ test files\./,
   fs.readdirSync(path.join(ROOT, "tests")).filter((f) => f.endsWith(".js")).length + " test files.");
 
 if (process.argv.includes("--check")) {
+  if (html !== pageBefore) {
+    console.error("index.html names another version. Run: node tools/sync-docs.js");
+    process.exit(1);
+  }
   if (doc !== before) {
     console.error("ARCHITECTURE.md is out of date. Run: node tools/sync-docs.js");
     process.exit(1);
@@ -82,4 +98,5 @@ if (process.argv.includes("--check")) {
 }
 
 fs.writeFileSync(path.join(ROOT, "ARCHITECTURE.md"), doc);
+if (html !== pageBefore) fs.writeFileSync(path.join(ROOT, "index.html"), html);
 console.log("ARCHITECTURE.md synced — v" + appVersion + ", " + order.length + " loaded files.");

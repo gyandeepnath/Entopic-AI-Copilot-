@@ -121,6 +121,18 @@ test("a newer published version is recognised, an older or equal one is not", ()
   ]);
 });
 
+test("an old page beside new scripts is fetched again once, keeping the rest of the address", () => {
+  const url = "https://example.org/app/";
+  const v = "release=" + bi.APP_VERSION;
+  assert.strictEqual(bi.buildFreshPageUrl("1.0.0", url, null), url + "?" + v);
+  assert.strictEqual(bi.buildFreshPageUrl("", url, null), url + "?" + v, "a page from before the line existed");
+  assert.strictEqual(bi.buildFreshPageUrl("1.0.0", url + "?class=AB12&release=1.0.0#join", null),
+    url + "?class=AB12&" + v + "#join");
+  assert.strictEqual(bi.buildFreshPageUrl(bi.APP_VERSION, url, null), null, "the right page is left alone");
+  assert.strictEqual(bi.buildFreshPageUrl("1.0.0", url, bi.APP_VERSION), null, "never in a loop");
+  assert.strictEqual(bi.buildFreshPageUrl("1.0.0", "file:///C:/entopic/index.html", null), null);
+});
+
 /* The team channel, in a sandbox with a recording fetch. */
 function channel(opts) {
   opts = opts || {};
