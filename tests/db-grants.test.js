@@ -35,7 +35,9 @@ const HELPERS = [
   "private.is_kb_editor",
   "private.edu_is_owner",
   "private.edu_is_tutor",
-  "private.edu_is_member"
+  "private.edu_is_member",
+  "private.sync_on",
+  "private.path_clinic"
 ];
 
 test("every RLS helper used by a policy is granted to authenticated", () => {
@@ -69,7 +71,8 @@ test("no RLS helper is granted to anon", () => {
 
 test("row-level security is enabled on every table holding clinical data", () => {
   for (const t of ["patients", "visits", "clinics", "clinic_members", "encounters", "audit_log", "profiles",
-                   "edu_classes", "edu_class_members", "edu_progress", "edu_logbook"]) {
+                   "edu_classes", "edu_class_members", "edu_progress", "edu_logbook",
+                   "sync_switches", "clinic_backups", "owner_agreements"]) {
     assert.ok(new RegExp("alter\\s+table\\s+(public\\.)?" + t + "\\s+enable\\s+row\\s+level\\s+security").test(SQL),
       t + " must have RLS enabled");
   }

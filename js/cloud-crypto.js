@@ -55,14 +55,31 @@ function phiHasWebCrypto() {
 }
 
 /* ── Consent (C-2): the hard gate on PHI egress ──────────────────── */
+/* Consent and the key belong to ONE clinic. They used to belong to the device,
+   so a person who left clinic A's account and joined clinic B on the same
+   laptop was already "consented", with A's key: B then received records locked
+   so that nobody in B could open them. The clinic is now written down with
+   the consent; in any other clinic both read as not given. */
+var PHI_CLINIC_KEY = "entopic_cloud_phi_clinic";
+function phiForThisClinic() {
+  var c = "";
+  try { c = localStorage.getItem(PHI_CLINIC_KEY) || ""; } catch (e) {}
+  var now = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.clinicId) || "";
+  return !c || !now || c === now;
+}
 function phiConsentGiven() {
-  try { return localStorage.getItem(PHI_CONSENT_KEY) === "yes"; }
+  try { return localStorage.getItem(PHI_CONSENT_KEY) === "yes" && phiForThisClinic(); }
   catch (e) { return false; }
 }
 function phiSetConsent(on) {
   try {
+    if (on && !phiForThisClinic()) phiClearKey();       /* the other clinic's key */
     if (on) localStorage.setItem(PHI_CONSENT_KEY, "yes");
     else localStorage.removeItem(PHI_CONSENT_KEY);
+    /* Revoking leaves the clinic written down, because the key stays cached:
+       the marker is what stops that key being used in another clinic. */
+    var now = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.clinicId) || "";
+    if (on && now) localStorage.setItem(PHI_CLINIC_KEY, now);
   } catch (e) {}
   if (typeof logAudit === "function") {
     logAudit("phi_consent_" + (on ? "granted" : "revoked"),
@@ -168,6 +185,9 @@ function phiSetPassphrase(passphrase, clinicId) {
   }
   return phiDeriveKey(passphrase, clinicId).then(function (key) {
     _phiKey = key;
+    if (clinicId) { try { localStorage.setItem(PHI_CLINIC_KEY, clinicId); } catch (e) {} }
+    /* Rows that could not be read with the old key are asked for again. */
+    if (typeof cloudCursorReset === "function") cloudCursorReset();
     return crypto.subtle.exportKey("raw", key).then(function (raw) {
       return phiStoreKeyHex(phiBytesToHex(new Uint8Array(raw))).then(function () {
         if (typeof logAudit === "function") logAudit("phi_key_set", "Clinic encryption passphrase set on this device", {});
@@ -203,6 +223,7 @@ function phiLoadKey() {
 }
 
 function phiKeyReady() {
+  if (!phiForThisClinic()) return false;
   if (_phiKey) return true;
   var raw = "";
   try { raw = localStorage.getItem(PHI_KEY_CACHE) || ""; } catch (e) { return false; }
@@ -270,9 +291,19 @@ function phiEncryptBytes(buf) {
   });
 }
 
+/* …and back. Rejects on a wrong key or altered bytes (AES-GCM checks both). */
+function phiDecryptBytes(buf) {
+  return phiLoadKey().then(function (key) {
+    if (!key) throw new Error("No decryption key on this device.");
+    var b = new Uint8Array(buf);
+    if (b.length < 29) throw new Error("This file is too short to be an Entopic file.");
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12));
+  });
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    phiEncryptBytes: phiEncryptBytes,
+    phiEncryptBytes: phiEncryptBytes, phiDecryptBytes: phiDecryptBytes,
     phiConsentGiven: phiConsentGiven, phiSetConsent: phiSetConsent,
     phiSetPassphrase: phiSetPassphrase, phiKeyReady: phiKeyReady,
     phiArmed: phiArmed, phiEncrypt: phiEncrypt, phiDecrypt: phiDecrypt,

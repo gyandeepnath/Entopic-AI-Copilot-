@@ -221,8 +221,12 @@
    1.18.0 (2026-12-21): new start page with live demos, new sign-in and home
      look, app icon and share picture. No KB change.
    1.18.1 (2026-12-21): the step list shows the whole of what a part-done step
-     still needs; refraction boxes no longer touch. No KB change. */
-var APP_VERSION = "1.18.1";
+     still needs; refraction boxes no longer touch. No KB change.
+   1.19.0 (2026-12-22): daily encrypted backup files and scans on the server,
+   restore from the app, five Admin switches, and reports a clinic agrees to
+   share with Entopic's owner; creating a clinic online works. No change to
+   the engine or the knowledge base. */
+var APP_VERSION = "1.19.0";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

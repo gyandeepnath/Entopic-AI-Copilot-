@@ -47,7 +47,8 @@ You can change your role later from your account.
 - Your patients and records stay **on this device** unless you choose to sync
   them. Nothing is sent anywhere by default.
 - **Back up regularly:** Patients → **Export** saves a backup file. Keep it
-  somewhere safe. Clearing the browser's data for the site erases everything
+  somewhere safe. **Account → Backups and sharing** shows every copy that
+  exists, who can open it, and restores one. Clearing the browser's data for the site erases everything
   on the device.
 - Patient records only leave the device after sign-in, consent and the
   clinic passphrase.

@@ -38,6 +38,17 @@ and contact for that role: **Gyandeep, gyandeepnath46@gmail.com**
 - The notice version moved to `2026-12-20-draft`, so registration asks
   again for the new wording.
 
+**Update 2026-12-22 (v1.19.0), notice version `2026-12-22-draft`.** When a
+clinic syncs, the notice also says that daily backup files and scans are kept
+in the same locked storage. When a clinic's administrator has agreed to share
+readable reports with the operator (`js/cloud-owner.js`), the notice names the
+operator, lists what is in the copy and what is not, gives the purposes, says
+that research needs a separate yes and carries no name, that each opening is
+visible to the clinic, and that the patient may say no and have the copy
+deleted. The patient's record keeps which agreement the notice spoke of
+(`privacy_notice.shares`); nothing is sent for a patient who was not told of
+the present one. See `docs/BACKUPS_AND_SHARING.md` and `NEEDS_REVIEW.md`.
+
 The clinic stays the contact for its own patient records. Who is the Data
 Fiduciary for what, now that Entopic runs a server, is still a question for
 a lawyer (see below). The text that follows was written before v1.11.0.
@@ -79,7 +90,8 @@ The full store list, with why each exists and how it is protected, is
 | Anthropic API, through Entopic's server (organise-voice) | When a clinician dictates the complaint, unless AI voice sorting is switched off on the device, and only once the founder has put an Anthropic key on the server | The dictated text | `llmScrubPII()` removes name, phone, email and address on the device first; the function keeps only daily call counts (device id and a hashed network address), never the text; it sorts history and never diagnoses (`server/supabase/functions/organise-voice`) |
 | Google (speech) | When a clinician dictates in Chrome | The audio | Chrome's Web Speech API sends audio to Google; not controlled by the app |
 | Sarvam AI (speech), through Entopic's server (transcribe-voice) | When a clinician dictates, only once the founder has put a Sarvam key on the server **and** the clinician has agreed on that device ("Use it") | The audio of the dictation, in pieces of up to 25 seconds | The audio cannot be de-identified, so the clinician is asked to tell the patient; the function keeps only daily call counts (device id and a hashed network address), never the audio or the text (`server/supabase/functions/transcribe-voice`). Sarvam's own retention of audio is set by its terms, which the founder should read before switching it on |
-| Google Fonts | Every page load while online | The device's IP address | None; see "Offline-first: fonts load from a CDN" in `NEEDS_REVIEW.md` |
+| Entopic's server: backup files and scans (v1.19.0) | Under the same conditions as record sync, while the Admin switches are on | The whole backup; attached files | Encrypted on the device with the clinic's passphrase key; file names and types are not sent |
+| Entopic's operator: readable reports (v1.19.0) | Only if the operator's switch is on, the clinic's administrator agreed on screen, and that patient was told since then and did not say no | Name, record number, date of birth or age, sex, occupation, every visit's report and examination record | Sealed on the device to the operator's public key; every opening logged where the clinic sees it; deleted when the clinic withdraws, or the patient says no or is deleted |
 | Files the browser downloads | Backups, archive files, delete snapshots | Whatever the file holds | Backups encrypted by default; archive files are not (see `NEEDS_REVIEW.md`) |
 
 ## 5. How the notice maps to the law

@@ -183,14 +183,22 @@ function cloudApi(path, opts, cb) {
       (res.headers && res.headers.get) ? res.headers.get("Retry-After") : null);
     if (wait >= 0) { scheduleRetry(wait); return; }
 
-    var ct = res.headers.get("content-type") || "";
-    (ct.indexOf("json") >= 0 ? res.json() : res.text()).then(function (data) {
+    /* A delete or a write that asks for nothing back is answered with an empty
+       body, sometimes still labelled JSON. Reading that as JSON threw, outside
+       the handler below, and the caller was never answered at all. */
+    var ct = res.headers.get("content-type") || "", read = (opts.method || "GET") === "GET";
+    var body = res.status === 204 ? Promise.resolve(null) : ct.indexOf("json") < 0 ? res.text()
+      : read ? res.json() : res.json().catch(function () { return null; });
+    body.then(function (data) {
       if (!res.ok) {
         CLOUD.lastError = (data && data.message) || ("HTTP " + res.status);
         cb && cb(new Error(CLOUD.lastError), data, res.status);
       } else {
         cb && cb(null, data, res.status);
       }
+    }, function () {
+      CLOUD.lastError = "the server's answer was cut short";
+      cb && cb(new Error(CLOUD.lastError), null, 0);
     });
   }).catch(function (err) {
     /* Network-level failure (offline, DNS, TLS). Same bounded backoff — a
@@ -307,7 +315,9 @@ function cloudSignIn(email, password, cb) {
     function (err, data) { cloudHandleAuth(err, data, cb); });
 }
 function cloudSignOut() {
-  CLOUD.session = null; CLOUD.clinicId = null;
+  CLOUD.session = null; CLOUD.clinicId = null; CLOUD.refused = {}; CLOUD.unreadable = {}; CLOUD.pulledFor = "";
+  if (typeof cloudCursorReset === "function") cloudCursorReset();
+  if (typeof ownerLock === "function") ownerLock();
   cloudSaveState();
   cloudStop();
 }
@@ -373,17 +383,31 @@ function cloudResolveClinic(cb) {
     cb && cb();
   });
 }
+/* The id is made HERE. It used to be read back from the insert, and the server
+   refuses that: a new row may be returned only to somebody who may already see
+   it, and nobody is a member of a clinic that does not exist yet. So creating
+   a clinic failed every time ("violates row-level security policy"), and with
+   it all syncing. Found by tools/db/backup-restore.js, the first test to
+   create one the way the app does, against the real rules. */
+function cloudNewUuid() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = phiBytesToHex(b);
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
+}
 function cloudCreateClinic(name, cb) {
-  cloudApi("/rest/v1/clinics?select=id", { method: "POST", body: { name: name }, prefer: "return=representation" },
-    function (err, rows) {
-      if (err || !rows || !rows[0]) { cb && cb(err || new Error("clinic create failed")); return; }
-      var clinicId = rows[0].id;
+  var clinicId = cloudNewUuid();
+  cloudApi("/rest/v1/clinics", { method: "POST", body: { id: clinicId, name: name }, prefer: "return=minimal" },
+    function (err) {
+      if (err) { cb && cb(err); return; }
       cloudApi("/rest/v1/clinic_members", {
         method: "POST",
         body: { clinic_id: clinicId, user_id: CLOUD.session.user_id, role: "admin" }
       }, function (err2) {
         if (err2) { cb && cb(err2); return; }
         CLOUD.clinicId = clinicId;
+        CLOUD.clinicRole = "admin";
         cloudSaveState();
         cloudStart();
         cb && cb(null, clinicId);
@@ -501,6 +525,12 @@ function cloudStart() {
   /* Before anything else: pick up deletes queued in a previous session, so a
      crash between the delete and its drain does not resurrect a record. */
   cloudTombstonesRestore();
+  /* What is unsent is decided by the RECORDS, not by flags held in memory.
+     The flags start empty, so records saved while signed out, before consent
+     was given, or in a session that ended before the drain, used to wait on
+     this device until somebody happened to save another one. */
+  CLOUD.dirty.patients = true; CLOUD.dirty.visits = true;
+  if (typeof syncSwitchesRefresh === "function") syncSwitchesRefresh();
   cloudPull();
   cloudDrain();
   cloudConnectRealtime();
@@ -598,12 +628,19 @@ function cloudStatus() {
      ever read while the sync card is on screen (renderCloudCard, home
      screen), not on the typing path. */
   var pending = cloudPendingCount();
+  var unreadable = Object.keys(CLOUD.unreadable || {}).length;
+  var paused = typeof cloudRecordSyncOn === "function" && !cloudRecordSyncOn();
+  if (paused) return { state: "pending", label: "Record sync is switched off by Entopic's administrator" +
+    (pending.total ? " · " + pending.total + " record(s) on this device only" : ""), email: CLOUD.session.email,
+    conflicts: conflicts, pending: pending.total, pending_detail: pending };
 
   return {
     state: pending.total > 0 ? "pending" : (CLOUD.wsOk ? "live" : "polling"),
     label: (CLOUD.wsOk ? "Live sync (encrypted)" : "Sync (polling, encrypted)") +
       (CLOUD.lastSync ? " · last " + CLOUD.lastSync.slice(11, 19) : "") +
       (pending.total ? " · ⏳ " + pending.total + " record(s) NOT yet sent" : "") +
+      (pending.refused ? " · ⚠ " + pending.refused + " refused by the server" : "") +
+      (unreadable ? " · ⚠ " + unreadable + " locked with a different passphrase" : "") +
       (conflicts ? " · ⚠ " + conflicts + " conflict(s)" : ""),
     email: CLOUD.session.email,
     conflicts: conflicts,
@@ -634,6 +671,7 @@ function cloudPendingCount() {
     }
   } catch (e) { return { patients: 0, visits: 0, total: 0, unknown: true }; }
   out.total = out.patients + out.visits;
+  out.refused = Object.keys(CLOUD.refused || {}).length;
   return out;
 }
 

@@ -5,6 +5,18 @@ full what/why/idea history, newest first). To continue in a new conversation,
 just start a session on this repo/branch and read, in order: **`CLAUDE.md` →
 `ARCHITECTURE.md` → `CHANGELOG.md`**, then scan the repo.
 
+## Backups, switches and shared reports (v1.19.0, 2026-12-22)
+- Guide: `docs/BACKUPS_AND_SHARING.md`. Code: `js/cloud-backup.js`, `js/cloud-owner.js`,
+  `js/ui-backups.js`, **migration 012, not yet run on the live server**: it waits for
+  the founder to confirm the change there. Until then Account and Admin say "Not set up on the server yet",
+  records still sync, and no backup file or scan is sent. Lawyer questions: `NEEDS_REVIEW.md`.
+- A new field on the patient record is not sent to the owner until the notice, the agreement
+  and `tests/owner-sharing.test.js` name it. New exam fields go by themselves.
+- After any change to sync, storage or backup run `tools/db/backup-restore.js` (local
+  PostgreSQL 16); GitHub runs it and `tools/e2e/backups.js` on every push.
+- **Waiting on the founder:** Google sign-in set-up (the switches need it), then the owner
+  passphrase, then a lawyer's answer before "Readable reports for Entopic's owner" goes on.
+
 ## Current state (2026-12-21) — read this first; older sections are history
 - **v1.14.2, KB 1.19.2.** 818 conditions (817 signed off by the founder; Blepharochalasis
   needs re-signing), 143 loaded files, 1,800+ tests. Live at

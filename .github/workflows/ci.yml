@@ -65,6 +65,28 @@ jobs:
       - name: KB audit (report)
         run: npm run audit
 
+  # ── The server's rules, and the restore ─────────────────────────────
+  # The migrations on a real PostgreSQL 16 (what Supabase runs), as each kind
+  # of person; then a whole made-up clinic backed up and restored onto a clean
+  # device and compared record by record. A backup nobody has restored does
+  # not count, so every push restores one.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start PostgreSQL (already on the runner)
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createuser --superuser "$USER"
+      - name: Migrations, grants and row-level security
+        run: node tools/db/verify-migrations.js
+      - name: Back up a clinic, restore it onto a clean device, compare
+        run: node tools/db/backup-restore.js
+
   # ── Release gate ────────────────────────────────────────────────────
   # A clinic cannot tell you which build it is running unless the version
   # actually changes. Without that, no incident is diagnosable: you cannot

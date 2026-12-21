@@ -141,6 +141,11 @@ test("R4 · nothing in the product prescribes, refers, orders or notifies by its
   const allowed = new Set([
     "cloud-sync.js",        /* the clinic's own backup */
     "cloud-replication.js",
+    /* Backup files and scans to the clinic's own folder on the same server
+       (v1.19.0), sealed with the clinic's key first, after the same consent
+       as record sync. Acts on nothing. js/cloud-owner.js sends through it:
+       the reports a clinic agreed to share with Entopic's owner. */
+    "cloud-backup.js",
     "cloud-crypto.js",
     "cloud-config.js",
     "kb-remote.js",         /* knowledge updates, pull only */

@@ -251,6 +251,8 @@ if (typeof document !== "undefined") {
         '<div id="deployCmMsg" class="home-settings-status"></div>' +
       '</div>' +
 
+      (typeof syncAdminCard === "function" ? syncAdminCard() : "") +
+
       (typeof vaultAdminCard === "function" ? vaultAdminCard() : "") +
 
       '<div class="home-settings" style="margin-top:8px">' +

@@ -548,6 +548,37 @@ and the option is now "optional … not shown to reduce digital eye strain". The
 "Anti-fatigue / blue light lens" suggestion (≥6 h/day) no longer promises
 strain reduction. Confirm, reword, or remove.
 
+### 🟥 Readable reports for Entopic's owner: for a lawyer, before the switch goes on — 2026-12-22
+Built as you asked, with patients' names (v1.19.0), and off until you turn it
+on. How it works: `docs/BACKUPS_AND_SHARING.md`. Nobody has checked the wording
+or the legal basis. Ask before a real clinic agrees:
+1. **Is telling the patient enough, or must each one say yes?** The app sends a
+   patient's report once they have been given a notice that says so and have not
+   said no. Under the DPDP Act consent has to be a clear affirmative act (s.6),
+   and care does not need this copy, so a recorded yes from each patient may be
+   required. The change would be small: say if you want it.
+2. **What are you for these reports?** Probably a Data Fiduciary in your own
+   right, with your own duties (security, breach reports, erasure, a contact).
+   The clinic may also need a written agreement with you; the on-screen one is
+   a record, not a contract.
+3. **The purposes written in the notice:** keeping records safe, checking that
+   Entopic works, analysis and management. Research only with the patient's
+   separate consent, without names. Your university's ethics committee may need
+   to see it before any research use.
+4. **Children:** the notice goes to the parent or guardian. Whether that covers
+   a copy that is not part of care needs an answer (Rules r.12).
+5. **What you download from the reports** is on your computer and outside the
+   app. Withdrawing cannot reach it, and the agreement says so.
+
+### 🟧 Backups on the server — 2026-12-22
+- **The free plan** has room for about 500 MB of records and 1 GB of files,
+  pauses after a quiet week, and keeps no backups of its own. Real clinics need
+  a paid plan: a spending decision for you.
+- **The daily backup file includes staff accounts** (hashed passwords), like the
+  Export button's. It is locked with the clinic's passphrase.
+- **Practice records** are in the clinic's backup and sync, as before (see
+  "Practice (student) records sync" below). They are never shared with you.
+
 ### 🟦 Privacy notice, retention period and breach plan — DRAFTS, 2026-12-15
 Added at your request ("Start them"). All three are drafts for you and a
 lawyer, not legal advice: `docs/DPDP_PRIVACY_NOTICE.md`,

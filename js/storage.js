@@ -817,7 +817,10 @@ function _doSave() {
            straight to the stored record (js/investigations.js), so the open
            exam's copy can be older. Copying it back rolled back a result,
            a cancellation or a sign-off made since this exam opened. */
-        if (Object.prototype.hasOwnProperty.call(P, k) && k !== "__proto__" && k !== "orders") {
+        /* `_cloud_*` is owned by the store too: the sync stamps move while an
+           exam is open, and copying the older ones back made every save after
+           a sync look like an edit and send the patient again. */
+        if (Object.prototype.hasOwnProperty.call(P, k) && k !== "__proto__" && k !== "orders" && k.slice(0, 7) !== "_cloud_") {
           patients[j][k] = P[k];
         }
       }
@@ -1053,6 +1056,12 @@ function _deletePatientNow(patientId, label, auditNote) {
   var visits = loadVisits();
   var goneVisits = visits.filter(function (v) { return v.patient_id === patientId; }).map(function (v) { return v.id; });
   var kept = visits.filter(function (v) { return v.patient_id !== patientId; });
+  /* An ERASURE (auditNote) takes the patient's scans and photos too, here and
+     on the server. An ordinary delete leaves the files, because the snapshot
+     that undoes it holds the record but not the images. */
+  var scans = (auditNote && typeof cloudFileRecords === "function") ? cloudFileRecords(
+    loadPatients().filter(function (p) { return p.id === patientId; }),
+    visits.filter(function (v) { return v.patient_id === patientId; })) : [];
   if (saveVisits(kept) === false) {
     if (typeof alert === "function") alert("The visits could not be removed, so NOTHING was deleted. The snapshot downloaded is not needed.");
     return { ok: false, reason: "visit write refused" };
@@ -1073,6 +1082,7 @@ function _deletePatientNow(patientId, label, auditNote) {
     cloudEnqueueDelete("patients", patientId);
     goneVisits.forEach(function (vid) { cloudEnqueueDelete("visits", vid); });
   }
+  scans.forEach(function (f) { if (typeof fsForget === "function") fsForget(f); });
   /* `auditNote` lets the retention schedule (js/privacy.js), which erases
      WITHOUT a snapshot on purpose, say so instead of claiming one exists. */
   if (typeof logAudit === "function") logAudit("patient_deleted", "Patient \"" + label + "\" and " + goneVisits.length + " visit(s) deleted (" + (auditNote || "snapshot downloaded first") + ")", { patient_id: patientId });

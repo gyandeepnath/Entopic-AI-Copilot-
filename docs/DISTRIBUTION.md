@@ -64,5 +64,8 @@ These are not engineering choices, so nothing has been decided for you.
 
 - An account kept on a device cannot be reset if its password is forgotten.
 - Clearing the browser's data for the site erases everything on that device,
-  so backups (Patients → Export) matter.
+  so backups (Patients → Export) matter. A clinic that syncs also has daily
+  locked backups on the server, restored from Account → Backups and sharing.
+- A clinic that loses its passphrase cannot open its copies on the server, and
+  neither can anybody else.
 - Offline from the link needs one visit with internet first.
