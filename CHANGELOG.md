@@ -7,6 +7,16 @@ strong hypothesis, not a contract — the code is the source of truth).
 ---
 
 
+## 2026-12-21 — The step list no longer cuts what is still needed (v1.18.1)
+
+**Why:** a last look at the live exam pages at phone and laptop size. "Not yet:
+size and reactions" lost its end in the narrow step list, which is the very
+part that says whether a step has to be opened again. The refraction boxes
+stood edge to edge.
+
+**What:** each line under a step's name may run to two lines; refraction boxes
+have a small gap. Styles only (`css/entopic.css`, exam screens block).
+
 ## 2026-12-21 — A new start page, sign-in and home (v1.18.0)
 
 **Why:** founder, 2026-12-21: the website and first pages "feels plain AI slop";

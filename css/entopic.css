@@ -2791,7 +2791,7 @@ input, select, textarea, button {
 .sb-item.act { --ss-paper: var(--here); background: var(--here); color: var(--here-ink); border-left-color: var(--here); font-weight: 700; }
 .sb-num { flex: none; min-width: 17px; font-size: .78rem; font-weight: 400; }
 .sb-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.sb-line { font-size: .78rem; font-weight: 400; color: var(--slate-l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-line { font-size: .78rem; font-weight: 400; color: var(--slate-l); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .sb-item.act .sb-line { color: var(--here-ink); }
 .sb-alert { flex: none; width: 18px; height: 18px; border-radius: 3px; background: var(--urgent); color: #fff; font-size: .84rem; line-height: 18px; text-align: center; }
 .sb-prog { margin: 14px 10px 8px; padding: 10px; border: 1px solid var(--done); border-radius: var(--r); font-size: .84rem; color: var(--slate-l); }
@@ -2848,6 +2848,7 @@ input, select, textarea, button {
 .ss-sub { font-size: .92rem; font-weight: 700; color: var(--ink); margin: 11px 0 5px; }
 .page-exam .main-area .e-h { font-size: .92rem; font-weight: 700; color: var(--bk); }
 /* Refraction tables: each box fills its column, under its own heading. */
+.page-exam .main-area td:has(> .e-in) { padding: 0 2px; }
 .page-exam .main-area td > .e-in { display: block; width: 100% !important; max-width: 130px; margin: 3px auto; padding: 6px 3px; }
 
 /* ── Key boxes: a heavier frame and a bold label. Prefilled boxes: dashed and

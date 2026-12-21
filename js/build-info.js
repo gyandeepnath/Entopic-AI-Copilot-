@@ -218,8 +218,11 @@
    1.17.6 (2026-12-21): on a phone the exam header keeps the patient's name and
    the way home on the screen; Normal and Not assessed stand under the step's
    title there. No KB change.
-   New start page with live demos, new sign-in and home look, app icon and share picture */
-var APP_VERSION = "1.18.0";
+   1.18.0 (2026-12-21): new start page with live demos, new sign-in and home
+     look, app icon and share picture. No KB change.
+   1.18.1 (2026-12-21): the step list shows the whole of what a part-done step
+     still needs; refraction boxes no longer touch. No KB change. */
+var APP_VERSION = "1.18.1";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
