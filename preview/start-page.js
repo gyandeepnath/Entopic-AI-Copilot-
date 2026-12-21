@@ -70,15 +70,16 @@ function startPageBoot() {
   if (fn) setTimeout(fn, 0);
 }
 
+function _spTop() { if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0); }
 function welcomeShow() {
   if (typeof showPage === "function") showPage("pgWelcome");
-  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
+  _spTop();
   startPageInit();
 }
 function welcomeGo(where) {
   if (_spLater(function () { welcomeGo(where); })) return;
   if (_spSignedIn()) { if (typeof showHomePage === "function") showHomePage(); return; }
-  if (where === "guest") { if (typeof guestStart === "function") guestStart(); return; }
+  if (where === "guest") { if (typeof guestStart === "function") guestStart(); _spTop(); return; }
   if (typeof showPage === "function") showPage("pgLogin");
   if (typeof showView === "function") {
     if (where === "create") showView("setupView", "loginView");
@@ -86,7 +87,7 @@ function welcomeGo(where) {
   }
   loginEyeDraw();
   if (where === "signin" && typeof loginIntroRefresh === "function") loginIntroRefresh();
-  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
+  _spTop();
 }
 function welcomeBoot() {
   try { if (typeof loadUsers === "function" && loadUsers().length > 0) return false; } catch (e) { return false; }
@@ -101,6 +102,7 @@ function startTryStep(step) {
   guestStart();
   newPatient();
   if (step && typeof nav === "function") nav(step);
+  _spTop();
 }
 function startTryRole(role) {
   if (_spLater(function () { startTryRole(role); })) return;
@@ -108,6 +110,7 @@ function startTryRole(role) {
   if (typeof guestStart !== "function") return;
   try { localStorage.setItem("entopic_activeRole", role); } catch (e) {}
   guestStart();
+  _spTop();
 }
 function startGoTo(id) {
   var el = _spEl(id);

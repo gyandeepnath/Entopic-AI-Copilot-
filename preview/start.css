@@ -236,7 +236,7 @@
 /* SIGN-IN, CREATE ACCOUNT, FIRST GOOGLE SIGN-IN, UNLOCK            */
 /* ═══════════════════════════════════════════════════════════════ */
 .login-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); align-items: stretch; justify-content: stretch; min-height: 100vh; padding: 0; background: #fff; }
-.login-side { position: relative; overflow: hidden; background: var(--slate-room); min-height: 210px; }
+.login-side { position: sticky; top: 0; height: 100vh; align-self: start; overflow: hidden; background: var(--slate-room); }
 .login-beam { position: absolute; left: 50%; top: 50%; width: min(84%, 74vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--light); transition: opacity .3s; }
 .login-side #loginEye { position: absolute; left: 50%; top: 50%; width: min(76%, 68vh); transform: translate(-50%, -62%); }
 .login-side .sp-pupil { transition: r .7s ease-out; }
@@ -269,7 +269,7 @@
 .login-ver { text-align: left; font-size: 14px; }
 @media (max-width: 860px) {
   .login-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
-  .login-side { min-height: 168px; }
+  .login-side { position: relative; height: 168px; }
   .login-beam { width: 220px; }
   .login-side #loginEye { width: 250px; transform: translate(-50%, -58%); }
   .login-box { align-self: start; padding: 24px 20px 36px; }
@@ -300,6 +300,7 @@
 
 .home-hd { margin-bottom: 22px; }
 .home-hd h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); letter-spacing: -.045em; line-height: 1; }
+.home-hd h1 .help-i { width: 22px; height: 22px; font-size: 14px; letter-spacing: 0; vertical-align: .55em; margin-left: 8px; }
 .home-hd .btn { min-height: 46px; font-size: 1rem !important; border-radius: 4px; border: 2px solid var(--bk); padding: 0 18px; }
 .home-hd .btn-p, .first-use .btn-p { background: var(--light); color: var(--light-ink); border: 2px solid var(--bk); }
 .home-hd .btn-p:hover, .first-use .btn-p:hover { background: #ffdf57; }
