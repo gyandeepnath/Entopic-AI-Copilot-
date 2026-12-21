@@ -35,8 +35,17 @@ jobs:
           npm install --no-audit --no-fund playwright@1 espree@10
           npx playwright install --with-deps chromium
 
+      # tools/e2e/backups.js runs the real migrations: PostgreSQL 16 is on the
+      # runner already, only not started.
+      - name: Start PostgreSQL
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createuser --superuser "$USER"
+          psql -d postgres -tAc "select version()"
+
       - name: Browser stress suites and user journeys
         env:
+          ENTOPIC_SHOTS: /tmp/shots
           ENTOPIC_PLAYWRIGHT: /tmp/pw/node_modules/playwright
           ENTOPIC_ESPREE: /tmp/pw/node_modules/espree
         run: |
@@ -47,3 +56,13 @@ jobs:
             echo "::endgroup::"
           done
           exit $fail
+
+      # Pictures of the backup screens, made-up patients only.
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: /tmp/shots
+          retention-days: 7
+          if-no-files-found: ignore

@@ -603,7 +603,7 @@ function homeSecAccount() {
        credentials decide where this clinic's data goes. Both are practice-wide,
        destructive-if-wrong actions, so they live in the Admin panel now
        (production-readiness audit B-2). Everyone still sees sync STATUS here. */
-    renderCloudCard();
+    renderCloudCard() + (typeof backupsCard === "function" ? backupsCard() : "");
 }
 
 /* ── Super-admin panel ──────────────────────────────────────────── */
@@ -973,14 +973,14 @@ function cloudPhiPanel(s) {
 function cloudUiGrantConsent() {
   if (!window.confirm(
     "Turn on cloud sync of PATIENT data?\n\n" +
-    "Records will be ENCRYPTED on this device before being sent — the cloud never sees a name, MRN or " +
+    "Records, scans and a daily backup file will be ENCRYPTED on this device before being sent: the cloud never sees a name, MRN or " +
     "date of birth in the clear. You will set a clinic passphrase next; it never leaves your devices.\n\n" +
     "Only do this if you are authorised to store this clinic's patient data in your cloud project.")) return;
   phiSetConsent(true);
   renderHome();
 }
 function cloudUiRevokeConsent() {
-  if (!window.confirm("Turn OFF patient-data sync? Existing local records are untouched; new changes stop syncing.")) return;
+  if (!window.confirm("Turn OFF patient-data sync? Existing local records are untouched; new changes, backup files and scans stop being sent. Copies already on the server stay there, locked.")) return;
   phiSetConsent(false);
   renderHome();
 }
@@ -990,7 +990,7 @@ function cloudUiSetPassphrase() {
   var msg = document.getElementById("cloudPhiMsg");
   var clinicId = (typeof CLOUD !== "undefined" && CLOUD) ? CLOUD.clinicId : "";
   if (msg) { msg.style.color = "var(--sv)"; msg.textContent = "Deriving key…"; }
-  phiSetPassphrase(pass, clinicId).then(function () {
+  cloudSetPassphrase(pass, clinicId).then(function () {
     if (msg) { msg.style.color = "#2e7d32"; msg.textContent = "Key set. Syncing encrypted patient data…"; }
     if (typeof cloudStart === "function") cloudStart();
     setTimeout(renderHome, 400);

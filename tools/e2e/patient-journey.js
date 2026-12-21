@@ -54,11 +54,12 @@ function check(name, cond, detail) {
   page.on("request", (r) => {
     const u = r.url();
     if (u.startsWith("file:") || u.startsWith("data:") || u.startsWith("blob:")) return;
-    /* Since v1.11.0 Entopic has a built-in server. Three anonymous reads that
+    /* Since v1.11.0 Entopic has a built-in server. Four anonymous reads that
        carry nothing about anyone are allowed: is Google sign-in on, is the
-       Sarvam voice service set up, and is there a newer knowledge base. Every
-       write, and any other address, is still a failure. */
-    if (/^https:\/\/wguxwhovwgpbvhbxrfyg\.supabase\.co\/(?:auth\/v1\/settings|functions\/v1\/transcribe-voice|rest\/v1\/kb_versions)(?:\?|$)/.test(u) &&
+       Sarvam voice service set up, is there a newer knowledge base, and which
+       kinds of backup are switched on (v1.19.0). Every write, and any other
+       address, is still a failure. */
+    if (/^https:\/\/wguxwhovwgpbvhbxrfyg\.supabase\.co\/(?:auth\/v1\/settings|functions\/v1\/transcribe-voice|rest\/v1\/(?:kb_versions|sync_switches))(?:\?|$)/.test(u) &&
         (r.method() === "GET" || r.method() === "OPTIONS") && !r.postData()) { serverChecks.push(u); return; }
     netHits.push(r.method() + " " + u);
   });

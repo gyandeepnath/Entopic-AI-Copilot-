@@ -90,7 +90,7 @@ async function device(opts) {
     },
     vaultDecryptBytes: (env, k) => webcrypto.subtle.decrypt({ name: "AES-GCM", iv: env.iv }, k || key, env.ct),
     cloudConfigured: () => true,
-    CLOUD: { session: { access_token: "tok" } },
+    CLOUD: { session: { access_token: "tok" }, clinicId: "k1", tombstones: [] },
     CLOUD_CONFIG: { url: "https://x.supabase.co", anonKey: "anon" },
     phiArmed: () => !!opts.phiArmed,
     phiEncryptBytes: (buf) => {
@@ -103,6 +103,10 @@ async function device(opts) {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  /* The upload itself is js/cloud-backup.js's; this device is in clinic "k1". */
+  Object.assign(ctx, { localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, Response, TextEncoder, TextDecoder, setInterval() {}, cloudEnabled: () => true,
+    cloudSignedIn: () => true, cloudApi: (p, o, cb) => cb(new Error("offline")) });
+  vm.runInContext(read("js/cloud-backup.js"), ctx, { filename: "cloud-backup.js" });
   vm.runInContext(read("js/file-store.js"), ctx, { filename: "file-store.js" });
   ctx.__data = data; ctx.__vault = vault; ctx.__key = key; ctx.__uploads = uploads;
   return ctx;
@@ -159,6 +163,7 @@ test("with consent, the cloud receives ciphertext under an opaque path — no fi
   const r = await ctx.fsCloudUpload(rec);
   assert.strictEqual(r.ok, true, JSON.stringify(r));
   const up = ctx.__uploads[0];
+  assert.match(up.url, /\/clinic-files\/k1\/[A-Za-z0-9_-]+$/, "the clinic's own folder, and an id that says nothing");
   assert.doesNotMatch(up.url, /Meera|Nair|OCT|\.pdf/i, "the path carried the original filename");
   assert.doesNotMatch(await bytesOf(up.init.body), /Meera Nair/, "the file was uploaded in the clear");
   assert.strictEqual(rec.cloud_encrypted, true);

@@ -227,8 +227,12 @@
    1.18.3 (2026-12-22): history that was only ticked is printed on every
    document and in the chart; an allergy entered after a dictation is too; a
    visitor's finished practice exam stays in their list, and a visitor sees
-   and downloads no patient saved on the device. No KB change. */
-var APP_VERSION = "1.18.3";
+   and downloads no patient saved on the device. No KB change.
+   1.19.0 (2026-12-22): daily encrypted backup files and scans on the server,
+   restore from the app, five Admin switches, and reports a clinic agrees to
+   share with Entopic's owner; creating a clinic online works. No change to
+   the engine or the knowledge base. */
+var APP_VERSION = "1.19.0";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

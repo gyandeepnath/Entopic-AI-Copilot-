@@ -6,6 +6,73 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — Backups that can be restored, Admin switches, and shared reports (v1.19.0)
+
+**Why:** the founder asked that each patient's whole organised report and the
+backup files reach the owner, stay backed up with each user, and can be turned
+on and off from Admin. Asked whether the reports they read should leave names
+out, they answered "Include names". These are other clinics' patients, so a
+clinic agrees first and its patients are told.
+
+**Found, before adding anything:**
+- **Creating a clinic online failed every time.** The app asked the server to
+  return the row it had just made, and the server shows a clinic only to its
+  members, of which there were none yet. No clinic existed on the server, so
+  nothing had ever synced. The id is now made on the device.
+- Scans and photos never reached the server: their storage bucket did not
+  exist, the failure was not shown, and no other device could have fetched one.
+- No backup file ever left a device by itself, and the automatic copies kept
+  on the device had no way back in: no screen restored them.
+- Records saved while signed out, before consent, or in a session that ended
+  early waited until another record was saved. The first sync of a full clinic
+  was one request, and one refused record blocked all the others.
+- **A finished exam was not sent until the app was next opened.** Each visit has
+  been saved under its own key since the visit store was split, and the sync did
+  not listen to that key. A save made while another was in the air was also
+  forgotten until the next one. Both found by the new browser test.
+- Every start downloaded the whole clinic again, against a 5 GB monthly limit.
+- Consent and key belonged to the device, not the clinic; a mistyped passphrase
+  on a second device was accepted and locked its records apart.
+- Archiving an old visit on one device replaced the complete visit on the
+  server and every other device with the short stub.
+- Every save after a sync marked the open patient as edited again.
+
+**What:**
+- **Backup files on the server (js/cloud-backup.js).** Daily per device when
+  something changed: compressed, locked with the clinic's passphrase, uploaded,
+  read back and compared. The newest five per device are kept. After a patient
+  is erased, a new one is made and the older ones deleted.
+- **Scans** go up one by one, locked, and open on the clinic's other devices.
+- **Account, Backups and sharing (js/ui-backups.js)** for every role: each kind
+  of copy, whether it is on, how fresh, and who can open it. Back up now.
+  Restore from the server or from this device's automatic copies.
+- **Admin, Backup and sync switches:** five, for every device, enforced by the
+  server and logged. Only the founder's Google sign-in changes them.
+- **Readable reports for the owner (js/cloud-owner.js).** Off to begin with.
+  Sent only when the switch is on, the clinic's administrator agreed on screen,
+  and that patient was given the notice since then and did not say no. Sealed on
+  the clinic's device to the owner's key. Each opening is written down by the
+  server, where the clinic sees it. Withdrawing deletes every copy at once.
+- **Privacy notice, version 2026-12-22-draft:** says that backup files and scans
+  are stored, locked, and, for a clinic that shares, who reads what and that
+  the patient may say no. Registration asks for the notice again.
+- The banner "No backup has left this device" now counts the checked file on the
+  server, and goes as soon as one is made.
+- **A patient's research answer** is now kept on their record too, so an answer
+  or a withdrawal on one device holds on all.
+- **Migration 012** (additive): switches and their log, private buckets, the
+  backup list, agreements, sealed copies, the opening log. **Not yet run on the
+  live server:** the founder has to confirm it there. Until then the app says
+  "Not set up on the server yet" and sends records only.
+
+**Proof:** `tools/db/backup-restore.js` restores a made-up clinic of 120
+patients onto a device with nothing and compares every part, scans byte by
+byte; it and the migrations' 146 checks now run on GitHub with every push.
+`tools/e2e/backups.js` does it with the buttons in a real browser.
+
+**Budgets:** 145 to 148 scripts and 4 to 4.25 MB, reasons in
+tests/boot-performance.test.js. **For a lawyer:** NEEDS_REVIEW.md. **Guide:**
+docs/BACKUPS_AND_SHARING.md.
 
 ## 2026-12-22 — History that was only ticked is printed (v1.18.3)
 

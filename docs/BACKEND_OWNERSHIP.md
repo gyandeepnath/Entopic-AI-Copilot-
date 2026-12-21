@@ -29,6 +29,13 @@ own or control that account.** Its URL and public key had been hard-coded into
 someone else's account. That is not acceptable for a real product, and you were
 right to call it out.
 
+> **Since v1.19.0** the server also holds clinics' locked backup files and
+> scans, five Admin switches, and, for clinics that agree, reports only the
+> owner can open: `docs/BACKUPS_AND_SHARING.md`. A clinic using its own project
+> needs `db/migrations/` 001 to 012; on it nothing is shared with Entopic's
+> owner, and the switches are flipped in its own `sync_switches` table. What
+> follows is history from before v1.11.0.
+
 ## What changed now (safe by default)
 
 - **The cloud is OFF by default.** The hard-coded "UniOrg" project has been

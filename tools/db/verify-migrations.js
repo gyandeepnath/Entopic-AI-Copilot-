@@ -249,6 +249,106 @@ check("the listed address through a verified Google sign-in is the founder", as(
 check("anon cannot ask", !as(null, "select public.am_i_founder()").ok);
 check("no signed-in user can read the founders list", !as(ALICE, "select 1 from private.founders").ok);
 
+console.log("\nBackups, switches and owner copies (012)");
+/* Fresh clinics, so nothing above colours the result. Alice administers K,
+   Bob is an ordinary member of K, Dave is a stranger to it, Mallory is (from
+   the block above) the founder. */
+const K = "33333333-0000-0000-0000-00000000000c";
+psql(DB, `insert into public.clinics (id, name) values ('${K}', 'Clinic K');
+  insert into public.clinic_members (clinic_id, user_id, role) values ('${K}','${ALICE}','admin'), ('${K}','${BOB}','optometrist')`);
+const SHA = "a".repeat(64);
+const BK = (who, clinic, name, extra) => as(who, `insert into public.clinic_backups (clinic_id, device_id, path, bytes, sha256${extra ? ", " + extra[0] : ""})
+  values ('${clinic}', 'dev-1234', '${clinic}/dev-1234/${name}', 10, '${SHA}'${extra ? ", " + extra[1] : ""}) returning user_id`);
+const OBJ = (who, bucket, name) => as(who, `insert into storage.objects (bucket_id, name, owner_id) values ('${bucket}', '${name}', '${who}') returning 1`);
+const SW = (key) => psql(DB, `select enabled from public.sync_switches where key='${key}'`).out;
+
+check("anyone can read the switches", as(null, "select count(*) from public.sync_switches").out === "5" && as(BOB, "select count(*) from public.sync_switches").out === "5");
+check("owner copies start switched off", SW("owner_copies") === "f");
+check("no client can change a switch directly", !as(MAL, "update public.sync_switches set enabled=false").ok && !as(null, "update public.sync_switches set enabled=false").ok);
+check("a clinic administrator cannot change a switch", /only the owner/.test(as(ALICE, "select public.set_sync_switch('server_backups', false)").out));
+check("anon cannot call the switch function", !as(null, "select public.set_sync_switch('server_backups', false)").ok);
+
+check("a member registers a backup, stamped as theirs", BK(BOB, K, "1.entb").out === BOB);
+check("nobody can register a backup as someone else", !BK(BOB, K, "2.entb", ["user_id", `'${ALICE}'`]).ok);
+check("nobody can set a backup's date", !BK(BOB, K, "2.entb", ["created_at", "'2020-01-01'"]).ok);
+check("a stranger cannot register a backup in the clinic", !BK(DAVE, K, "3.entb").ok);
+check("a backup cannot point into another clinic's folder",
+  !as(BOB, `insert into public.clinic_backups (clinic_id, device_id, path, bytes, sha256) values ('${K}','dev-1234','${A}/x',1,'${SHA}')`).ok);
+check("the clinic sees its backups, a stranger none", as(ALICE, `select count(*) from public.clinic_backups where clinic_id='${K}'`).out === "1" && as(DAVE, "select count(*) from public.clinic_backups").out === "0");
+check("anon cannot read the backup list", !as(null, "select 1 from public.clinic_backups").ok);
+check("a member stores a backup file and a scan", OBJ(BOB, "clinic-backups", K + "/dev-1234/1.entb").out === "1" && OBJ(BOB, "clinic-files", K + "/f1").out === "1");
+check("a stranger cannot store into the clinic's folder", !OBJ(DAVE, "clinic-files", K + "/f2").ok);
+check("a path that names no clinic is refused, not an error for others", !OBJ(BOB, "clinic-files", "enc-f1").ok);
+check("a stranger sees none of the files", as(DAVE, "select count(*) from storage.objects").out === "0");
+check("anon sees none of the files", as(null, "select count(*) from storage.objects").out === "0");
+OBJ(ALICE, "clinic-backups", K + "/dev-9999/a.entb");
+check("a member cannot delete a colleague's backup file, the administrator can",
+  as(BOB, `delete from storage.objects where name='${K}/dev-9999/a.entb' returning 1`).out === "" &&
+  as(ALICE, `delete from storage.objects where name='${K}/dev-1234/1.entb' returning 1`).out === "1");
+
+const FND = (sql) => as(MAL, sql);
+check("the owner's own switch works, and is logged", FND("select public.set_sync_switch('server_backups', false)").out === "f" &&
+  as(null, "select key || '/' || enabled from public.sync_switch_log order by id desc limit 1").out === "server_backups/false");
+check("with backup files off, no device can add one", !BK(BOB, K, "4.entb").ok && !OBJ(BOB, "clinic-backups", K + "/dev-1234/4.entb").ok);
+check("…and the ones already made can still be read", as(BOB, `select count(*) from public.clinic_backups where clinic_id='${K}'`).out === "1");
+FND("select public.set_sync_switch('server_backups', true)");
+check("switched on again, they work again", BK(BOB, K, "5.entb").ok);
+FND("select public.set_sync_switch('scan_copies', false)");
+check("with scans off, no scan is stored", !OBJ(BOB, "clinic-files", K + "/f3").ok);
+FND("select public.set_sync_switch('scan_copies', true)");
+const UPS = (who, id, del) => as(who, `insert into public.patients (id, clinic_id, data, deleted) values ('${id}','${K}','{}',${!!del})
+  on conflict (id) do update set data=excluded.data, deleted=excluded.deleted returning 1`);
+check("with record sync on, a record is stored", UPS(BOB, "pK1").out === "1");
+FND("select public.set_sync_switch('record_sync', false)");
+check("with record sync off, new and changed records are refused", !UPS(BOB, "pK2").ok && !UPS(BOB, "pK1").ok);
+check("…but a deletion still goes through", UPS(BOB, "pK1", true).out === "1");
+FND("select public.set_sync_switch('record_sync', true)");
+check("switching on needs the owner passphrase first", /owner passphrase/.test(FND("select public.set_sync_switch('owner_copies', true)").out));
+
+const PUBK = `'${JSON.stringify({ kty: "RSA", n: "x".repeat(512), e: "AQAB" })}'::jsonb`, WRAP = `'{"ct":"c","iv":"i"}'::jsonb`;
+check("only the owner can set the owner's key", !as(ALICE, `select public.owner_save_key(${PUBK}, ${WRAP})`).ok);
+check("a private key is refused as the public half", !FND(`select public.owner_save_key('{"kty":"RSA","n":"${"x".repeat(512)}","d":"s"}'::jsonb, ${WRAP})`).ok);
+const KID = FND(`select public.owner_save_key(${PUBK}, ${WRAP})`).out;
+check("the owner sets a key", /^\d+$/.test(KID), KID);
+check("members get only the public half", /"kty"/.test(as(BOB, "select public.owner_public_key()").out) && !/wrapped/.test(as(BOB, "select public.owner_public_key()").out) && !as(BOB, "select public.owner_wrapped_keys()").ok);
+FND("select public.set_sync_switch('owner_copies', true)");
+const PUT = (who, pid, kid, at) => as(who, `select public.owner_copy_put('${K}', '${pid}', ${kid || KID}, '{"ct":"x","k":"y"}'::jsonb, 2, '${at || "2026-12-20T10:00:00Z"}')`);
+UPS(BOB, "pK5"); UPS(BOB, "pK6");
+check("before the clinic agrees, no report is stored", PUT(BOB, "pK5").out === "no_agreement" && psql(DB, "select count(*) from private.owner_copies").out === "0");
+check("the owner cannot open a clinic that has not agreed", /not sharing/.test(FND(`select public.owner_open_clinic('${K}')`).out));
+check("an ordinary member cannot agree for the clinic", !as(BOB, `select public.owner_share_agree('${K}', 'v1', 'Bob')`).ok);
+check("the owner cannot agree for the clinic", !FND(`select public.owner_share_agree('${K}', 'v1', 'Mallory')`).ok);
+check("nobody can write an agreement directly", !as(ALICE, `insert into public.owner_agreements (clinic_id, notice_version, agreed_name) values ('${K}','v1','A')`).ok);
+check("the clinic's administrator agrees", as(ALICE, `select public.owner_share_agree('${K}', 'v1', 'Dr Alice') is not null`).out === "t");
+check("…once, however often it is pressed", as(ALICE, `select count(*) from (select public.owner_share_agree('${K}', 'v1', 'Dr Alice')) x`).ok && psql(DB, `select count(*) from public.owner_agreements where clinic_id='${K}'`).out === "1");
+check("now a member's device sends reports", PUT(BOB, "pK5").out === "ok" && PUT(BOB, "pK6").out === "ok");
+check("a stranger cannot send one", !PUT(DAVE, "pK7").ok);
+check("a report sealed to an old key is refused", PUT(BOB, "pK5", Number(KID) + 7).out === "old_key");
+check("an older version of a record never replaces a newer one", PUT(BOB, "pK5", 0, "2026-12-19T10:00:00Z").out === "newer" && PUT(BOB, "pK5", 0, "2026-12-20T11:00:00Z").out === "ok");
+check("a device clock that runs fast cannot block later versions", PUT(BOB, "pK6", 0, "2031-01-01T00:00:00Z").out === "ok" &&
+  psql(DB, "select record_at <= now() from private.owner_copies where patient_id = 'pK6'").out === "t");
+check("a member's other device can ask what is there, with no content; a stranger cannot",
+  /"pK5"/.test(as(ALICE, `select public.owner_share_sent('${K}')`).out) && !/sealed|"ct"/.test(as(ALICE, `select public.owner_share_sent('${K}')`).out) && !as(DAVE, `select public.owner_share_sent('${K}')`).ok);
+check("a deleted patient's report is refused", PUT(BOB, "pK1").out === "deleted");
+check("no member or stranger can read the reports table", !as(ALICE, "select 1 from private.owner_copies").ok && !as(DAVE, "select 1 from private.owner_copies").ok);
+check("the list of clinics carries no log entry and no report", /"reports": 2/.test(FND("select public.owner_clinics()").out) && !/sealed/.test(FND("select public.owner_clinics()").out) && psql(DB, "select count(*) from private.owner_access_log").out === "0");
+check("only the owner lists or opens", !as(ALICE, "select public.owner_clinics()").ok && !as(ALICE, `select public.owner_open_clinic('${K}')`).ok);
+check("the owner opens the clinic's reports", FND(`select jsonb_array_length(public.owner_open_clinic('${K}'))`).out === "2");
+check("…and that opening is in the clinic's own view", /"action": "opened"/.test(as(BOB, `select public.owner_share_status('${K}')`).out));
+check("the owner cannot remove the entry", !FND("delete from private.owner_access_log").ok);
+check("another clinic cannot see this clinic's sharing", !as(DAVE, `select public.owner_share_status('${K}')`).ok);
+UPS(BOB, "pK5", true);
+check("deleting a patient deletes the owner's copy too", psql(DB, "select string_agg(patient_id, ',') from private.owner_copies").out === "pK6");
+FND("select public.set_sync_switch('owner_copies', false)");
+check("switched off, no new report is stored and the made ones stay", PUT(BOB, "pK6").out === "off" && psql(DB, "select count(*) from private.owner_copies").out === "1");
+check("a patient who says no can be removed while it is off", as(BOB, `select public.owner_copy_remove('${K}', 'pK6')`).out === "1");
+FND("select public.set_sync_switch('owner_copies', true)"); PUT(BOB, "pK6");
+check("an ordinary member cannot withdraw", !as(BOB, `select public.owner_share_withdraw('${K}')`).ok);
+check("the administrator withdraws, and the copies go", as(ALICE, `select public.owner_share_withdraw('${K}')`).out === "1" && psql(DB, "select count(*) from private.owner_copies").out === "0");
+check("after that the owner cannot open the clinic", !FND(`select public.owner_open_clinic('${K}')`).ok);
+check("the withdrawal is kept on record", as(ALICE, `select count(*) from public.owner_agreements where clinic_id='${K}' and withdrawn_at is not null`).out === "1");
+check("the usage figures are the owner's only", /database_bytes/.test(FND("select public.owner_server_usage()").out) && !as(ALICE, "select public.owner_server_usage()").ok);
+
 psql("postgres", `drop database if exists ${DB}`);
 console.log("\n" + "═".repeat(66));
 console.log("db-migrations — held: " + held + "    BROKE: " + broke.length);

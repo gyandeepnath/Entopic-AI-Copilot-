@@ -376,6 +376,15 @@ function _importDecoded(data) {
       settings: loadSettings(), audit: (typeof loadAudit === "function") ? loadAudit() : null
     };
     var failedCore = [];
+    /* Records from ANOTHER clinic's server carry "already sent" stamps that are
+       not true here, so they would never be backed up in this clinic. Within
+       the same clinic the stamps stay: they stop an old backup from being sent
+       over newer versions. Either way the next pull starts from the beginning. */
+    var here = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.clinicId) || "";
+    if (data.cloud_clinic && here && data.cloud_clinic !== here) {
+      data.patients.concat(data.visits).forEach(function (r) { if (r) { delete r._cloud_updated; delete r._cloud_local; delete r._cloud_clinic; } });
+    }
+    if (typeof cloudCursorReset === "function") cloudCursorReset();
     function core(label, ok) { if (ok === false) failedCore.push(label); return ok !== false; }
     if (!data.users || core("accounts", saveUsers(data.users))) {
       if (core("patients", savePatients(data.patients)) &&

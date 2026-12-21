@@ -125,9 +125,12 @@
       (days === null || days === undefined ? ' — ever' : ' for ' + days + ' days') + '.</b> ' +
       'Automatic snapshots are being kept here, and they survive a bad write or a mistaken ' +
       'deletion — they do <b>not</b> survive this device being lost, stolen or broken. ' +
-      'Account → Data → <b>Export all</b>, and put the file somewhere else. ' +
+      'Under Account, turn on <b>Backup files</b>, or use <b>Export all</b> and put the file somewhere else. ' +
       '<span style="cursor:pointer;text-decoration:underline" onclick="this.closest(\'div\').remove()">Dismiss for now</span>';
   });
+
+  /* One has now left it: the locked file on the server (js/cloud-backup.js). */
+  evOn("backup:server", function () { removeBanner("backupStaleBanner"); });
 
   /* ── This device is running out of room, and something can be done ──
      Raised by js/storage-archive-auto.js, at most once a week. It is a

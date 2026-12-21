@@ -40,7 +40,7 @@
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
-var PRIVACY_NOTICE_VERSION = "2026-12-21-draft";
+var PRIVACY_NOTICE_VERSION = "2026-12-22-draft";
 var RETENTION_STORE = "retention";
 var RETENTION_DEFAULT_YEARS = 3;   /* NEEDS_REVIEW: the clinic's legal choice */
 var RETENTION_MIN_YEARS = 3;       /* refuse anything shorter */
@@ -294,7 +294,10 @@ function retentionErase(patientId, opts) {
     label + (row.mrn ? "  [" + row.mrn + "]" : "") + "\n" +
     "Last activity: " + row.last_activity.slice(0, 10) + " · " + row.visits + " visit(s)\n\n" +
     "This permanently removes the record from this device and, with cloud sync on, from the clinic's other devices. " +
-    "No copy is downloaded. Copies in older backup files, archive files and automatic snapshots are NOT removed " +
+    "No copy is downloaded. " + ((typeof cloudFilesReady === "function" && cloudFilesReady())
+      ? "Their scans on the server go too, and a new backup is made; backup files on the server from before now are then deleted, " +
+        "except colleagues' own when you do not administer the clinic there: those are replaced over the next backups. " : "") +
+    "Backup and archive files saved on a computer or drive, and automatic copies inside the app, are NOT removed " +
     "by this; destroy them as your retention schedule says.\n\n" +
     "Type the patient's name exactly to confirm:", "") : null);
   if (typed === null || typed === undefined) return { ok: false, reason: "cancelled" };
@@ -307,6 +310,7 @@ function retentionErase(patientId, opts) {
   if (!res || !res.ok) return res || { ok: false, reason: "delete failed" };
   retentionRecordDisposal(row);
   if (typeof logAudit === "function") logAudit("record_disposed", "Disposal recorded for MRN " + (row.mrn || "-"), { patient_id: patientId, visit_id: null });
+  if (typeof cloudBackupAfterErase === "function") cloudBackupAfterErase();
   return { ok: true, visits_deleted: res.visits_deleted };
 }
 
@@ -329,7 +333,10 @@ function privacyContext() {
   try { voiceAI = typeof speechAIEndpoint === "function" && !!speechAIEndpoint(); } catch (e) { voiceAI = false; }
   var voiceCloud = false;
   try { voiceCloud = typeof SREC !== "undefined" && SREC.ready === true && srecConsent() === "on"; } catch (e) { voiceCloud = false; }
-  return { contact: c, years: retentionYears(), cloud: cloud, builtIn: builtIn, ai: ai, voiceAI: voiceAI, voiceCloud: voiceCloud, version: PRIVACY_NOTICE_VERSION };
+  var files = false, shared = false;
+  try { files = cloud && typeof syncSwitchOn === "function" && (syncSwitchOn("server_backups") || syncSwitchOn("scan_copies")); } catch (e) { files = false; }
+  try { shared = typeof ownerShareAgreement === "function" && !!ownerShareAgreement(); } catch (e) { shared = false; }
+  return { contact: c, years: retentionYears(), cloud: cloud, builtIn: builtIn, files: files, shared: shared, ai: ai, voiceAI: voiceAI, voiceCloud: voiceCloud, version: PRIVACY_NOTICE_VERSION };
 }
 
 /* Sections as plain data: [{ h, p: [paragraph, …] }]. Each paragraph is
@@ -341,15 +348,27 @@ function privacyNoticeSections(ctx) {
   var years = ctx.years || RETENTION_DEFAULT_YEARS;
 
   var goes = [
-    "Your record is kept on the clinic's own devices, inside the Entopic app. Only clinic staff involved in your care, and students working under their supervision, can open it. Every time a record is opened or changed, the app notes who did it and when.",
+    "Your record is kept on the clinic's own devices, inside the Entopic app. Only clinic staff involved in your care, and students working under their supervision, can open it" +
+      (ctx.shared ? ", apart from the shared copy described below" : "") + ". Every time a record is opened or changed, the app notes who did it and when.",
     "We do not sell your information, and we do not use it for advertising.",
-    "We share it outside the clinic only to refer you to another eye-care or medical provider, to send a report you ask for, or when a law or a court requires it."
+    (ctx.shared ? "Apart from that copy, we" : "We") + " share it outside the clinic only to refer you to another eye-care or medical provider, to send a report you ask for, or when a law or a court requires it."
   ];
   if (ctx.cloud && ctx.builtIn) {
     goes.push("This clinic keeps an encrypted copy of records on Entopic's online server, so its devices stay in step and records survive a lost device. The copy is encrypted on our device before it is sent, and the server cannot read it. The server is run by " +
       privacyOperatorLine() + ".");
   } else if (ctx.cloud) {
     goes.push("This clinic keeps an encrypted copy of records on its online storage service (Supabase), so its devices stay in step and records survive a lost device. The copy is encrypted on our device before it is sent, and the service cannot read it.");
+  }
+  if (ctx.cloud && ctx.files) {
+    goes.push("The same encrypted storage also holds the clinic's daily backup files, and scans and photographs added to your record. Only this clinic can open them.");
+  }
+  if (ctx.shared) {
+    goes.push("This clinic has agreed to share a copy of its patients' reports with " + privacyOperatorLine() + ", who runs Entopic and can read them. " +
+      "Yours holds your name, record number, date of birth or age, sex and occupation, and what was recorded at each examination, earlier visits included. " +
+      "It does not hold your phone number, email or postal address, or your scans and photographs.");
+    goes.push("They use it to keep records safe, to check that Entopic works correctly, and to analyse and manage the service. " +
+      "They may use it for research only if you separately agree to research, and then without your name. Each time they open this clinic's reports, the clinic can see that they did.");
+    goes.push("You can say no to this copy, now or at any time. Tell us, and it is deleted. Your care does not change.");
   }
   if (ctx.ai) {
     goes.push("If your clinician asks the app for an AI-written summary, parts of the examination notes are sent to an AI service (Anthropic). Your name, phone number, email address and postal address are removed before anything is sent. The diagnosis suggestions themselves are worked out inside the app and do not use this service.");
@@ -470,12 +489,16 @@ function privacyNoticeDocument(ctx) {
 
 function privacyMarkNoticeGiven(pt) {
   if (!pt) return false;
-  pt.privacy_notice = { version: PRIVACY_NOTICE_VERSION, at: new Date().toISOString(), by: _who() };
+  /* shares: which agreement to share with Entopic's owner the notice spoke of
+     (js/cloud-owner.js sends nothing for a patient not told of the present one). */
+  var a = (typeof ownerShareAgreement === "function") ? ownerShareAgreement() : null;
+  pt.privacy_notice = { version: PRIVACY_NOTICE_VERSION, at: new Date().toISOString(), by: _who(), shares: a ? a.id : "" };
   return true;
 }
 
 function privacyNoticeIsCurrent(pt) {
-  return !!(pt && pt.privacy_notice && pt.privacy_notice.version === PRIVACY_NOTICE_VERSION);
+  var a = (typeof ownerShareAgreement === "function") ? ownerShareAgreement() : null;
+  return !!(pt && pt.privacy_notice && pt.privacy_notice.version === PRIVACY_NOTICE_VERSION && (!a || pt.privacy_notice.shares === a.id));
 }
 
 
@@ -545,6 +568,7 @@ function privacyRegistrationHtml(pt) {
           (pt.privacy_notice.by ? ' by ' + _privEsc(pt.privacy_notice.by) : '') + '</div>'
       : '<button class="btn btn-s" onclick="privacyMarkGivenCurrent()" style="font-size:.62rem">Mark notice as given</button> ') +
     ' <button class="btn btn-s" onclick="privacyShowNotice(false)" style="font-size:.62rem">Show notice</button>' +
+    (typeof ownerSharePatientHtml === "function" ? ownerSharePatientHtml(pt) : "") +
   '</div>';
 }
 

@@ -62,11 +62,11 @@ function _autobackupSave(state) {
    an on-device snapshot is worth a great deal against a bad write and nothing
    at all against a stolen laptop. */
 function autobackupExportAgeDays() {
-  var st = autobackupState();
-  if (!st.last_export) return null;
-  var t = Date.parse(st.last_export);
-  if (isNaN(t)) return null;
-  return Math.floor((Date.now() - t) / 86400000);
+  /* A file the person kept, or the locked file on the server (v1.19.0),
+     whichever is newer. */
+  var t = Math.max(Date.parse(autobackupState().last_export) || 0,
+                   typeof cloudBackupHeldAt === "function" ? cloudBackupHeldAt() : 0);
+  return t ? Math.floor((Date.now() - t) / 86400000) : null;
 }
 
 function autobackupExportIsStale() {
@@ -98,6 +98,11 @@ function autobackupSnapshot(opts) {
 
   if (typeof buildBackupPayload !== "function") return fail("the backup builder is unavailable");
   if (typeof mirrorPutBlob !== "function") return fail("IndexedDB is unavailable on this device");
+  /* The Admin switch (js/cloud-backup.js). A forced copy — before a restore or
+     a migration — is a safety step of that action, not an automatic backup. */
+  if (!opts.force && typeof syncSwitchOn === "function" && !syncSwitchOn("device_backups")) {
+    return Promise.resolve({ ok: true, skipped: true, reason: "automatic copies are switched off by Entopic's administrator" });
+  }
 
   /* Never snapshot data we could not read. A snapshot of the empty fallback
      would look like a valid backup of an empty clinic — a worse artefact than

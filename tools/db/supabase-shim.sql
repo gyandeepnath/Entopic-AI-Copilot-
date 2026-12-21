@@ -24,3 +24,13 @@ insert into auth.users values
  ('aaaaaaaa-0000-0000-0000-000000000001','alice@clinic-a'),
  ('bbbbbbbb-0000-0000-0000-000000000002','bob@clinic-b'),
  ('cccccccc-0000-0000-0000-000000000003','mallory@nowhere');
+-- Storage, as far as 012's policies need it: private buckets and the objects
+-- table PostgREST and the Storage API check row-level security on.
+create schema storage;
+create table storage.buckets (id text primary key, name text not null, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
+  name text, owner_id text, metadata jsonb, created_at timestamptz default now(), unique (bucket_id, name));
+alter table storage.objects enable row level security;
+grant usage on schema storage to anon, authenticated, service_role;
+grant all on storage.objects, storage.buckets to anon, authenticated, service_role;

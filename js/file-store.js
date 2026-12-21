@@ -481,6 +481,10 @@ function fsResolveUrl(rec) {
   if (!rec) return Promise.resolve("");
   if (rec.store === "inline" || rec.dataUrl) return Promise.resolve(fsSafeDataUrl(rec.dataUrl));
   return fsGet(rec.id).then(fsOpenStored).then(function (blob) {
+    /* Added on another device: fetch the clinic's locked copy once, and keep it. */
+    if (!blob && typeof cloudFilesReady === "function" && cloudFilesReady()) return cloudFileFetch(rec);
+    return blob;
+  }).then(function (blob) {
     if (!blob) return "";
     return URL.createObjectURL(blob);
   }).catch(function () { return ""; });
@@ -488,6 +492,7 @@ function fsResolveUrl(rec) {
 
 /* Remove the bytes for a record (the caller removes the record itself). */
 function fsForget(rec) {
+  if (rec && rec.id && typeof cloudEnqueueDelete === "function") cloudEnqueueDelete("files", rec.id);
   if (!rec || rec.store === "inline") return Promise.resolve();
   return fsDelete(rec.id).catch(function () { /* already gone */ });
 }
@@ -508,8 +513,7 @@ function fsForget(rec) {
    stores ciphertext, never a name". Attachments now follow that rule:
    consent and a key are required (phiArmed), the bytes are encrypted with the
    clinic key, and the path is the opaque record id. */
-function fsCloudUpload(rec, bucket) {
-  bucket = bucket || "attachments";
+function fsCloudUpload(rec) {
   if (typeof cloudConfigured !== "function" || !cloudConfigured()) {
     return Promise.resolve({ skipped: "cloud-not-configured" });
   }
@@ -518,6 +522,8 @@ function fsCloudUpload(rec, bucket) {
   if (typeof phiArmed !== "function" || !phiArmed() || typeof phiEncryptBytes !== "function") {
     return Promise.resolve({ skipped: "patient-data-sync-off" });
   }
+  if (typeof syncSwitchOn === "function" && !syncSwitchOn("scan_copies")) return Promise.resolve({ skipped: "switched-off" });
+  if (!CLOUD.clinicId || typeof cloudObjectPut !== "function") return Promise.resolve({ skipped: "no-clinic" });
 
   return fsGet(rec.id).then(fsOpenStored).then(function (blob) {
     if (!blob && rec.dataUrl) {
@@ -528,25 +534,18 @@ function fsCloudUpload(rec, bucket) {
   }).then(function (blob) {
     if (!blob) return { skipped: "no-bytes" };
     return fsBlobBytes(blob).then(phiEncryptBytes).then(function (sealed) {
-      var path = "enc-" + encodeURIComponent(rec.id);
-      return fetch(CLOUD_CONFIG.url + "/storage/v1/object/" + bucket + "/" + path, {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + s.access_token,
-          "apikey": CLOUD_CONFIG.anonKey,
-          "Content-Type": "application/octet-stream",
-          "x-upsert": "true"
-        },
-        body: new Blob([sealed], { type: "application/octet-stream" })
-      }).then(function (r) {
-        if (!r.ok) return { error: "upload-failed-" + r.status };
+      /* The clinic's own folder (js/cloud-backup.js, migration 012): the
+         server lets only that clinic's members in. Until 2026-12-21 this
+         posted to a bucket nobody had created, so no scan ever arrived. */
+      var path = cloudFilePath(rec.id);
+      return cloudObjectPut(CLOUD_FILE_BUCKET, path, sealed).then(function () {
         rec.cloud = "synced";
-        rec.cloud_path = bucket + "/" + path;
+        rec.cloud_path = CLOUD_FILE_BUCKET + "/" + path;
         rec.cloud_encrypted = true;
         return { ok: true, path: rec.cloud_path };
       });
     });
-  }).catch(function (e) { return { error: String(e) }; });
+  }).catch(function (e) { return { error: String((e && e.message) || e) }; });
 }
 
 if (typeof module !== "undefined" && module.exports) {

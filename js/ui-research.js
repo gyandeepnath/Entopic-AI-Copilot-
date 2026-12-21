@@ -90,6 +90,7 @@ if (typeof document !== "undefined") {
       if (typeof toast === "function") toast("Could not record that — this device may be out of storage.");
       return;
     }
+    if (purposeId === "research_secondary" && typeof ownerNoteResearch === "function") ownerNoteResearch(patientId, state, rec.at);
     if (rec.purge_failed) {
       window.alert("The withdrawal is recorded, but this patient's research data could NOT be " +
         "deleted — the device refused the write (it may be out of storage).\n\n" +

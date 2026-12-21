@@ -39,10 +39,26 @@
 "use strict";
 
 /* ── push: local → cloud (outbox by dirty-kind, debounced) ── */
+/* What is unsent is marked per kind: true = look at every record of it, or the
+   ids that changed. The exam saves ONE visit under its own key (visit_<id>,
+   js/visit-store.js). That key used to be ignored here, so a finished exam was
+   not sent until the app was next started (found by tools/e2e/backups.js). */
+function cloudDirtyAdd(kind, what) {
+  var cur = CLOUD.dirty[kind];
+  if (what === true || cur === true) { CLOUD.dirty[kind] = true; return; }
+  var out = cur || Object.create(null);
+  Object.keys(what || {}).forEach(function (id) { out[id] = true; });
+  CLOUD.dirty[kind] = Object.keys(out).length ? out : false;
+}
 function cloudEnqueue(key) {
   if (!cloudEnabled() || CLOUD._suppress) return;
-  if (key !== "patients" && key !== "visits") return;
-  CLOUD.dirty[key] = true;
+  if (key === "patients" || key === "visits") cloudDirtyAdd(key, true);
+  else if (typeof VISIT_RECORD_PREFIX === "string" && key !== VISIT_INDEX_KEY &&
+           String(key).indexOf(VISIT_RECORD_PREFIX) === 0) {
+    var one = Object.create(null);
+    one[String(key).slice(VISIT_RECORD_PREFIX.length)] = true;
+    cloudDirtyAdd("visits", one);
+  } else return;
   if (CLOUD.drainTimer) clearTimeout(CLOUD.drainTimer);
   CLOUD.drainTimer = setTimeout(cloudDrain, 800);
 }
@@ -51,7 +67,7 @@ function cloudEnqueue(key) {
    pull. The record is already gone locally, so we carry a tombstone and push
    it as a soft-delete row (deleted=true). Storage's deletePatient calls this. */
 function cloudEnqueueDelete(kind, id) {
-  if (!cloudEnabled() || (kind !== "patients" && kind !== "visits") || !id) return;
+  if (!cloudEnabled() || (kind !== "patients" && kind !== "visits" && kind !== "files") || !id) return;
   CLOUD.tombstones.push({ kind: kind, id: id, at: new Date().toISOString() });
   cloudTombstonesPersist();
   if (CLOUD.drainTimer) clearTimeout(CLOUD.drainTimer);
@@ -119,6 +135,8 @@ function cloudTombstonesRestore() {
 function cloudDrain() {
   if (!cloudSignedIn()) return; /* dirty flags stay set; retried on next start */
   if (typeof phiArmed !== "function" || !phiArmed()) return; /* PHI not armed → hold */
+  cloudDrainTombstones();                 /* a delete goes through whatever the switch says */
+  if (!cloudRecordSyncOn()) return;       /* paused from Admin → hold, still dirty */
 
   if (CLOUD.dirty.patients) {
     cloudDrainKind("patients", loadPatients, savePatients, function (p) {
@@ -132,7 +150,12 @@ function cloudDrain() {
                updated_at: v.updated || v.date || new Date(0).toISOString(), deleted: !!v.deleted };
     });
   }
-  cloudDrainTombstones();
+}
+
+/* The Admin switch for record sync (js/cloud-backup.js; the server refuses
+   new rows by itself when it is off, migration 012). */
+function cloudRecordSyncOn() {
+  return typeof syncSwitchOn !== "function" || syncSwitchOn("record_sync");
 }
 
 /* A record is DIRTY (needs pushing) if it has never been pushed, or has been
@@ -140,9 +163,21 @@ function cloudDrain() {
    (DD finding M-3): the old drain re-serialised and re-POSTed EVERY record on
    every save — a multi-MB body per keystroke-save at a few thousand patients.
    Now an untouched record (updated <= last synced stamp) is skipped entirely. */
+function cloudOwnStamp(r) { return r.updated || r.date || r.created || ""; }
 function cloudIsDirtyRecord(r) {
+  /* Another clinic's record, still on this device: never sent to this one. */
+  if (r._cloud_clinic && CLOUD.clinicId && r._cloud_clinic !== CLOUD.clinicId) return false;
+  /* An archived visit leaves a short stub behind (js/storage-archive.js). It
+     used to be sent as if it were the visit, which replaced the complete
+     record on the server and on every other device with the stub. */
+  if (r.archived === true) return false;
   if (!r._cloud_updated) return true;
-  return cloudEpoch(r.updated || r.date || r.created) > cloudEpoch(r._cloud_updated);
+  /* `_cloud_local` is this record's OWN stamp when it was last in step with
+     the server; `_cloud_updated` is the SERVER's stamp for that version. They
+     used to be one field compared across two clocks, so a device whose clock
+     ran fast ignored colleagues' edits until its own clock was passed. */
+  if (r._cloud_local !== undefined) return cloudEpoch(cloudOwnStamp(r)) !== cloudEpoch(r._cloud_local);
+  return cloudEpoch(cloudOwnStamp(r)) > cloudEpoch(r._cloud_updated);
 }
 
 /* Re-entrancy guard (DD M-7): a save-triggered drain and a poll-triggered drain
@@ -154,30 +189,111 @@ function cloudIsDirtyRecord(r) {
    tracked separately), but it removes the concrete overlap this layer can hit. */
 var _cloudDraining = {};
 
+/* At most this many records, and about this much text, in one request. The
+   first sync of an established clinic used to go up as ONE request holding
+   every record: over a phone connection, or past the server's size limit, it
+   failed whole and was retried whole, so nothing ever arrived. */
+var CLOUD_PUSH_ROWS = 50;
+var CLOUD_PUSH_CHARS = 1500000;
+
 function cloudDrainKind(kind, load, save, meta) {
-  if (_cloudDraining[kind]) return;
-  var dirty = load().filter(cloudIsDirtyRecord);
-  if (!dirty.length) { CLOUD.dirty[kind] = false; return; }
+  if (_cloudDraining[kind]) return;                /* still marked: the next drain takes it */
+  /* The mark is taken off BEFORE the records are read. Clearing it after the
+     last request also cleared the mark of a save made while that request was
+     in the air, and that save then waited for the next one. */
+  var scope = CLOUD.dirty[kind], split = kind === "visits" && cloudVisitsSplit();
+  CLOUD.dirty[kind] = false;
+  var from = split && scope && scope !== true
+    ? Object.keys(scope).map(visitRecordLoad).filter(function (r) { return r && r.id; }) : load();
+  /* Copies: with the device lock on, the store hands out the very object the
+     open exam goes on changing. */
+  var dirty = from.filter(function (r) { return cloudIsDirtyRecord(r) && !cloudRefusedNow(kind, r); })
+    .map(function (r) { return JSON.parse(JSON.stringify(r)); });
+  if (!dirty.length) return;
   _cloudDraining[kind] = true;
-  cloudEncryptRows(dirty, meta).then(function (rows) {
-    if (!rows.length) { CLOUD.dirty[kind] = false; return; }
-    cloudApi("/rest/v1/" + kind + "?on_conflict=id", {
-      method: "POST", body: rows, prefer: "resolution=merge-duplicates"
-    }, function (err) {
-      _cloudDraining[kind] = false;
-      if (err) return;   /* leave the dirty flag set; retried on the next drain */
-      /* Mark exactly the records we pushed as synced, so the next drain skips
-         them. Suppressed save → no echo back into the outbox. */
-      var pushedStamp = {};
-      dirty.forEach(function (r) { pushedStamp[r.id] = r.updated || r.date || r.created || new Date(0).toISOString(); });
+
+  function stop() { cloudDirtyAdd(kind, scope); _cloudDraining[kind] = false; }
+  function next() {
+    if (!dirty.length) { CLOUD.lastSync = new Date().toISOString(); _cloudDraining[kind] = false; return; }
+    var take = dirty.splice(0, CLOUD_PUSH_ROWS);
+    cloudEncryptRows(take, meta).then(function (rows) {
+      /* Trim to size; what does not fit goes back to the front of the queue. */
+      var chars = 0, n = 0;
+      while (n < rows.length) {
+        chars += String((rows[n].data && rows[n].data.ct) || "").length + 200;
+        if (n > 0 && chars > CLOUD_PUSH_CHARS) break;
+        n++;
+      }
+      if (n < rows.length) { dirty = take.slice(n).concat(dirty); take = take.slice(0, n); rows = rows.slice(0, n); }
+      cloudPushRows(kind, take, rows, load, save, function (goOn) { if (goOn) next(); else stop(); });
+    }).catch(stop);        /* encryption failed → leave dirty, retry later */
+  }
+  next();
+}
+function cloudVisitsSplit() { return typeof visitStoreSplit === "function" && visitStoreSplit(); }
+
+/* One request. When the server refuses it for what is IN it, the batch is
+   halved until the refused record stands alone, so one bad record can no
+   longer keep every other record of the clinic from being sent. */
+function cloudPushRows(kind, recs, rows, load, save, done) {
+  cloudApi("/rest/v1/" + kind + "?on_conflict=id&select=id,updated_at", {
+    method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=representation"
+  }, function (err, back, status) {
+    if (!err) { cloudMarkPushed(kind, recs, back, load, save); done(true); return; }
+    var aboutContent = status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429;
+    if (!aboutContent) { done(false); return; }      /* offline or busy: retried on the next drain */
+    if (rows.length > 1) {
+      var half = Math.ceil(rows.length / 2);
+      cloudPushRows(kind, recs.slice(0, half), rows.slice(0, half), load, save, function (goOn) {
+        if (!goOn) { done(false); return; }
+        cloudPushRows(kind, recs.slice(half), rows.slice(half), load, save, done);
+      });
+      return;
+    }
+    /* Alone and refused. Was it the switch, turned off a moment ago? */
+    var after = function () {
+      if (!cloudRecordSyncOn()) { done(false); return; }
+      CLOUD.refused = CLOUD.refused || {};
+      CLOUD.refused[kind + ":" + recs[0].id] = { at: cloudOwnStamp(recs[0]), why: (err && err.message) || "refused" };
+      if (typeof logAudit === "function") {
+        try { logAudit("sync_record_refused", "The server refused a " + (kind === "patients" ? "patient record" : "visit") +
+          "; it stays on this device only (" + ((err && err.message) || "refused") + ")",
+          kind === "patients" ? { patient_id: recs[0].id } : { patient_id: recs[0].patient_id, visit_id: recs[0].id }); } catch (e) {}
+      }
+      done(true);
+    };
+    if (typeof syncSwitchesRefresh === "function") syncSwitchesRefresh(after, true); else after();
+  });
+}
+
+/* A record the server refused is not offered again until it is edited. */
+function cloudRefusedNow(kind, r) {
+  var x = CLOUD.refused && CLOUD.refused[kind + ":" + r.id];
+  return !!(x && x.at === cloudOwnStamp(r));
+}
+
+/* Mark exactly the records that were pushed. One edited while the request was
+   in flight keeps its newer stamp and so stays dirty. */
+function cloudMarkPushed(kind, recs, back, load, save) {
+  var epoch0 = new Date(0).toISOString(), own = Object.create(null), server = Object.create(null);
+  recs.forEach(function (r) { own[r.id] = cloudOwnStamp(r) || epoch0; });
+  (Array.isArray(back) ? back : []).forEach(function (r) { if (r && r.id && r.updated_at) server[r.id] = r.updated_at; });
+  function stamp(rec) {
+    rec._cloud_updated = server[rec.id] || own[rec.id];
+    rec._cloud_local = own[rec.id];
+    if (CLOUD.clinicId) rec._cloud_clinic = CLOUD.clinicId;
+  }
+  CLOUD._suppress = true;
+  try {
+    if (kind === "visits" && cloudVisitsSplit()) {     /* only the ones sent, not the whole clinic */
+      Object.keys(own).forEach(function (id) { var v = visitRecordLoad(id); if (v) { stamp(v); visitRecordSave(v); } });
+    } else {
       var cur = load();
-      for (var i = 0; i < cur.length; i++) if (pushedStamp[cur[i].id]) cur[i]._cloud_updated = pushedStamp[cur[i].id];
-      CLOUD._suppress = true;
-      try { save(cur); } finally { CLOUD._suppress = false; }
-      CLOUD.dirty[kind] = false;
-      CLOUD.lastSync = new Date().toISOString();
-    });
-  }).catch(function () { _cloudDraining[kind] = false; /* encryption failed → leave dirty, retry later */ });
+      cur.forEach(function (r) { if (own[r.id]) stamp(r); });
+      save(cur);
+    }
+  } finally { CLOUD._suppress = false; }
+  if (typeof ownerShareSoon === "function") ownerShareSoon();      /* js/cloud-owner.js: decides whether anything may go */
 }
 
 /* Push pending deletes as soft-delete rows. Ciphertext is not needed for a
@@ -185,7 +301,10 @@ function cloudDrainKind(kind, load, save, meta) {
    clinic_id / patient_id to satisfy the schema and RLS. */
 function cloudDrainTombstones() {
   if (!CLOUD.tombstones.length) return;
-  var batch = CLOUD.tombstones.slice();
+  /* Scans and photos are files, not rows: js/cloud-backup.js removes them. */
+  if (typeof cloudFilesDrainDeletes === "function") cloudFilesDrainDeletes();
+  var batch = CLOUD.tombstones.filter(function (t) { return t.kind !== "files"; });
+  if (!batch.length) return;
   var stamp = new Date().toISOString();
   var byKind = { patients: [], visits: [] };
   var sentIds = { patients: {}, visits: {} };
@@ -261,7 +380,7 @@ function cloudMergeRows(kind, rows) {
     var row = rows[r];
     if (!row || !row.id) continue;
     var rec = row.data || null;
-    if (rec === null) continue;   /* undecryptable / empty — never store ciphertext as a record */
+    if (rec === null) { CLOUD._pullHeld = true; continue; }   /* undecryptable / empty — never store ciphertext as a record */
     /* Shape check, not a truthiness check: `data` arrives as JSON from another
        device and a string or a number here used to throw on the assignment
        below, aborting the batch (AA12). */
@@ -276,8 +395,11 @@ function cloudMergeRows(kind, rows) {
     if (rec.id && rec.id !== row.id) { cloudRecordConflict(kind, row.id); continue; }
 
     rec._cloud_updated = row.updated_at;
-    /* never clobber the visit that is open in this exam right now */
-    if (kind === "visits" && typeof CV !== "undefined" && CV && rec.id === CV) continue;
+    rec._cloud_local = cloudOwnStamp(rec);
+    if (CLOUD.clinicId) rec._cloud_clinic = CLOUD.clinicId;
+    /* never clobber the visit that is open in this exam right now — and ask
+       for it again next time, once it is closed */
+    if (kind === "visits" && typeof CV !== "undefined" && CV && rec.id === CV) { CLOUD._pullHeld = true; continue; }
 
     var idx = byId[row.id];
     if (idx === undefined) {
@@ -286,10 +408,15 @@ function cloudMergeRows(kind, rows) {
     }
     var prev = local[idx];
     var remoteMs = cloudEpoch(row.updated_at);
+    /* Archived here to free this device's storage: stays archived unless the
+       visit was edited elsewhere afterwards. */
+    if (prev.archived === true && !row.deleted && remoteMs <= cloudEpoch(prev.archived_at)) continue;
     var baseMs   = cloudEpoch(prev._cloud_updated);           /* last stamp we synced */
     var localMs  = cloudEpoch(prev.updated || prev.date || prev.created);
-    var localModified = localMs > baseMs;                     /* unpushed local edits */
-    var remoteNewer   = remoteMs > Math.max(baseMs, localModified ? 0 : localMs);
+    var localModified = cloudIsDirtyRecord(prev);             /* unpushed local edits */
+    /* Server stamp against server stamp where both are known; a record last
+       synced by an older version still compares the way it was stamped. */
+    var remoteNewer   = remoteMs > (prev._cloud_local !== undefined ? baseMs : Math.max(baseMs, localModified ? 0 : localMs));
 
     if (row.deleted) {
       /* honour a remote delete only if we have no unpushed local edits */
@@ -330,7 +457,7 @@ function cloudDecryptRows(rows, cb) {
     if (typeof phiIsEnvelope === "function" && phiIsEnvelope(payload)) {
       return phiDecrypt(payload)
         .then(function (obj) { return { id: row.id, data: obj, updated_at: row.updated_at, deleted: row.deleted }; })
-        .catch(function () { return { id: row.id, data: null, updated_at: row.updated_at, deleted: row.deleted }; });
+        .catch(function () { CLOUD.unreadable = CLOUD.unreadable || {}; CLOUD.unreadable[row.id] = true; return { id: row.id, data: null, updated_at: row.updated_at, deleted: row.deleted }; });
     }
     return Promise.resolve({ id: row.id, data: payload, updated_at: row.updated_at, deleted: row.deleted });
   })).then(cb).catch(function () { cb([]); });
@@ -377,8 +504,45 @@ function cloudRerender() {
 var CLOUD_PAGE_SIZE = 500;
 var CLOUD_MAX_PAGES = 200;          /* 100k rows; a stop, not a target */
 
+/* ── Where the last complete pull got to ──
+   Every start, and every 12 seconds while the live socket was down, used to
+   download the WHOLE clinic again: on a free plan with 5 GB a month, one busy
+   clinic on a poor connection could use that up in a day. The server's stamp
+   of the last row applied is kept per clinic, and the next pull starts two
+   minutes before it (rows committed out of order fall inside the overlap).
+   It only moves when every row was applied, and a full pull still runs once a
+   week and after a new passphrase or a restore. */
+var CLOUD_CURSOR_KEY = "entopic_cloud_cursor";
+var CLOUD_CURSOR_OVERLAP_MS = 120000;
+var CLOUD_FULL_PULL_MS = 7 * 86400000;
+
+function cloudCursorLoad() {
+  try {
+    var c = JSON.parse(localStorage.getItem(CLOUD_CURSOR_KEY) || "null");
+    if (c && typeof c === "object" && c.clinic === CLOUD.clinicId && Date.now() - cloudEpoch(c.full_at) < CLOUD_FULL_PULL_MS) return c;
+  } catch (e) { /* unreadable → full pull */ }
+  return { clinic: CLOUD.clinicId, full_at: new Date().toISOString(), at: {} };
+}
+function cloudCursorSave(kind, at) {
+  var c = cloudCursorLoad();
+  c.at = c.at || {};
+  c.at[kind] = at;
+  try { localStorage.setItem(CLOUD_CURSOR_KEY, JSON.stringify(c)); } catch (e) { /* the next pull is a full one */ }
+}
+function cloudCursorReset() { try { localStorage.removeItem(CLOUD_CURSOR_KEY); } catch (e) {} }
+
 function cloudPullKind(kind, done) {
-  var acc = [], seen = Object.create(null), pages = 0, cursor = "";
+  var acc = [], seen = Object.create(null), pages = 0, whole = true;
+  var from = cloudEpoch((cloudCursorLoad().at || {})[kind]);
+  var cursor = from ? new Date(from - CLOUD_CURSOR_OVERLAP_MS).toISOString() : "";
+  function finish(last) {
+    cloudDecryptRows(acc, function (dec) {
+      CLOUD._pullHeld = false;
+      var n = cloudMergeRows(kind, dec);
+      if (whole && last && !CLOUD._pullHeld) cloudCursorSave(kind, last);
+      done(n);
+    });
+  }
 
   function page() {
     /* H-6: only live rows; a soft-deleted row is handled by its tombstone,
@@ -391,7 +555,8 @@ function cloudPullKind(kind, done) {
         /* Merge what we did get. A partial pull is not a failed pull — every
            row already fetched is a real row, and dropping them would mean an
            unreliable network could keep a device permanently behind. */
-        if (acc.length) cloudDecryptRows(acc, function (dec) { done(cloudMergeRows(kind, dec)); });
+        whole = false; CLOUD._pullFailed = true;
+        if (acc.length) finish("");
         else done(0);
         return;
       }
@@ -414,15 +579,15 @@ function cloudPullKind(kind, done) {
       if (full && fresh === 0) {
         CLOUD.lastError = "sync paused: more than " + CLOUD_PAGE_SIZE + " " + kind +
           " share one timestamp and cannot be paged through";
-        full = false;
+        full = false; whole = false;
       }
       if (full && pages >= CLOUD_MAX_PAGES) {
         CLOUD.lastError = "sync stopped after " + (pages * CLOUD_PAGE_SIZE) + " " + kind +
           " — more remain; contact support rather than assuming this device is up to date";
-        full = false;
+        full = false; whole = false;
       }
       if (full) { cursor = last; page(); return; }
-      cloudDecryptRows(acc, function (dec) { done(cloudMergeRows(kind, dec)); });
+      finish(last);
     });
   }
   page();
@@ -430,8 +595,9 @@ function cloudPullKind(kind, done) {
 
 function cloudPull(cb) {
   if (!cloudSignedIn()) { cb && cb(); return; }
-  var pending = 2, changed = 0;
-  function done(n) { changed += n; if (--pending === 0) { if (changed) cloudRerender(); CLOUD.lastSync = new Date().toISOString(); cb && cb(changed); } }
+  var pending = 2, changed = 0, clinic = CLOUD.clinicId;
+  CLOUD._pullFailed = false;
+  function done(n) { changed += n; if (--pending === 0) { if (!CLOUD._pullFailed) CLOUD.pulledFor = clinic; if (changed) cloudRerender(); CLOUD.lastSync = new Date().toISOString(); cb && cb(changed); } }
   cloudPullKind("patients", done);
   cloudPullKind("visits", done);
 }
