@@ -253,8 +253,10 @@
      as an allergy ("taking metformin for sugar, no allergies" put metformin
      under Allergies), in English, Hindi, Bengali and Assamese; a medicine for
      sugar ticks diabetes; Hindi and Bengali "taking" said last goes with the
-     medicine. No KB change. */
-var APP_VERSION = "1.19.9";
+     medicine. No KB change.
+   1.19.10 (2026-12-22): on a phone the box for writing a diagnosis takes the full
+   width. No KB change. */
+var APP_VERSION = "1.19.10";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

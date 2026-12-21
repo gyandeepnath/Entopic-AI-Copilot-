@@ -88,6 +88,7 @@
   .rpt-sum, .nv-grid { grid-template-columns: 1fr; }
   .rpt-head { flex-direction: column; gap: 4px; }
   .rpt-title { text-align: left; }
+  .dxc-add input { flex-basis: 100%; }   /* the two buttons share the line below */
 }
 
 @media print {

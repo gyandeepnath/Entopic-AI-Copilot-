@@ -6,6 +6,11 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — A full-width diagnosis box on a phone (v1.19.10)
+
+- On a phone, the box for writing your own diagnosis was cut short beside its
+  first button. It now takes the full width, with both buttons under it.
+
 ## 2026-12-22 — A medicine is never filed as an allergy from a spoken history (v1.19.9)
 
 **Why:** found on the live app: "taking metformin for sugar, no allergies" put

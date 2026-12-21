@@ -26,6 +26,13 @@ what was recorded. These choices are engineering defaults, not clinical advice:
 5. **Urgent alerts** from the last visit show on the screen but do not print,
    on the summary or the report.
 
+### 🟧 Diabetic reminder: what should clear it? — 2026-12-22
+"Diabetic patient — dilated fundus examination indicated" goes away as soon as
+anything is entered on the Fundus step, even with Dilated set to No (js/engine.js,
+"Diabetes + no fundus"). An undilated 90D look therefore silences a reminder that
+asks for dilation. Suggested rule: keep it until Dilated is Yes or a retinal
+photograph or OCT is recorded. Not changed, because it is a clinical rule.
+
 ### 🟥 A shared device: who may look around without signing in? — 2026-12-22
 "Look around without an account" works on a device that already holds patient
 records. Until v1.18.3 a visitor could see those patients by name and download
