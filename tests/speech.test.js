@@ -260,6 +260,34 @@ test("a dictated history is split into its sections and each goes to its own ste
   assert.match(b.run("V.cc_dictation"), /works as a driver and smokes/, "the whole dictation is kept as said");
 });
 
+test("a medicine said before \"no allergies\" is never filed as an allergy, in all four languages", () => {
+  /* Found on the live app 2026-12-21: "taking metformin for sugar, no
+     allergies" put metformin under Allergies, because the comma did not
+     split the sentence and an allergy word anywhere claimed the whole piece. */
+  for (const words of [
+    "taking metformin for sugar, no allergies",
+    "शुगर के लिए मेटफॉर्मिन ले रहे हैं, कोई एलर्जी नहीं",
+    "সুগারের জন্য মেটফরমিন খাচ্ছেন, কোনো অ্যালার্জি নেই",
+    "চুগাৰৰ বাবে মেটফৰমিন খাই আছে, কোনো এলাৰ্জি নাই"
+  ]) {
+    const b = setup();
+    dictate(b, words);
+    assert.strictEqual(b.run("V.hxM.allergies"), "No known allergies", words);
+    assert.match(b.run("V.hxM.medications"), /metformin|মেটফ|मेटफ/i, words + ": the medicine goes to Medicines");
+    assert.strictEqual(b.run("V.hxM.dm"), true, words + ": medicine for sugar says diabetes");
+  }
+  for (const [words, meds, allergy] of [
+    ["he is taking metformin and has no allergy", "Metformin", "No known allergies"],
+    ["on metformin, allergic to penicillin", "Metformin", "Allergic to penicillin"],
+    ["taking timolol drops, allergy to sulfa drugs", "Timolol drops", "Allergy to sulfa drugs"]
+  ]) {
+    const b = setup();
+    dictate(b, words);
+    assert.strictEqual(b.run("V.hxM.medications"), meds, words);
+    assert.strictEqual(b.run("V.hxM.allergies"), allergy, words);
+  }
+});
+
 test("a conversation's questions are taken off and a bare no is kept as a no", () => {
   const b = setup();
   dictate(b, "what brings you here my left eye is paining since two days any history of diabetes yes I have sugar for five years are you on any medicines yes metformin any allergy no any family history of glaucoma no");

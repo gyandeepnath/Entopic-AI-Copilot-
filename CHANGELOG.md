@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — A medicine is never filed as an allergy from a spoken history (v1.19.9)
+
+**Why:** found on the live app: "taking metformin for sugar, no allergies" put
+"Metformin for diabetes mellitus, no known allergies" under Allergies. The
+sorter splits a dictation at full stops and at cue words; a comma is neither,
+and any piece holding an allergy word goes to Allergies first. A medicine
+recorded as an allergy could mislead the next clinician.
+
+**What (js/speech.js, js/speech-words.js):**
+- "no allergies", "no drug allergies", "not allergic" and "NKDA" start a new
+  piece, as "no known" and "allergic" already did.
+- A piece ends without a trailing comma or a dangling "and has".
+- A medicine for sugar ticks diabetes, as a thyroid medicine ticks thyroid.
+- Hindi, Bengali and Assamese: "कोई एलर्जी नहीं", "কোনো অ্যালার্জি নেই" and
+  "কোনো এলাৰ্জি নাই" read as "no known allergies"; "ले रहे हैं", "খাচ্ছেন" and
+  "খাই আছে" read as "taking", and a "taking" said last goes with the medicine
+  before it. Hindi and Bengali put metformin nowhere before (it fell into
+  Medical history); it now goes to Medicines.
+- `tests/speech.test.js` pins all four languages and three mixed sentences.
+
+Still in the patient's script: a medicine name said in Hindi, Bengali or
+Assamese is filed as said (for example "मेटफॉर्मिन"), not spelled in English.
+
+---
 ## 2026-12-22 — The full record reads as one page (v1.19.8)
 
 - The full record was a box that scrolled inside the page, so opening "Everything

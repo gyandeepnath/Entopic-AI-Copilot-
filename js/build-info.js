@@ -248,8 +248,13 @@
    field recorded, and no finding nobody made. No KB change.
    1.19.8 (2026-12-22): the full record is one page instead of a box that
    scrolls inside the page, and a visit holding only copied history says so.
-   No KB change. */
-var APP_VERSION = "1.19.8";
+   No KB change.
+   1.19.9 / KB 1.19.3 (2026-12-22): a spoken history no longer files a medicine
+     as an allergy ("taking metformin for sugar, no allergies" put metformin
+     under Allergies), in English, Hindi, Bengali and Assamese; a medicine for
+     sugar ticks diabetes; Hindi and Bengali "taking" said last goes with the
+     medicine. No KB change. */
+var APP_VERSION = "1.19.9";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

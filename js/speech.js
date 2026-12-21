@@ -513,7 +513,7 @@ var STT_SECTION_TITLE = { complaint: "Complaint", ocular: "Past eye history", me
 function speechSegments(text) {
   /* "family history of" must not also split at "history of". */
   var t = " " + String(text || "").replace(/\s+/g, " ").trim().replace(/\bfamily history of\b/gi, "familyhistoryof") + " ";
-  var CUE = /\s+(?=(?:(?:and|also|but|plus|then)\s+)?(?:(?:he|she|they|i|patient|the patient)\s+(?:am|is|was|has|had|have|takes|take|uses|use|wears|wear|smokes|works|work|drinks|is on|was on|got|underwent)\b|(?:history|h\/o) of\b|family history\b|familyhistoryof\b|(?:his|her|my|their)\s+(?:mother|father|mom|dad|brother|sister|son|daughter|parents|grandmother|grandfather|family)\b|(?:mother|father|brother|sister)\s+(?:has|had|is|was|also)\b|known case\b|allergic\b|allerg(?:y|ies)\s+(?:to|is|are)\b|on (?:tablets|insulin|medication|medicines|eye drops)\b|taking\b|on\s+[a-z]+(?:pine|formin|olol|pril|sartan|statin|xine|zole|lukast|cort\w*|sone|lone)\b|works as\b|no known\b|smokes\b|does not smoke\b|(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser)\b|(?:are|do|did|have)\s+you\b|(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|take|taking|use|using|had|got)\b|any\s+(?:history|allerg\w*|medicines?|medication|tablets?|drops|surgery|operation|family|eye|other)\b))/gi;
+  var CUE = /\s+(?=(?:(?:and|also|but|plus|then)\s+)?(?:(?:he|she|they|i|patient|the patient)\s+(?:am|is|was|has|had|have|takes|take|uses|use|wears|wear|smokes|works|work|drinks|is on|was on|got|underwent)\b|(?:history|h\/o) of\b|family history\b|familyhistoryof\b|(?:his|her|my|their)\s+(?:mother|father|mom|dad|brother|sister|son|daughter|parents|grandmother|grandfather|family)\b|(?:mother|father|brother|sister)\s+(?:has|had|is|was|also)\b|known case\b|allergic\b|allerg(?:y|ies)\s+(?:to|is|are)\b|no\s+(?:drug\s+)?allerg\w*|not\s+allergic\b|nkda\b|on (?:tablets|insulin|medication|medicines|eye drops)\b|taking\b|on\s+[a-z]+(?:pine|formin|olol|pril|sartan|statin|xine|zole|lukast|cort\w*|sone|lone)\b|works as\b|no known\b|smokes\b|does not smoke\b|(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser)\b|(?:are|do|did|have)\s+you\b|(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|take|taking|use|using|had|got)\b|any\s+(?:history|allerg\w*|medicines?|medication|tablets?|drops|surgery|operation|family|eye|other)\b))/gi;
   var parts = [];
   t.split(/[.?!;\n]+/).forEach(function (sent) {
     var bits = sent.replace(CUE, "\u0001").split("\u0001").map(speechTidySegment)
@@ -528,6 +528,8 @@ function speechSegments(text) {
       var short = p.split(/\s+/).length <= 2;
       if (short && i < bits.length - 1 && /^(?:my|his|her|their|i|he|she|the|a|an|no|(?:i|he|she|they)\s+(?:am|is|are|was)|i'm)$/i.test(p)) bits[i + 1] = p + " " + bits[i + 1];
       else if (short && merged.length && speechSectionOf(p) === "complaint") merged[merged.length - 1] += " " + p;
+      /* Hindi, Bengali and Assamese say "taking" last: it joins the medicine. */
+      else if (/^(?:taking|takes|take)$/i.test(p) && merged.length) merged[merged.length - 1] += " " + p;
       else merged.push(p);
     });
     merged.forEach(function (p) { if (p.length > 1) parts.push(p); });
@@ -546,7 +548,7 @@ function speechTidySegment(p) {
     .replace(/^(?:are|do|did|have)\s+you\s+(?:been\s+)?(?:on|have|had|take|taking|use|using|got|ever had)?\s*(?:any\s+)?/i, "")
     .replace(/^(?:is|does|did|has)\s+(?:he|she)\s+(?:on|have|has|had|take|taking|use|using|got)\s*(?:any\s+)?/i, "")
     .replace(/^any\s+/i, "")
-    .replace(/\s+(?:and|also|but|plus|then|so|any)\s*$/i, "").trim();
+    .replace(/\s+(?:and|also|but|plus|then|so|any)(?:\s+(?:he|she|they|i|it))?(?:\s+(?:has|have|had|is|was|does))?\s*$/i, "").replace(/[\s,;:]+$/, "").trim();
   if (/\s+(?:no|nope|none|never|not really)$/i.test(p)) p = "No " + p.replace(/\s+(?:no|nope|none|never|not really)$/i, "");
   p = p.replace(/\s+(?:yes|yeah|yes doctor|haan)\s+/i, ": ").replace(/\s+(?:yes|yeah|yes doctor|haan)$/i, "").trim();
   return p;
@@ -618,6 +620,7 @@ function speechFillHistory(org) {
     setFlag(V.hxM, "migraine", /\bmigraine\b/, org.medical, "Migraine");
   }
   setFlag(V.hxM, "thyroid", /\bthyroid\b|\bthyrox\w*|\beltroxin\b/, org.medical.concat(org.medications), "Thyroid");
+  setFlag(V.hxM, "dm", /\b(?:diabet\w*|sugar)\b/, org.medications, "Diabetes");   /* "metformin for sugar" */
   if (org.medications.length) setText(V.hxM, "medications", j(org.medications), "Medicines");
   if (org.allergies.length) setText(V.hxM, "allergies", j(org.allergies), "Allergies");
   if (org.family.length) {
