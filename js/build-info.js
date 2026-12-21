@@ -253,9 +253,12 @@
      as an allergy ("taking metformin for sugar, no allergies" put metformin
      under Allergies), in English, Hindi, Bengali and Assamese; a medicine for
      sugar ticks diabetes; Hindi and Bengali "taking" said last goes with the
-     medicine. No KB change. */
-var APP_VERSION = "1.19.9";
-var KB_VERSION = "1.19.3";
+     medicine. No KB change.
+   PROPOSAL (branch audit/coloboma, renumber on merge) / KB 1.19.4: Chorioretinal
+     Coloboma requires a recorded coloboma (new Choroid finding) instead of any
+     field defect, so glaucoma pictures no longer list it. */
+var APP_VERSION = "1.19.10";
+var KB_VERSION = "1.19.4";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 
