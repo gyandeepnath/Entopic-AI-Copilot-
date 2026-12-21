@@ -1397,8 +1397,8 @@ function openExam() {
 }
 
 function goHome() {
-  doSave();
-  stopAutoSave();
+  if (typeof dxKeepTyped === "function") dxKeepTyped();
+  doSave(); stopAutoSave();
   showHomePage();
 }
 
@@ -1465,7 +1465,7 @@ function nav(stepId) {
     return;                       /* the callback continues, or we opened the other chart */
   }
 
-  /* Mark current step done if it has data */
+  if (typeof dxKeepTyped === "function") dxKeepTyped();   /* a diagnosis typed but not added is kept */
   markDone(V.step);
 
   /* Switch step */

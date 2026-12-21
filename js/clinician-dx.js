@@ -236,6 +236,7 @@ if (typeof module !== "undefined" && module.exports) {
     dxChosen: dxChosen, dxDiagnoses: dxDiagnoses, dxDifferentials: dxDifferentials, dxSummary: dxSummary,
     dxItemText: dxItemText, dxChoiceFor: dxChoiceFor, dxUrgentLeftOut: dxUrgentLeftOut, dxPut: dxPut,
     dxSet: dxSet, dxTakeOut: dxTakeOut, dxPutBack: dxPutBack, planItems: planItems, planWrite: planWrite,
+    dxTyped: dxTyped, dxKeepTyped: dxKeepTyped,
     dxNoteLines: dxNoteLines, DX_NONE_TEXT: DX_NONE_TEXT
   };
 }
@@ -265,9 +266,28 @@ function dxAddOwn(role) {
   var el = document.getElementById("dxOwn");
   if (!el || !_dxStr(el.value)) { if (el) el.focus(); return; }
   dxPut(V, role, el.value, null);
+  dxTyped("dx", "");
   _dxRedraw();
   el = document.getElementById("dxOwn");
   if (el) el.focus();
+}
+
+/* Words typed in an add box and not added yet. They stay in the box when the
+   page redraws, and leaving the step adds them as Enter would: a diagnosis
+   somebody wrote must not go missing because a button was not pressed. */
+var _dxTyped = { cv: null, dx: "", plan: "" };
+function dxTyped(box, value) {
+  var cv = (typeof CV !== "undefined") ? CV : null;
+  if (_dxTyped.cv !== cv) _dxTyped = { cv: cv, dx: "", plan: "" };
+  if (value !== undefined) _dxTyped[box] = String(value);
+  return _dxTyped[box];
+}
+function dxKeepTyped() {
+  var dx = _dxStr(dxTyped("dx")), plan = _dxStr(dxTyped("plan"));
+  _dxTyped = { cv: null, dx: "", plan: "" };
+  if (dx && !dxChosen(V).some(function (x) { return x.text.toLowerCase() === dx.toLowerCase(); })) dxPut(V, "dx", dx, null);
+  if (plan && planItems(V).indexOf(plan) < 0) planWrite(V, planItems(V).concat([plan]));
+  return !!(dx || plan);
 }
 
 /* Diagnosis / Differential switch and the eye, for one row. */
@@ -318,6 +338,7 @@ function dxChoiceCard() {
       : '<div class="dxc-none">Nothing chosen yet. The report will say “' + DX_NONE_TEXT + '”.</div>');
 
   h += '<div class="dxc-add"><input id="dxOwn" aria-label="Write a diagnosis in your own words" placeholder="Write your own, e.g. Dry eye disease (evaporative)" ' +
+      'value="' + escHtml(dxTyped("dx")) + '" oninput="dxTyped(\'dx\',this.value)" ' +
       'onkeydown="if(event.key===\'Enter\')dxAddOwn(\'dx\')">' +
     '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'dx\')">＋ Diagnosis</button>' +
     '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'ddx\')">＋ Differential</button></div>';
@@ -411,6 +432,7 @@ function planAddOwn() {
   var el = document.getElementById("planOwn");
   if (!el || !_dxStr(el.value)) { if (el) el.focus(); return; }
   planWrite(V, planItems(V).concat(el.value.split(/\r?\n/)));
+  dxTyped("plan", "");
   _dxRedraw("plan");
   el = document.getElementById("planOwn");
   if (el) el.focus();
@@ -430,6 +452,7 @@ function planItemsCard() {
     h += '<div class="dxc-from">Deleted: ' + escHtml(_planGone.text) + ' <button type="button" class="dxc-link" onclick="planUndo()">Put back</button></div>';
   }
   h += '<div class="dxc-add"><input id="planOwn" aria-label="Write a plan item" placeholder="Write your own" ' +
+      'value="' + escHtml(dxTyped("plan")) + '" oninput="dxTyped(\'plan\',this.value)" ' +
       'onkeydown="if(event.key===\'Enter\')planAddOwn()">' +
     '<button type="button" class="btn btn-s" onclick="planAddOwn()">＋ Add</button></div>' +
     '<div class="chips" style="margin-top:8px">' + PLAN_QUICK.map(function (r) {

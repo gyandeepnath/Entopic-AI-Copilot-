@@ -241,8 +241,10 @@
    1.19.4 (2026-12-22): one patient's suggestions never show beside the next
    patient; the side panel names findings in words. No KB change.
    1.19.5 (2026-12-22): the start page keeps a reader's place while the app
-     loads; its demos leave no trace in an open exam. No KB change. */
-var APP_VERSION = "1.19.5";
+     loads; its demos leave no trace in an open exam. No KB change.
+   1.19.6 (2026-12-22): a diagnosis or plan item typed but not added is kept.
+   No KB change. */
+var APP_VERSION = "1.19.6";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

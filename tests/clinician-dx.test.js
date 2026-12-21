@@ -275,6 +275,30 @@ test("the last visit's diagnosis is offered at the next one, and never carried i
   assert.strictEqual(b.run("V.final_dx"), "Acute primary angle closure (OD)");
 });
 
+test("a diagnosis or plan item typed but never added is kept when the step is left", () => {
+  const b = setup();
+  angleClosure(b);
+  /* The box redraws with the words still in it, and they are not in the report yet. */
+  b.run("dxTyped('dx', 'Dry eye disease <OU>'); dxTyped('plan', 'Lubricant four times a day')");
+  assert.match(b.run("dxChoiceCard()"), /id="dxOwn"[^>]*value="Dry eye disease &lt;OU&gt;"/);
+  assert.match(b.run("planItemsCard()"), /id="planOwn"[^>]*value="Lubricant four times a day"/);
+  assert.strictEqual(b.run("dxChosen(V).length"), 0);
+  /* Leaving the step adds them, once, as Enter would. */
+  b.run("dxKeepTyped(); dxKeepTyped()");
+  assert.deepStrictEqual(JSON.parse(b.run("JSON.stringify([dxDiagnoses(V).map(dxItemText), planItems(V)])")),
+    [["Dry eye disease <OU>"], ["Lubricant four times a day"]]);
+  assert.doesNotMatch(b.run("dxChoiceCard()"), /id="dxOwn"[^>]*value="Dry/);
+  /* Words already chosen as a differential do not turn into a diagnosis. */
+  b.run("dxPut(V, 'ddx', 'Episcleritis', null); dxTyped('dx', 'episcleritis'); dxKeepTyped()");
+  assert.strictEqual(b.run("dxDifferentials(V).length"), 1);
+  /* Never carried to another patient. */
+  b.run("dxTyped('dx', 'Left behind'); CV = 'other'; V = { plan: {} }; dxKeepTyped()");
+  assert.strictEqual(b.run("dxChosen(V).length"), 0);
+  const app = fs.readFileSync(path.resolve(__dirname, "../js/app.js"), "utf8");
+  assert.match(app.slice(app.indexOf("function nav(stepId)")), /dxKeepTyped\(\);[^\n]*\n\s*markDone\(V\.step\)/, "going to another step");
+  assert.match(app.slice(app.indexOf("function goHome()")), /^[^}]*dxKeepTyped\(\);\s*\n\s*doSave\(\)/, "going home, before the save");
+});
+
 test("no document reads the engine's list", () => {
   /* The fault was one line in js/ui-report.js. A document that reads dxList
      again brings it back, so the file may not mention it in code. */

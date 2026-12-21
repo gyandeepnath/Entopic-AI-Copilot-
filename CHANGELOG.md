@@ -6,6 +6,17 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — A diagnosis typed but not added is kept (v1.19.6)
+
+**Why:** since v1.16.0 a diagnosis or plan item in the clinician's own words is
+typed in a box and added with a button or Enter. Going to the next step without
+pressing it lost the words, and the report then said "No diagnosis recorded".
+
+**What:** the words stay in the box when the page redraws, and leaving the step
+or going home adds them as Enter would: as a diagnosis, or as a plan item. Words
+already on the list are not added twice, and nothing carries over to another
+patient. Checked in tests/clinician-dx.test.js.
+
 
 ## 2026-12-22 — The start page keeps your place on a slow connection (v1.19.5)
 

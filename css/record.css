@@ -65,6 +65,7 @@
 .nv-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .nv-t { font-weight: 700; font-size: 1.1rem; color: var(--bk); }
 .nv-sub { font-size: .866rem; color: var(--sl); margin-top: 4px; }
+.nv-grid + .nv-sub { margin-top: 12px; }
 .nv-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
 .nv-act .btn { font-size: .857rem; padding: 7px 12px; }
 .nv-open { background: var(--note-bg); border-left: 3px solid var(--note); padding: 0 10px 8px; margin-top: 12px; }
