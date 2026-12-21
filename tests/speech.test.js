@@ -406,7 +406,11 @@ test("Discreet hides the condition names from a patient nearby, but never the ur
   assert.match(html, /class="cc-dx cc-hide"/);
   assert.match(html, /Show names/);
   assert.ok(b.run("V.alerts.some(function (a) { return a.l === 'urgent'; })"), "this history raises an urgent alert");
-  assert.match(html, /class="cc-urgent" role="alert">⚠ /, "the urgent alert stays readable");
+  assert.match(html, /class="cc-urgent" role="alert">⚠ Urgent: see the Advisory panel\./, "the urgent alert stays, without the condition's name");
+  const urgentHtml = html.slice(html.indexOf('class="cc-urgent"'), html.indexOf("</div>", html.indexOf('class="cc-urgent"')));
+  b.run("V.alerts").filter((a) => a.l === "urgent" && a.condition).forEach((a) => assert.ok(urgentHtml.indexOf(a.condition) < 0, "the name is hidden"));
+  b.run("consultSetDiscreet(false)");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /class="cc-urgent" role="alert">⚠ (?!Urgent: see)/, "names come back when Discreet is off");
 });
 
 test("the report and its History section use the written-up history", () => {

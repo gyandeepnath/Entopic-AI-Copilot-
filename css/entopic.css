@@ -2918,6 +2918,7 @@ body.tour-lock { overflow: hidden; }
 .cc-dot { width: 9px; height: 9px; border-radius: 50%; background: #dc2626; flex: none; animation: ccPulse 1.2s infinite; }
 @keyframes ccPulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 .cc-urgent { background: #b91c1c; color: #fff; font-weight: 600; font-size: .8rem; padding: 8px 10px; border-radius: 8px; margin: 4px 0 8px; line-height: 1.35; }
+.cc-uo { margin-left: 6px; background: #fff; color: #b91c1c; border: 0; border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: .75rem; cursor: pointer; }
 .cc-h { font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; margin: 10px 0 4px; display: flex; align-items: center; gap: 8px; }
 .cc-q { display: flex; align-items: center; gap: 8px; background: #fffbeb; border: 1px solid #f5d77a; border-left: 4px solid #d97706; border-radius: 8px; padding: 8px 10px; margin: 5px 0; }
 .cc-qt { flex: 1; font-size: .9rem; font-weight: 600; color: #1f2937; }

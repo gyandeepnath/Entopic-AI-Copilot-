@@ -685,7 +685,7 @@ function speechConsultHtml(statusText, kind, summary, undoBtn) {
   if (typeof _sttActive !== "undefined" && _sttActive && typeof _sttRawBuffer !== "undefined") words = (_sttRawBuffer + " " + (_sttSession || "")).trim() || words;
   var h = '<div class="cc-status cc-' + _cEsc(kind) + '">' + (kind === "live" ? '<span class="cc-dot"></span>' : "") + _cEsc(statusText) + "</div>";
   var urgent = ((V && V.alerts) || []).filter(function (a) { return a && a.l === "urgent"; });
-  if (urgent.length) h += '<div class="cc-urgent" role="alert">' + urgent.slice(0, 2).map(function (a) { return "⚠ " + _cEsc(a.m); }).join("<br>") + "</div>";
+  if (urgent.length) h += '<div class="cc-urgent" role="alert">' + (consultDiscreet() ? "⚠ Urgent: see the Advisory panel. <button type=\"button\" class=\"cc-uo\" onclick=\"document.body.classList.add('engine-open')\">Open it</button>" : urgent.slice(0, 2).map(function (a) { return "⚠ " + _cEsc(a.m); }).join("<br>")) + "</div>";
   var ask = (typeof speechAskNext === "function") ? speechAskNext(words, 3) : [];
   if (ask.length) {
     h += '<div class="cc-h">Ask next</div>' + ask.map(function (q) {
