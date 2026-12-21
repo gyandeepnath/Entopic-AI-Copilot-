@@ -575,12 +575,11 @@ product choice. The safety mirror, automatic backups and cloud sync still
 protect against loss either way. Options: ask once after sign-in, ask from the
 storage settings only, or leave as is.
 
-### 🟥 Run db/migrations/006 on your Supabase project — 2026-10-27
-It closes the cross-clinic data leak in `orphan_visits`, the guessable join
-codes, unattributed audit rows, and self-granted paid tiers (CHANGELOG, part
-2). Paste it into the Supabase SQL editor and run it once; re-running is
-harmless. It **rotates** any existing short join codes. Nobody could see them
-in the app, so in practice this breaks nothing.
+### ✅ Run db/migrations/006 on your Supabase project — DONE 2026-12-15
+Applied to the live entopic project on 2026-12-15 with 003 to 005, after the
+founder's go-ahead. 007 to 011 followed (classes, reports and usage, AI usage
+caps, Google sign-in). The 2026-12-21 audit found all eleven on the live
+database, matching db/migrations; tools/db/verify-migrations.js holds 85 / 0.
 
 ### 🟧 Archive files are not encrypted — found 2026-10-27
 When old visits are archived, the downloaded archive file is plain JSON with

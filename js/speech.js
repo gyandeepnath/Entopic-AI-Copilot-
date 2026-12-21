@@ -59,9 +59,9 @@ function speechLang(targetId) {
 /* The language the patient speaks (v1.14.0). The notes are always written
    in English; Hindi, Bengali and Assamese words are read by js/smart-intake.js. */
 var STT_LANGS = { en: "English", "hi-IN": "हिन्दी Hindi", "bn-IN": "বাংলা Bengali", "as-IN": "অসমীয়া Assamese" };
-function speechSetLang(c) { try { if (STT_LANGS[c] && c !== "en") localStorage.setItem("entopic_voice_lang", c); else localStorage.removeItem("entopic_voice_lang"); } catch (e) {} speechCheckLocal(speechLang("ccTA")); }
+function speechSetLang(c) { try { if (STT_LANGS[c] && c !== "en") localStorage.setItem("entopic_voice_lang", c); else localStorage.removeItem("entopic_voice_lang"); } catch (e) {} }
 function speechLangPicker() {
-  var cur = speechLang(); speechCheckLocal(speechLang("ccTA"));
+  var cur = speechLang();
   return '<select class="vb-lang" aria-label="Language the patient speaks" onchange="speechSetLang(this.value)">' + Object.keys(STT_LANGS).map(function (k) {
     return '<option value="' + k + '"' + ((k === cur || (k === "en" && !STT_LANGS[cur])) ? " selected" : "") + ">" + STT_LANGS[k] + "</option>";
   }).join("") + "</select>" + (typeof srecPickerHtml === "function" ? srecPickerHtml() : "");

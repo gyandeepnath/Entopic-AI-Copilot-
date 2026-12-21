@@ -180,3 +180,19 @@ test("the level meter is made inside the Voice tap, and a meter that hears only 
   b.run("srecTick()");
   assert.strictEqual(b.run("SREC.voiced"), true, "so every piece is sent");
 });
+
+test("the on-device speech check never runs while the step is drawn, and only on Android", async () => {
+  const b = setup({ ready: false });
+  let asked = 0;
+  b.ctx.window.webkitSpeechRecognition.available = () => { asked++; return Promise.resolve("available"); };
+  b.run("speechLangPicker(); speechSetLang('hi-IN'); speechLangPicker()");
+  assert.strictEqual(asked, 0, "drawing the complaint step asks nothing (it crashed desktop Chromium)");
+  b.run('togVoice("ccTA")');
+  assert.strictEqual(asked, 1, "Android: asked once when a dictation starts");
+  const d = setup({ ready: false });
+  let dAsked = 0;
+  d.ctx.navigator.userAgent = "Mozilla/5.0 (X11; Linux x86_64) Chrome/141";
+  d.ctx.window.webkitSpeechRecognition.available = () => { dAsked++; return Promise.resolve("available"); };
+  d.run('togVoice("ccTA")');
+  assert.strictEqual(dAsked, 0, "never on a desktop");
+});

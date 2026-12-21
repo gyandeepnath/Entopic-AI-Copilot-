@@ -5,7 +5,29 @@ full what/why/idea history, newest first). To continue in a new conversation,
 just start a session on this repo/branch and read, in order: **`CLAUDE.md` →
 `ARCHITECTURE.md` → `CHANGELOG.md`**, then scan the repo.
 
-## Current state (2026-10-27) — read this, the July section below is history
+## Current state (2026-12-21) — read this first; older sections are history
+- **v1.14.2, KB 1.19.2.** 818 conditions (817 signed off by the founder; Blepharochalasis
+  needs re-signing), 143 loaded files, 1,800+ tests. Live at
+  https://gyandeepnath.github.io/Entopic-AI-Copilot-/ from this branch (GitHub Pages).
+- **Built-in server:** Supabase project `entopic` (wguxwhovwgpbvhbxrfyg), migrations 001 to
+  011 applied. Edge functions `organise-voice` (Claude) and `transcribe-voice` (Sarvam) are
+  deployed and answer; they wait for the secrets ANTHROPIC_API_KEY and SARVAM_API_KEY.
+  Google sign-in waits for the founder's Google Cloud OAuth client and the Supabase
+  provider and URL settings (Site URL and Redirect URL `…/Entopic-AI-Copilot-/**`).
+- **Gates:** `npm test`; `node tools/audit.js` (0 FAIL); the six Node stress suites in
+  `tools/stress/`; `tools/db/verify-migrations.js` on a local PostgreSQL 16; and, since
+  2026-12-21, the browser checks (XSS sweep, red flags on screen, output, the e2e journeys)
+  run on GitHub in `.github/workflows/browser-checks.yml`, because these containers have no
+  Chromium. Check both workflows after every push.
+- **Waiting on the founder:** the keys and Google settings above; an email sender in
+  Supabase before password sign-ups go wide; the clinical items in `NEEDS_REVIEW.md`; the
+  voice word lists and usual-add table (js/speech-words.js, js/spectacle-advisor.js); a
+  lawyer's read of the privacy notice drafts; `docs/DISTRIBUTION.md` decisions (licence,
+  CDSCO device rules, signer name).
+- **Engineering still open:** a denial is not yet evidence against a condition in the
+  engine; the free-plan server pauses after a week without use.
+
+## State on 2026-10-27 (history)
 - **v1.6.0, KB 1.4.0.** 394 conditions, 132 loaded files, **1,474 tests**, CI
   green (Node 22). Second full audit done: `docs/SECOND_AUDIT_REPORT.md`.
 - **Engine audit done (2026-10-27)** — see the top CHANGELOG entry.

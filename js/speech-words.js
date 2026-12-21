@@ -286,9 +286,15 @@ function speechMergeFinal(acc, t) {
 }
 /* Chrome's own on-device recogniser (desktop Chrome 139+ and later phones):
    checked ahead, because the tap must start recognition at once. */
+/* Asked only on Android, and only when a dictation starts (v1.14.2): on
+   desktop Chromium (Linux, measured on GitHub's runner 2026-12-21) the call
+   itself crashed the page, and it used to run every time the complaint step
+   was drawn, so the step could not be opened at all. */
 function speechCheckLocal(lang) {
   var C = speechRecognitionCtor();
   if (!C || typeof C.available !== "function" || !lang || _sttLocal[lang]) return;
+  var ua = ""; try { ua = String(navigator.userAgent || ""); } catch (e) {}
+  if (!/Android/i.test(ua)) { _sttLocal[lang] = "unavailable"; return; }
   _sttLocal[lang] = "checking";
   try {
     C.available({ langs: [lang], processLocally: true }).then(function (r) { _sttLocal[lang] = String(r || "unavailable"); }, function () { _sttLocal[lang] = "unavailable"; });

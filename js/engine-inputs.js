@@ -255,6 +255,9 @@ function parseComplaintText(text) {
   if (/\bdouble\b(?![-\s]?check)|\btwo of\b/i.test(text))                    t.push("diplopia");
   if (/\bstrain|\bfatigue|\btired\s+eyes?\b|\beyes?\s+(?:feel\s+|are\s+|get\s+|getting\s+)?tired\b/i.test(text)) t.push("asthenopia");
   if (/\bfluctuat|\bcomes and goes\b|\bvariable\b/i.test(text))              t.push("fluctuating_blur");
+  /* Reduced vision in plain words (v1.14.1): "reduced vision" and "can't see
+     properly" emitted nothing, so a typed complaint lost its main symptom. */
+  if (/\b(?:reduced|decreased|diminished|poor|low|weak|dim|dimness of|loss of)\s+(?:vision|sight|eyesight|eye\s?sight)\b|\b(?:vision|sight|eyesight)\s+(?:is\s+|has\s+|got\s+)?(?:reduced|decreased|diminished|poor|low|weak|dim|gone down|going down|getting worse)\b|\bnot seeing (?:well|clearly|properly)\b|\bcan'?t see (?:well|clearly|properly)\b/i.test(text)) t.push("reduced_vision");
 
   /* Pain */
   /* (?!less) keeps "painless" from emitting pain; a HEADache is not eye pain */
@@ -294,13 +297,22 @@ function parseComplaintText(text) {
 
   /* Additional */
   if (/\bglare|\bdazzl/i.test(text))                                           t.push("glare");
-  if (/\bhalos?\b|\brings?\b.*\blights?\b/i.test(text))                        t.push("halos");
+  if (/\bhal(?:o|oe)s?\b|\brings?\b.*\blights?\b/i.test(text))                 t.push("halos");
+  /* Nausea and vomiting go with an acute angle closure (v1.14.1). */
+  if (/\bvomit|\bnause|\bthrowing up\b|\bthrew up\b/i.test(text))            t.push("vomiting");
   if (/\bheadaches?\b|\bhead\b.*\bpain/i.test(text))                           t.push("headache");
   /* a retinal TEAR is a break, not tears */
   if (/\bwater(?:y|ing|s)?\b|(?<!retinal\s)(?<!retina\s)\btear(?:s|ing|y)?\b(?!\s+(?:in|of)\s+(?:the\s+)?retina)|\blacrim/i.test(text)) t.push("watering");
   /* "matter" / "mattering" is how many patients say discharge — but not in
      "doesn't matter", "no matter", "what's the matter" or "a matter of". */
-  if (/\bdischarg|\bpus\b|\bgunk|\bmattering\b|(?<!(?:no|doesn't|does not|don't|do not|what's|what is|the|a)\s)\bmatter\b(?!\s+(?:of|to|what|which|how|much)\b)/i.test(text)) t.push("purulent_discharge");
+  /* Stringy or mucoid discharge is the allergic kind, not pus (v1.14.1):
+     "stringy discharge" used to emit purulent_discharge. A discharge word is
+     read as pus only when nothing calls it stringy or mucoid, or when pus,
+     yellow or green is said as well. */
+  var stringy = /\bstring(?:y|s)?\b|\bropy\b|\bmucoid\b|\bmucous\b|\bmucus\b/i.test(text);
+  if (stringy) t.push("stringy_mucus");
+  if (/\bpus\b|\bgunk|\bmattering\b|(?<!(?:no|doesn't|does not|don't|do not|what's|what is|the|a)\s)\bmatter\b(?!\s+(?:of|to|what|which|how|much)\b)/i.test(text) ||
+      (/\bdischarg/i.test(text) && (!stringy || /\b(?:yellow|green|thick)\w*\s+(?:\w+\s+)?discharg/i.test(text)))) t.push("purulent_discharge");
   if (/\bcrust|\bstuck\b.*\bmorning|\bstuck\s+(?:shut|together)|\bglued\b/i.test(text)) t.push("lid_crusting");
   if (/\bdroop|\bptosis/i.test(text))                                          t.push("ptosis");
   if (/\bnight\b.*\bvision|\bdark\b.*\bsee|\bnight[\s-]?blind/i.test(text))    t.push("night_blindness");

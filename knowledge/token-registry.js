@@ -10620,6 +10620,7 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "finding_map",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -12053,6 +12054,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -13689,6 +13691,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {

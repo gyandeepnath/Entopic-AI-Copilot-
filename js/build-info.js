@@ -173,8 +173,14 @@
      public key, so an expired sign-in cannot switch Sarvam or AI sorting
      off; an expired sign-in is renewed with the public key; the Sarvam level
      meter is made inside the Voice tap and set aside if it hears only
-     silence. No KB change. */
-var APP_VERSION = "1.14.1";
+     silence. No KB change.
+   1.14.2 / KB 1.19.2 (2026-12-21): the complaint step crashed desktop
+     Chromium (the on-device speech check, called on every draw); it is now
+     asked only on Android when a dictation starts. Typed complaints read
+     reduced vision, haloes, nausea and vomiting, and stringy discharge as
+     mucus rather than pus. Browser checks run on GitHub. Token registry
+     regenerated; no condition changed. */
+var APP_VERSION = "1.14.2";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

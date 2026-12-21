@@ -6,6 +6,45 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Whole-repository check: a page crash and typed-complaint gaps (v1.14.2)
+
+**Why:** the founder asked what is still pending across the repository and
+whether every part works with the rest. The browser checks (XSS sweep, red
+flags on screen, output, the e2e journeys) had not run since 2026-12-14,
+because the development containers lost Chromium. They now run on GitHub
+(`.github/workflows/browser-checks.yml`), and their first run found the faults
+below.
+
+**What:**
+- **Complaint step crashed the page on desktop Chromium.** Drawing the chief
+  complaint step called `SpeechRecognition.available({ processLocally: true })`
+  through speechLangPicker() and speechSetLang(). On GitHub's Linux Chromium
+  that call alone kills the page (measured with a probe: a blank page crashes
+  on it; the step opens with it removed). Four journeys died there. The check
+  now runs only on Android, and only when a dictation starts, where Android
+  users have dictated without trouble. Pinned in tests/speech-record.test.js.
+- **Typed complaints (js/engine-inputs.js).** "reduced vision", "decreased
+  vision", "poor eyesight" and "can't see properly" emitted nothing; they now
+  emit reduced_vision. "haloes" (with an e) is read as halos. Nausea and
+  vomiting emit vomiting (acute angle closure). "Stringy discharge" was read
+  as pus; stringy or mucoid discharge now emits stringy_mucus, and pus,
+  gunk, or thick, yellow or green discharge still emits purulent_discharge.
+  Voice already mapped these (js/speech-words.js); the typed path now agrees.
+  tests/complaint-words.test.js. All golden vignettes and the engine
+  consistency ratchet still pass; clinical and attack stress suites hold.
+- **Database check covers Google sign-in.** tools/db/supabase-shim.sql gains
+  auth.identities, so 011 applies in verify-migrations, with six founder
+  checks: 85 held, 0 broke on PostgreSQL 16.
+- **Stale e2e assertions.** The patient journey's offline check now allows
+  the three anonymous reads the built-in server needs (Google on?, Sarvam set
+  up?, newer KB?) and still fails on any write or other host. The competency
+  journey no longer expects a "coming soon" note that the online classes
+  (v1.10.0) made untrue.
+- **Docs.** NEEDS_REVIEW marks migration 006 done (applied 2026-12-15);
+  CONTINUE_HERE.md has a current-state section for 2026-12-21.
+
+---
+
 ## 2026-12-21 — Integration audit before the keys go in (v1.14.1)
 
 **Why:** the founder asked for every setup left waiting on his settings (the

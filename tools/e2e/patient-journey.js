@@ -60,8 +60,15 @@ function check(name, cond, detail) {
     const u = r.url();
     if (u.startsWith("file:") || u.startsWith("data:") || u.startsWith("blob:")) return;
     if (FONT_HOSTS.some((h) => u.indexOf(h) >= 0)) { fontHits.push(u); return; }
-    netHits.push(u);
+    /* Since v1.11.0 Entopic has a built-in server. Three anonymous reads that
+       carry nothing about anyone are allowed: is Google sign-in on, is the
+       Sarvam voice service set up, and is there a newer knowledge base. Every
+       write, and any other address, is still a failure. */
+    if (/^https:\/\/wguxwhovwgpbvhbxrfyg\.supabase\.co\/(?:auth\/v1\/settings|functions\/v1\/transcribe-voice|rest\/v1\/kb_versions)(?:\?|$)/.test(u) &&
+        (r.method() === "GET" || r.method() === "OPTIONS") && !r.postData()) { serverChecks.push(u); return; }
+    netHits.push(r.method() + " " + u);
   });
+  const serverChecks = [];
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));
 
@@ -237,7 +244,8 @@ function check(name, cond, detail) {
     paedReload.dx);
 
   console.log("\n── offline integrity ──");
-  check("no network request except the non-blocking font stylesheet", netHits.length === 0,
+  console.log("  info  anonymous checks to Entopic's server: " + serverChecks.length);
+  check("no network request except the font stylesheet and Entopic's anonymous checks", netHits.length === 0,
     netHits.slice(0, 3).join(", "));
   check("the only external host contacted is the cosmetic font host",
     fontHits.length === 0 || netHits.length === 0,

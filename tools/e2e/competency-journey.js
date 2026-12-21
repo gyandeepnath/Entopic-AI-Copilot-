@@ -246,8 +246,10 @@ const FRAMEWORK = {
     /Competency framework/.test(teaching.card));
   ok("the Teaching tab actually includes it",
     /Competency framework/.test(teaching.home));
-  ok("the remaining 'coming soon' is scoped to cross-account review only",
-    /Logbooks across accounts/.test(teaching.home) &&
+  /* Cross-account review was built in v1.10.0 (online classes, js/class-cloud.js),
+     so the Teaching tab promises nothing as "coming soon" any more. */
+  ok("the Teaching tab says nothing is 'coming soon'",
+    !/coming soon/i.test(teaching.home) &&
     !/🎓 Student logbooks<\/div><div class="home-settings-desc">Follow/.test(teaching.home));
 
   console.log("\n── keyboard and labelling (Phase 9 invariants still hold) ──");
