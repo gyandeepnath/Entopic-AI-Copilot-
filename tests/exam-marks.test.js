@@ -291,6 +291,33 @@ test("an alert stays on its step after the step is finished", () => {
   assert.ok(/class="sb-alert"/.test(c.els.sidebarEl.innerHTML));
 });
 
+test("a change that only redraws the step list also updates the open page's marks", () => {
+  /* Voice typing fills the complaint and calls renderSidebar() alone. The list
+     said "recorded" while the page's own bar still said "Not recorded". */
+  const c = load();
+  let drawn = 0;
+  c.sectionUiDecorate = () => { drawn++; };
+  c.V.step = "chief_complaint";
+  c.els.mainEl = { _ssStep: "chief_complaint" };
+  c.renderSidebar();
+  assert.strictEqual(drawn, 1);
+  /* nav() draws the list first: the old page must not get the new step's marks. */
+  c.V.step = "iop";
+  c.renderSidebar();
+  assert.strictEqual(drawn, 1);
+});
+
+test("a suggested step that was examined is shown as examined, never hidden", () => {
+  const c = load();
+  c.V.nudges = [{ m: "Slit lamp exam", t: "slit_lamp" }];
+  const row = () => /<div class="nudge".*?<\/div>/.exec((c.renderSidebar(), c.els.sidebarEl.innerHTML))[0];
+  assert.ok(!/already examined/.test(row()));
+  c.sectionMarkNormal("slit_lamp", "od");
+  assert.ok(!/already examined/.test(row()), "one eye is not the step");
+  c.sectionMarkNormal("slit_lamp", "os");
+  assert.ok(/Slit lamp exam.*already examined/.test(row()));
+});
+
 test("every part points at a heading that is really on its page", () => {
   /* Renaming a heading would silently drop its mark. */
   const c = load();

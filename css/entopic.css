@@ -2983,9 +2983,9 @@ body.tour-lock { overflow: hidden; }
 /* A findings group with something picked in it. */
 .page-exam .main-area .col-trig:has(> b) { border-left: 6px solid var(--done); background: var(--done-bg); }
 .ss-slot { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 5px 9px; margin-left: auto; }
-.ss-badge { display: inline-flex; align-items: center; gap: 7px; font-size: .84rem; font-weight: 400; color: var(--sl); }
-.ss-badge.ss-full { color: var(--done-d); font-weight: 700; }
-.ss-badge.ss-part { color: var(--note-d); font-weight: 700; }
+.ss-slot .ss-badge { display: inline-flex; align-items: center; gap: 7px; font-size: .84rem; font-weight: 400; color: var(--sl); white-space: normal; }
+.ss-slot .ss-badge.ss-full { color: var(--done-d); font-weight: 700; }
+.ss-slot .ss-badge.ss-part { color: var(--note-d); font-weight: 700; }
 .ss-sub { font-size: .92rem; font-weight: 700; color: var(--ink); margin: 11px 0 5px; }
 .page-exam .main-area .e-h { font-size: .92rem; font-weight: 700; color: var(--bk); }
 
@@ -3009,6 +3009,8 @@ body.tour-lock { overflow: hidden; }
   .page-exam .main-area .dv, .page-exam .main-area .col-trig { flex-wrap: wrap; }
   .ss-slot { margin-left: 0; justify-content: flex-start; }
   .mstep-all { font-size: 1.1rem; }
+  /* The prescription's seven columns have to fit a phone. */
+  .page-exam .rx-table :is(th, td) { padding: 7px 4px; font-size: .8rem; }
   /* The same step list, as a drawer over the page. */
   body.steps-open .page-exam.active .sidebar-nav { display: block !important; position: fixed; inset: 46px 0 0 0; z-index: 1300; padding-bottom: 84px; }
   body.steps-open .page-exam.active .mstep { position: fixed; inset: auto 0 0 0; z-index: 1310; border-top: 1px solid var(--ms); }

@@ -71,6 +71,18 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
     check("typing a finding updates the marks and keeps the cursor", /findings/.test(typed.bar) && typed.focus, JSON.stringify(typed));
     check("the step list shows the finding in words", /OS cornea: Ulcer 2 mm/.test(typed.row), typed.row);
 
+    /* Voice typing writes the complaint and redraws only the step list. */
+    const spoken = await page.evaluate(() => {
+      nav("chief_complaint");
+      const before = document.querySelector("#ssBar .ss-state").textContent;
+      V.cc = "Blurred vision, right eye, two days"; V.temporal.onset = "Sudden";
+      renderSidebar();
+      const bar = document.querySelector("#ssBar .ss-state").textContent;
+      V.cc = ""; V.temporal.onset = ""; renderSidebar();
+      return { before, bar };
+    });
+    check("the page's marks follow voice typing", /Not recorded/.test(spoken.before) && !/Not recorded/.test(spoken.bar), JSON.stringify(spoken));
+
     /* Fill enough of a visit to show every state. */
     await page.evaluate(() => {
       V.cc = "Redness and pain in the left eye for 3 days"; V.symptoms = ["redness", "pain", "photophobia"];

@@ -163,7 +163,8 @@ function ssMarkHtml(cover, finding) {
   return '<i class="ss-m ss-m-' + cover + (finding ? " ss-m-find" : "") + '" aria-hidden="true"></i>';
 }
 
-/* The second line in the step list: what is missing first, then what is there. */
+/* The lines under a step's name: what is there, then what is missing, each on a
+   line of its own so that "RAPD OS" is never read as still to do. */
 function ssLine(st, step) {
   if (st.cover === "view") return "";
   if (st.cover === "skipped") return "Not assessed" + (st.reason ? ": " + st.reason : "");
@@ -171,7 +172,7 @@ function ssLine(st, step) {
   if (st.cover === "none") return "";
   var brief = examStepBrief(step);
   brief = brief.charAt(0).toUpperCase() + brief.slice(1);
-  if (st.cover === "part") return "Not yet: " + st.missing.join(", ") + (brief ? " · " + brief : "");
+  if (st.cover === "part") return (brief ? brief + "\n" : "") + "Not yet: " + st.missing.join(", ");
   return brief || ssWords(st, step);
 }
 
@@ -264,11 +265,14 @@ function sectionUiDecorate(root) {
     if (title && !title.getAttribute("data-n")) {
       for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === step) title.setAttribute("data-n", STEPS[i].n);
     }
-    if (old) old.outerHTML = bar;
-    else if (bar && title) {
+    /* Replaced only when it says something new: a screen reader reads it out. */
+    if (old && old._ssHtml !== bar) old.outerHTML = bar;
+    else if (!old && bar && title) {
       var after = title.nextElementSibling && title.nextElementSibling.classList.contains("card-s") ? title.nextElementSibling : title;
       after.insertAdjacentHTML("afterend", bar);
     }
+    var now = document.getElementById("ssBar");
+    if (now) now._ssHtml = bar;
 
     /* Each part's heading. */
     var heads = root.querySelectorAll(".dv, .col-trig");
@@ -296,7 +300,7 @@ function sectionUiDecorate(root) {
     });
 
     /* The boxes themselves. */
-    var boxes = root.querySelectorAll("input, select, textarea");
+    var boxes = root.querySelectorAll("input, select, textarea"), loose = 0;
     for (var b = 0; b < boxes.length; b++) {
       var path = ssPathOf(boxes[b]);
       if (!path) continue;
@@ -304,8 +308,18 @@ function sectionUiDecorate(root) {
       if (EXAM_KEY_BOXES.indexOf(path) >= 0 || path.indexOf("V.rx.fin_od_") === 0 || path.indexOf("V.rx.fin_os_") === 0) wrap.classList.add("is-key");
       if (path.charAt(0) !== "V") continue;
       var f = examField(path.slice(2), V), part = ssPartOf(step, path.slice(2), st);
-      boxes[b].classList.toggle("is-prefilled", !!(part && f.prefilled && part.prefill));
+      /* A box outside every part (the fundus method) is confirmed with the step. */
+      var pre = !!(f.prefilled && (part ? part.prefill : st.cover === "none"));
+      boxes[b].classList.toggle("is-prefilled", pre);
+      if (pre && !part) loose++;
       wrap.classList.toggle("is-carried", f.carried);
+    }
+
+    /* Only starting values (a method, a vertex distance): say what dashed means. */
+    var told = now && now.querySelector(".ss-loose");
+    if (told && !loose) told.remove();
+    else if (now && loose && !now.querySelector(".ss-say")) {
+      now.querySelector(".ss-state").insertAdjacentHTML("afterend", '<span class="ss-say ss-loose">Dashed boxes are starting values, not entries.</span>');
     }
 
     /* The OD and OS columns of a grid (acuity, pressure, pupils). */
@@ -337,16 +351,23 @@ function sectionUiRefresh(now) {
   if (sectionUiRefresh.t) clearTimeout(sectionUiRefresh.t);
   var run = function () {
     sectionUiRefresh.t = null;
-    sectionUiDecorate(document.getElementById("mainEl"));
-    if (typeof renderSidebar === "function") renderSidebar();
+    if (typeof renderSidebar === "function") renderSidebar();   /* also brings the page's marks up to date */
     updateNotDoneButton();
   };
   if (now) run(); else sectionUiRefresh.t = setTimeout(run, 180);
 }
 
+/* Called at the end of every renderSidebar(). Only while the page on the screen
+   is still the current step's: nav() draws the list before it draws the page. */
+function sectionUiKeepUp() {
+  var el = document.getElementById("mainEl");
+  if (el && V && el._ssStep === V.step) sectionUiDecorate(el);
+}
+
 /* Called at the end of every renderMain(). Tapping a finding redraws the page
    but not the step list, so the list follows a moment later. */
 function sectionUiAfterRender(el) {
+  if (el) el._ssStep = V.step;
   sectionUiDecorate(el);
   sectionUiRefresh();
 }

@@ -198,8 +198,12 @@
    1.17.1 / KB 1.19.3 (2026-12-21): the founder flagged eight clinic-expansion
      conditions urgent (eyelid SCC, eyelid Merkel cell carcinoma, eyelid and
      conjunctival Kaposi sarcoma, lacrimal sac tumour, PCV, RAP, myopic CNV),
-     like eyelid BCC and wet AMD. Their sign-offs were cleared for re-signing. */
-var APP_VERSION = "1.17.1";
+     like eyelid BCC and wet AMD. Their sign-offs were cleared for re-signing.
+   1.17.2 (2026-12-21): the open page's exam marks follow voice typing; the
+   step list shows a result and what is missing on separate lines; boxes that
+   only hold a starting value (a method) are dashed too. No change to the
+   engine or the knowledge base. */
+var APP_VERSION = "1.17.2";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

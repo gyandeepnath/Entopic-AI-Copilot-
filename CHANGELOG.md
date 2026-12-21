@@ -6,6 +6,29 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Exam marks: five corrections from the live check (v1.17.2)
+
+**Why:** v1.17.0 was checked on the live site with a practice record, at laptop
+and phone size.
+
+**What:**
+- Voice typing, smart intake and practice cases redraw only the step list, so
+  the list said "recorded" while the open page still said "Not recorded".
+  `renderSidebar()` now also brings the open page's marks up to date
+  (`sectionUiKeepUp()`), and only while that page is still the current step's.
+- The step list wrote "Not yet: size and reactions · RAPD OS", which reads as
+  if the RAPD test were still to do. The result and what is missing now have a
+  line each.
+- Boxes that hold only a starting value (GAT, 90D, vertex distance) were drawn
+  as if the clinician had chosen them. They are dashed until the step has an
+  entry, and the page says what dashed means.
+- "Suggested next" keeps an examined step in its list until Continue is
+  pressed. It now carries the examined mark; no suggestion is hidden.
+- The prescription table was wider than a phone screen. Found by the new
+  browser check, `tools/e2e/exam-marks.js`.
+
+---
+
 ## 2026-12-21 — Eight new conditions flagged urgent (v1.17.1, KB 1.19.3)
 
 **Why:** decision 1 of the clinic-expansion review (NEEDS_REVIEW.md). The

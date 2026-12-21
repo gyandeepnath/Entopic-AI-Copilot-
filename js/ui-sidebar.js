@@ -95,13 +95,15 @@ function renderSidebar() {
 
     grp.steps.forEach(function (s) {
       var st = states[s.id], active = V.step === s.id, line = ssLine(st, s.id), alertOn = sbStepAlert(s.id);
+      var lines = line ? line.split("\n") : [];
+      line = lines.join(". ");
       var said = [s.l, ssWords(st, s.id), line && line !== ssWords(st, s.id) ? line : "", alertOn ? "has an alert" : ""].filter(Boolean).join(". ");
       h += '<div class="sb-item ss-' + st.cover + (active ? " act" : "") + '"' + (active ? ' aria-current="step"' : '') +
         ' aria-label="' + escHtml(said) + '" title="' + escHtml(line || ssWords(st, s.id)) + '"' +
         ' onclick="sbGo(\'' + escAttrJs(s.id) + '\')">' +
         '<span class="sb-num">' + escHtml(s.n) + '</span>' +
         '<span class="sb-tx"><span class="sb-l">' + escHtml(s.l) + '</span>' +
-          (line ? '<span class="sb-line">' + escHtml(line) + '</span>' : '') + '</span>' +
+          lines.map(function (x) { return '<span class="sb-line">' + escHtml(x) + '</span>'; }).join("") + '</span>' +
         (alertOn ? '<b class="sb-alert" aria-hidden="true">!</b>' : '') +
         (st.cover === "view" ? '' : ssMarkHtml(st.cover, st.finding)) +
       '</div>';
@@ -122,7 +124,11 @@ function renderSidebar() {
   if (V.nudges && V.nudges.length > 0) {
     h += '<div class="sb-nudges"><div class="sb-nudges-t">Suggested next</div>';
     V.nudges.forEach(function (n) {
-      h += '<div class="nudge" onclick="sbGo(\'' + escAttrJs(n.t) + '\')">→ ' + escHtml(n.m) + '</div>';
+      /* The engine suggests a step until it is finished with Continue. If it has
+         been examined, say so rather than send the clinician back to look. */
+      var had = states[n.t] && states[n.t].cover === "full";
+      h += '<div class="nudge" onclick="sbGo(\'' + escAttrJs(n.t) + '\')">→ ' + escHtml(n.m) +
+        (had ? ' ' + ssMarkHtml("full") + '<span class="ss-sr">, already examined</span>' : '') + '</div>';
     });
     h += '</div>';
   }
@@ -136,6 +142,9 @@ function renderSidebar() {
      identical markup would drop a keyboard user's place in it. */
   if (el._sbHtml !== h) { el.innerHTML = h; el._sbHtml = h; }
   renderMobileSteps(groups, states, count, flat, at);
+  /* Voice typing, smart intake and practice cases change the record and call
+     only this. The open page's own marks must not lag behind the list. */
+  if (typeof sectionUiKeepUp === "function") sectionUiKeepUp();
 }
 
 /* Go to a step; on a phone, also put the step list away. */
