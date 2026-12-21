@@ -24,6 +24,21 @@ const APP = "file://" + path.resolve(__dirname, "..", "..", "index.html");
   await p.evaluate(() => { window.newPatient(); });
   await p.waitForTimeout(300);
   console.log("after newPatient", JSON.stringify(await m()));
+  /* A: is the on-device speech check the culprit? */
+  const p2 = await browser.newPage();
+  p2.on("crash", () => console.log("CRASH EVENT on bare available() page"));
+  await p2.goto("about:blank");
+  try {
+    const r = await p2.evaluate(async () => {
+      const C = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!C) return "no ctor";
+      if (typeof C.available !== "function") return "no available()";
+      try { return "available() -> " + await C.available({ langs: ["en-IN"], processLocally: true }); } catch (e) { return "threw " + e; }
+    });
+    console.log("A:", r);
+  } catch (e) { console.log("A failed:", String(e).slice(0, 120)); }
+  /* B: the same step with available() removed */
+  await p.evaluate(() => { for (const C of [window.SpeechRecognition, window.webkitSpeechRecognition]) { try { if (C) C.available = undefined; } catch (e) {} } });
   const steps = await p.evaluate(() => (window.STEPS || []).map((s) => s.id));
   for (const step of steps) {
     console.log("nav", step);
