@@ -74,7 +74,7 @@
 </script>
 <!-- The release this page belongs to. Written by tools/sync-docs.js; compared
      with the scripts' own version in js/build-info.js as the page opens. -->
-<meta name="entopic-version" content="1.19.1">
+<meta name="entopic-version" content="1.19.2">
 <!-- Install as an app (v1.12.0): manifest, icons and theme colour. The service
      worker that makes the web link work offline is registered in js/build-info.js. -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -277,7 +277,7 @@
     <div class="sp-head"><h2>Questions people ask</h2></div>
     <div class="sp-faq">
       <details><summary>Does Entopic make the diagnosis?</summary><p>No. It is advisory. It shows the conditions that fit and the reasons for them. You examine, judge and decide, and every suggestion needs clinical correlation.</p></details>
-      <details><summary>Where are patient records kept?</summary><p>On the device you use. A clinic can also keep a protected copy on a server so that its devices stay in step. Export a backup file now and then.</p></details>
+      <details><summary>Where are patient records kept?</summary><p>On the device you use. A clinic can also keep locked copies on a server, so that its devices stay in step and records can be brought back; only the clinic has the key. The people who run Entopic see a report only if the clinic agrees to share it and the patient has been told.</p></details>
       <details><summary>What does it cost?</summary><p>Learning is free. Clinicians can start free with a small number of patient records while plans for larger practices are prepared.</p></details>
       <details><summary>How do I join my class or clinic?</summary><p>Open the invite link your teacher or clinic sent you. Create your account and the code is filled in for you.</p></details>
       <details><summary>Do I need to be online?</summary><p>Only the first time. After that Entopic opens and works without internet. Google sign-in, shared classes and server copies need a connection.</p></details>
@@ -287,7 +287,7 @@
   <section class="sp-end">
     <h2>Start with a <span class="sp-nb">made-up patient.</span></h2>
     <div class="sp-cta">
-      <button type="button" class="sp-btn sp-btn-black" onclick="startTryStep('demographics')">Open a practice exam</button>
+      <button type="button" class="sp-btn sp-btn-black" onclick="startPractice()">Open a practice patient</button>
       <button type="button" class="sp-btn sp-btn-line" onclick="welcomeGo('create')">Create a free account</button>
       <button type="button" class="sp-btn sp-btn-line" onclick="welcomeGo('signin')">Sign in</button>
     </div>
@@ -372,7 +372,7 @@
         <!-- First use (v1.13.0): a device with no accounts opens here. -->
         <div id="loginIntro" class="login-intro" style="display:none">
           <div class="login-intro-t">No accounts on this device yet</div>
-          <p class="login-intro-note" style="margin-top:0">Accounts live on the device where they were made. On this device, create one, or look around first. <a href="#" onclick="welcomeShow();return false">What is Entopic?</a></p>
+          <p class="login-intro-note" style="margin-top:0">Accounts live on the device where they were made. On this device, create one, or look around first.</p>
           <button class="btn btn-p" style="width:100%;justify-content:center" onclick="showView('setupView','loginView')">Create my account (1 minute)</button>
           <button class="btn btn-s" style="width:100%;justify-content:center;margin-top:8px" onclick="guestStart()">Look around first, no account</button>
           <div class="login-intro-note">Free for learning. Advisory only: every suggestion needs your clinical judgement.</div>
@@ -437,7 +437,7 @@
           </select>
         </div>
         <div class="fi" style="margin-bottom:8px">
-          <label>Display Name</label>
+          <label>Your name, as reports should print it</label>
           <input id="inp_sn" placeholder="Dr. Smith">
         </div>
         <div class="fi" style="margin-bottom:8px">
@@ -456,14 +456,15 @@
         </div>
         <div class="fi" style="margin-bottom:8px">
           <label>Username</label>
-          <input id="inp_su" placeholder="Choose username">
+          <input id="inp_su" placeholder="Choose a username">
         </div>
         <div class="fi" style="margin-bottom:8px">
           <label data-help="password">Password</label>
-          <input type="password" id="inp_sp" placeholder="At least 6 characters. Write it down: there is no reset" autocomplete="new-password">
+          <input type="password" id="inp_sp" placeholder="At least 6 characters" aria-describedby="spwNote" autocomplete="new-password">
+          <div class="login-field-note" id="spwNote">Write it down. It cannot be reset.</div>
         </div>
         <button id="btnSetup" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doSetup()">
-          Create Account
+          Create account
         </button>
         <div class="alt-link" onclick="showView('loginView','setupView')">Back to sign in</div>
       </div>
@@ -483,7 +484,7 @@
           </select>
         </div>
         <div class="fi" style="margin-bottom:8px">
-          <label>Display Name</label>
+          <label>Your name, as reports should print it</label>
           <input id="inp_gn" placeholder="Dr. Smith">
         </div>
         <div class="fi" style="margin-bottom:8px">

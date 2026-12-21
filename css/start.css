@@ -259,6 +259,10 @@
 .login-box .gsi-btn { color: var(--bk); font-weight: 700; }
 .login-box .gsi-note, .login-box .gsi-or, .login-box .login-intro-note { font-size: 15px; color: var(--sl); text-align: left; }
 .login-box .gsi-or { margin: 20px 0 16px; }
+.login-box .login-intro .login-intro-note { margin: 4px 0 14px; }
+.login-box .login-intro .btn + .login-intro-note { margin: 12px 0 0; }
+.login-field-note { margin-top: 6px; font-size: 15px; color: var(--sl); }
+.login-box .fi select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230a0a0a' stroke-width='2.4'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E") no-repeat right 14px center; }
 .login-box .login-intro-t { font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
 .login-box .alt-link { font-size: 16px; font-weight: 700; color: var(--bk); text-align: left; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .login-box .login-err { font-size: 15px; font-weight: 700; color: var(--urgent); }
@@ -268,6 +272,8 @@
 .login-links { justify-content: flex-start; margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--fg); font-size: 15px; }
 .login-links a { color: var(--bk); }
 .ts-login { justify-content: flex-start; font-size: 15px; color: var(--sl); }
+#loginTextSize { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ts-login .ts-btn { min-height: 32px; padding: 0 9px; border-radius: 4px; color: var(--sl); }
 .login-ver { text-align: left; font-size: 14px; }
 @media (max-width: 860px) {
   .login-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
@@ -283,7 +289,7 @@
 /* then the one thing to press), figures in bold, rules in place of */
 /* boxes. No shadows, no icons that only decorate.                  */
 /* ═══════════════════════════════════════════════════════════════ */
-#pgHome.active, #pgChart.active { background: #fff; }
+#pgHome.active, #pgChart.active, body:has(#pgHome.active), body:has(#pgChart.active) { background: #fff; }
 .home-bar { min-height: 58px; padding: 8px clamp(16px, 3vw, 36px); }
 .home-bar-logo { font-size: 1.4rem; letter-spacing: -.04em; }
 .home-bar-btn { border-radius: 4px !important; border: 2px solid rgba(255,255,255,.55) !important; min-height: 38px; font-weight: 700; }
@@ -324,6 +330,8 @@
 .home-settings-title { font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 6px; }
 .home-settings-desc { font-size: 1rem; line-height: 1.5; color: var(--sl); margin-bottom: 12px; max-width: 46em; }
 .home-wrap .home-settings .btn { min-height: 42px; font-size: .967rem !important; border-radius: 4px; padding: 0 16px; }
+.home-wrap .home-settings .btn-s, .home-wrap .study-hero .btn-s, .first-use .btn-s { background: #fff; color: var(--bk); border: 2px solid var(--bk); }
+.home-wrap .study-hero .btn { min-height: 42px; font-size: .967rem !important; border-radius: 4px; padding: 0 16px; }
 .study-hero { font-size: 1.067rem; line-height: 1.5; padding: 0 0 22px; margin: 0; border: 0; background: none; color: var(--bk); max-width: 46em; }
 .study-hero[style] { padding: 20px 22px; margin-bottom: 22px; border-radius: 4px; background: var(--slate-t) !important; border: 0; max-width: none; }
 

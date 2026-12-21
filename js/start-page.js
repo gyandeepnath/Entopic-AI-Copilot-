@@ -104,6 +104,16 @@ function startTryStep(step) {
   if (step && typeof nav === "function") nav(step);
   _spTop();
 }
+/* The closing band: a guided practice patient, ready to examine. */
+function startPractice() {
+  if (_spLater(startPractice)) return;
+  if (_spSignedIn()) { if (typeof showHomePage === "function") showHomePage(); return; }
+  if (typeof guestStart !== "function" || typeof simLaunch !== "function") return;
+  guestStart();
+  if (typeof simSetTier === "function") simSetTier("guided");
+  simLaunch("common");
+  _spTop();
+}
 function startTryRole(role) {
   if (_spLater(function () { startTryRole(role); })) return;
   if (_spSignedIn()) { if (typeof showHomePage === "function") showHomePage(); return; }

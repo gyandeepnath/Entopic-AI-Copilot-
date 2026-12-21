@@ -6,6 +6,22 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+
+## 2026-12-22 — Sign-in, Create account and home tidied (v1.19.2)
+
+**Why:** the first look at the live 1.18.0 pages at laptop and phone size found
+small faults: a screen opened part-way down when the one before it had been
+scrolled, a stray blue link sat against the main button on the sign-in screen,
+and the warning that a password cannot be reset was cut off inside its box.
+
+**What:** every screen now opens at its top (`showPage` and `showView` in
+`js/app.js`); the password warning is a line of its own under the box; "Display
+Name" says what it is for; drop-down arrows, text-size buttons and the smaller
+home buttons follow the new look; the grey strip under a short home page is gone.
+The start page's last button promised a made-up patient and opened an empty
+exam; it now opens a guided practice patient (`startPractice`). Its answer on
+where records are kept now covers the server backups and the shared reports of
+1.19.0.
 ## 2026-12-22 — The step list follows the exam (v1.19.1)
 
 **Why:** a look at a practice patient's second visit on the live app. The exam

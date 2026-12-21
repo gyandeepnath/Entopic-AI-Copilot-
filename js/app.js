@@ -28,13 +28,14 @@ function showPage(id) {
     pages[i].classList.remove("active");
   }
   document.getElementById(id).classList.add("active");
+  if (typeof _spTop === "function") _spTop();   /* a new screen starts at its top */
 }
 
 function showView(showId, hideId) {
   document.getElementById(showId).style.display = "block";
   document.getElementById(hideId).style.display = "none";
+  if (typeof _spTop === "function") _spTop();
 }
-
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* MODAL HELPERS                                                   */

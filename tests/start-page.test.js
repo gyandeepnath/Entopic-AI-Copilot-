@@ -111,3 +111,19 @@ test("Google sign-in is offered on the first page, on sign-in and on Create acco
   assert.match(login, /gsiStart\(false, this\)/);
   assert.match(setup, /gsiStart\(false, this\)/);
 });
+
+test("a new screen opens at its top, and the password warning is not hidden in its box", () => {
+  const app = read("js/app.js");
+  for (const fn of ["showPage", "showView"]) {
+    const body = app.slice(app.indexOf("function " + fn + "("));
+    assert.match(body.slice(0, body.indexOf("\n}")), /_spTop\(\)/, fn + " goes to the top");
+  }
+  assert.match(html, /id="spwNote">Write it down\. It cannot be reset\.</);
+  assert.doesNotMatch(html, /placeholder="[^"]*no reset/);
+});
+
+test("the closing button opens a practice patient, as the line above it says", () => {
+  assert.match(page, /made-up patient\.[\s\S]{0,80}?<div[\s\S]{0,120}?onclick="startPractice\(\)"/);
+  run("_spUp = true; var _log = []; guestStart = function () { _log.push('guest'); }; simSetTier = function (t) { _log.push(t); }; simLaunch = function (c) { _log.push(c); }; startPractice();");
+  assert.strictEqual(run("_log.join(' ')"), "guest guided common");
+});
