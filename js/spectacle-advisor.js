@@ -323,3 +323,70 @@ function renderSpectacleAdvisor() {
 
   return h;
 }
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* AGE FOR THE NEAR ADD (v1.14.0)                                   */
+/* The add depends on age, and the age on file is often a guess, a  */
+/* registration typo or not what the patient says. The clinician    */
+/* confirms it here; the confirmed age is printed in the            */
+/* prescription's remarks, with the date, for the record.           */
+/* ═══════════════════════════════════════════════════════════════ */
+/* A guide only: usual reading adds by age for a ~40 cm working distance.
+   NEEDS_CLINICAL_REVIEW: the clinician's own amplitude and working
+   distance decide the add. */
+var RX_USUAL_ADD = [[40, 0.75, 1.25], [45, 1.25, 1.75], [50, 1.75, 2.25], [55, 2.00, 2.50], [60, 2.25, 2.75]];
+function rxUsualAdd(age) {
+  var r = null;
+  RX_USUAL_ADD.forEach(function (x) { if (age >= x[0]) r = x; });
+  return r ? { min: r[1], max: r[2] } : null;
+}
+function _rxAgeEsc(x) { return typeof esc === "function" ? esc(x) : String(x == null ? "" : x).replace(/[&<>"']/g, ""); }
+function rxAgeRemark() {
+  if (typeof V === "undefined" || !V || !V.rx || !V.rx.age_confirmed) return "";
+  return "Age confirmed by the clinician: " + V.rx.age_confirmed + " years" + (V.rx.age_confirmed_at ? " (" + V.rx.age_confirmed_at + ")" : "") + ".";
+}
+function rxAgeConfirmHtml() {
+  if (typeof V === "undefined" || !V || !V.rx) return "";
+  var reg = saAge(), said = parseInt(V.age_said, 10) || 0, conf = parseInt(V.rx.age_confirmed, 10) || 0;
+  var adds = ["fin_od_add", "fin_os_add", "od_add", "os_add"].map(function (k) { return parseFloat(V.rx[k]); }).filter(function (x) { return isFinite(x) && x > 0; });
+  var age = conf || said || reg;
+  if (!adds.length && age < 38 && !conf) return "";
+  var h = '<div class="rx-age" style="margin:8px 0;padding:8px 10px;border:1px solid var(--fg);border-radius:var(--r);background:var(--sn);font-size:.66rem">';
+  if (conf) {
+    h += '<b>Age confirmed for the near add: ' + conf + ' years</b>' + (V.rx.age_confirmed_at ? ' (' + _rxAgeEsc(V.rx.age_confirmed_at) + (V.rx.age_confirmed_by ? ', ' + _rxAgeEsc(V.rx.age_confirmed_by) : '') + ')' : '') +
+      '. It prints in the prescription\'s remarks. <button class="btn btn-s" style="font-size:.56rem" onclick="rxAgeChange()">Change</button>';
+  } else {
+    h += '<b>Confirm the patient\'s age for the near add</b> ' +
+      '<input id="rxAgeIn" type="number" min="1" max="110" value="' + (said || reg || "") + '" style="width:64px" aria-label="Confirmed age in years"> years ' +
+      '<button class="btn btn-s" style="font-size:.56rem" onclick="rxConfirmAge(document.getElementById(\'rxAgeIn\').value)">Confirm age</button>';
+  }
+  var notes = [];
+  if (reg) notes.push("The record says " + reg + ".");
+  if (said && said !== reg) notes.push("The patient said " + said + " during the history.");
+  if (conf && reg && conf !== reg) notes.push('<button class="btn btn-s" style="font-size:.56rem" onclick="rxAgeToRecord()">Update the record to ' + conf + '</button>');
+  var u = age ? rxUsualAdd(age) : null;
+  if (u) {
+    notes.push("Usual add at " + age + ": about +" + u.min.toFixed(2) + " to +" + u.max.toFixed(2) + " (a guide; amplitude and working distance decide).");
+    adds.forEach(function (a) { if (a > u.max + 0.5 || a < u.min - 0.5) notes.push('<span style="color:#8a2318">An add of +' + a.toFixed(2) + ' is outside that range: check the age and the working distance.</span>'); });
+  }
+  if (notes.length) h += '<div style="margin-top:4px;color:var(--sl)">' + notes.join(" ") + '</div>';
+  return h + '</div>';
+}
+function rxConfirmAge(val) {
+  var n = parseInt(val, 10);
+  if (!(n >= 1 && n <= 110) || typeof V === "undefined" || !V || !V.rx) return;
+  var d = new Date();
+  V.rx.age_confirmed = String(n);
+  V.rx.age_confirmed_at = d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] + " " + d.getFullYear();
+  V.rx.age_confirmed_by = (typeof CU !== "undefined" && CU && CU.name) ? String(CU.name) : "";
+  if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
+  if (typeof renderMain === "function") renderMain();
+}
+function rxAgeChange() { if (V && V.rx) { V.rx.age_confirmed = ""; V.rx.age_confirmed_at = ""; V.rx.age_confirmed_by = ""; } if (typeof renderMain === "function") renderMain(); }
+function rxAgeToRecord() {
+  if (typeof P === "undefined" || !P || !V || !V.rx || !V.rx.age_confirmed) return;
+  P.age = String(V.rx.age_confirmed);
+  if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
+  if (typeof updateHdr === "function") updateHdr();
+  if (typeof renderMain === "function") renderMain();
+}

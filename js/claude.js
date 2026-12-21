@@ -492,6 +492,8 @@ function handleSpeechParseResponse(result, rawText, targetEl, fill) {
      the report; the engine still reads the patient's words. */
   V.cc_doc_ai = (typeof parsed.documented_hpi === "string") ? parsed.documented_hpi.trim().slice(0, 1500) : "";
   if (typeof speechIsForeign === "function" && speechIsForeign(rawText)) { V.cc = speechWithEnglish(V.cc); if (targetEl) targetEl.value = V.cc; }
+  var _age = parseInt(parsed.age_said, 10);
+  if (_age >= 1 && _age <= 110) V.age_said = String(_age);
 
   var hist = {}; STT_SECTION_ORDER.forEach(function (k3) { hist[k3] = k3 === "complaint" ? [] : org[k3]; });
   var hx = speechFillHistory(hist);

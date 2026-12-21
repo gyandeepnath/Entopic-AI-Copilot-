@@ -48,6 +48,7 @@ function setup(opts) {
   vm.runInContext("V = blankVisit();", ctx);
   vm.runInContext(SRC, ctx, { filename: "speech.js" });
   vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "smart-intake.js"), "utf8"), ctx, { filename: "smart-intake.js" });
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "speech-words.js"), "utf8"), ctx, { filename: "speech-words.js" });
   const run = (code) => vm.runInContext(code, ctx);
   /* Deliver a result list to the newest recognizer: [["words", final?], …] */
   const say = (list) => {
@@ -304,7 +305,7 @@ test("while recording, the steps fill and the engine re-runs; at Stop nothing is
   b.say([["my right eye has sudden floaters since yesterday I am diabetic for ten years taking metformin", true]]);
   assert.strictEqual(b.run("V.hxM.dm"), true, "history filled during the conversation");
   assert.match(b.els.vbLive_ccTA.innerHTML, /Written-up history/);
-  assert.match(b.els.vbLive_ccTA.innerHTML, /class="cc-q"><span class="cc-qt">Any /, "the engine's questions show while recording, with Yes and No");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /class="cc-q"><span class="cc-qt">Has your eyesight gone down\?<small class="cc-qc">Reduced overall vision<\/small>/, "the engine's questions show while recording, in words a patient understands, with Yes and No");
   assert.ok(b.run("Array.isArray(V.dxList) && V.dxList.length > 0"), "the engine ran during recording");
   b.run("speechStop()");
   b.last().onend();
@@ -506,4 +507,100 @@ test("the AI's sorting of a Bengali history keeps the patient's words and writes
   assert.strictEqual(b.run("V.cc"), said.charAt(0).toUpperCase() + said.slice(1) + "\n(English) Sudden onset blurred vision OD for 2 days. Denies ocular pain.");
   assert.match(b.run("V.cc_doc"), /^HPI: Sudden onset blurred vision OD for 2 days\. Denies ocular pain\.\nMedical history: Diabetes mellitus for 8 years\./);
   assert.strictEqual(b.run("V.hxM.dm"), true);
+});
+
+/* ── Patients' own words, unplaced phrases, and the age for the near add ── */
+const LAY = [
+  ["doctor I see cobwebs and black threads moving in front of my right eye since three days", ["floaters"]],
+  ["there is lightning in my left eye at night and then a curtain came down", ["flashes", "curtain_vision"]],
+  ["everything looks smoky and foggy for six months and I cannot see the bus number", ["vision_hazy", "distance_blur"]],
+  ["I have to hold the mobile far to read and I cannot read the newspaper", ["holding_far", "difficulty_reading"]],
+  ["there are rainbow rings around the lights at night", ["halos"]],
+  ["my eyes are burning and feel like sand inside, gum comes in the morning", ["burning", "grittiness", "discharge"]],
+  ["straight lines look wavy in the right eye", ["distortion"]],
+  ["my eyelid is drooping and I see everything double", ["ptosis", "diplopia"]],
+  ["my son has a squint, his eye turns out when he is tired", ["manifest_squint"]],
+  ["मुझे आँख में जाला दिखता है और रोशनी से चुभन होती है", ["floaters", "photophobia"]],
+  ["रात को कम दिखता है और आँखों में जलन है", ["night_blindness", "burning"]],
+  ["রাতে কম দেখি আর চোখে ধোঁয়া ধোঁয়া লাগে", ["night_blindness", "vision_hazy"]],
+  ["মোৰ চকুত মকৰাৰ জাল যেন দেখোঁ আৰু পৰ্দা পৰা যেন লাগে", ["floaters", "curtain_vision"]]
+];
+for (const [said, want] of LAY) {
+  test("a patient's own words are placed as symptoms: " + said.slice(0, 40), () => {
+    const b = setup();
+    dictate(b, said);
+    const sym = JSON.parse(b.run("JSON.stringify(V.symptoms)"));
+    for (const w of want) assert.ok(sym.indexOf(w) >= 0, w + " ticked (got " + sym.join(", ") + ")");
+  });
+}
+
+test("a patient's own words said with a no are kept as a denial", () => {
+  const b = setup();
+  dictate(b, "the light hurts my eye and it is red and watering, no gum");
+  assert.ok(b.run("V.symptoms.indexOf('discharge') < 0"));
+  assert.ok(b.run("speechDenied(V.cc_dictation).discharge === true"));
+  assert.match(b.run("V.cc_doc"), /Denies discharge\./);
+});
+
+test("words that match no symptom are shown with likely meanings, and a tap places them", () => {
+  const b = setup();
+  b.run('togVoice("ccTA")');
+  b.say([["my eye feels funny and something is not right in the morning", true]]);
+  b.run("speechStop()"); b.last().onend();
+  const html = b.els.vbLive_ccTA.innerHTML;
+  assert.match(html, /Not placed yet: what did they mean\?/);
+  assert.match(html, /\u201cmy eye feels funny and something is not right in the morning\u201d/i);
+  const m = /speechPlace\(0,'([a-z_]+)'\)/.exec(html);
+  b.run(`speechPlace(0, "${m[1]}")`);
+  assert.ok(b.run(`V.symptoms.indexOf("${m[1]}") >= 0`));
+  assert.doesNotMatch(b.els.vbLive_ccTA.innerHTML, /Not placed yet/, "a placed phrase is not asked about again");
+});
+
+test("questions are worded for the patient, and in their language when one is chosen", () => {
+  const b = setup();
+  const store = {};
+  b.ctx.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  assert.strictEqual(b.run('speechAskPlain("floaters").en'), "Do you see cobwebs, threads or spots floating?");
+  assert.strictEqual(b.run('speechAskPlain("floaters").local'), "");
+  b.run('speechSetLang("as-IN")');
+  assert.strictEqual(b.run('speechAskPlain("photophobia").local'), "পোহৰত চকুত কষ্ট হয়নে?");
+});
+
+test("the age a patient says is caught in any language, and a different record is flagged", () => {
+  const b = setup();
+  assert.strictEqual(b.run('speechAgeSaid("I am 52 years old")'), 52);
+  assert.strictEqual(b.run('speechAgeSaid("मेरी उम्र 47 साल है")'), 47);
+  assert.strictEqual(b.run('speechAgeSaid("আমার বয়স ৬০ বছর")'), 60);
+  assert.strictEqual(b.run('speechAgeSaid("মোৰ বয়স ৫২ বছৰ")'), 52);
+  assert.strictEqual(b.run('speechAgeSaid("blurred for 3 years")'), null, "a duration is not an age");
+  b.run('P = { age: "48" };');
+  b.run('togVoice("ccTA")');
+  b.say([["I cannot read the newspaper I am 52 years old", true]]);
+  b.run("speechStop()"); b.last().onend();
+  assert.strictEqual(b.run("V.age_said"), "52");
+  assert.match(b.els.vbLive_ccTA.innerHTML, /Age: the patient said 52; the record says 48\./);
+  assert.doesNotMatch(b.run("V.cc_doc"), /for 52 years/, "the age is not read as a duration");
+  b.run("speechUseAge()");
+  assert.strictEqual(b.run("P.age"), "52");
+});
+
+test("the clinician confirms the age for the near add, and it prints in the prescription's remarks", () => {
+  const b = setup();
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "spectacle-advisor.js"), "utf8"), b.ctx, { filename: "spectacle-advisor.js" });
+  b.run('P = { age: "48" }; V = blankVisit(); V.age_said = "52"; V.rx.od_sph = "+1.00"; V.rx.fin_od_sph = "+1.00"; V.rx.fin_od_add = "+3.00"; V.rx.fin_os_add = "+3.00"; CU = { name: "Dr Nath" };');
+  let h = b.run("rxAgeConfirmHtml()");
+  assert.match(h, /Confirm the patient's age for the near add/);
+  assert.match(h, /value="52"/, "the age the patient said is offered");
+  assert.match(h, /The record says 48\. The patient said 52 during the history\./);
+  b.run('rxConfirmAge("52")');
+  assert.strictEqual(b.run("V.rx.age_confirmed"), "52");
+  assert.match(b.run("rxAgeRemark()"), /^Age confirmed by the clinician: 52 years \(\d{1,2} [A-Z][a-z]{2} \d{4}\)\.$/);
+  h = b.run("rxAgeConfirmHtml()");
+  assert.match(h, /Age confirmed for the near add: 52 years/);
+  assert.match(h, /Usual add at 52: about \+1\.75 to \+2\.25/);
+  assert.match(h, /An add of \+3\.00 is outside that range/);
+  assert.match(h, /Update the record to 52/);
+  b.run('P.first_name = "T"; P.visits = []; CP = "x"; escH = _cEsc;');
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, "..", "js", "ui-report.js"), "utf8"), b.ctx, { filename: "ui-report.js" });
+  assert.match(b.run("pgRpt()"), /Age confirmed by the clinician: 52 years/, "and in the report");
 });

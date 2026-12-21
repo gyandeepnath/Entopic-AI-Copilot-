@@ -363,7 +363,7 @@ function speechExtract(text) {
   Object.keys(valid).forEach(function (k) { var c = canon(k); if (!byCanon[c]) byCanon[c] = k; });
   if (typeof parseComplaintText === "function") {
     var toks = [];
-    try { toks = parseComplaintText(t) || []; } catch (e) { toks = []; }
+    try { toks = (parseComplaintText(t) || []).concat(typeof speechLayTokens === "function" ? speechLayTokens(t) : []); } catch (e) { toks = []; }
     toks.forEach(function (x) {
       var key = valid[x] ? x : byCanon[canon(x)];
       if (key && out.symptoms.indexOf(key) < 0) out.symptoms.push(key);
@@ -538,11 +538,13 @@ function speechTidySegment(p) {
 function speechSectionOf(seg) {
   var s = " " + seg.toLowerCase() + " ";
   if (/\ballerg/.test(s)) return "allergies";
+  /* A parent describing their child: the child is the patient, not family history. */
+  if (/\b(?:my|our)\s+(?:son|daughter|child|baby|kid|boy|girl)\b/.test(s) && !/\b(?:glaucoma|diabet\w*|sugar|cataract|blind\w*|retin\w*|keratoconus)\b/.test(s)) return "complaint";
   if (/\b(?:mother|father|mom|dad|brother|sister|son|daughter|parents?|grand(?:mother|father|parents?)|family|siblings?)\b/.test(s)) return "family";
   if (/\b(?:taking|takes|tablets?|medicines?|medication|insulin|metformin|amlodipine|telmisartan|steroids?|on (?:eye )?drops)\b/.test(s)) return "medications";
   if (/\b(?:diabet\w*|sugar|blood pressure|hypertens\w*|bp|thyroid|asthma|heart|cardiac|kidney|arthritis|migraine|cholesterol|stroke|known case|tuberculosis|tb|hiv|pregnan\w*)\b/.test(s)) return "medical";
   if (/\b(?:wears?|wearing|uses?|using|used to wear)\s+(?:\w+\s+){0,2}(?:glasses|spectacles|specs|contact lens\w*|lenses)\b|\b(?:had|underwent|got)\s+(?:\w+\s+){0,2}(?:surgery|operation|lasik|laser|cataract)\b|\b(?:operated|lasik|surgery)\b|\blast eye (?:test|check|checkup|exam)\b|\b(?:lazy eye|squint since)\b/.test(s)) return "ocular";
-  if (/\b(?:smok\w*|cigarettes?|tobacco|alcohol|drinks?|works? as|works? in|job|occupation|profession|student in|hours (?:a day )?(?:on|of) (?:the )?(?:screen|computer|phone|mobile)|drives? for)\b/.test(s)) return "social";
+  if (/\b(?:smok(?:es|er|ers|ing|ed)\b|smoke\b(?!\s+(?:in|before|like|over))|cigarettes?|tobacco|alcohol|drinks?|works? as|works? in|job|occupation|profession|student in|hours (?:a day )?(?:on|of) (?:the )?(?:screen|computer|phone|mobile)|drives? for)\b/.test(s)) return "social";
   return "complaint";
 }
 
@@ -642,18 +644,9 @@ function speechOrganisedSummary(org, fill, hx) {
 /* FINISH SPEECH INPUT                                             */
 /* ═══════════════════════════════════════════════════════════════ */
 
-/* Said in Hindi, Bengali or Assamese: the box keeps the patient's words
-   and gains one line in English, which the engine reads. */
-function speechWithEnglish(cc) {
-  var base = String(cc || "").replace(/\n\(English\)[^\n]*$/, ""), save = V.cc, h;
-  V.cc = base; h = (typeof speechDocNote === "function" ? speechDocNote() : "").split("\n")[0] || ""; V.cc = save;
-  if (!/^HPI: /.test(h)) return base;
-  h = h.replace(/^HPI: (?:Presents with )?/, "");
-  return base + "\n(English) " + h.charAt(0).toUpperCase() + h.slice(1);
-}
 function finishSpeechInput(targetId, rawText) {
   _sttLiveRevert(); _sttLiveText = ""; _sttLiveAI.seq++;
-  if (typeof V !== "undefined" && V) V.cc_doc_ai = "";
+  if (typeof V !== "undefined" && V) { V.cc_doc_ai = ""; var _age = typeof speechAgeSaid === "function" ? speechAgeSaid(rawText) : null; if (_age) V.age_said = String(_age); }
   var el = (typeof document !== "undefined" && targetId) ? document.getElementById(targetId) : null;
   rawText = String(rawText || "").trim();
   if (!rawText) {
@@ -683,6 +676,7 @@ function finishSpeechInput(targetId, rawText) {
   var hx = moved ? speechFillHistory(org) : [];
   _sttLastFill = (did || hx.length) ? { target: targetId, did: did || { symptoms: [], temporal: {}, foldarq: {} }, hx: hx, cc: full, base: _sttBase } : null;
   if (moved) speechSetStatus(targetId, speechOrganisedSummary(org, did, hx), "filled");
+  else if (!did && typeof speechUnplaced === "function" && speechUnplaced(rawText).length) speechSetStatus(targetId, "Added your words. Some did not match a symptom: say below what the patient meant.", "filled");
   else speechSetStatus(targetId, did ? speechFillSummary(did) : "Added your words. Nothing else to fill from them; pick the boxes below.", did ? "filled" : "info");
   if (typeof speechIsForeign === "function" && speechIsForeign(rawText)) { V.cc = speechWithEnglish(full); if (el) el.value = V.cc; }
   _sttRefresh();

@@ -143,6 +143,7 @@ function pgRpt() {
       h += '<div style="margin-top:6px"><b>Prescription issued</b></div>' +
         '<table style="border-collapse:collapse;width:100%;margin-top:2px">' + _rxHead + _rxRows("fin_") + '</table>';
     }
+    if (typeof rxAgeRemark === "function" && rxAgeRemark()) h += '<div style="margin-top:4px">' + escH(rxAgeRemark()) + '</div>';
     var pd = V.rx.pd_bi ? ("PD: " + escH(V.rx.pd_bi) + " mm") : (V.rx.pd_od ? ("PD: OD " + escH(V.rx.pd_od) + " / OS " + escH(V.rx.pd_os || "—") + " mm") : "");
     if (pd) h += '<div style="margin-top:4px">' + pd + '</div>';
     h += '</div>';
@@ -467,6 +468,11 @@ function pgRxP() {
     h += '</tr>';
   });
   h += '</tbody></table>';
+  /* The age the clinician confirmed for the near add, for the record (v1.14.0). */
+  var _ageRem = typeof rxAgeRemark === "function" ? rxAgeRemark() : "";
+  if (_ageRem) h += '<div style="font-size:.78rem;margin:-6px 0 12px"><b>Remarks:</b> ' + escH(_ageRem) + '</div>';
+  else if (["od", "os"].some(function (e) { return parseFloat(R[e + "_add"]) > 0; }))
+    h += '<div class="no-print" style="font-size:.68rem;color:var(--md);margin:-6px 0 12px">The age for this near add has not been confirmed. Confirm it under ④ Final prescription on the Refraction page.</div>';
 
   /* PD */
   var pdText = V.rx.pd_bi

@@ -767,7 +767,7 @@ function pgRx() {
       '<button class="btn btn-s" style="font-size:.58rem" onclick="rxCopyStage(\'\',\'fin\')">Copy subjective → final</button> ' +
       (habType !== "None" ? '<button class="btn btn-s" style="font-size:.58rem" onclick="rxCopyStage(\'hab\',\'fin\')">Keep current Rx unchanged</button>' : '') +
     '</div>' +
-    rxPowerTable("fin", { add: true, prism: true }) +
+    rxPowerTable("fin", { add: true, prism: true }) + (typeof rxAgeConfirmHtml === "function" ? rxAgeConfirmHtml() : "") +
     '<div class="fg" style="margin-top:6px">' +
       '<div class="fi"><label>Lens type</label><input class="e-in" value="' + esc(V.rx.fin_lens_type) + '" oninput="V.rx.fin_lens_type=this.value" placeholder="Single vision / Progressive / Bifocal"></div>' +
       '<div class="fi"><label>Wearing advice</label><input class="e-in" value="' + esc(V.rx.fin_advice) + '" oninput="V.rx.fin_advice=this.value" placeholder="Constant / near only / driving"></div>' +

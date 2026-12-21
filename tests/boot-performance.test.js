@@ -95,7 +95,11 @@ test("the script count and payload stay within a stated budget", () => {
   for (const f of scripts) {
     try { bytes += fs.statSync(path.join(ROOT, f)).size; } catch (e) { /* counted elsewhere */ }
   }
-  assert.ok(scripts.length <= 140,
+  /* 140 -> 141 (2026-12-21): js/speech-words.js holds the words voice typing
+     must understand (Hindi, Bengali, Assamese and patients' everyday terms).
+     Folding them into js/speech.js or js/smart-intake.js would push both past
+     the 800-line cohesion cap with a second job each. */
+  assert.ok(scripts.length <= 141,
     scripts.length + " scripts — past ~140 the request count starts to matter " +
     "over anything but file:// or HTTP/2, and ADR-001 should be revisited");
   assert.ok(bytes < 4 * 1024 * 1024,

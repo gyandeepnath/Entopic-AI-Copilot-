@@ -1392,7 +1392,7 @@ function blankVisit() {
       /* ④ Final prescription issued */
       fin_od_sph: "", fin_od_cyl: "", fin_od_ax: "", fin_od_add: "", fin_od_prism: "", fin_od_base: "",
       fin_os_sph: "", fin_os_cyl: "", fin_os_ax: "", fin_os_add: "", fin_os_prism: "", fin_os_base: "",
-      fin_lens_type: "", fin_advice: "", fin_notes: ""
+      fin_lens_type: "", fin_advice: "", fin_notes: "", age_confirmed: "", age_confirmed_at: "", age_confirmed_by: ""
     },
 
     /* Dilation */

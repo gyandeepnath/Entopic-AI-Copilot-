@@ -43,6 +43,8 @@ The text is what was said aloud in the consulting room: the patient's own words,
 
 It may be in English, Hindi, Bengali or Assamese, including regional dialects (for example Sylheti, Kamrupi, Goalpariya, Rajbanshi or Kamtapuri), written in Devanagari, Bengali-Assamese script or Roman letters, and often mixed with English within a sentence. In these languages a "no" usually comes after the word it denies ("ব্যথা নেই", "दर्द नहीं", "বিষ নাই" mean no pain), and a bare "no" or "yes" usually answers the question just asked. Understand it as a clinician fluent in these languages would, and write every note in English. If a word's meaning is genuinely unclear, keep the original word in quotes rather than guess.
 
+Patients rarely use clinical words. They say cobwebs, threads, insects or mosquitoes (floaters), lightning or sparks (flashes), a curtain or shadow coming down, smoke or fog (hazy vision), rings around lights (haloes), the light hurts (photophobia), sand or burning, gum or eyes stuck in the morning, holding the mobile far, cannot see the bus number, lines look bent, and the same ideas in Hindi, Bengali and Assamese (जाला, धुआँ, ধোঁয়া, কুঁৱলী, পৰ্দা, जलन, খচখচ). A parent may describe their child, who is then the patient. Map such descriptions to the symptom names when the meaning is clear, write the note in clinical terms and keep the patient's own phrase in quotes after it, for example: Floaters ("cobwebs") OD for 3 days. When a description fits no symptom, keep it in quotes in the complaint and do not guess.
+
 Sort what was said into these sections. Each section is a list of short notes written the way a clinician documents a history: third person, standard clinical terms (diabetes mellitus, hypertension, photopsia, epiphora), figures as digits, eyes as OD, OS or OU, a denial written as "Denies ...", one fact per note. Never quote the patient's first-person words:
 - complaint: the reason for the visit and the eye symptoms, with when they started, how long, which eye, how they changed, what makes them better or worse.
 - ocular: past eye history (glasses, contact lenses, eye surgery, injuries, past eye conditions, eye drops used before).
@@ -61,6 +63,7 @@ Rules:
 - "foldarq": short phrases for frequency (F), onset (O), location (L), duration (D), associated symptoms (A), relieving or worsening factors (R), severity (S). Empty string for any not said.
 - "chief_complaint": one plain sentence summing up the complaint in the patient's terms, without diagnosis words.
 - "documented_hpi": the history of presenting illness as a clinician would write it in the record, in one to three sentences: symptoms, eye, onset, duration, course, associated and relieving factors, then what was denied (for example "Sudden onset blurred vision OD for 2 days with multiple floaters. Denies photopsia and ocular pain."). Only what was said; no diagnosis, no advice.
+- "age_said": the patient's age in years as a number in a string, only if the patient or the person with them stated it; "" otherwise. Never estimate it.
 - Write everything in English, whatever language was spoken.`;
 
 function schema() {
@@ -72,10 +75,11 @@ function schema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: ["chief_complaint", "documented_hpi", "sections", "symptoms", "foldarq"],
+    required: ["chief_complaint", "documented_hpi", "age_said", "sections", "symptoms", "foldarq"],
     properties: {
       chief_complaint: { type: "string" },
       documented_hpi: { type: "string" },
+      age_said: { type: "string" },
       sections: { type: "object", additionalProperties: false, required: [...SECTIONS], properties: sections },
       symptoms: list,
       foldarq: { type: "object", additionalProperties: false, required: Object.keys(fq), properties: fq },
