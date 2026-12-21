@@ -150,3 +150,33 @@ test("the voice service can be switched beside Voice, and the privacy notice nam
   assert.match(fn, /sent through Entopic's server to Sarvam AI, a speech service in India/);
   assert.match(rd("server/supabase/functions/transcribe-voice/index.ts"), /Nothing is stored: not the audio, not the text/);
 });
+
+/* ── v1.14.1 integration audit ── */
+test("the server is called with the public key, never a sign-in that may have run out", async () => {
+  const b = setup({ store: { entopic_voice_cloud: "on" } });
+  b.run('CLOUD = { session: { access_token: "expired-user-token" } }');
+  b.run("srecCheck()"); await wait(10);
+  b.run('togVoice("ccTA")'); await wait(5);
+  b.run("SREC.voiced = true; srecCut()");
+  for (const s of b.sent) assert.strictEqual(s.opts.headers.Authorization, "Bearer anon");
+  assert.ok(posts(b).length >= 1);
+  const ai = rd("js/claude.js");
+  assert.match(ai, /Authorization: "Bearer " \+ CLOUD_CONFIG\.anonKey \}/, "organise-voice too");
+});
+
+test("the level meter is made inside the Voice tap, and a meter that hears only silence is set aside", async () => {
+  const b = setup({ store: { entopic_voice_cloud: "on" } });
+  b.run("srecCheck()"); await wait(10);
+  let made = 0;
+  const AC = b.ctx.window.AudioContext;
+  b.ctx.window.AudioContext = function () { made++; return AC(); };
+  b.run('togVoice("ccTA")');
+  assert.strictEqual(made, 1, "made synchronously in the tap");
+  await wait(5);
+  assert.strictEqual(made, 1, "and reused for the meter");
+  assert.ok(b.run("SREC.an !== null"));
+  b.run("SREC.meterAt = Date.now() - 2500; SREC.loudest = 0; srecTick()");
+  assert.strictEqual(b.run("SREC.an"), null, "cuts on time from now on");
+  b.run("srecTick()");
+  assert.strictEqual(b.run("SREC.voiced"), true, "so every piece is sent");
+});

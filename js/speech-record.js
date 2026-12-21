@@ -37,9 +37,11 @@ function srecCanRecord() {
   return typeof navigator !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
     typeof MediaRecorder !== "undefined" && navigator.onLine !== false;
 }
+/* The public key, never the person's sign-in: transcribe-voice needs no
+   identity, and a sign-in token that has run out (after an hour) would be
+   refused by the server and send every dictation to the fallback. */
 function srecHeaders(type) {
-  var tok = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.session && CLOUD.session.access_token) || CLOUD_CONFIG.anonKey;
-  var h = { apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + tok };
+  var h = { apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + CLOUD_CONFIG.anonKey };
   if (type) h["Content-Type"] = type;
   return h;
 }
@@ -80,6 +82,7 @@ function srecStart(targetId) {
   SREC.target = targetId; SREC.active = true; SREC.stopping = false;
   SREC.seq = 0; SREC.next = 0; SREC.texts = {}; SREC.inFlight = 0; SREC.failures = 0;
   _sttBegin(targetId, "Listening. Speak normally; the words appear after each pause.");
+  srecAudioCtx();
   navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
     .then(function (stream) {
       if (!SREC.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -95,11 +98,20 @@ function srecStart(targetId) {
     });
 }
 
+/* The level meter's audio context is made inside the Voice tap: Safari, and
+   Chrome without an earlier tap, leave one made later silent, and a silent
+   meter would hear no speech, so no piece would ever be sent. */
+function srecAudioCtx() {
+  try {
+    if (!SREC.ctx) { var AC = window.AudioContext || window.webkitAudioContext; SREC.ctx = new AC(); }
+    if (SREC.ctx.resume && SREC.ctx.state === "suspended") SREC.ctx.resume();
+  } catch (e) { SREC.ctx = null; }
+}
 /* How loud the room is now, ten times a second, to find the pauses. */
 function srecListen(stream) {
+  SREC.loudest = 0; SREC.meterAt = Date.now();
   try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    SREC.ctx = new AC();
+    srecAudioCtx();
     var src = SREC.ctx.createMediaStreamSource(stream);
     SREC.an = SREC.ctx.createAnalyser(); SREC.an.fftSize = 1024;
     src.connect(SREC.an);
@@ -116,6 +128,10 @@ function srecLevel() {
 function srecTick() {
   if (!SREC.active || !SREC.rec) return;
   var now = Date.now(), lvl = srecLevel();
+  /* A meter that reads exact silence for 2 seconds is not working: cut on
+     time instead (every 25 seconds) and send every piece. */
+  if (lvl > SREC.loudest) SREC.loudest = lvl;
+  if (SREC.an && !SREC.loudest && now - SREC.meterAt > 2000) SREC.an = null;
   /* The quiet level follows the room slowly; speech is well above it. */
   if (lvl < SREC.noise * 2.5) SREC.noise = SREC.noise * 0.95 + lvl * 0.05;
   var speaking = !SREC.an || lvl > Math.max(SREC.noise * 3, 0.012);

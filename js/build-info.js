@@ -164,8 +164,17 @@
      screen size and each person can choose a text size; the first admin
      password is asked for twice; the backup warning waits until there are
      real records; the service worker revalidates every file so a release
-     never runs old scripts beside a new page. No KB change. */
-var APP_VERSION = "1.14.0";
+     never runs old scripts beside a new page. No KB change.
+   1.14.1 / KB 1.19.2 (2026-12-21): integration audit before the founder adds
+     the server keys and Google sign-in. Class and clinic invite links are no
+     longer swallowed by the Google return check; the founder's ordinary
+     Google sign-in is an ordinary account; Google returns to the app folder
+     with or without index.html; the voice functions are called with the
+     public key, so an expired sign-in cannot switch Sarvam or AI sorting
+     off; an expired sign-in is renewed with the public key; the Sarvam level
+     meter is made inside the Voice tap and set aside if it hears only
+     silence. No KB change. */
+var APP_VERSION = "1.14.1";
 var KB_VERSION = "1.19.2";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

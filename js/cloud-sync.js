@@ -154,7 +154,7 @@ function cloudApi(path, opts, cb) {
     "Content-Type": "application/json"
   };
   headers["Authorization"] = "Bearer " +
-    (CLOUD.session && CLOUD.session.access_token ? CLOUD.session.access_token : CLOUD_CONFIG.anonKey);
+    (!opts.anon && CLOUD.session && CLOUD.session.access_token ? CLOUD.session.access_token : CLOUD_CONFIG.anonKey);
   if (opts.prefer) headers["Prefer"] = opts.prefer;
 
   /* Retry the same call after a delay, preserving the caller's callback. */
@@ -206,7 +206,7 @@ function cloudRefreshToken(cb) {
   cloudApi("/auth/v1/token?grant_type=refresh_token", {
     method: "POST",
     body: { refresh_token: CLOUD.session.refresh_token },
-    _retried: true
+    _retried: true, anon: true   /* the old token has run out; send the public key, as supabase-js does */
   }, function (err, data) {
     if (!err && data && data.access_token) {
       CLOUD.session.access_token = data.access_token;

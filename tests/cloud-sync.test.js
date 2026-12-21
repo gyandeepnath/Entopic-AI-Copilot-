@@ -414,3 +414,22 @@ test("starting sync repeatedly keeps ONE live socket, and a replaced socket neve
   vm.runInContext("cloudStop()", sb);
   assert.strictEqual(reconnects, 1, "stopping sync must not reconnect");
 });
+
+/* v1.14.1: an expired sign-in is renewed with the public key as the bearer
+   (as supabase-js does), not with the token that has just run out. */
+test("an expired sign-in is renewed once, with the public key, then the call is repeated", async () => {
+  const s = makeSandbox();
+  const seen = [];
+  s.fetch = function (url, o) {
+    seen.push({ url, auth: o.headers.Authorization });
+    const refresh = /grant_type=refresh_token/.test(url);
+    const status = refresh ? 200 : (seen.length === 1 ? 401 : 200);
+    const body = refresh ? { access_token: "new-at", refresh_token: "new-rt" } : [{ ok: 1 }];
+    return Promise.resolve({ status, ok: status < 300, headers: { get: (h) => (h === "content-type" ? "application/json" : null) }, json: () => Promise.resolve(body) });
+  };
+  vm.runInContext('CLOUD.session = { access_token: "old-at", refresh_token: "rt", user_id: "u" }; cloudSaveState = function () {};', s);
+  const out = await new Promise((r) => vm.runInContext("cloudApi", s)("/rest/v1/clinics", {}, (e, d) => r({ e, d })));
+  assert.strictEqual(out.e, null);
+  assert.deepStrictEqual(seen.map((x) => x.auth), ["Bearer old-at", "Bearer k", "Bearer new-at"]);
+  assert.strictEqual(vm.runInContext("CLOUD.session.refresh_token", s), "new-rt");
+});

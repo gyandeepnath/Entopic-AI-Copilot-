@@ -6,6 +6,51 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-21 — Integration audit before the keys go in (v1.14.1)
+
+**Why:** the founder asked for every setup left waiting on his settings (the
+Anthropic and Sarvam keys on Entopic's server, Google sign-in) to be checked
+end to end before he switches them on. The server side is in order: both voice
+functions are deployed as in the repo, their CORS and checks answered the live
+app and a real phone with 200 in the server logs, migrations 001 to 011 are
+applied, the founder row exists, and the security advisor lists only the
+intended functions. Five faults were in the app.
+
+**What:**
+- **Invite links (live fault since 1.14.0).** The Google return check ran on
+  any address with `?code=`, which class and clinic invites also carry
+  (`?join=class&code=…`). It removed the invite from the address bar before
+  inviteCapture could read it and said "Google sign-in started in another
+  tab". gsiHandleReturn() now leaves any address with `join=` alone.
+- **Founder and Continue with Google.** The founder's ordinary Google sign-in
+  opened the Admin panel, so he had no clinician account through Google. The
+  panel now opens only from "Sign in as admin with Google", and the founder
+  check is asked only then.
+- **Return address.** Google now returns to the app's folder without
+  `index.html`, so one Redirect URL in Supabase covers both ways of opening it.
+- **Voice functions and an expired sign-in.** transcribe-voice and
+  organise-voice were called with the person's sign-in token when one was
+  held. Those tokens last an hour and the voice code never renews them, so an
+  hour after a Google sign-in the server would refuse every call: Sarvam would
+  hand over to the phone's voice typing and AI sorting would quietly stop.
+  Neither function needs the person's identity, so both are now called with
+  the public key.
+- **Renewing a sign-in.** cloudRefreshToken() sent the expired token as the
+  bearer; it now sends the public key, as supabase-js does.
+- **Sarvam level meter.** The audio context that finds the speaker's pauses was
+  made after the microphone prompt, outside the tap. Safari, and Chrome without
+  an earlier tap, can leave such a context silent; a silent meter hears no
+  speech, so no piece would ever be sent. It is now made inside the Voice tap
+  and resumed, and a meter that reads exact silence for 2 seconds is set aside:
+  pieces are then cut every 25 seconds and all sent.
+- Tests: google-signin (+3), speech-record (+2), cloud-sync (+1).
+
+**Not changed, for the founder:** the redirect, site URL and Google provider
+settings are in the Supabase dashboard, which these tools cannot read; they
+are on his checklist.
+
+---
+
 ## 2026-12-18 — Introduction page, help beside everything, screens that fit (v1.14.0)
 
 **Why:** the founder tried 1.13.0 on an Android phone: the sign-in and admin

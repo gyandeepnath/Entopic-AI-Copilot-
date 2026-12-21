@@ -168,3 +168,29 @@ test("the admin password boxes are in order: the password, then the same again",
   const html = fs.readFileSync(path.resolve(__dirname, "..", "index.html"), "utf8");
   assert.ok(html.indexOf('id="inp_lp"') < html.indexOf('id="inp_lp2"'));
 });
+
+/* ── v1.14.1 integration audit ── */
+test("a class or clinic invite link is not mistaken for a return from Google", async () => {
+  const b = setup({ search: "?join=class&code=ABCDEFGHJKMN", fetch: () => res(token) });
+  assert.strictEqual(b.run("gsiHandleReturn()"), false, "left to inviteCapture");
+  assert.strictEqual(b.ctx.replaced, undefined, "the invite stays in the address bar");
+  assert.strictEqual(b.els.loginErr.textContent, "", "no sign-in message");
+  assert.strictEqual(b.calls.length, 0);
+});
+
+test("the founder's ordinary Google sign-in is an ordinary account; only the admin button opens the panel", async () => {
+  const b = setup({ search: "?code=abc", store: { entopic_gsi_verifier: "ver" }, fetch: () => res(token),
+    api: (p, o, cb) => cb(null, p.indexOf("am_i_founder") >= 0 ? true : []) });
+  b.run("gsiHandleReturn()"); await tick();
+  assert.ok(!b.run("CU && CU.admin"), "no Admin panel from Continue with Google");
+  assert.ok(b.api.every((p) => p.indexOf("am_i_founder") < 0), "the founder check runs only for the admin button");
+  assert.strictEqual(b.els.googleSetupView.style.display, "block");
+});
+
+test("Google sends the person back to the app's folder, with or without index.html in the address", async () => {
+  const b = setup({ fetch: () => res({ external: { google: true } }) });
+  b.ctx.location.pathname = "/Entopic-AI-Copilot-/index.html";
+  b.run("gsiCheck()"); await tick();
+  b.run("gsiStart(false)"); await tick();
+  assert.strictEqual(new URL(b.ctx.went).searchParams.get("redirect_to"), "https://x.github.io/Entopic-AI-Copilot-/");
+});

@@ -31,7 +31,8 @@ var GSI_ADMIN_KEY = "entopic_gsi_admin";
 function gsiOn() { return typeof cloudEnabled === "function" && cloudEnabled(); }
 /* Where Google sends the person back: this page, without any query. */
 function gsiReturnUrl() {
-  try { return location.origin + location.pathname; } catch (e) { return ""; }
+  /* index.html dropped, so one Redirect URL in Supabase covers both forms. */
+  try { return location.origin + location.pathname.replace(/index\.html$/, ""); } catch (e) { return ""; }
 }
 
 /* Is Google switched on for this server? Asked once per load. */
@@ -80,6 +81,9 @@ function gsiHandleReturn() {
   var q = new URLSearchParams(location.search || "");
   var code = q.get("code"), err = q.get("error_description") || q.get("error");
   if (!code && !err) return false;
+  /* A class or clinic invite (?join=class&code=…) also carries a code. It is
+     not a return from Google: leave it to inviteCapture (js/analytics.js). */
+  if (q.get("join")) return false;
   var verifier = "", asAdmin = false;
   try { verifier = sessionStorage.getItem(GSI_VERIFIER_KEY) || ""; asAdmin = sessionStorage.getItem(GSI_ADMIN_KEY) === "1";
         sessionStorage.removeItem(GSI_VERIFIER_KEY); sessionStorage.removeItem(GSI_ADMIN_KEY); } catch (e) {}
@@ -121,18 +125,22 @@ function gsiSignedIn(data, asAdmin) {
   if (typeof cloudSaveState === "function") cloudSaveState();
   var who = { id: u.id || "", email: String(u.email || "").toLowerCase(), name: meta.full_name || meta.name || String(u.email || "").split("@")[0] };
   var finish = function (founder, prof) {
-    if (founder) { gsiEnterAdmin(who); return; }
+    /* The Admin panel only from "Sign in as admin with Google": the founder's
+       ordinary Google sign-in is an ordinary account, like everyone's. */
+    if (founder && asAdmin) { gsiEnterAdmin(who); return; }
     if (asAdmin) gsiSay("This Google account is not Entopic's administrator. Signed in as a normal account.", true);
     var local = gsiFindLocal(who.id);
     if (local) { gsiEnter(local); return; }
     if (prof && prof.app_role) { gsiEnter(gsiMakeLocal(who, { role: prof.app_role, name: prof.display_name || who.name })); return; }
     gsiShowSetup(who);
   };
-  cloudApi("/rest/v1/rpc/am_i_founder", { method: "POST", body: {} }, function (e1, founder) {
+  var profile = function (founder) {
     cloudApi("/rest/v1/profiles?user_id=eq." + encodeURIComponent(who.id) + "&select=app_role,display_name", {}, function (e2, rows) {
       finish(founder === true, (!e2 && rows && rows[0]) || null);
     });
-  });
+  };
+  if (!asAdmin) { profile(false); return; }
+  cloudApi("/rest/v1/rpc/am_i_founder", { method: "POST", body: {} }, function (e1, founder) { profile(founder); });
 }
 
 function gsiFindLocal(cloudId) {

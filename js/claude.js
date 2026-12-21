@@ -420,9 +420,10 @@ var STT_AI_REASON = { daily_limit: "AI sorting is used up for today, so this is 
 function speechAIFetch(url, words, mode) {
   var keys = [];
   for (var c in SYM_CATS) for (var k in SYM_CATS[c]) keys.push(k);
-  var tok = (typeof CLOUD !== "undefined" && CLOUD && CLOUD.session && CLOUD.session.access_token) || CLOUD_CONFIG.anonKey;
+  /* The public key, never the sign-in: organise-voice needs no identity, and
+     a sign-in token that has run out would be refused by the server. */
   return fetch(url, { method: "POST",
-    headers: { "Content-Type": "application/json", apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + tok },
+    headers: { "Content-Type": "application/json", apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + CLOUD_CONFIG.anonKey },
     body: JSON.stringify({ mode: mode, text: (typeof llmScrubPII === "function" ? llmScrubPII(words) : words),
       symptoms: keys, install_id: (typeof usageInstallId === "function" ? usageInstallId() : "") }) })
   .then(function (r) { return r.json(); });
