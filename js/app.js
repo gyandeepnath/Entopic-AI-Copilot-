@@ -338,6 +338,7 @@ function doSetup() {
 }
 
 function doLogout() {
+  if (CU && CU.google === true && typeof gsiSignOut === "function") gsiSignOut();   /* js/google-signin.js */
   CU = null;
   CP = null;
   CV = null;

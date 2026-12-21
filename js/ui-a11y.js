@@ -262,7 +262,7 @@ function loginIntroRefresh() {
   show("loginPassField", !intro);
   show("btnLogin", !intro);
   if (intro) { show("loginUserField", false); show("loginSetupLink", false); }
-  else if (!LOGIN_ADMIN_MODE) { show("loginUserField", true); show("loginSetupLink", true); }
+  else if (!LOGIN_ADMIN_MODE) { show("loginUserField", true); show("loginSetupLink", true); } if (typeof gsiRefreshUi === "function") gsiRefreshUi();
 }
 var WELCOME_STEPS = {
   clinician: [["Start your first exam", "newPatient()", "Enter findings as you examine; likely conditions and urgent signs appear as you go."],

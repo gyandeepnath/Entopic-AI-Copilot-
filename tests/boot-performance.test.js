@@ -98,8 +98,11 @@ test("the script count and payload stay within a stated budget", () => {
   /* 140 -> 141 (2026-12-21): js/speech-words.js holds the words voice typing
      must understand (Hindi, Bengali, Assamese and patients' everyday terms).
      Folding them into js/speech.js or js/smart-intake.js would push both past
-     the 800-line cohesion cap with a second job each. */
-  assert.ok(scripts.length <= 141,
+     the 800-line cohesion cap with a second job each.
+     141 -> 142 (2026-12-21): js/google-signin.js, sign-in with Google through
+     the server (PKCE, no SDK). js/app.js sits at its own cap and js/roles.js
+     and js/cloud-sync.js have other jobs; a CDN SDK would break offline use. */
+  assert.ok(scripts.length <= 142,
     scripts.length + " scripts — past ~140 the request count starts to matter " +
     "over anything but file:// or HTTP/2, and ADR-001 should be revisited");
   assert.ok(bytes < 4 * 1024 * 1024,

@@ -158,7 +158,11 @@ test("R4 · nothing in the product prescribes, refers, orders or notifies by its
     /* Connectivity check against the clinic's OWN configured backend, so an
        admin can tell "the URL is wrong" from "the network is down". Sends no
        clinical data and acts on nothing. */
-    "ui-deployment.js"
+    "ui-deployment.js",
+    /* Sign-in with Google against Entopic's own server (v1.14.0): reads
+       whether Google is on and trades the sign-in code for a session. Sends
+       no clinical data and acts on nothing. */
+    "google-signin.js"
   ]);
   const offenders = [];
   for (const f of jsFiles()) {

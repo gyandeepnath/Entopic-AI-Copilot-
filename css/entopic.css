@@ -2945,3 +2945,11 @@ body.tour-lock { overflow: hidden; }
 .cc-up .cc-yes, .cc-up .cc-no { min-height: 36px; padding: 4px 10px; font-size: 13px; }
 .cc-ql { display: block; font-weight: 500; margin-top: 2px; }
 .cc-qc { display: block; font-size: 11px; font-weight: 400; opacity: .7; margin-top: 2px; }
+
+/* Google sign-in (js/google-signin.js) */
+.gsi-btn { width: 100%; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; font-weight: 600; min-height: 44px; }
+.gsi-btn:hover { background: #f8f9fa; }
+.gsi-note { font-size: .62rem; color: var(--sv, #667); text-align: center; margin: 6px 0 2px; }
+.gsi-or { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; font-size: .6rem; color: var(--sv, #667); }
+.gsi-or::before, .gsi-or::after { content: ""; flex: 1; border-top: 1px solid var(--bd, #ddd); }
+.login-err.login-note { color: var(--tx, #222); background: transparent; border: 0; }

@@ -361,9 +361,15 @@
            the username box is hidden and entopic-admin is used. -->
       <div id="loginView">
         <div id="loginAdminNote" class="login-admin-note" style="display:none">Administrator sign-in</div>
-        <div class="fi" id="loginPass2Field" style="display:none;margin-bottom:10px">
-          <label>Type the admin password again</label>
-          <input type="password" id="inp_lp2" autocomplete="new-password">
+        <!-- Google sign-in (js/google-signin.js): shown only when the server has it on. -->
+        <div id="loginGoogle" style="display:none">
+          <button type="button" class="btn gsi-btn" onclick="gsiStart(false)"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Continue with Google</button>
+          <div class="gsi-note">The same account on every device, with nothing to remember.</div>
+          <div class="gsi-or"><span>or use an account on this device</span></div>
+        </div>
+        <div id="loginGoogleAdmin" style="display:none">
+          <button type="button" class="btn gsi-btn" onclick="gsiStart(true)"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Sign in as admin with Google</button>
+          <div class="gsi-or"><span>or the admin password on this device</span></div>
         </div>
         <!-- First use (v1.13.0): a device with no accounts opens here. -->
         <div id="loginIntro" class="login-intro" style="display:none">
@@ -380,6 +386,10 @@
         <div class="fi" id="loginPassField" style="margin-bottom:10px">
           <label data-help="password">Password</label>
           <input type="password" id="inp_lp" placeholder="Password" autocomplete="current-password">
+        </div>
+        <div class="fi" id="loginPass2Field" style="display:none;margin-bottom:10px">
+          <label>Type the admin password again</label>
+          <input type="password" id="inp_lp2" autocomplete="new-password">
         </div>
         <div class="login-err" id="loginErr"></div>
         <button id="btnLogin" class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()">
@@ -455,6 +465,42 @@
           Create Account
         </button>
         <div class="alt-link" onclick="showView('loginView','setupView')">Back to sign in</div>
+      </div>
+
+      <!-- First Google sign-in: the role and name, then in. -->
+      <div id="googleSetupView" style="display:none">
+        <h2 class="login-setup-t">Welcome to Entopic</h2>
+        <p class="login-setup-s">Signed in with Google as <b id="gsiSetupWho"></b>. Two quick choices, and you are in. Next time, on any device, Continue with Google is all it takes.</p>
+        <div class="fi" style="margin-bottom:8px">
+          <label data-help="roles">Using Entopic as</label>
+          <select id="inp_gr">
+            <option value="clinician">Clinician / Doctor</option>
+            <option value="student">Student / Trainee — learning is free</option>
+            <option value="faculty">Faculty / Educator</option>
+            <option value="researcher">Researcher</option>
+            <option value="technician">Investigation unit</option>
+          </select>
+        </div>
+        <div class="fi" style="margin-bottom:8px">
+          <label>Display Name</label>
+          <input id="inp_gn" placeholder="Dr. Smith">
+        </div>
+        <div class="fi" style="margin-bottom:8px">
+          <label>Credentials</label>
+          <select id="inp_gc">
+            <option>Optometrist</option>
+            <option>Ophthalmologist</option>
+            <option>Optician</option>
+            <option>Technician</option>
+            <option>Student</option>
+          </select>
+        </div>
+        <div class="fi" style="margin-bottom:8px">
+          <label>Clinic or college (optional)</label>
+          <input id="inp_gcl" placeholder="Vision Care Clinic">
+        </div>
+        <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:6px" onclick="gsiFinishSetup()">Start using Entopic</button>
+        <div class="alt-link" onclick="gsiCancelSetup()">Cancel and sign out of Google</div>
       </div>
 
       <div class="login-links">
@@ -1056,6 +1102,7 @@
 <script src="js/ui-teaching.js"></script>
 <script src="js/ui-a11y.js"></script>
 <script src="js/app.js"></script>
+<script src="js/google-signin.js"></script>
 <script src="js/error-boundary.js"></script>
 <!-- Time to interactive on THIS device. The 12.6 s offline stall was invisible
      until someone measured it; recording it every boot means the next such
