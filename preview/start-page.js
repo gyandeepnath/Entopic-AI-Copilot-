@@ -21,8 +21,10 @@
 /* record, reads the answer and puts the old ones back (spWith).    */
 /* Nothing is saved and nothing leaves the device.                  */
 /*                                                                  */
-/* Load order: after ui-a11y.js (guestStart, isGuest), before       */
-/* app.js, which calls welcomeBoot(). Styles: css/start.css.        */
+/* Load order: FIRST of all scripts, so the light can be moved while */
+/* the rest of the app is still arriving on a slow connection. It   */
+/* only defines functions; whatever needs the app waits for         */
+/* startPageBoot(), which app.js calls. Styles: css/start.css.      */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -38,12 +40,43 @@ function _spSignedIn() {
   return typeof CU !== "undefined" && !!CU && !(typeof isGuest === "function" && isGuest());
 }
 
+/* A press before the app has finished loading is kept, not lost. */
+var _spUp = false, _spWait = null;
+function _spLater(fn) {
+  if (_spUp) return false;
+  _spWait = fn;
+  var pg = _spEl("pgWelcome");
+  if (pg) pg.classList.add("sp-waiting");
+  return true;
+}
+if (typeof gsiStart === "undefined") {
+  /* js/google-signin.js replaces this when it arrives. */
+  var gsiStart = function (asAdmin, btn) { _spLater(function () { gsiStart(asAdmin, btn); }); };
+}
+/* Called once by app.js, before it decides which page to show. Remembers
+   whether this device has accounts, so the next visit paints the right page
+   at once (the small script after the sign-in page in index.html). */
+function startPageBoot() {
+  if (typeof showPage === "function") showPage("pgLogin");
+  var known = true;
+  try {
+    known = loadUsers().length > 0 || (typeof vaultEnabled === "function" && vaultEnabled());
+    if (known) localStorage.setItem("entopic_known", "1"); else localStorage.removeItem("entopic_known");
+  } catch (e) {}
+  _spUp = true;
+  var fn = _spWait, pg = _spEl("pgWelcome");
+  _spWait = null;
+  if (pg) pg.classList.remove("sp-waiting");
+  if (fn) setTimeout(fn, 0);
+}
+
 function welcomeShow() {
   if (typeof showPage === "function") showPage("pgWelcome");
   if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
   startPageInit();
 }
 function welcomeGo(where) {
+  if (_spLater(function () { welcomeGo(where); })) return;
   if (_spSignedIn()) { if (typeof showHomePage === "function") showHomePage(); return; }
   if (where === "guest") { if (typeof guestStart === "function") guestStart(); return; }
   if (typeof showPage === "function") showPage("pgLogin");
@@ -62,6 +95,7 @@ function welcomeBoot() {
 }
 /* Open one exam step in a practice record, with no account. */
 function startTryStep(step) {
+  if (_spLater(function () { startTryStep(step); })) return;
   if (_spSignedIn()) { if (typeof showHomePage === "function") showHomePage(); return; }
   if (typeof guestStart !== "function" || typeof newPatient !== "function") return;
   guestStart();
@@ -69,6 +103,7 @@ function startTryStep(step) {
   if (step && typeof nav === "function") nav(step);
 }
 function startTryRole(role) {
+  if (_spLater(function () { startTryRole(role); })) return;
   if (_spSignedIn()) { if (typeof showHomePage === "function") showHomePage(); return; }
   if (typeof guestStart !== "function") return;
   try { localStorage.setItem("entopic_activeRole", role); } catch (e) {}
@@ -225,7 +260,10 @@ function spLightSay(litR, litL) {
   _spSaid = key;
   if (key === "ok") el.innerHTML = "<p><b>Healthy.</b> Light in either eye makes both pupils small. There is nothing to flag.</p>";
   else if (key === "swing") el.innerHTML = "<p><b>Now swing the light to the left eye</b> and watch both pupils.</p>";
-  else el.innerHTML = '<p><b>Both pupils grow when the light reaches the left eye.</b> Record it, and this is what Entopic says:</p>' + spRapdAlert();
+  else {
+    var alert = spRapdAlert();
+    el.innerHTML = "<p><b>Both pupils grow when the light reaches the left eye.</b>" + (alert ? " Record it, and this is what Entopic says:</p>" + alert : "</p>");
+  }
 }
 /* The alert text is the app's own, asked for on the spot. */
 function spRapdAlert() {
@@ -334,6 +372,7 @@ function spBenchDraw() {
     var b = document.querySelector('#spFinds [data-f="' + f.id + '"]');
     if (b) b.setAttribute("aria-pressed", SPB.on[f.id] ? "true" : "false");
   });
+  if (!_spUp) { out.innerHTML = '<p class="sp-dx-none">Opening the list</p>'; return; }
   try { r = spBenchRun(SPB.on); } catch (e) { r = null; }
   if (!r) { out.innerHTML = '<p class="sp-dx-none">The list could not be drawn here. It works inside the exam.</p>'; return; }
   var h = r.alert ? '<div class="sp-alert"><b>Urgent</b> ' + _spEsc(r.alert) + (r.more ? '<span>and ' + r.more + " more</span>" : "") + "</div>" : "";
@@ -364,8 +403,6 @@ function spBenchInit() {
     }).join("") + "</div></div>";
   };
   box.innerHTML = row("say", "The patient tells you") + row("see", "You see");
-  var c = _spEl("spKbCount");
-  if (c && typeof KNOWLEDGE_ALL !== "undefined" && KNOWLEDGE_ALL.length) c.textContent = String(KNOWLEDGE_ALL.length);
   spBenchDraw();
 }
 
@@ -403,6 +440,7 @@ function spVoicePick(lang) {
   if (o) o.innerHTML = '<p class="sp-note-none">Press Play. The record fills in here.</p>';
 }
 function spVoicePlay() {
+  if (_spLater(spVoicePlay)) return;
   var v = SP_VOICE[SPV.lang], w = _spEl("spWords"), words = v.text.split(" "), n = 0;
   if (!w) return;
   clearInterval(SPV.t);
@@ -612,16 +650,30 @@ function spInviteDraw() {
 
 /* ── Start ────────────────────────────────────────────────────── */
 
-var _spReady = false;
-function startPageInit() {
-  if (typeof document === "undefined" || !_spEl("spStage")) return;
-  spInviteDraw();
-  if (_spReady) { spLightRun(); return; }
-  _spReady = true;
-  /* One part failing must not take the way in with it. */
-  [spStageInit, spBenchInit, spVoiceInit, spRolesInit, function () { spInstallPick(spDevice(navigator.userAgent)); }].forEach(function (f) {
+var _spReady = false, _spFull = false;
+/* One part failing must not take the way in with it. */
+function _spTry(list) {
+  list.forEach(function (f) {
     try { f(); } catch (e) { if (typeof console !== "undefined") console.error("Entopic start page:", e); }
   });
+}
+/* What needs no other file: runs as soon as this one has loaded. */
+function startPageEarly() {
+  if (_spReady || !_spEl("spStage")) return;
+  _spReady = true;
+  _spTry([spStageInit, spBenchInit, spVoiceInit, spRolesInit, function () { spInstallPick(spDevice(navigator.userAgent)); }]);
+}
+function startPageInit() {
+  if (typeof document === "undefined" || !_spEl("spStage")) return;
+  startPageEarly();
+  spInviteDraw();
+  if (_spFull) { spLightRun(); return; }
+  _spFull = true;
+  _spSaid = "";
+  _spTry([spBenchDraw, spLightRun, function () {
+    var c = _spEl("spKbCount");
+    if (c && typeof KNOWLEDGE_ALL !== "undefined" && KNOWLEDGE_ALL.length) c.textContent = String(KNOWLEDGE_ALL.length);
+  }]);
   /* The step screens are the heaviest part; draw them when they are near. */
   var st = _spEl("spSteps");
   if (st && typeof IntersectionObserver === "function") {
@@ -629,9 +681,9 @@ function startPageInit() {
     io.observe(st);
   } else if (st) spStepsInit();
 }
-
 if (typeof document !== "undefined" && document.addEventListener) {
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loginEyeDraw); else loginEyeDraw();
+  loginEyeDraw();
+  if (_spEl("pgWelcome") && _spEl("pgWelcome").classList.contains("active")) startPageEarly();
 }
 
 if (typeof module !== "undefined" && module.exports) {

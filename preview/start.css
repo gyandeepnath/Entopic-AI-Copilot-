@@ -55,6 +55,8 @@
 
 .sp-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px var(--sp-x); background: var(--light); color: var(--bk); font-weight: 700; }
 
+.sp-waiting::after { content: "Opening Entopic"; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 14px 20px; background: var(--light); color: var(--bk); font-weight: 700; text-align: center; }
+
 /* Hero */
 .sp-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px clamp(28px, 5vw, 96px); align-items: end; padding: clamp(14px, 1.5vw, 40px) var(--sp-x) clamp(28px, 2.7vw, 52px); }
 .sp-hero-r { display: grid; gap: 20px; justify-items: start; }
@@ -207,6 +209,7 @@
 @media (max-width: 640px) {
   #pgWelcome .sp-top .gsi-btn { width: 44px; padding: 0; }
   .sp-top .gsi-btn span { display: none; }
+  #pgWelcome h1 { font-size: clamp(32px, 10.7vw, 64px); }
   .sp-hero { padding-top: 14px; gap: 18px; }
   .sp-cta { width: 100%; }
   .sp-cta .sp-btn, #pgWelcome .sp-cta .gsi-btn { width: 100%; }

@@ -24,11 +24,27 @@
   object-src 'none';
   base-uri 'self';
   form-action 'self';">
-<title>Entopic — Clinical Vision Assessment</title>
+<title>Entopic: examine the eye, see the reasoning</title>
+<meta name="description" content="Entopic is an exam record for optometrists and ophthalmologists. It shows the conditions that fit what you find, the reasons for each, and anything urgent. Advisory only.">
+<!-- What a chat app or a search page shows when the link is shared. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Entopic">
+<meta property="og:title" content="Entopic: examine the eye, see the reasoning">
+<meta property="og:description" content="An exam record for optometrists and ophthalmologists. Try it on the page: swing the light, mark a red eye, open all 22 steps.">
+<meta property="og:url" content="https://gyandeepnath.github.io/Entopic-AI-Copilot-/">
+<meta property="og:image" content="https://gyandeepnath.github.io/Entopic-AI-Copilot-/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawn eye lit by a yellow disc of light, beside the words Examine the eye. See the reasoning.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The release this page belongs to. Written by tools/sync-docs.js; compared
+     with the scripts' own version in js/build-info.js as the page opens. -->
+<meta name="entopic-version" content="1.17.4">
 <!-- Install as an app (v1.12.0): manifest, icons and theme colour. The service
      worker that makes the web link work offline is registered in js/build-info.js. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,7 +57,7 @@
      on a device with no internet, against 64 ms without it. -->
 
 <!-- Styles -->
-<link rel="stylesheet" href="css/entopic.css">
+<link rel="stylesheet" href="preview/entopic.css">
 <link rel="stylesheet" href="css/record.css">
 <link rel="stylesheet" href="preview/start.css">
 
@@ -61,10 +77,9 @@
 <!-- PAGE 1: LOGIN                                                  -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
-<!-- PAGE 0: INTRODUCTION (v1.14.0). A device with no accounts opens   -->
-<!-- on the swipeable intro, then this page; "What is Entopic?" on the -->
-<!-- sign-in screen and Help reopen it. Every screen shown is an       -->
-<!-- illustration of the real app; no patient or result is real.       -->
+<!-- PAGE 0: START PAGE. A device with no accounts opens here; "What is -->
+<!-- Entopic?" on the sign-in page and Help reopen it. The demos are the  -->
+<!-- app's own code on made-up patients: js/start-page.js, css/start.css.  -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <div class="page" id="pgWelcome">
 
@@ -466,6 +481,19 @@
 </div>
 
 
+<!-- First paint: a device with no account sees the start page at once, not the
+     sign-in form, while the app is still loading. js/start-page.js keeps the note. -->
+<script>
+(function () {
+  try {
+    if (localStorage.getItem("entopic_known") || /[?&](code|error|voicedemo)=/.test(location.search)) return;
+    document.getElementById("pgLogin").classList.remove("active");
+    document.getElementById("pgWelcome").classList.add("active");
+  } catch (e) {}
+})();
+</script>
+
+
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <!-- PAGE 2: HOME / DASHBOARD                                       -->
 <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -801,6 +829,8 @@
 <!-- ═══════════════════════════════════════════════════════════════ -->
 
 <!-- Knowledge Base -->
+<!-- The start page comes first, so it answers while the rest is loading. -->
+<script src="preview/start-page.js"></script>
 <script src="knowledge/clinical-thresholds.js"></script>
 <!-- Documentation only. The red-flag RULES live in js/engine.js and are never
      read from here — see the file header for why that is deliberate. -->
@@ -909,7 +939,7 @@
      storage-backup.js and the mirror above. -->
 <script src="js/storage-archive.js"></script>
 <!-- DPDP privacy notice, retention review and erasure (draft for legal review). -->
-<script src="js/privacy.js"></script>
+<script src="preview/privacy.js"></script>
 <!-- Watches storage headroom and prompts when archiving would help. Detection
      is automatic; the removal step is not, and deliberately so — see the note
      at the top of the file. -->
@@ -942,7 +972,7 @@
      sites — a student could not record evidence and a supervisor could not
      sign anything off. Loads after competency.js (the logic) and roles.js
      (can("supervise")); dom-escape.js and browser-io.js are already above. -->
-<script src="js/ui-competency.js"></script>
+<script src="preview/ui-competency.js"></script>
 <script src="js/clinical-validators.js"></script>
 <!-- Timing ring (Phase 7, step 10). Loads before everything it measures.
      Durations and counts only — never a patient id, a token or free text. -->
@@ -989,16 +1019,16 @@
 <script src="js/simulation.js"></script>
 <script src="js/osce.js"></script>
 <script src="js/assignments.js"></script>
-<script src="js/simulation-ui.js"></script>
+<script src="preview/simulation-ui.js"></script>
 <script src="js/osce-ui.js"></script>
-<script src="js/assignments-ui.js"></script>
+<script src="preview/assignments-ui.js"></script>
 <!-- Syllabus: the knowledge base arranged as modules and stages (no DOM,
      no storage). Classes: tutor-to-cohort work as two files, a class file out
      and report files back, so a department needs no server. Then their
      screens. -->
 <script src="js/curriculum.js"></script>
 <script src="js/class-pack.js"></script>
-<script src="js/class-ui.js"></script>
+<script src="preview/class-ui.js"></script>
 <script src="js/class-cloud.js"></script>
 <script src="js/class-cloud-ui.js"></script>
 <script src="js/clinics.js"></script>
@@ -1007,21 +1037,21 @@
 <script src="js/ui-report.js"></script>
 <script src="js/reasoning-views.js"></script>
 <script src="js/ui-quiz.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/data-export.js"></script>
+<script src="preview/analytics.js"></script>
+<script src="preview/data-export.js"></script>
 <script src="js/ui-flowmap.js"></script>
-<script src="js/ui-age-brackets.js"></script>
+<script src="preview/ui-age-brackets.js"></script>
 <!-- Read-only review of the numbers the engine compares measurements against
      (Phase 4 F-4). Needs knowledge/clinical-thresholds.js, loaded far above. -->
-<script src="js/ui-thresholds.js"></script>
+<script src="preview/ui-thresholds.js"></script>
 <!-- Knowledge-drift screen. Needs js/engine-replay.js, loaded above. -->
-<script src="js/ui-replay.js"></script>
+<script src="preview/ui-replay.js"></script>
 <script src="js/ui-kb-editor.js"></script>
 <script src="js/ui-validation.js"></script>
 <script src="js/ui-research.js"></script>
 <script src="js/ui-feedback.js"></script>
 <script src="js/ui-deployment.js"></script>
-<script src="js/ui-vault.js"></script>
+<script src="preview/ui-vault.js"></script>
 <script src="js/ui-chart.js"></script>
 <script src="js/file-store.js"></script>
 <script src="js/ui-attach.js"></script>
@@ -1051,12 +1081,11 @@
 <!-- Patient-list rows + the practice/real split, split out of app.js. -->
 <script src="js/ui-patient-list.js"></script>
 <!-- The student's Study tab (layout + "start here"), split out of app.js. -->
-<script src="js/ui-study.js"></script>
+<script src="preview/ui-study.js"></script>
 <!-- The tutor's Teaching tab (layout), split out of app.js. -->
-<script src="js/ui-teaching.js"></script>
-<script src="js/ui-a11y.js"></script>
-<script src="preview/start-page.js"></script>
-<script src="js/app.js"></script>
+<script src="preview/ui-teaching.js"></script>
+<script src="preview/ui-a11y.js"></script>
+<script src="preview/app.js"></script>
 <script src="js/google-signin.js"></script>
 <script src="js/error-boundary.js"></script>
 <!-- Time to interactive on THIS device. The 12.6 s offline stall was invisible
