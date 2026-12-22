@@ -261,8 +261,10 @@
    1.19.12 (2026-12-22): backups, scans and the switches are on for the live
    server; a switch reaches a signed-out device within the hour. No KB change.
    1.19.13 (2026-12-22): the first save of a new exam no longer says another
-   window saved it when only one is open. No KB change. */
-var APP_VERSION = "1.19.13";
+   window saved it when only one is open. No KB change.
+   1.19.14 (2026-12-22): the reminder to dilate a diabetic patient stays until a
+   dilated look, or a photograph or macular OCT of both eyes. No KB change. */
+var APP_VERSION = "1.19.14";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

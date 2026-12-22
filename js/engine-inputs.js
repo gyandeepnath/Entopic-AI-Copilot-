@@ -78,6 +78,41 @@ function enginePatientView(patient) {
   return _ENGINE_PATIENT_TPL ? engineShape(src, _ENGINE_PATIENT_TPL) : (_engineIsObj(src) ? src : {});
 }
 
+/* Has a diabetic patient's retina been looked at properly at this visit?
+
+   Any entry on the Fundus step used to be enough, so an undilated look
+   silenced the reminder that asks for dilation. The founder decided
+   (2026-12-22) that it stays until one of these is recorded:
+     1. a fundus examination with Dilated set to Yes, or
+     2. for BOTH eyes, a retinal photograph marked done on this visit's
+        order, or a macular OCT (typed, or marked done on the order).
+   An RNFL or ganglion-cell OCT is a picture of the nerve, so it does not
+   count. Orders live on the patient, so they are read only for the open
+   visit. */
+var ENGINE_RETINA_IMAGES = ["FUNDUS_PHOTO", "WIDEFIELD", "OCT_MAC"];
+function engineRetinaSeen(v, isOpenVisit) {
+  /* Recorded = something on the page differs from what a new visit holds. The
+     step list's marks are for display and are never read here. */
+  var f = v.fun, blank = _ENGINE_VISIT_TPL ? _ENGINE_VISIT_TPL.fun : f;
+  var looked = v.completed.indexOf("fundus") >= 0 || f.findings.length > 0 || f.drawings.length > 0 ||
+    ["od", "os"].some(function (e) {
+      return Object.keys(blank[e]).some(function (k) { return String(f[e][k]).trim() !== String(blank[e][k]); });
+    });
+  if (f.dilated && looked) return true;
+
+  var od = engineMeasured(v.inv.oct_cst_od) !== null, os = engineMeasured(v.inv.oct_cst_os) !== null;
+  var p = (isOpenVisit && typeof P !== "undefined") ? P : null, id = (typeof CV !== "undefined") ? CV : null;
+  (id && p && Array.isArray(p.orders) ? p.orders : []).forEach(function (o) {
+    if (!o || o.visit_id !== id || o.status === "cancelled" || !Array.isArray(o.items)) return;
+    o.items.forEach(function (it) {
+      if (!it || it.status !== "completed" || ENGINE_RETINA_IMAGES.indexOf(it.code) < 0) return;
+      if (it.eye !== "OS") od = true;
+      if (it.eye !== "OD") os = true;
+    });
+  });
+  return od && os;
+}
+
 /* A MEASURED number, or null when nothing was recorded.
 
    The engine used to read measurements as `parseFloat(x) || 999`, which

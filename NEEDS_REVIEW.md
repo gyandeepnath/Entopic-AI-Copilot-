@@ -26,12 +26,19 @@ what was recorded. These choices are engineering defaults, not clinical advice:
 5. **Urgent alerts** from the last visit show on the screen but do not print,
    on the summary or the report.
 
-### 🟧 Diabetic reminder: what should clear it? — 2026-12-22
-"Diabetic patient — dilated fundus examination indicated" goes away as soon as
-anything is entered on the Fundus step, even with Dilated set to No (js/engine.js,
-"Diabetes + no fundus"). An undilated 90D look therefore silences a reminder that
-asks for dilation. Suggested rule: keep it until Dilated is Yes or a retinal
-photograph or OCT is recorded. Not changed, because it is a clinical rule.
+### ✅ Diabetic reminder: what clears it — DECIDED by the founder 2026-12-22 (v1.19.14)
+"Diabetic patient — dilated fundus examination indicated" used to go away after
+any entry on the Fundus step, even with Dilated set to No. It now stays until a
+fundus look with Dilated set to Yes, or a retinal photograph or macular OCT of
+both eyes, is recorded at the visit (engineRetinaSeen, js/engine-inputs.js).
+
+### 🟧 Should an OCT alone clear the diabetic reminder? — 2026-12-22
+The ADA Standards of Care 2026 (Diabetes Care 49 Suppl 1:S261-S276,
+doi:10.2337/dc26-S012) name a dilated comprehensive examination, and retinal
+photography with trained reading or an approved AI system, for retinopathy
+screening. Its screening section does not name OCT. A macular OCT shows macular
+oedema, not peripheral retinopathy. An OCT clears the reminder today because the
+founder's decision included it; the question is whether to take it out.
 
 ### 🟥 A shared device: who may look around without signing in? — 2026-12-22
 "Look around without an account" works on a device that already holds patient

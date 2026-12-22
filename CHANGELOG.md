@@ -6,6 +6,21 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — The diabetic reminder stays until the retina is seen (v1.19.14)
+
+**Why:** "Diabetic patient — dilated fundus examination indicated" went away
+after any entry on the Fundus step, even with Dilated set to No. The founder
+decided that it stays.
+
+**What (js/engine-inputs.js `engineRetinaSeen`, js/engine.js):**
+- It clears when a fundus look is recorded with Dilated set to Yes, or when a
+  retinal photograph or macular OCT of both eyes is recorded at the visit, typed
+  or marked done on this visit's order.
+- Drops alone, one eye, a test ordered but not done, another visit's test, and an
+  RNFL or ganglion-cell OCT do not clear it.
+- The panel updates as Dilated or the macular thickness is entered, not only on
+  leaving the step.
+
 ## 2026-12-22 — No false "another window" warning on a new exam (v1.19.13)
 
 **Why:** seen on the live app with one window open: a new or follow-up exam

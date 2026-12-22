@@ -1452,8 +1452,8 @@ function computeAlerts(tokens, visit) {
     if (vhOs !== null && vhOs <= _vhA) alerts.push({ m: "Van Herick ≤" + _vhA + " OS — gonioscopy before dilation", l: "warn" });
   }
 
-  /* Diabetes + no fundus */
-  if (V.hxM && V.hxM.dm && V.completed && V.completed.indexOf("fundus") === -1) {
+  /* Diabetes, and neither a dilated look nor an image of both retinas (js/engine-inputs.js) */
+  if (V.hxM && V.hxM.dm && !engineRetinaSeen(V, visit === undefined)) {
     alerts.push({ m: "Diabetic patient — dilated fundus examination indicated", l: "warn" });
   }
 
