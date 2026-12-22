@@ -186,8 +186,9 @@ function ssBarHtml(step) {
   if (st.cover === "part" && st.missing.length) h += '<span class="ss-say">Not yet: ' + escHtml(st.missing.join(", ")) + '</span>';
   else if (st.cover === "skipped") h += '<span class="ss-say">' + (st.reason ? escHtml(st.reason) + ". " : "") + 'This is on the report. Entering anything below replaces it.</span>';
   if (examFilledByNormal(step)) h += '<span class="ss-say">The number was filled by ✓ Normal, not measured. Type over it if you measured one.</span>';
+  else if (step === "fundus" && examNoCupDisc().length) h += '<span class="ss-say">C/D not entered for ' + examNoCupDisc().join(" and ") + '. That number stays for you to measure.</span>';
   else if (st.prefill && st.sim === null && st.cover === "none") h += '<span class="ss-say">' + (V.boxes_start_empty
-    ? "✓ Normal fills the empty boxes with normal results." : "Dashed boxes were filled in for you. They count once you confirm them.") + '</span>';
+    ? "✓ Normal fills in the normal results. Measurements stay for you to enter." : "Dashed boxes were filled in for you. They count once you confirm them.") + '</span>';
 
   if (st.sim === null) {
     if (st.cover === "carried") h += '<button type="button" class="ss-btn" onclick="sectionUiConfirmCarried()">Still correct today</button>';

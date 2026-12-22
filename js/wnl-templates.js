@@ -20,14 +20,11 @@
 /* measurement in a medical record — the same defect as the         */
 /* prescription that printed "plano" for an unmeasured refraction.  */
 /*                                                                  */
-/* ⚠ NEEDS_CLINICAL_REVIEW — the va, iop and fundus templates       */
-/* PREDATE that rule and do write numbers: VA 6/6, IOP 15 mmHg,     */
-/* C:D 0.3. Each is a plausible normal, and each records a figure   */
-/* the clinician may not have measured. Whether that is acceptable  */
-/* documentation shorthand or a defect is a clinical and            */
-/* medico-legal judgement for the founder. Raised as CS-01 in the   */
-/* Clinical Safety Register and deliberately NOT changed here:      */
-/* altering what lands in a patient record is his call, not mine.   */
+/* Until v1.19.21 three templates broke it and wrote VA 6/6, IOP    */
+/* 15 mmHg and C:D 0.3. The founder decided on 2026-12-22 (CS-01):  */
+/* "Stop writing them". Acuity and pressure have no other normal    */
+/* result to write, so they have no "✓ Normal"; on the fundus it    */
+/* writes the words and leaves the cup:disc ratio to be measured.   */
 /*                                                                  */
 /* Load order: after data-model.js. Only read on a button press.    */
 /* ═══════════════════════════════════════════════════════════════ */
@@ -42,13 +39,11 @@
    Since v1.19.19 the boxes start empty, so the press writes every normal word
    the page used to start with (EXAM_NORMALS, js/data-model.js), plus these. */
 var WNL_EXTRA = {
-  va:         { "va.od_un": "6/6", "va.os_un": "6/6" },
-  iop:        { "iop.od": "15", "iop.os": "15", "iop.method": "GAT" },
   slit_lamp:  {},
   pupil:      { "pupil.notes": "PERRL, no RAPD" },
   motility:   {},
   gonioscopy: { "gon.od.s": "Open (Grade 4)", "gon.os.s": "Open (Grade 4)" },
-  fundus:     { "fun.od.cd_v": "0.3", "fun.os.cd_v": "0.3" },
+  fundus:     {},
   neuro:      { "neuro.color_od": "Normal", "neuro.notes": "Colour, fields, Amsler normal" },
 
   /* Binocular vision — the heaviest step in the exam (68 fields, measured).
@@ -60,6 +55,9 @@ var WNL_EXTRA = {
   bv:         { "bv.ct_type_d": "Orthophoria", "bv.ct_type_n": "Orthophoria", "bv.comitancy": "Comitant",
                 "bv.w4d": "Fusion (4 dots)", "bv.w4n": "Fusion (4 dots)", "bv.correspondence": "Normal (NRC)" }
 };
+/* What the press wrote until v1.19.21, for the visits saved with it: their page
+   still says the number was not measured, and Undo can still empty it. */
+var WNL_OLD_NUMBERS = { "va.od_un": "6/6", "va.os_un": "6/6", "iop.od": "15", "iop.os": "15", "iop.method": "GAT", "fun.od.cd_v": "0.3", "fun.os.cd_v": "0.3" };
 var WNL_ROOT = { slit_lamp: "sl.", pupil: "pupil.", motility: "mot.", fundus: "fun.", neuro: "neuro." };
 
 /* What "✓ Normal" stands for on a step, box by box. Iris and media are left

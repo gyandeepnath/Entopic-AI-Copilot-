@@ -229,7 +229,8 @@ function sectionStatusSummary(visit) {
 /*     the clinician confirms them (EXAM_NORMALS, data-model.js).   */
 /*                                                                  */
 /* Display only. The diagnostic engine never reads any of this, and */
-/* V.completed (which the engine does read) is left alone.          */
+/* V.completed (which the engine does read) changes only when a     */
+/* whole step is marked normal, or that is undone.                  */
 /* ═══════════════════════════════════════════════════════════════ */
 
 /* The parts of each step. `od` / `os` / `any` list the fields that count.
@@ -401,13 +402,26 @@ function _ssMark(v, step, block) {
   return !!(m && m.state === "normal");
 }
 
-/* "✓ Normal" on acuity, pressure and fundus also writes a NUMBER nobody
-   measured (js/wnl-templates.js, Safety Register CS-01, open for the
-   founder). The page says so while that number is still the filled one. */
-var _SS_FILLED = { va: ["va.od_un", "va.os_un", "6/6"], iop: ["iop.od", "iop.os", "15"], fundus: ["fun.od.cd_v", "fun.os.cd_v", "0.3"] };
+/* Until v1.19.21 "✓ Normal" on acuity, pressure and fundus also wrote a NUMBER
+   nobody measured. A visit saved with one says so while it still stands. The
+   mark lists what the press wrote; marks older than that list are taken to
+   have written the number they stand beside. */
+var _SS_NUMBERS = { va: ["va.od_un", "va.os_un"], iop: ["iop.od", "iop.os"], fundus: ["fun.od.cd_v", "fun.os.cd_v"] };
 function examFilledByNormal(step, visit) {
-  var v = visit || (typeof V !== "undefined" ? V : null), f = _SS_FILLED[step];
-  return !!(v && f && _ssMark(v, step, "") && (_ssText(_ssGet(v, f[0])) === f[2] || _ssText(_ssGet(v, f[1])) === f[2]));
+  var v = visit || (typeof V !== "undefined" ? V : null), s = (v && v.sectionStatus) || {};
+  return (_SS_NUMBERS[step] || []).some(function (p) {
+    return _ssText(_ssGet(v, p)) === WNL_OLD_NUMBERS[p] && Object.keys(s).some(function (k) {
+      if (k.split("/")[0] !== step || !s[k] || s[k].state !== "normal") return false;
+      return s[k].filled ? s[k].filled.indexOf(p) >= 0 : k === step && !v.boxes_start_empty;
+    });
+  });
+}
+
+/* After "✓ Normal" on the fundus: the eyes whose cup:disc ratio is still to be entered. */
+function examNoCupDisc(visit) {
+  var v = visit || V, st = examStepState("fundus", v);
+  if (st.cover !== "full" || st.sim !== null) return [];
+  return ["OD", "OS"].filter(function (e) { return !_ssText(_ssGet(v, "fun." + e.toLowerCase() + ".cd_v")); });
 }
 
 /* In a practice case, examining is the press of "Examine this section". */
@@ -557,8 +571,9 @@ function examStepState(step, visit, patient) {
   var complete = Object.keys(groups).every(function (g) { return groups[g]; }) && !out.prefill;
   var history = EXAM_HISTORY_STEPS.indexOf(step) >= 0;
 
-  /* The mark alone settles a step whose boxes "✓ Normal" did not write. */
-  var mark = _ssMark(v, step, "") && (!v.boxes_start_empty || !Object.keys(wnlValues(step)).length);
+  /* The mark alone settles a history step ("asked, nothing to report"). On an
+     exam step it stands for the boxes it wrote, and those are read themselves. */
+  var mark = _ssMark(v, step, "") && (!v.boxes_start_empty || history);
   if (mark || out.sim === true || (complete && some)) { out.cover = "full"; out.normal = !out.finding && !other; }
   else if (some) out.cover = "part";
   else if (sectionStatusRaw(v, step) === "not_done") { out.cover = "skipped"; out.reason = sectionStatusReason(v, step); }
@@ -578,14 +593,19 @@ function _ssWroteFor(b, filled) {
   return (filled || []).filter(function (p) { return own.indexOf(p) >= 0 && !/\.notes$/.test(p); });
 }
 
+/* What a mark wrote into a box, now or in an earlier version. */
+function _ssStill(v, path, step) {
+  var t = _ssText(_ssGet(v, path));
+  return !!t && (t === wnlValues(step)[path] || t === WNL_OLD_NUMBERS[path]);
+}
+
 /* Can this part's "normal" be taken back? */
 function examCanUndo(step, id, visit) {
   var v = visit || V, b = (EXAM_BLOCKS[step] || []).filter(function (x) { return x.id === id; })[0];
   if (!b || _ssMark(v, step, id)) return !!b;
   if (!_ssMark(v, step, "")) return false;
-  var vals = wnlValues(step);
   return examBlockState(step, b, v).normal ||
-    _ssWroteFor(b, v.sectionStatus[step].filled).some(function (p) { return _ssText(_ssGet(v, p)) === vals[p]; });
+    _ssWroteFor(b, v.sectionStatus[step].filled).some(function (p) { return _ssStill(v, p, step); });
 }
 
 /* The clinician says: this step (or one part of it) was examined and normal.
@@ -598,7 +618,7 @@ function sectionMarkNormal(step, block, off, filled) {
   var key = block ? step + "/" + block : step, defs = EXAM_BLOCKS[step] || [];
   var def = defs.filter(function (b) { return b.id === block; })[0];
   if (off) {
-    var vals = wnlValues(step), wrote = (V.sectionStatus[key] || {}).filled || [];
+    var wrote = (V.sectionStatus[key] || {}).filled || [];
     if (block && _ssMark(V, step, "")) {          /* one part of a step marked whole: the others keep theirs */
       var m = V.sectionStatus[step], keep = defs.filter(function (b) {
         return b.id !== block && !_ssMark(V, step, b.id) && (_ssSpeaks(b, V) || _ssWroteFor(b, m.filled).length);
@@ -613,7 +633,7 @@ function sectionMarkNormal(step, block, off, filled) {
     wrote.forEach(function (p) {
       if (def && !/\.notes$/.test(p) && _ssWroteFor(def, [p]).length === 0) return;
       var at = p.split("."), k = at.pop(), o = _ssGet(V, at.join("."));
-      if (o && _ssText(o[k]) === vals[p]) o[k] = "";
+      if (o && _ssStill(V, p, step)) o[k] = "";
     });
     /* The engine reads V.completed: an emptied step was not examined. */
     var i = (V.completed || []).indexOf(step);
@@ -622,10 +642,14 @@ function sectionMarkNormal(step, block, off, filled) {
   }
   if (sectionStatusRaw(V, step) === "not_done") delete V.sectionStatus[step];
   if (def && V.boxes_start_empty) filled = wnlFill(step, def.od.concat(def.os, def.any).filter(function (p) { return !!EXAM_NORMALS[p]; }));
-  filled = ((V.sectionStatus[key] || {}).filled || []).concat(filled || []);   /* pressed twice */
+  var was = V.sectionStatus[key] || {};                    /* pressed twice */
+  if (was.filled) filled = was.filled.concat(filled || []);
+  else if (was.state === "normal" && !V.boxes_start_empty) filled = null;   /* an older mark: what it wrote is not known */
   V.sectionStatus[key] = { state: "normal", reason: "",
     by: (typeof CU !== "undefined" && CU) ? (CU.name || CU.username || "") : "", at: new Date().toISOString() };
-  if (filled.length) V.sectionStatus[key].filled = filled;
+  if (filled) V.sectionStatus[key].filled = filled;
+  /* The whole step was examined: the engine no longer suggests doing it. */
+  if (!block && sectionStatusApplies(step) && V.completed && V.completed.indexOf(step) < 0) V.completed.push(step);
   return true;
 }
 
@@ -701,6 +725,6 @@ if (typeof module !== "undefined" && module.exports) {
     sectionStatusSummary: sectionStatusSummary,
     sectionLabel: sectionLabel,
     EXAM_BLOCKS: EXAM_BLOCKS, examField: examField, examBlockState: examBlockState, examStepState: examStepState,
-    examStepBrief: examStepBrief, examFilledByNormal: examFilledByNormal, examCanUndo: examCanUndo, sectionMarkNormal: sectionMarkNormal, sectionHasEvidence: sectionHasEvidence
+    examStepBrief: examStepBrief, examFilledByNormal: examFilledByNormal, examNoCupDisc: examNoCupDisc, examCanUndo: examCanUndo, sectionMarkNormal: sectionMarkNormal, sectionHasEvidence: sectionHasEvidence
   };
 }

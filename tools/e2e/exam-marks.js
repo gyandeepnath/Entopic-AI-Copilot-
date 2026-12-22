@@ -168,6 +168,15 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
       .concat([...document.querySelectorAll("#mainEl .fg select, #mainEl .fg input")].map((e) => e.value)).join("|"));
     check("✓ Normal on motility fills every box and is remembered", mot === "Examined, normal|Full|Full|Normal|Normal|Ortho|None", mot);
 
+    /* It writes no measurement: not offered on acuity or pressure, and the fundus leaves C/D. */
+    const nums = await page.evaluate(() => {
+      const offered = (s) => { nav(s); return [...document.querySelectorAll("button")].some((b) => b.textContent === "✓ Normal" && b.getBoundingClientRect().width > 0); };
+      const out = { va: offered("va"), iop: offered("iop"), fundus: offered("fundus") };
+      markStepWNL();
+      return Object.assign(out, { cd: V.fun.od.cd_v + V.fun.os.cd_v, mac: V.fun.os.mac, bar: document.getElementById("ssBar").textContent });
+    });
+    check("✓ Normal writes no measurement", !nums.va && !nums.iop && nums.fundus && nums.cd === "" && nums.mac === "Normal foveal reflex" && /C\/D not entered for OD and OS/.test(nums.bar), JSON.stringify(nums));
+
     /* A visit saved before the boxes started empty: same words, dashed, not examined. */
     const old = await page.evaluate(() => {
       const v = blankVisit(); delete v.boxes_start_empty;

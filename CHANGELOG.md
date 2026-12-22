@@ -6,6 +6,18 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — "✓ Normal" writes no measurements (v1.19.21)
+
+**Why:** one tap wrote 6/6, 15 mmHg and a cup:disc ratio of 0.3 that nobody had
+measured. The founder chose "Stop writing them".
+
+**What:**
+- `js/wnl-templates.js`: the three numbers are gone. Acuity and pressure have
+  nothing else to write, so they no longer offer the button. On the fundus it
+  writes the words, and the page says which eye still needs its C/D.
+- Visits saved with those numbers keep them. Their page still says the number
+  was not measured, and a 0.3 or 15 somebody typed is never called that.
+
 ## 2026-12-22 — An OCT no longer clears the diabetic reminder (v1.19.20)
 
 **Why:** the founder's decision. The ADA Standards of Care 2026 name a dilated

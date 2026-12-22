@@ -156,6 +156,7 @@ test("undo empties what the press wrote and nothing else", () => {
   press("fundus"); press("fundus");
   assert.strictEqual(cover(c, "fundus"), "full");
   assert.ok(c.examCanUndo("fundus", "od") && c.examCanUndo("fundus", "os"));
+  assert.deepStrictEqual([...c.V.completed], ["fundus"], "listed once");
   c.sectionMarkNormal("fundus", "od", true);
   assert.deepStrictEqual([c.V.fun.od.disc, c.V.fun.od.mac, c.V.fun.od.vessels, c.V.fun.od.cd_v], ["Pink", "Drusen", "", ""], "typed words stay");
   assert.strictEqual(c.V.fun.os.vessels, "Normal A/V ratio", "the other eye keeps its own");
@@ -183,10 +184,10 @@ test("a box emptied after '✓ Normal' is no longer spoken for", () => {
   assert.ok(c.examStepState("slit_lamp").normal);
   c.V.sl.od.cornea = "";
   assert.deepStrictEqual([...c.examStepState("slit_lamp").missing], ["rest of OD"]);
-  c.sectionMarkNormal("iop", "", false, c.WNL_TEMPLATES.iop());
-  c.V.iop.od = c.V.iop.os = "";
-  assert.strictEqual(cover(c, "iop"), "none");
-  assert.strictEqual(c.sectionStatus(c.V, "iop"), "", "the report must not call it normal");
+  c.sectionMarkNormal("gonioscopy", "", false, c.WNL_TEMPLATES.gonioscopy());
+  c.V.gon.od.s = c.V.gon.os.s = "";
+  assert.strictEqual(cover(c, "gonioscopy"), "none");
+  assert.strictEqual(c.sectionStatus(c.V, "gonioscopy"), "", "the report must not call it normal");
 });
 
 test("'✓ Normal' leaves a trace on every step it is offered for", () => {
@@ -210,12 +211,43 @@ test("'✓ Normal' speaks only for the parts it filled", () => {
   assert.strictEqual(by.verg, "none", "nobody measured vergence");
 });
 
-test("a number that '✓ Normal' filled in is not presented as measured", () => {
+test("'✓ Normal' on the fundus leaves the cup:disc ratio to be measured, and says so", () => {
   const c = load();
-  c.WNL_TEMPLATES.iop(); c.sectionMarkNormal("iop");
-  assert.ok(c.examFilledByNormal("iop"));
-  c.V.iop.od = "17"; c.V.iop.os = "18";
-  assert.ok(!c.examFilledByNormal("iop"));
+  c.V.step = "fundus"; c.V.fun.od.cd_v = "0.3";
+  c.sectionMarkNormal("fundus", "", false, c.WNL_TEMPLATES.fundus());
+  assert.strictEqual(cover(c, "fundus"), "full");
+  assert.deepStrictEqual([c.V.fun.od.cd_v, c.V.fun.os.cd_v], ["0.3", ""]);
+  assert.match(c.ssBarHtml("fundus"), /C\/D not entered for OS\./);
+  assert.ok(!c.examFilledByNormal("fundus"), "a 0.3 somebody typed is a measurement");
+  c.V.fun.os.cd_v = "0.4";
+  assert.doesNotMatch(c.ssBarHtml("fundus"), /C\/D not entered/);
+  assert.ok(c.V.completed.includes("fundus"), "the engine stops suggesting the step");
+});
+
+test("a visit saved while '✓ Normal' still wrote numbers says they were not measured", () => {
+  const mark = (filled) => Object.assign({ state: "normal", reason: "" }, filled ? { filled } : {});
+  /* v1.19.19: the mark lists what it wrote. */
+  let c = load();
+  c.V = c.visitUpgradeShape(Object.assign(c.blankVisit(), { step: "va", sectionStatus: { va: mark(["va.od_un", "va.os_un"]) } }));
+  c.V.va.od_un = c.V.va.os_un = "6/6";
+  assert.match(c.ssBarHtml("va"), /not measured/);
+  assert.strictEqual(cover(c, "va"), "full");
+  assert.ok(c.examCanUndo("va", "dist"));
+  c.sectionMarkNormal("va", "dist", true);
+  assert.strictEqual(c.V.va.od_un + c.V.va.os_un, "", "and Undo still empties them");
+  assert.strictEqual(cover(c, "va"), "none");
+
+  /* Before that: the mark alone. */
+  for (const [step, set, over] of [["iop", (v, n) => { v.iop.od = v.iop.os = n; }, "17"], ["fundus", (v, n) => { v.fun.od.cd_v = v.fun.os.cd_v = n; }, "0.4"]]) {
+    c = load();
+    c.V = older(c, { sectionStatus: { [step]: mark() } });
+    set(c.V, step === "iop" ? "15" : "0.3");
+    assert.ok(c.examFilledByNormal(step), step);
+    assert.strictEqual(cover(c, step), "full", step);
+    if (step === "fundus") { c.sectionMarkNormal(step, "", false, c.WNL_TEMPLATES[step]()); assert.ok(c.examFilledByNormal(step), "pressing again does not make it a measurement"); }
+    set(c.V, over);
+    assert.ok(!c.examFilledByNormal(step), step + ": typed over");
+  }
 });
 
 

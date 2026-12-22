@@ -281,8 +281,13 @@
      writes them all in one tap and Undo empties them again. Visits saved
      before this keep their words and their marks. No KB change.
    1.19.20 (2026-12-22): founder decision: an OCT no longer clears the reminder
-     to dilate a diabetic patient. No KB change. */
-var APP_VERSION = "1.19.20";
+     to dilate a diabetic patient. No KB change.
+   1.19.21 (2026-12-22): founder decision: "✓ Normal" no longer writes 6/6,
+     15 mmHg or a cup:disc of 0.3, which nobody had measured. Acuity and
+     pressure have no such button now; the fundus one writes the words and
+     leaves C/D to be entered. Saved visits keep their numbers, marked as
+     not measured. No KB change. */
+var APP_VERSION = "1.19.21";
 var KB_VERSION = "1.19.5";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

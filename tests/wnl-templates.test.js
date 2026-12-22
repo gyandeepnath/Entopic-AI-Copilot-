@@ -7,11 +7,9 @@
 /* number in a medical record — the same defect as the prescription  */
 /* that printed "plano" for an unmeasured refraction.                */
 /*                                                                  */
-/* Three templates PREDATE that rule and do write numbers. They are  */
-/* grandfathered WITH their exact values, so the test fails if they  */
-/* change or if a NEW template starts inventing numbers. That is the */
-/* ratchet: the problem cannot spread while the founder decides      */
-/* what to do about the three that exist (Safety Register CS-01).    */
+/* Three templates predated that rule and wrote 6/6, 15 mmHg and a    */
+/* cup:disc of 0.3. The founder decided on 2026-12-22 (CS-01): "Stop */
+/* writing them". These tests keep them stopped.                     */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -24,22 +22,18 @@ const vm = require("node:vm");
 const ROOT = path.resolve(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
-/* Templates known to write a numeric measurement, with the value each writes.
+/* Templates allowed to write a number, with the value each writes.
    This list must only ever SHRINK. */
 const GRANDFATHERED_NUMERIC = {
-  /* CONTINUOUS MEASUREMENTS — the real problem. You cannot know these without
-     performing the test, so writing one asserts an examination happened. */
-  va: ["6/6"],
-  iop: ["15"],
-  fundus: ["0.3"],
+  /* No continuous measurement is left: you cannot know one without performing
+     the test, so writing one asserts an examination happened.
 
-  /* CATEGORICAL GRADES that happen to be written as numbers, which is a
+     CATEGORICAL GRADES that happen to be written as numbers are a
      different thing and defensible. Anterior-chamber cells and flare are
      graded on an ordinal scale whose normal grade IS "0"; "0 cells" is the
      result of looking, not a substitute for looking, in the same way that
      "Orthophoria" is. Listed here so the ratchet still notices if the values
-     change, but distinguished from the three above because they are NOT part
-     of the CS-01 decision. */
+     change; they were never part of the CS-01 decision. */
   slit_lamp: ["0"]
 };
 
@@ -93,8 +87,7 @@ const looksNumeric = (s) => /^[\d.]+$/.test(s) || /^\d+\/\d+$/.test(s);
 
 
 test("NO NEW template invents a measurement", () => {
-  /* The ratchet. Only va, iop and fundus may write a number, and only the
-     exact numbers they already write. */
+  /* The ratchet. Only the slit lamp may write a number: the grade 0. */
   const ctx = loadTemplates(blank());
   const offenders = [];
 
@@ -153,13 +146,24 @@ test("the binocular-vision template writes categorical results only", () => {
 
 test("a template never overwrites something already recorded", () => {
   const v = blank();
-  v.iop.od = "31";
+  v.fun.od.cd_v = "0.8"; v.fun.od.mac = "Drusen";
   const ctx = loadTemplates(v);
-  ctx.WNL_TEMPLATES.iop.call(ctx);
-  assert.strictEqual(v.iop.od, "31", "a real measurement must survive the quick-fill");
+  ctx.WNL_TEMPLATES.fundus.call(ctx);
+  assert.ok(v.fun.od.cd_v === "0.8" && v.fun.od.mac === "Drusen", "a real finding must survive the quick-fill");
 });
 
-test("'✓ Normal' on an empty step leaves the record it left when the boxes started filled", () => {
+test("'✓ Normal' writes no acuity, no pressure and no cup:disc ratio", () => {
+  /* CS-01, founder 2026-12-22: "Stop writing them". */
+  const ctx = loadTemplates(null);
+  const v = ctx.V = ctx.blankVisit();
+  assert.ok(!ctx.WNL_TEMPLATES.va && !ctx.WNL_TEMPLATES.iop, "nothing else to write there, so no button");
+  for (const step of Object.keys(ctx.WNL_TEMPLATES)) ctx.WNL_TEMPLATES[step]();
+  const b = ctx.blankVisit();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify([v.va, v.iop])), JSON.parse(JSON.stringify([b.va, b.iop])));
+  for (const e of ["od", "os"]) assert.strictEqual(v.fun[e].cd_v + v.fun[e].cd_h, "");
+});
+
+test("'✓ Normal' on an empty step writes every word the boxes used to start with", () => {
   /* The boxes start empty since v1.19.19; one press must still do all of it.
      Written out here, so changing a word in the table is a decision. */
   const ctx = loadTemplates(null);
@@ -168,7 +172,7 @@ test("'✓ Normal' on an empty step leaves the record it left when the boxes sta
   const has = (o, want) => { for (const k in want) assert.strictEqual(o[k], want[k], k); };
   for (const e of ["od", "os"]) {
     has(v.sl[e], { lids: "WNL", conj: "White and quiet", cornea: "Clear", cells: "0", flare: "0", ns: "0", c: "0", psc: "0", vh: "", but: "", schirmer: "" });
-    has(v.fun[e], { cd_v: "0.3", cd_h: "", nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined", mac: "Normal foveal reflex",
+    has(v.fun[e], { cd_v: "", cd_h: "", nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined", mac: "Normal foveal reflex",
       vessels: "Normal A/V ratio", periph: "Flat, no breaks", vit: "Clear" });
     assert.ok(v.sl[e].iris === "" && v.fun[e].media === "", "no box on the page: nobody could see or correct it");
   }
@@ -205,5 +209,5 @@ test("the rule is written where the next author will read it", () => {
   const src = read("js/wnl-templates.js");
   assert.ok(/MEASUREMENT/.test(src) && /RESULT/.test(src),
     "the measurement-versus-result rule must be stated in the file itself");
-  assert.ok(/CS-01/.test(src), "the open founder decision must be referenced");
+  assert.ok(/CS-01/.test(src), "the founder's decision must be referenced");
 });
