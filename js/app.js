@@ -34,6 +34,7 @@ function showPage(id) {
 function showView(showId, hideId) {
   document.getElementById(showId).style.display = "block";
   document.getElementById(hideId).style.display = "none";
+  if (showId === "setupView" && typeof signupApprovalRefresh === "function") signupApprovalRefresh();
   if (typeof _spTop === "function") _spTop();
 }
 
@@ -271,17 +272,10 @@ function doSetup() {
 
   var users = loadUsers();
 
-  /* Clinic deployment mode closes open self-signup: on a shared consulting-room
-     terminal, "anyone may create an account" is a route to every patient record.
-     The admin creates staff accounts instead (Admin → Staff accounts). The very
-     first account is always allowed, or a fresh install would lock everyone out. */
-  if (typeof signupAllowed === "function" && !signupAllowed(users.length)) {
-    alert("New accounts are closed on this device.\n\n" +
-          "This terminal is in clinic deployment mode. Ask the practice administrator " +
-          "to create an account for you (Admin → Staff accounts).");
-    return;
-  }
+  if (typeof signupAllowed === "function" && !signupAllowed(users.length)) { alert("The records on this device are locked. Unlock them first."); return; }
 
+  var ap = (typeof signupApprovalCollect === "function") ? signupApprovalCollect(users) : { kind: "none" };   /* decision 7 */
+  if (ap.msg) { alert(ap.msg); return; }
   for (var i = 0; i < users.length; i++) {
     if (users[i].username === uname) {
       alert("Username already taken.");
@@ -311,9 +305,13 @@ function doSetup() {
   if (AUTH_BUSY) return;
   var setupDone = authBusyStart("btnSetup", "Creating account\u2026");
 
+  var approvalCheck = (typeof signupApprovalCheck === "function") ? signupApprovalCheck(ap, uname) : Promise.resolve(true);
   /* The password is never stored — only a salted PBKDF2 hash of it. */
   authAfterPaint(function () {
-  authMakeCredentials(pw).then(function (credFields) {
+  approvalCheck.then(function (ok) {
+    if (!ok) throw { approvalFailed: ap.failMsg };
+    return authMakeCredentials(pw);
+  }).then(function (credFields) {
     setupDone();
     user.pw_salt = credFields.pw_salt;
     user.pw_hash = credFields.pw_hash;
@@ -331,12 +329,14 @@ function doSetup() {
     var offer = (first && typeof vaultUiOfferAtSetup === "function")
       ? vaultUiOfferAtSetup() : Promise.resolve(false);
     offer.catch(function () { return false; }).then(function () { showHomePage(); });
-  }).catch(function () {
+  }).catch(function (err) {
     setupDone();
+    if (err && err.approvalFailed) { alert(err.approvalFailed); return; }
     alert("Could not create the account on this browser.");
   });
   });
 }
+
 
 function doLogout() {
   if (CU && CU.google === true && typeof gsiSignOut === "function") gsiSignOut();   /* js/google-signin.js */

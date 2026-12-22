@@ -45,19 +45,56 @@ function runInto(ctx, file) {
 
 /* ── clinic-mode: signup gate ─────────────────────────────────────── */
 
-test("self-signup is open normally, and closed in clinic mode once an account exists", () => {
+test("founder decision 7: a new account needs approval on a device with patient records", () => {
   const ctx = load("js/clinic-mode.js");
   const m = ctx.module.exports;
+  /* userCount, realPatientCount, clinicOn, adminSet */
+  assert.strictEqual(m.signupApprovalKind(0, 0, false, false), "none", "first account on a fresh device");
+  assert.strictEqual(m.signupApprovalKind(0, 9, true, true), "none", "first account is always creatable");
+  assert.strictEqual(m.signupApprovalKind(3, 0, false, false), "none", "no patient records: sign-up stays open");
+  assert.strictEqual(m.signupApprovalKind(1, 1, false, false), "user", "patient records: an existing user approves");
+  assert.strictEqual(m.signupApprovalKind(1, 1, false, true), "user", "outside clinic mode any existing user approves");
+  assert.strictEqual(m.signupApprovalKind(1, 0, true, true), "admin", "clinic mode: the administrator approves");
+  assert.strictEqual(m.signupApprovalKind(1, 0, true, false), "user", "clinic mode with no admin password: an existing user approves, never a dead end");
 
-  assert.strictEqual(m.signupAllowed(5), true, "teaching/demo install: signup stays open");
-
+  assert.strictEqual(m.signupAllowed(5), true, "the gate itself only refuses a locked vault");
   m.clinicModeSet(true);
   assert.strictEqual(m.signupAllowed(0), true, "first account must always be creatable, or the device is unusable");
-  assert.strictEqual(m.signupAllowed(1), false, "clinic mode closes signup once staff accounts exist");
-  assert.strictEqual(m.signupAllowed(50), false);
+  assert.strictEqual(m.signupAllowed(1), true, "clinic mode no longer closes sign-up outright: the admin approves instead");
+});
 
-  m.clinicModeSet(false);
-  assert.strictEqual(m.signupAllowed(5), true, "turning it off restores open signup");
+test("decision 7: the live check reads accounts, patient records and the admin password from the device", () => {
+  let users = [], patients = [];
+  const ctx = load("js/clinic-mode.js", {
+    loadUsers: () => users,
+    loadPatients: () => patients,
+    adminStoredCred: () => null
+  });
+  const m = ctx.module.exports;
+  assert.strictEqual(m.signupApprovalNeeded(), "none");
+  users = [{ username: "a" }];
+  patients = [{ id: "p1", practice: true }];
+  assert.strictEqual(m.signupApprovalNeeded(), "none", "practice records alone do not count as patient records");
+  patients.push({ id: "p2" });
+  assert.strictEqual(m.signupApprovalNeeded(), "user");
+  m.clinicModeSet(true);
+  assert.strictEqual(m.signupApprovalNeeded(), "user", "clinic mode, no admin password set");
+  ctx.localStorage.setItem("entopic_adminhash", "x");
+  assert.strictEqual(m.signupApprovalNeeded(), "admin");
+});
+
+test("decision 7: doSetup checks the approver before it creates anything", () => {
+  const src = fs.readFileSync(path.resolve(__dirname, "..", "js/app.js"), "utf8");
+  const body = src.slice(src.indexOf("function doSetup()"), src.indexOf("function doLogout()"));
+  const check = body.indexOf("approvalCheck.then");
+  const make = body.indexOf("return authMakeCredentials(pw)");
+  const push = body.indexOf("users.push(user)");
+  assert.ok(check > 0 && make > check && push > make, "approval -> credentials -> save, in that order");
+  const cm = fs.readFileSync(path.resolve(__dirname, "..", "js/clinic-mode.js"), "utf8");
+  assert.ok(/loginRecordFailure\(r\.user\)/.test(cm), "a wrong approving password counts toward the sign-in delay");
+  assert.ok(/loginBlockedFor\(r\.user\)/.test(cm), "a throttled approver cannot keep guessing");
+  const html = fs.readFileSync(path.resolve(__dirname, "..", "index.html"), "utf8");
+  assert.ok(html.includes('id="setupApproveBox"') && html.includes('id="inp_sap"') && html.includes('id="inp_sau"'));
 });
 
 test("idle lock minutes are bounded and default sensibly", () => {

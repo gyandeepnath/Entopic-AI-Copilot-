@@ -11,7 +11,7 @@
 /* Rather than bolt on a settings screen per protection, this is ONE */
 /* switch the practice turns on before the terminal sees a patient:  */
 /*                                                                  */
-/*   • self-signup is closed — the admin creates staff accounts      */
+/*   • a new account needs the admin's approval (decision 7)          */
 /*   • the session auto-locks after an idle period (work is SAVED    */
 /*     first, then the screen is locked — nothing in progress is     */
 /*     lost, the clinician just signs back in)                       */
@@ -49,7 +49,7 @@ function clinicModeSet(on) {
   try { localStorage.setItem(CLINIC_MODE_KEY, on ? "1" : "0"); } catch (e) {}
   if (typeof logAudit === "function") {
     try { logAudit("clinic_mode_" + (on ? "enabled" : "disabled"),
-      "Clinic deployment protections " + (on ? "ON (signup closed, idle lock active)" : "OFF"), {}); } catch (e) {}
+      "Clinic deployment protections " + (on ? "ON (new accounts need the admin's approval, idle lock active)" : "OFF"), {}); } catch (e) {}
   }
   if (typeof clinicIdleReset === "function") clinicIdleReset();
 }
@@ -71,24 +71,91 @@ function clinicLockMinutesSet(n) {
 }
 
 /* ── Self-signup gate ───────────────────────────────────────────
-   In clinic mode the "Create new account" path is closed once the
-   practice has at least one account. The first account can always be
-   created, otherwise a fresh install in clinic mode would be unusable
-   (no way in at all). */
+   Founder decision 7 (2026-12-22): after the first account, a device holding
+   patient records needs an existing user's password to add one (the admin's in
+   clinic mode when set; otherwise a user's, so staff are never locked out). */
 function signupAllowed(userCount) {
-  /* Defence in depth: with the record vault on but LOCKED, the account list is
-     unreadable and reads as zero — which must never be mistaken for "fresh
-     install, let them create the first account". A locked device creates
-     nothing. */
+  /* A LOCKED vault reads as zero accounts: never "fresh install". */
   if (typeof vaultEnabled === "function" && vaultEnabled() &&
       typeof vaultUnlocked === "function" && !vaultUnlocked()) return false;
+  return true;
+}
 
-  if (!clinicModeOn()) return true;
-  var n = userCount;
-  if (typeof n !== "number") {
-    n = (typeof loadUsers === "function") ? loadUsers().length : 0;
+/* Pure: who must approve a new account. "none" | "user" | "admin". */
+function signupApprovalKind(userCount, realPatientCount, clinicOn, adminSet) {
+  if (!userCount) return "none";
+  if (clinicOn) return adminSet ? "admin" : "user";
+  return realPatientCount > 0 ? "user" : "none";
+}
+
+/* The same, read from this device. */
+function signupApprovalNeeded() {
+  var n = 0, pts = 0, adminSet = false;
+  try { n = (typeof loadUsers === "function") ? loadUsers().length : 0; } catch (e) { n = 0; }
+  try {
+    var all = (typeof loadPatients === "function") ? loadPatients() : [];
+    for (var i = 0; i < all.length; i++) if (all[i] && !all[i].practice) pts++;
+  } catch (e) { pts = 1; /* unreadable: assume records, ask for approval */ }
+  try {
+    adminSet = !!((typeof adminStoredCred === "function" && adminStoredCred()) ||
+      (typeof localStorage !== "undefined" && localStorage.getItem("entopic_adminhash")));
+  } catch (e) { adminSet = false; }
+  return signupApprovalKind(n, pts, clinicModeOn(), adminSet);
+}
+
+
+/* Shows or hides the approval fields on Create account; returns the kind. */
+function signupApprovalRefresh() {
+  var kind = signupApprovalNeeded();
+  if (typeof document === "undefined") return kind;
+  var g = function (id) { return document.getElementById(id); }, admin = kind === "admin";
+  if (g("setupApproveBox")) g("setupApproveBox").style.display = kind === "none" ? "none" : "";
+  if (g("setupApproveUserField")) g("setupApproveUserField").style.display = kind === "user" ? "" : "none";
+  if (g("setupApproveNote")) g("setupApproveNote").textContent = admin
+    ? "This terminal is in clinic mode. The administrator approves a new account by typing the admin password here."
+    : "This device already holds patient records. Someone who already has an account here approves the new one with their own password.";
+  if (g("setupApprovePassLabel")) g("setupApprovePassLabel").textContent = admin ? "Admin password" : "Their password";
+  return kind;
+}
+
+/* Reads the approval fields: {kind, user, pass, approver}, plus msg to stop. */
+function signupApprovalCollect(users) {
+  var r = { kind: signupApprovalRefresh(), user: "", pass: "", approver: null };
+  if (r.kind === "none") return r;
+  var val = function (id) { var e = typeof document !== "undefined" && document.getElementById(id); return e ? String(e.value || "") : ""; };
+  r.pass = val("inp_sap");
+  r.user = r.kind === "admin" ? (typeof ADMIN_USERNAME !== "undefined" ? ADMIN_USERNAME : "") : val("inp_sau").trim();
+  if (!r.pass || !r.user) {
+    r.msg = r.kind === "admin"
+      ? "This device holds patient records. The administrator approves a new account: ask them to type the admin password below."
+      : "This device holds patient records. Someone who already has an account here approves the new one: ask them to type their username and password below.";
+    return r;
   }
-  return n === 0;
+  var wait = loginBlockedFor(r.user);
+  if (wait > 0) { r.msg = "Too many wrong tries for that account. Try again in " + Math.ceil(wait / 1000) + " seconds."; return r; }
+  for (var i = 0; i < (users || []).length; i++) if (users[i].username === r.user) r.approver = users[i];
+  return r;
+}
+
+/* Resolves true only when the approving password is right. A wrong one counts
+   toward the sign-in delay; both outcomes are audited. */
+function signupApprovalCheck(r, newUser) {
+  if (!r || r.kind === "none") return Promise.resolve(true);
+  var p = r.kind === "admin"
+    ? (typeof adminVerify === "function" ? adminVerify(r.user, r.pass) : Promise.resolve(false))
+    : (r.approver && typeof authVerifyUser === "function"
+        ? authVerifyUser(r.approver, r.pass).then(function (x) { return !!(x && x.ok); }) : Promise.resolve(false));
+  return p.catch(function () { return false; }).then(function (ok) {
+    if (ok) loginClearFailures(r.user); else loginRecordFailure(r.user);
+    r.failMsg = r.kind === "admin" ? "That is not the administrator password. The account was not created."
+      : "That username and password do not match an account on this device. The account was not created.";
+    if (ok && typeof document !== "undefined") { var f = document.getElementById("inp_sap"); if (f) f.value = ""; }
+    if (typeof logAudit === "function") {
+      try { logAudit(ok ? "account_approved" : "account_approval_failed",
+        "New account @" + newUser + (ok ? " approved by @" : " refused: wrong approving password for @") + r.user, {}); } catch (e) {}
+    }
+    return ok;
+  });
 }
 
 
@@ -260,6 +327,10 @@ if (typeof module !== "undefined" && module.exports) {
     clinicLockMinutes: clinicLockMinutes,
     clinicLockMinutesSet: clinicLockMinutesSet,
     signupAllowed: signupAllowed,
+    signupApprovalKind: signupApprovalKind,
+    signupApprovalNeeded: signupApprovalNeeded,
+    signupApprovalCollect: signupApprovalCollect,
+    signupApprovalCheck: signupApprovalCheck,
     throttleDelayMs: throttleDelayMs,
     loginBlockedFor: loginBlockedFor,
     loginRecordFailure: loginRecordFailure,

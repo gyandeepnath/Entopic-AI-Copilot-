@@ -6,6 +6,32 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — A new account needs approval on a device with patient records (v1.19.25)
+
+**Why:** founder decision 7 ("Existing user approves"). Anyone at a device could
+create an account and open every patient record on it. In clinic mode the
+sign-up screen sent new staff to an "Admin → Staff accounts" screen that does
+not exist, so a second person could not get an account at all.
+
+**What:**
+- The first account on a device needs nothing, as before.
+- After that, on a device holding patient records (practice records don't
+  count), the Create account screen asks someone who already has an account to
+  type their username and password to approve it. Nothing is created until that
+  password is right. A wrong one counts toward the sign-in delay, and both
+  outcomes go in the audit log.
+- In clinic mode the approval is always needed once an account exists, and it
+  is the administrator's password when one is set. With no admin password set,
+  an existing user approves, so the terminal is never left without a way to add
+  staff.
+- Existing accounts sign in exactly as before.
+- `signupAllowed` now refuses only a locked vault; the rule is
+  `signupApprovalKind` / `signupApprovalNeeded` in `js/clinic-mode.js`.
+  Tests: `tests/signup-approval.test.js` (real doSetup and credential code),
+  `tests/production-hardening.test.js`.
+
+---
+
 ## 2026-12-22 — Better sources for 12 weakly sourced entries (v1.19.24, KB 1.19.8)
 
 **Why:** founder decision 5. Twelve clinic-expansion entries rested on a single

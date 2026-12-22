@@ -360,7 +360,7 @@ var HELP_TOPICS = {
     see: ["backup"] },
   admin_signin: { t: "Admin sign-in", match: ["Admin sign-in", "Administrator sign-in"],
     s: "Only for the person who runs Entopic on this device. Staff and students never need it.",
-    m: ["The admin can create staff accounts, restore backups, connect a clinic's own server, see app health and review problem reports from this device.",
+    m: ["The admin can approve new staff accounts, restore backups, connect a clinic's own server, see app health and review problem reports from this device.",
         "On a new device, the first admin sign-in sets the admin password. A recovery code is shown once: write it down, because it is the only way back in if the password is forgotten."],
     see: ["recovery_code"] },
   recovery_code: { t: "Admin recovery code", match: ["Forgot admin password"],

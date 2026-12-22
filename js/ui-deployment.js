@@ -240,7 +240,7 @@ if (typeof document !== "undefined") {
 
       '<div class="home-settings" style="margin-top:8px">' +
         '<div class="home-settings-title">🏥 Clinic deployment mode</div>' +
-        '<div class="home-settings-desc">Turn this on for a terminal that sees real patients. It closes new-account creation (you create staff accounts) and locks the screen after an idle period — saving any exam in progress first, so nothing is lost.</div>' +
+        '<div class="home-settings-desc">Turn this on for a terminal that sees real patients. A new account then needs the administrator\'s password to approve it, and the screen locks the screen after an idle period — saving any exam in progress first, so nothing is lost.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
           '<button class="btn ' + (cmOn ? "btn-s" : "btn-p") + '" style="font-size:.6rem" onclick="deployToggleClinicMode()">' +
             (cmOn ? "Turn OFF clinic mode" : "Turn ON clinic mode") + '</button>' +
@@ -314,7 +314,7 @@ if (typeof document !== "undefined") {
     if (!on) {
       if (!window.confirm(
         "Turn ON clinic deployment mode?\n\n" +
-        "• New accounts can no longer be created at the sign-in screen — you create staff accounts.\n" +
+        "• A new account at the sign-in screen needs the administrator's password to approve it.\n" +
         "• The session locks after " + ((typeof clinicLockMinutes === "function") ? clinicLockMinutes() : 15) +
         " minutes idle (work in progress is saved first).\n\n" +
         "You can turn it off again here at any time.")) return;
