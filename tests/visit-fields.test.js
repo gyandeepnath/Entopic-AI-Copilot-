@@ -23,13 +23,16 @@ const ctx = eng.context;
 ctx.document = { getElementById: () => null, body: { classList: { add() {}, remove() {} } } };
 ctx.window = ctx;
 vm.runInContext("function esc(s) { return escHtml(s); } function escH(s) { return escHtml(s); } var CU = null, CP = 'p1', CV = 'now'; function getPatientVisits() { return []; } function loadVisits() { return []; }", ctx);
-["js/dom-escape.js", "js/section-status.js", "js/clinician-dx.js", "js/clinical-record.js", "js/visit-history.js", "js/clinics.js",
+["js/dom-escape.js", "js/wnl-templates.js", "js/section-status.js", "js/clinician-dx.js", "js/clinical-record.js", "js/visit-history.js", "js/clinics.js",
   "knowledge/clinical-scales.js", "js/clinical-scales.js", "js/ui-chart.js"]
   .forEach((f) => vm.runInContext(read(f), ctx, { filename: f }));
 const run = (code) => vm.runInContext(code, ctx);
 const show = (d) => { ctx.__d = d; return JSON.parse(run("JSON.stringify(visitFields(__d))")); };
 const text = (d) => show(d).map((s) => s.title + "\n" + s.rows.map((r) => r.label + ": " + r.value).join("\n")).join("\n");
 const blank = () => JSON.parse(run("JSON.stringify(blankVisit())"));
+
+/* A visit saved before the boxes started empty (v1.19.19): the words were there from the start. */
+const older = () => { const d = blank(); delete d.boxes_start_empty; const w = run("EXAM_NORMALS"); Object.keys(w).forEach((p) => put(d, p.split("."), w[p])); return d; };
 
 const leaves = (o, pre) => Object.keys(o).reduce((a, k) => {
   const v = o[k], p = pre.concat(k);
@@ -39,12 +42,13 @@ const put = (d, p, v) => { let o = d; p.slice(0, -1).forEach((k) => { o = o[k]; 
 
 test("a visit nobody has touched shows nothing: a prefilled normal is not a finding", () => {
   assert.strictEqual(text(blank()), "");
+  assert.strictEqual(text(older()), "");
 });
 
 test("every field of a visit comes out in the full record", () => {
   /* Written out, so adding to it is a decision: the screen's position, the
      engine's own working, and switches that hold no answer. */
-  const apart = /^(step|completed|dxList|problemFoci|alerts|nudges|sugTests|engineLog|encounter|modules|clinics|clinic|scales|dx_items|dx_removed|final_dx)(\.|$)/;
+  const apart = /^(step|boxes_start_empty|completed|dxList|problemFoci|alerts|nudges|sugTests|engineLog|encounter|modules|clinics|clinic|scales|dx_items|dx_removed|final_dx)(\.|$)/;
   const lost = [];
   let n = 0;
   leaves(blank(), []).forEach((p) => {
@@ -88,8 +92,13 @@ test("both eyes on one line, in words, with settings only beside what they descr
   [/Near chart/, /foveal/, /Cycloplegic|Waited/, /Slit lamp/, /undefined|null|NaN|\[object/].forEach((r) => assert.doesNotMatch(out, r));
 });
 
-test("a prefilled normal is printed once the clinician has confirmed it", () => {
-  const d = blank();
+test("a word somebody entered is printed; in an older visit, once the clinician confirmed it", () => {
+  const n = blank();
+  n.sl.od.cornea = "Clear"; n.mot.versions = "Full";
+  assert.match(text(n), /Cornea: OD Clear · OS —/);
+  assert.match(text(n), /Versions: Full/);
+
+  const d = older();
   d.sectionStatus = { "slit_lamp/od": { state: "normal" }, fundus: { state: "normal" }, pupil: { state: "not_done", reason: "Patient declined" } };
   const out = text(d);
   assert.match(out, /Slit lamp[\s\S]*Cornea: OD Clear · OS —/);

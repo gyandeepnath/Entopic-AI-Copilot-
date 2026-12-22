@@ -36,25 +36,20 @@
 /* Every template fills BLANKS ONLY. The slit-lamp, pupil and motility ones
    used to overwrite: a recorded RAPD, corneal oedema or restricted duction was
    silently replaced by the normal value — and with it the red flag — when
-   "✓ Normal" was pressed to finish the rest of the step. Their blank-visit
-   defaults already are the normal values, so an untouched step fills exactly
-   as before (second full audit, 2026-10-27). */
-var WNL_TEMPLATES = {
-  va:        function () { V.va.od_un = V.va.od_un || "6/6"; V.va.os_un = V.va.os_un || "6/6"; },
-  iop:       function () { V.iop.od = V.iop.od || "15"; V.iop.os = V.iop.os || "15"; V.iop.method = V.iop.method || "GAT"; },
-  slit_lamp: function () {
-    ["od", "os"].forEach(function (e) {
-      var s = V.sl[e];
-      if (!s) return;
-      s.lids = s.lids || "WNL"; s.conj = s.conj || "White and quiet"; s.cornea = s.cornea || "Clear";
-      s.cells = s.cells || "0"; s.flare = s.flare || "0"; s.iris = s.iris || "Normal";
-    });
-  },
-  pupil:     function () { V.pupil.rapd = V.pupil.rapd || "None"; V.pupil.notes = V.pupil.notes || "PERRL, no RAPD"; },
-  motility:  function () { V.mot.versions = V.mot.versions || "Full"; V.mot.ductions = V.mot.ductions || "Full"; },
-  gonioscopy: function () { ["od", "os"].forEach(function (e) { if (V.gon[e]) V.gon[e].s = V.gon[e].s || "Open (Grade 4)"; }); },
-  fundus:    function () { ["od", "os"].forEach(function (e) { if (V.fun[e]) { V.fun[e].cd_v = V.fun[e].cd_v || "0.3"; } }); },
-  neuro:     function () { V.neuro.color_od = V.neuro.color_od || "Normal"; V.neuro.notes = V.neuro.notes || "Colour, fields, Amsler normal"; },
+   "✓ Normal" was pressed to finish the rest of the step (second full audit,
+   2026-10-27).
+
+   Since v1.19.19 the boxes start empty, so the press writes every normal word
+   the page used to start with (EXAM_NORMALS, js/data-model.js), plus these. */
+var WNL_EXTRA = {
+  va:         { "va.od_un": "6/6", "va.os_un": "6/6" },
+  iop:        { "iop.od": "15", "iop.os": "15", "iop.method": "GAT" },
+  slit_lamp:  {},
+  pupil:      { "pupil.notes": "PERRL, no RAPD" },
+  motility:   {},
+  gonioscopy: { "gon.od.s": "Open (Grade 4)", "gon.os.s": "Open (Grade 4)" },
+  fundus:     { "fun.od.cd_v": "0.3", "fun.os.cd_v": "0.3" },
+  neuro:      { "neuro.color_od": "Normal", "neuro.notes": "Colour, fields, Amsler normal" },
 
   /* Binocular vision — the heaviest step in the exam (68 fields, measured).
      A routine BV screen that is entirely unremarkable previously had to be
@@ -62,16 +57,39 @@ var WNL_TEMPLATES = {
 
      CATEGORICAL RESULTS ONLY, per the rule at the top of this file: no stereo
      threshold, no NPC break, no vergence range. Those are measurements. */
-  bv:        function () {
-    V.bv.ct_type_d = V.bv.ct_type_d || "Orthophoria";
-    V.bv.ct_type_n = V.bv.ct_type_n || "Orthophoria";
-    V.bv.comitancy = V.bv.comitancy || "Comitant";
-    V.bv.w4d = V.bv.w4d || "Fusion (4 dots)";
-    V.bv.w4n = V.bv.w4n || "Fusion (4 dots)";
-    V.bv.correspondence = V.bv.correspondence || "Normal (NRC)";
-  }
+  bv:         { "bv.ct_type_d": "Orthophoria", "bv.ct_type_n": "Orthophoria", "bv.comitancy": "Comitant",
+                "bv.w4d": "Fusion (4 dots)", "bv.w4n": "Fusion (4 dots)", "bv.correspondence": "Normal (NRC)" }
 };
+var WNL_ROOT = { slit_lamp: "sl.", pupil: "pupil.", motility: "mot.", fundus: "fun.", neuro: "neuro." };
+
+/* What "✓ Normal" stands for on a step, box by box. Iris and media are left
+   out: they have no box on the page, so nobody could see or correct them. */
+function wnlValues(step) {
+  var out = {}, k, root = WNL_ROOT[step];
+  for (k in EXAM_NORMALS) if (root && k.indexOf(root) === 0 && !/\.(iris|media)$/.test(k)) out[k] = EXAM_NORMALS[k];
+  for (k in WNL_EXTRA[step]) out[k] = WNL_EXTRA[step][k];
+  return out;
+}
+
+/* Write them into the empty boxes — all of the step, or only the boxes in
+   `only` — and return the boxes written, so that an Undo can empty exactly
+   those again. */
+function wnlFill(step, only, visit) {
+  var vals = wnlValues(step), done = [];
+  Object.keys(vals).forEach(function (path) {
+    if (only && only.indexOf(path) < 0) return;
+    var at = path.split("."), key = at.pop();
+    var o = at.reduce(function (x, n) { return x && x[n]; }, visit || V);
+    if (!o || String(o[key] === undefined || o[key] === null ? "" : o[key]).trim()) return;
+    o[key] = vals[path];
+    done.push(path);
+  });
+  return done;
+}
+
+var WNL_TEMPLATES = {};
+Object.keys(WNL_EXTRA).forEach(function (step) { WNL_TEMPLATES[step] = function () { return wnlFill(step); }; });
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { WNL_TEMPLATES: WNL_TEMPLATES };
+  module.exports = { WNL_TEMPLATES: WNL_TEMPLATES, wnlValues: wnlValues, wnlFill: wnlFill };
 }

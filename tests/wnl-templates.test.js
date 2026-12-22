@@ -51,20 +51,22 @@ function loadTemplates(visit) {
     V: visit
   };
   vm.createContext(ctx);
+  vm.runInContext(read("js/data-model.js"), ctx, { filename: "data-model.js" });
   vm.runInContext(read("js/wnl-templates.js"), ctx, { filename: "wnl-templates.js" });
   return ctx;
 }
 
+const FUN = () => ({ cd_v: "", nrr: "", disc: "", margin: "", mac: "", vessels: "", periph: "", vit: "" });
 const blank = () => ({
   va: { od_un: "", os_un: "" },
   iop: { od: "", os: "", method: "" },
-  sl: { od: { lids: "", conj: "", cornea: "", cells: "", flare: "", iris: "" },
-        os: { lids: "", conj: "", cornea: "", cells: "", flare: "", iris: "" } },
-  pupil: { rapd: "", notes: "" },
-  mot: { versions: "", ductions: "" },
+  sl: { od: { lids: "", conj: "", cornea: "", cells: "", flare: "", iris: "", ns: "", c: "", psc: "" },
+        os: { lids: "", conj: "", cornea: "", cells: "", flare: "", iris: "", ns: "", c: "", psc: "" } },
+  pupil: { od_dir: "", os_dir: "", od_cons: "", os_cons: "", rapd: "", notes: "" },
+  mot: { versions: "", ductions: "", saccades: "", pursuits: "", hirsch: "", nystagmus: "" },
   gon: { od: { s: "" }, os: { s: "" } },
-  fun: { od: { cd_v: "" }, os: { cd_v: "" } },
-  neuro: { color_od: "", notes: "" },
+  fun: { od: FUN(), os: FUN() },
+  neuro: { color_od: "", amsler: "", notes: "" },
   bv: { ct_type_d: "", ct_type_n: "", comitancy: "", w4d: "", w4n: "",
         correspondence: "", stereo: "", npc_b: "", npc_r: "", bo_d_bl: "", acc_od: "" }
 });
@@ -155,6 +157,24 @@ test("a template never overwrites something already recorded", () => {
   const ctx = loadTemplates(v);
   ctx.WNL_TEMPLATES.iop.call(ctx);
   assert.strictEqual(v.iop.od, "31", "a real measurement must survive the quick-fill");
+});
+
+test("'✓ Normal' on an empty step leaves the record it left when the boxes started filled", () => {
+  /* The boxes start empty since v1.19.19; one press must still do all of it.
+     Written out here, so changing a word in the table is a decision. */
+  const ctx = loadTemplates(null);
+  const v = ctx.V = ctx.blankVisit();
+  for (const step of ["slit_lamp", "pupil", "motility", "fundus", "neuro"]) ctx.WNL_TEMPLATES[step]();
+  const has = (o, want) => { for (const k in want) assert.strictEqual(o[k], want[k], k); };
+  for (const e of ["od", "os"]) {
+    has(v.sl[e], { lids: "WNL", conj: "White and quiet", cornea: "Clear", cells: "0", flare: "0", ns: "0", c: "0", psc: "0", vh: "", but: "", schirmer: "" });
+    has(v.fun[e], { cd_v: "0.3", cd_h: "", nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined", mac: "Normal foveal reflex",
+      vessels: "Normal A/V ratio", periph: "Flat, no breaks", vit: "Clear" });
+    assert.ok(v.sl[e].iris === "" && v.fun[e].media === "", "no box on the page: nobody could see or correct it");
+  }
+  has(v.pupil, { od_dir: "Brisk", os_dir: "Brisk", od_cons: "Brisk", os_cons: "Brisk", rapd: "None", notes: "PERRL, no RAPD", od_l: "" });
+  has(v.mot, { versions: "Full", ductions: "Full", saccades: "Normal", pursuits: "Normal", hirsch: "Ortho", nystagmus: "None", notes: "" });
+  assert.strictEqual(v.neuro.amsler, "Normal");
 });
 
 /* The test above only ever tried IOP. The slit-lamp, pupil and motility

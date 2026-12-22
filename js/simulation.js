@@ -302,6 +302,10 @@ function simExamine(step) {
   SIM.recorded = SIM.recorded || {};
   SIM.recorded[step] = recorded;
 
+  /* Everything else on the page was looked at too, and was normal: words only,
+     never a number this patient did not have. */
+  if (typeof wnlFill === "function") wnlFill(step, Object.keys(EXAM_NORMALS));
+
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
   if (typeof renderMain === "function") renderMain();
   if (typeof renderAdvisory === "function") renderAdvisory();

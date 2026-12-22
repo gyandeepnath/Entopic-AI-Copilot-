@@ -545,6 +545,7 @@ function spSamplePatient() {
   ["od", "os"].forEach(function (e) { put(v.gon[e], { s: "4", n: "4", i: "4", t: "4" }); put(v.fun[e], { cd_v: "0.3", cd_h: "0.3" }); });
   put(v.dil, { drug: "Tropicamide 1%", time: "10:20" });
   put(v.plan, { mgmt: "Steroid drops and a dilating drop, as prescribed", followup: "2 days", education: "Come back at once if the vision drops or the pain gets worse" });
+  ["pupil", "motility"].forEach(function (k) { wnlFill(k, Object.keys(EXAM_NORMALS), v); });
   v.sectionStatus = { pupil: { state: "normal", reason: "" }, motility: { state: "normal", reason: "" } };
   ["bv", "neuro", "investigations"].forEach(function (k) { v.sectionStatus[k] = { state: "not_done", reason: "Not clinically indicated" }; });
   return { p: p, v: v };

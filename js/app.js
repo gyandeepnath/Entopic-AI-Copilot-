@@ -1510,8 +1510,8 @@ function markStepWNL(step) {
   step = step || V.step;
   var tpl = WNL_TEMPLATES[step];
   if (!tpl) return;
-  tpl();
-  markDone(step); if (typeof sectionMarkNormal === "function") sectionMarkNormal(step);
+  var filled = tpl();
+  markDone(step); if (typeof sectionMarkNormal === "function") sectionMarkNormal(step, "", false, filled);
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
   renderSidebar();
   renderMain();
@@ -1634,10 +1634,10 @@ function _stepHasDataInner(sid, v, p) {
       has = !!v.iop.od;
       break;
     case "pupil":
-      has = v.pupil.rapd !== "None" || !!v.pupil.notes;
+      has = (!!v.pupil.rapd && v.pupil.rapd !== "None") || !!v.pupil.notes;
       break;
     case "motility":
-      has = !!v.mot.notes || v.mot.versions !== "Full";
+      has = !!v.mot.notes || (!!v.mot.versions && v.mot.versions !== "Full");
       break;
     case "bv":
       /* Categorical results count as an assessment, not just numbers. The rule

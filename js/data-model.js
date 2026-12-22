@@ -1286,11 +1286,27 @@ var OCULAR_HISTORY_FLAGS = [
 /* Every field the visit tracks. This is the master schema.        */
 /* ═══════════════════════════════════════════════════════════════ */
 
+/* The normal word of each box that used to start filled in. New visits start
+   these empty (founder, 2026-12-22) and "✓ Normal" writes the words. A visit
+   without `boxes_start_empty` began filled, so there its own word still means
+   "nobody touched this". `iris` and `media` have no box on any page. */
+var EXAM_NORMALS = { "pupil.rapd": "None", "neuro.amsler": "Normal", "mot.versions": "Full", "mot.ductions": "Full",
+  "mot.saccades": "Normal", "mot.pursuits": "Normal", "mot.hirsch": "Ortho", "mot.nystagmus": "None" };
+["od", "os"].forEach(function (e) {
+  var put = function (at, words) { for (var k in words) EXAM_NORMALS[at + k] = words[k]; };
+  put("sl." + e + ".", { lids: "WNL", conj: "White and quiet", cornea: "Clear", cells: "0", flare: "0", iris: "Normal", ns: "0", c: "0", psc: "0" });
+  put("pupil." + e + "_", { dir: "Brisk", cons: "Brisk" });
+  put("fun." + e + ".", { media: "Clear", nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined", mac: "Normal foveal reflex",
+    vessels: "Normal A/V ratio", periph: "Flat, no breaks", vit: "Clear" });
+});
+function visitStartWord(v, path) { return v && v.boxes_start_empty ? "" : (EXAM_NORMALS[path] || ""); }
+
 function blankVisit() {
   return {
 
     /* Current step */
     step: "demographics",
+    boxes_start_empty: true,   /* see EXAM_NORMALS above */
 
     /* Chief Complaint */
     cc: "",
@@ -1401,18 +1417,10 @@ function blankVisit() {
 
     /* Slit Lamp */
     sl: {
-      od: {
-        lids: "WNL", conj: "White and quiet", cornea: "Clear",
-        vh: "", cells: "0", flare: "0", iris: "Normal",
-        ns: "0", c: "0", psc: "0",
-        but: "", schirmer: "", notes: ""
-      },
-      os: {
-        lids: "WNL", conj: "White and quiet", cornea: "Clear",
-        vh: "", cells: "0", flare: "0", iris: "Normal",
-        ns: "0", c: "0", psc: "0",
-        but: "", schirmer: "", notes: ""
-      },
+      od: { lids: "", conj: "", cornea: "", vh: "", cells: "", flare: "", iris: "",
+        ns: "", c: "", psc: "", but: "", schirmer: "", notes: "" },
+      os: { lids: "", conj: "", cornea: "", vh: "", cells: "", flare: "", iris: "",
+        ns: "", c: "", psc: "", but: "", schirmer: "", notes: "" },
       findings: [],
       drawings: []
     },
@@ -1431,18 +1439,18 @@ function blankVisit() {
     pupil: {
       od_l: "", os_l: "",
       od_dk: "", os_dk: "",
-      od_dir: "Brisk", os_dir: "Brisk",
-      od_cons: "Brisk", os_cons: "Brisk",
-      rapd: "None", rapd_grade: "",
+      od_dir: "", os_dir: "",
+      od_cons: "", os_cons: "",
+      rapd: "", rapd_grade: "",
       notes: ""
     },
 
     /* Motility */
     mot: {
-      versions: "Full", ductions: "Full",
-      saccades: "Normal", pursuits: "Normal",
-      hirsch: "Ortho",
-      nystagmus: "None",
+      versions: "", ductions: "",
+      saccades: "", pursuits: "",
+      hirsch: "",
+      nystagmus: "",
       notes: ""
     },
 
@@ -1523,22 +1531,10 @@ function blankVisit() {
     /* Fundus */
     fun: {
       method: "90D", dilated: false,
-      od: {
-        media: "Clear",
-        cd_v: "", cd_h: "",
-        nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined",
-        mac: "Normal foveal reflex", vessels: "Normal A/V ratio",
-        periph: "Flat, no breaks", vit: "Clear",
-        notes: ""
-      },
-      os: {
-        media: "Clear",
-        cd_v: "", cd_h: "",
-        nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined",
-        mac: "Normal foveal reflex", vessels: "Normal A/V ratio",
-        periph: "Flat, no breaks", vit: "Clear",
-        notes: ""
-      },
+      od: { media: "", cd_v: "", cd_h: "", nrr: "", disc: "", margin: "",
+        mac: "", vessels: "", periph: "", vit: "", notes: "" },
+      os: { media: "", cd_v: "", cd_h: "", nrr: "", disc: "", margin: "",
+        mac: "", vessels: "", periph: "", vit: "", notes: "" },
       findings: [],
       drawings: []
     },
@@ -1564,7 +1560,7 @@ function blankVisit() {
         notes: ""
       },
       cvf_od: "", cvf_os: "",
-      amsler: "Normal",
+      amsler: "",
       notes: ""
     },
 

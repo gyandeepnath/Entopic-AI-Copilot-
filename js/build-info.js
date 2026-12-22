@@ -275,8 +275,12 @@
      limit for condition-named banners stays at 5.
    1.19.18 / KB 1.19.5 (2026-12-22): founder decision: Chorioretinal Coloboma needs a
      recorded coloboma (a new Choroid finding) instead of any field defect, so
-     ordinary glaucoma findings no longer list it second. */
-var APP_VERSION = "1.19.18";
+     ordinary glaucoma findings no longer list it second.
+   1.19.19 (2026-12-22): founder decision: the slit-lamp, pupil, motility, fundus
+     and Amsler boxes start empty instead of holding normal words. "✓ Normal"
+     writes them all in one tap and Undo empties them again. Visits saved
+     before this keep their words and their marks. No KB change. */
+var APP_VERSION = "1.19.19";
 var KB_VERSION = "1.19.5";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

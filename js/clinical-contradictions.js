@@ -124,8 +124,8 @@ function clinContradictions(V, P) {
 
      This used to compare EVERY finding against the cornea and lids fields, so
      blepharitis next to a clear cornea — an ordinary combination — was an
-     "error". And because a new exam starts with those fields pre-filled as
-     normal, the first slit-lamp finding a clinician tapped raised it every
+     "error". And because a new exam then started with those fields pre-filled
+     as normal, the first slit-lamp finding a clinician tapped raised it every
      time, blaming a "Normal quick-fill" nobody had pressed (seen in the real
      app, second full audit 2026-10-27). Now each finding is checked only
      against its own structure's field. */
@@ -152,8 +152,8 @@ function clinContradictions(V, P) {
         out.push(_contra("sl_wnl_with_findings", "error",
           eye.toUpperCase() + ": the " + s.label + " field reads \"" + side[s.field] + "\", but " +
           hits.join(", ") + " is also recorded for this eye.",
-          true, "Update the " + s.label + " field so the record says one thing — it starts " +
-                "pre-filled as normal on every new exam."));
+          true, "Update the " + s.label + " field so the record says one thing. The normal word may " +
+                "have been filled in for you."));
       });
     });
   }

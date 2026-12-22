@@ -47,22 +47,30 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
       renderSidebar(); updateHdr();
     });
 
-    /* A new visit: the boxes say "Clear"; the marks must not say examined. */
+    /* A new visit: nothing is typed in the boxes and nothing is marked examined. */
     await page.evaluate(() => nav("slit_lamp"));
     await page.waitForTimeout(250);
     const fresh = await page.evaluate(() => ({
       state: document.querySelector("#ssBar .ss-state").textContent,
-      dashed: [...document.querySelectorAll("#mainEl .is-prefilled")].filter((e) => getComputedStyle(e).borderTopStyle === "dashed").length,
+      typed: [...document.querySelectorAll("#mainEl .fg input, #mainEl .fg select, #mainEl .fg textarea")].filter((e) => e.value !== "").length,
       full: document.querySelectorAll("#sidebarEl .sb-item .ss-m-full").length
     }));
     check("a new slit lamp page reads as not examined", fresh.state === "Not examined", fresh.state);
-    check("its prefilled boxes are drawn dashed", fresh.dashed === 16, String(fresh.dashed));
+    check("its boxes start empty", fresh.typed === 0, String(fresh.typed));
     check("only Demographics is marked done on a new visit", fresh.full === 1, String(fresh.full));
 
-    /* A real sequence: confirm one eye, type a finding in the other. */
+    /* A real sequence: one eye normal, undone, normal again, a finding in the other. */
+    const eye = () => page.evaluate(() => ({ bar: document.getElementById("ssBar").textContent,
+      od: document.querySelector('#mainEl input[oninput*="V.sl.od.cornea="]').value, cells: document.querySelector('#mainEl select[oninput*="V.sl.od.cells="]').value,
+      os: document.querySelector('#mainEl input[oninput*="V.sl.os.cornea="]').value, focus: !!document.activeElement.closest("#ssh_od") }));
     await page.click("#ssh_od .ss-btn");
-    const oneEye = await page.textContent("#ssBar");
-    check("confirming the right eye leaves the left eye to do", /Part done.*Not yet: OS/.test(oneEye), oneEye);
+    const oneEye = await eye();
+    check("marking the right eye normal leaves the left eye to do", /Part done.*Not yet: OS/.test(oneEye.bar), oneEye.bar);
+    check("its words are in the right eye's boxes only", oneEye.od === "Clear" && oneEye.cells === "0" && oneEye.os === "", JSON.stringify(oneEye));
+    await page.click("#ssh_od .ss-undo");
+    const undone = await eye();
+    check("undo empties them, and keeps the keyboard on that heading", undone.od === "" && undone.cells === "" && /Not examined/.test(undone.bar) && undone.focus, JSON.stringify(undone));
+    await page.click("#ssh_od .ss-btn");
     await page.locator('#mainEl input[oninput*="V.sl.os.cornea="]').fill("Ulcer 2 mm, inferior");
     await page.waitForTimeout(400);
     const typed = await page.evaluate(() => ({ bar: document.getElementById("ssBar").textContent,
@@ -153,11 +161,22 @@ const SIZES = [{ name: "phone", width: 390, height: 844 }, { name: "laptop", wid
         await page.evaluate(() => V.step === "pupil" && !document.body.classList.contains("steps-open")));
     }
 
-    /* "✓ Normal" on a step whose values are all defaults used to leave no trace. */
+    /* "✓ Normal" fills the whole step in one tap, and shows it. */
     await page.evaluate(() => { nav("motility"); markStepWNL(); });
     await page.waitForTimeout(250);
-    const mot = await page.textContent("#ssBar .ss-state");
-    check("✓ Normal on motility is remembered", mot === "Examined, normal", mot);
+    const mot = await page.evaluate(() => [document.querySelector("#ssBar .ss-state").textContent]
+      .concat([...document.querySelectorAll("#mainEl .fg select, #mainEl .fg input")].map((e) => e.value)).join("|"));
+    check("✓ Normal on motility fills every box and is remembered", mot === "Examined, normal|Full|Full|Normal|Normal|Ortho|None", mot);
+
+    /* A visit saved before the boxes started empty: same words, dashed, not examined. */
+    const old = await page.evaluate(() => {
+      const v = blankVisit(); delete v.boxes_start_empty;
+      Object.keys(EXAM_NORMALS).forEach((p) => { const k = p.split("."), l = k.pop(); k.reduce((o, n) => o[n], v)[l] = EXAM_NORMALS[p]; });
+      V = visitUpgradeShape(v); nav("slit_lamp");
+      return { state: document.querySelector("#ssBar .ss-state").textContent, text: document.querySelector('#mainEl input[oninput*="V.sl.od.cornea="]').value,
+        dashed: [...document.querySelectorAll("#mainEl .is-prefilled")].filter((e) => getComputedStyle(e).borderTopStyle === "dashed").length };
+    });
+    check("an older visit keeps its words, dashed and not examined", old.state === "Not examined" && old.text === "Clear" && old.dashed === 16, JSON.stringify(old));
     check("no page error", errors.length === 0, errors.slice(0, 3).join(" | "));
     await context.close();
   }

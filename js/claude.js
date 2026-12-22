@@ -372,7 +372,7 @@ function buildClinicalSummary() {
   }
 
   /* RAPD */
-  if (V.pupil && V.pupil.rapd !== "None") {
+  if (V.pupil && V.pupil.rapd && V.pupil.rapd !== "None") {
     s += "RAPD: " + V.pupil.rapd + (V.pupil.rapd_grade ? " Grade " + V.pupil.rapd_grade : "") + "\n";
   }
 

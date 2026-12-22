@@ -856,6 +856,8 @@ function pgSL() {
   function slEye(eye) {
     var s = V.sl[eye];
     var p = "V.sl." + eye + ".";
+    /* Empty until graded: "0" is a result (js/data-model.js, EXAM_NORMALS). */
+    var lens = function (g, top) { return optionsHtml(isNaN(parseInt(g, 10)) ? "" : parseInt(g, 10), [["", "—"], 0, 1, 2, 3, 4, 5, 6].slice(0, top + 2)); };
 
     return '<div class="dv"><span>' + (eye === "od" ? "OD — Right Eye" : "OS — Left Eye") + '</span></div>' +
       '<div class="fg">' +
@@ -871,32 +873,23 @@ function pgSL() {
           '</select></div>' +
         '<div class="fi"><label>AC Cells (SUN)</label>' +
           '<select oninput="' + p + 'cells=this.value;runDiagnosticEngine();renderAdvisory()">' +
-            '<option>0</option>' +
-            '<option' + (s.cells === "0.5+" ? " selected" : "") + '>0.5+</option>' +
-            '<option' + (s.cells === "1+" ? " selected" : "") + '>1+</option>' +
-            '<option' + (s.cells === "2+" ? " selected" : "") + '>2+</option>' +
-            '<option' + (s.cells === "3+" ? " selected" : "") + '>3+</option>' +
-            '<option' + (s.cells === "4+" ? " selected" : "") + '>4+</option>' +
+            optionsHtml(s.cells, [["", "—"], "0", "0.5+", "1+", "2+", "3+", "4+"]) +
           '</select></div>' +
         '<div class="fi"><label>AC Flare (SUN)</label>' +
           '<select oninput="' + p + 'flare=this.value;runDiagnosticEngine();renderAdvisory()">' +
-            '<option>0</option>' +
-            '<option' + (s.flare === "1+" ? " selected" : "") + '>1+</option>' +
-            '<option' + (s.flare === "2+" ? " selected" : "") + '>2+</option>' +
-            '<option' + (s.flare === "3+" ? " selected" : "") + '>3+</option>' +
-            '<option' + (s.flare === "4+" ? " selected" : "") + '>4+</option>' +
+            optionsHtml(s.flare, [["", "—"], "0", "1+", "2+", "3+", "4+"]) +
           '</select></div>' +
         '<div class="fi"><label>Lens NS (LOCS)</label>' +
           '<select oninput="' + p + 'ns=this.value;runDiagnosticEngine();renderAdvisory()">' +
-            [0,1,2,3,4,5,6].map(function(n) { return '<option' + (parseInt(s.ns) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") +
+            lens(s.ns, 6) +
           '</select></div>' +
         '<div class="fi"><label>Lens C</label>' +
           '<select oninput="' + p + 'c=this.value;runDiagnosticEngine();renderAdvisory()">' +
-            [0,1,2,3,4,5].map(function(n) { return '<option' + (parseInt(s.c) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") +
+            lens(s.c, 5) +
           '</select></div>' +
         '<div class="fi"><label>Lens PSC</label>' +
           '<select oninput="' + p + 'psc=this.value;runDiagnosticEngine();renderAdvisory()">' +
-            [0,1,2,3,4,5].map(function(n) { return '<option' + (parseInt(s.psc) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") +
+            lens(s.psc, 5) +
           '</select></div>' +
         '<div class="fi"><label>TBUT (s)</label><input type="number" value="' + esc(s.but) + '" oninput="' + p + 'but=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="seconds"></div>' +
         '<div class="fi"><label>Schirmer (mm/5min)</label><input type="number" value="' + esc(s.schirmer) + '" oninput="' + p + 'schirmer=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="mm"></div>' +
@@ -1015,14 +1008,12 @@ function pgPup() {
     '<div class="fi" style="max-width:280px;margin-bottom:8px">' +
       '<label>RAPD</label>' +
       '<select oninput="V.pupil.rapd=this.value;runDiagnosticEngine();renderMain();renderAdvisory()">' +
-        '<option' + (V.pupil.rapd === "None" ? " selected" : "") + '>None</option>' +
-        '<option' + (V.pupil.rapd === "OD" ? " selected" : "") + '>OD</option>' +
-        '<option' + (V.pupil.rapd === "OS" ? " selected" : "") + '>OS</option>' +
+        optionsHtml(V.pupil.rapd, [["", "—"], "None", "OD", "OS"]) +
       '</select>' +
     '</div>';
 
   /* RAPD grade — only show when RAPD detected */
-  if (V.pupil.rapd !== "None") {
+  if (rapdPresent(V.pupil.rapd)) {
     h += '<div class="fi" style="max-width:380px">' +
       '<label>RAPD Grade</label>' +
       '<select oninput="V.pupil.rapd_grade=this.value">' +
@@ -1060,23 +1051,21 @@ function pgMot() {
     '<div class="fg">' +
       '<div class="fi"><label>Versions</label>' +
         '<select oninput="V.mot.versions=this.value;runDiagnosticEngine();renderAdvisory()">' +
-          '<option' + (V.mot.versions === "Full" ? " selected" : "") + '>Full</option>' +
-          '<option' + (V.mot.versions === "Limited" ? " selected" : "") + '>Limited</option>' +
+          optionsHtml(V.mot.versions, [["", "—"], "Full", "Limited"]) +
         '</select></div>' +
       '<div class="fi"><label>Ductions</label>' +
         '<select oninput="V.mot.ductions=this.value;runDiagnosticEngine();renderAdvisory()">' +
-          '<option' + (V.mot.ductions === "Full" ? " selected" : "") + '>Full</option>' +
-          '<option' + (V.mot.ductions === "Limited" ? " selected" : "") + '>Limited</option>' +
+          optionsHtml(V.mot.ductions, [["", "—"], "Full", "Limited"]) +
         '</select></div>' +
       '<div class="fi"><label>Saccades</label>' +
-        '<select oninput="V.mot.saccades=this.value">' + optionsHtml(V.mot.saccades, ["Normal", "Hypometric", "Hypermetric"]) + '</select></div>' +
+        '<select oninput="V.mot.saccades=this.value">' + optionsHtml(V.mot.saccades, [["", "—"], "Normal", "Hypometric", "Hypermetric"]) + '</select></div>' +
       '<div class="fi"><label>Pursuits</label>' +
-        '<select oninput="V.mot.pursuits=this.value">' + optionsHtml(V.mot.pursuits, ["Normal", "Jerky", "Restricted"]) + '</select></div>' +
+        '<select oninput="V.mot.pursuits=this.value">' + optionsHtml(V.mot.pursuits, [["", "—"], "Normal", "Jerky", "Restricted"]) + '</select></div>' +
       '<div class="fi"><label>Hirschberg</label>' +
         '<input value="' + esc(V.mot.hirsch) + '" oninput="V.mot.hirsch=this.value" placeholder="Ortho / ET / XT"></div>' +
       '<div class="fi"><label>Nystagmus</label>' +
         '<select oninput="V.mot.nystagmus=this.value;runDiagnosticEngine();renderAdvisory()">' +
-          optionsHtml(V.mot.nystagmus, ["None", "Present — horizontal", "Present — vertical", "Present — rotary"]) + '</select></div>' +
+          optionsHtml(V.mot.nystagmus, [["", "—"], "None", "Present — horizontal", "Present — vertical", "Present — rotary"]) + '</select></div>' +
       '<div class="fi full"><label>Notes</label><textarea oninput="V.mot.notes=this.value;runDiagnosticEngine();renderAdvisory()">' + esc(V.mot.notes) + '</textarea></div>' +
     '</div>' +
     '<div class="btn-g">' +

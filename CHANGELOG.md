@@ -6,6 +6,24 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — The examination boxes start empty (v1.19.19)
+
+**Why:** a new visit opened with "WNL", "Brisk", "Full", "Clear" already in the
+slit-lamp, pupil, motility, fundus and Amsler boxes, which reads as a result
+nobody obtained. Asked, the founder chose "Start them empty".
+
+**What:**
+- `js/data-model.js`: these boxes start empty; their normal words live in one
+  table (`EXAM_NORMALS`). Settings (chart, tonometer, lens) still start filled.
+- "✓ Normal" writes every one of those words in one tap, into empty boxes only
+  (`js/wnl-templates.js`). "Mark normal" on one part writes that part's words,
+  never a number. Undo empties what the press wrote and keeps what was typed.
+- Visits saved before this keep every word and read as they did.
+- The diabetic reminder, the RAPD grade and the step list treat an empty box as
+  empty. A practice case shows a section's normal words once it is examined.
+- Same suggestions and alerts with the boxes empty or filled
+  (`tests/boxes-start-empty.test.js`).
+
 ## 2026-12-22 — Chorioretinal coloboma needs a recorded coloboma (v1.19.18, KB 1.19.5)
 
 **Why:** ordinary glaucoma findings (field defect, raised pressure, a large cup)

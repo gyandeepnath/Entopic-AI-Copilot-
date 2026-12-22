@@ -2,10 +2,11 @@
 /* EXAM MARKS — a part shows as examined only on something the      */
 /* clinician did                                                    */
 /*                                                                  */
-/* The danger is a false "examined": a new visit already reads      */
-/* "WNL", "Brisk", "Full", "Clear" before anyone has looked. These  */
-/* tests run the real data model, so a default added tomorrow is    */
-/* covered without editing them.                                    */
+/* The danger is a false "examined". Visits saved before v1.19.19   */
+/* began with "WNL", "Brisk", "Full", "Clear" in the boxes before   */
+/* anyone had looked; new ones begin empty. These tests run the     */
+/* real data model, so a default added tomorrow is covered without  */
+/* editing them.                                                    */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -40,50 +41,78 @@ function load() {
   ctx.V = ctx.blankVisit();
   return ctx;
 }
+const at = (o, p) => p.split(".").reduce((x, k) => (x == null ? undefined : x[k]), o);
+const put = (o, p, x) => { const k = p.split("."), last = k.pop(); at(o, k.join("."))[last] = x; };
+/* A visit as saved before the boxes started empty, opened today. */
+function older(c, more) {
+  const v = c.blankVisit();
+  delete v.boxes_start_empty;
+  for (const p of Object.keys(c.EXAM_NORMALS)) put(v, p, c.EXAM_NORMALS[p]);
+  return c.visitUpgradeShape(Object.assign(v, more));
+}
 const EXAM = ["va", "refraction", "dilation", "slit_lamp", "iop", "pupil", "motility", "bv", "gonioscopy", "fundus", "neuro", "investigations"];
 const cover = (c, s) => c.examStepState(s).cover;
 
 
-/* ── The prefilled-default case ────────────────────────────────── */
+/* ── Before anyone has looked ──────────────────────────────────── */
 
-test("a new visit shows nothing as examined, whatever its boxes say", () => {
+test("a new visit starts with every box for a normal word empty", () => {
   const c = load();
-  assert.strictEqual(c.V.sl.od.cornea, "Clear", "the default this test exists for");
-  for (const s of c.STEPS) {
-    const st = c.examStepState(s.id);
-    assert.ok(st.cover === "none" || st.cover === "view", s.id + " reads '" + st.cover + "' on a blank visit");
-    assert.ok(!st.finding && !st.normal, s.id + " claims a result on a blank visit");
-    for (const b of st.blocks) assert.strictEqual(b.cover, "none", s.id + "/" + b.id);
-  }
+  assert.strictEqual(c.EXAM_NORMALS["sl.od.cornea"], "Clear");
+  for (const p of Object.keys(c.EXAM_NORMALS)) assert.strictEqual(at(c.V, p), "", p);
 });
 
-test("no value a blank visit starts with ever counts as entered", () => {
-  const c = load();
-  for (const step of Object.keys(c.EXAM_BLOCKS)) {
-    for (const b of c.EXAM_BLOCKS[step]) {
+test("a visit nobody examined shows nothing as examined, whatever its boxes say", () => {
+  for (const age of ["new", "older"]) {
+    const c = load();
+    if (age === "older") c.V = older(c);
+    assert.strictEqual(c.V.sl.od.cornea, age === "older" ? "Clear" : "");
+    for (const s of c.STEPS) {
+      const st = c.examStepState(s.id);
+      assert.ok(st.cover === "none" || st.cover === "view", s.id + " reads '" + st.cover + "' on a blank visit");
+      assert.ok(!st.finding && !st.normal, s.id + " claims a result on a blank visit");
+      for (const b of st.blocks) assert.strictEqual(b.cover, "none", s.id + "/" + b.id);
+    }
+    for (const step of Object.keys(c.EXAM_BLOCKS)) for (const b of c.EXAM_BLOCKS[step]) {
       for (const p of [...b.od, ...b.os, ...b.any]) assert.ok(!c.examField(p, c.V).entered, p);
     }
   }
 });
 
-test("typing in one box does not vouch for the prefilled ones beside it", () => {
-  const c = load();
-  c.V.sl.od.but = "8";
-  let st = c.examStepState("slit_lamp");
-  assert.strictEqual(st.cover, "part");
-  assert.deepStrictEqual([...st.missing], ["rest of OD", "OS"]);
-
-  c.V = c.blankVisit();
-  c.V.pupil.od_l = "4"; c.V.pupil.os_l = "4";
-  st = c.examStepState("pupil");
-  assert.strictEqual(st.cover, "part", "sizes alone must not say RAPD was checked");
-  assert.ok(st.missing.includes("RAPD"));
+test("typing in one box does not vouch for the ones beside it", () => {
+  for (const age of ["new", "older"]) {
+    const c = load();
+    if (age === "older") c.V = older(c);
+    c.V.sl.od.but = "8";
+    let st = c.examStepState("slit_lamp");
+    assert.strictEqual(st.cover, "part");
+    assert.deepStrictEqual([...st.missing], ["rest of OD", "OS"]);
+    c.V.pupil.od_l = "4"; c.V.pupil.os_l = "4";
+    st = c.examStepState("pupil");
+    assert.strictEqual(st.cover, "part", "sizes alone must not say RAPD was checked");
+    assert.ok(st.missing.includes("RAPD"));
+  }
 });
 
-test("clearing a prefilled box is not an examination", () => {
+test("clearing a prefilled box in an older visit is not an examination", () => {
   const c = load();
+  c.V = older(c);
   c.V.sl.od.lids = "";
   assert.strictEqual(cover(c, "slit_lamp"), "none");
+});
+
+test("in a new visit a normal word somebody entered is an examination", () => {
+  const c = load();
+  c.V.sl.od.cornea = "Clear";
+  let st = c.examStepState("slit_lamp");
+  assert.ok(st.cover === "part" && !st.finding);
+  assert.deepStrictEqual([...st.missing], ["rest of OD", "OS"]);
+  assert.ok(c.sectionHasEvidence("slit_lamp"), "so it cannot be marked not assessed");
+  c.V.mot.versions = "Limited";
+  assert.ok(c.examStepState("motility").finding);
+  assert.match(c.examStepBrief("motility"), /versions: Limited/);
+  for (const p of ["sl.od.lids", "sl.od.conj", "sl.od.cells", "sl.od.flare", "sl.od.ns", "sl.od.c", "sl.od.psc"]) put(c.V, p, c.EXAM_NORMALS[p]);
+  assert.deepStrictEqual([...c.examStepState("slit_lamp").missing], ["OS"], "all of them, one by one, is the whole eye");
 });
 
 test("confirming one eye normal says so for that eye only, and can be undone", () => {
@@ -98,7 +127,66 @@ test("confirming one eye normal says so for that eye only, and can be undone", (
   assert.strictEqual(c.sectionStatus(c.V, "slit_lamp"), "normal");
   c.sectionMarkNormal("slit_lamp", "os", true);
   assert.strictEqual(cover(c, "slit_lamp"), "part");
-  assert.strictEqual(c.V.sl.od.cornea, "Clear", "confirming writes no values");
+  assert.ok(c.V.sl.od.cornea === "Clear" && c.V.sl.os.cornea === "", "the words are in the boxes of the eye marked normal, and only there");
+});
+
+test("one part marked normal writes words only, never a number", () => {
+  const c = load();
+  c.sectionMarkNormal("fundus", "od");
+  assert.ok(c.V.fun.od.mac === "Normal foveal reflex" && c.V.fun.od.cd_v === "", "a cup:disc is measured, not assumed");
+});
+
+test("confirming an older visit's words writes nothing into it", () => {
+  const c = load();
+  c.V = older(c);
+  c.V.sl.od.lids = "";
+  c.sectionMarkNormal("slit_lamp", "od");
+  assert.strictEqual(c.V.sl.od.lids, "");
+  c.sectionMarkNormal("slit_lamp", "od", true);
+  assert.strictEqual(c.V.sl.od.cornea, "Clear");
+  assert.strictEqual(cover(c, "slit_lamp"), "none");
+});
+
+test("undo empties what the press wrote and nothing else", () => {
+  const c = load();
+  c.V.completed = ["fundus"];
+  c.stepHasData = (s, v) => s === "fundus" && !!v.fun.od.cd_v;
+  c.V.fun.od.disc = "Pink"; c.V.fun.od.mac = "Drusen";
+  const press = (s) => c.sectionMarkNormal(s, "", false, c.WNL_TEMPLATES[s]());
+  press("fundus"); press("fundus");
+  assert.strictEqual(cover(c, "fundus"), "full");
+  assert.ok(c.examCanUndo("fundus", "od") && c.examCanUndo("fundus", "os"));
+  c.sectionMarkNormal("fundus", "od", true);
+  assert.deepStrictEqual([c.V.fun.od.disc, c.V.fun.od.mac, c.V.fun.od.vessels, c.V.fun.od.cd_v], ["Pink", "Drusen", "", ""], "typed words stay");
+  assert.strictEqual(c.V.fun.os.vessels, "Normal A/V ratio", "the other eye keeps its own");
+  assert.deepStrictEqual([...c.V.completed], [], "the engine no longer counts the step as done");
+  c.sectionMarkNormal("fundus", "os", true);
+  assert.deepStrictEqual([c.V.fun.os.vessels, c.V.fun.os.cd_v], ["", ""]);
+  assert.deepStrictEqual([...c.examStepState("fundus").missing], ["rest of OD", "OS"]);
+
+  press("pupil");
+  c.sectionMarkNormal("pupil", "rapd", true);
+  assert.deepStrictEqual([c.V.pupil.rapd, c.V.pupil.notes, c.V.pupil.od_dir], ["", "", "Brisk"], "a note saying 'no RAPD' cannot outlive the RAPD entry");
+  c.sectionMarkNormal("pupil", "react", true);
+  assert.strictEqual(cover(c, "pupil"), "none");
+  assert.deepStrictEqual(Object.keys(c.V.sectionStatus).filter((k) => /^pupil/.test(k)), []);
+
+  press("bv");
+  c.sectionMarkNormal("bv", "align", true);
+  const by = Object.fromEntries(c.examStepState("bv").blocks.map((b) => [b.id, b.cover]));
+  assert.deepStrictEqual([by.align, by.sens, by.verg], ["none", "full", "none"]);
+});
+
+test("a box emptied after '✓ Normal' is no longer spoken for", () => {
+  const c = load();
+  c.sectionMarkNormal("slit_lamp", "", false, c.WNL_TEMPLATES.slit_lamp());
+  assert.ok(c.examStepState("slit_lamp").normal);
+  c.V.sl.od.cornea = "";
+  assert.deepStrictEqual([...c.examStepState("slit_lamp").missing], ["rest of OD"]);
+  c.sectionMarkNormal("iop", "", false, c.WNL_TEMPLATES.iop());
+  c.V.iop.od = c.V.iop.os = "";
+  assert.strictEqual(cover(c, "iop"), "none");
+  assert.strictEqual(c.sectionStatus(c.V, "iop"), "", "the report must not call it normal");
 });
 
 test("'✓ Normal' leaves a trace on every step it is offered for", () => {
@@ -106,9 +194,9 @@ test("'✓ Normal' leaves a trace on every step it is offered for", () => {
      record either way" on the report after being marked normal. */
   for (const step of Object.keys(load().WNL_TEMPLATES)) {
     const c = load();
-    c.WNL_TEMPLATES[step]();
-    c.sectionMarkNormal(step);
+    c.sectionMarkNormal(step, "", false, c.WNL_TEMPLATES[step]());
     assert.strictEqual(cover(c, step), "full", step);
+    if (/slit_lamp|motility/.test(step)) assert.strictEqual(c.sectionStatus(c.V, step), "normal", step);
     assert.ok(!c.examStepState(step).finding, step);
     assert.notStrictEqual(c.sectionStatus(c.V, step), "", step);
   }
@@ -136,10 +224,18 @@ test("a number that '✓ Normal' filled in is not presented as measured", () => 
 test("a visit from an older build, reopened, shows only what it really held", () => {
   const c = load();
   c.V = c.visitUpgradeShape({ cc: "Blurred vision", iop: { od: "16", os: "17" }, completed: ["iop", "slit_lamp", "fundus"] });
-  assert.strictEqual(c.V.sl.od.cornea, "Clear", "opening the visit fills in the missing section");
+  assert.strictEqual(c.V.sl.od.cornea, "", "opening the visit adds the missing section, with nothing in it");
   assert.strictEqual(cover(c, "chief_complaint"), "full");
   assert.strictEqual(cover(c, "iop"), "full");
   for (const s of EXAM.filter((x) => x !== "iop")) assert.strictEqual(cover(c, s), "none", s + ": the old tick list is not evidence");
+});
+
+test("opening an older visit changes no word in it, and marks it as one that began filled", () => {
+  const c = load();
+  const v = older(c, { cc: "Follow-up" });
+  assert.strictEqual(v.boxes_start_empty, false);
+  for (const p of Object.keys(c.EXAM_NORMALS)) assert.strictEqual(at(v, p), c.EXAM_NORMALS[p], p);
+  assert.strictEqual(c.visitUpgradeShape(c.blankVisit()).boxes_start_empty, true);
 });
 
 test("a reopened visit with findings saved as plain text still shows them", () => {

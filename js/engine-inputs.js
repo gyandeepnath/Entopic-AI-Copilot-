@@ -69,7 +69,10 @@ function engineShape(v, tpl) {
 var _ENGINE_VISIT_TPL = null, _ENGINE_PATIENT_TPL = null;
 function engineVisitView(visit) {
   var src = (visit !== undefined) ? visit : ((typeof V !== "undefined") ? V : null);
-  if (!_ENGINE_VISIT_TPL && typeof blankVisit === "function") _ENGINE_VISIT_TPL = blankVisit();
+  if (!_ENGINE_VISIT_TPL && typeof blankVisit === "function") {
+    _ENGINE_VISIT_TPL = blankVisit();
+    _ENGINE_VISIT_TPL.boxes_start_empty = false;   /* a saved visit that does not say so began filled */
+  }
   return _ENGINE_VISIT_TPL ? engineShape(src, _ENGINE_VISIT_TPL) : (_engineIsObj(src) ? src : {});
 }
 function enginePatientView(patient) {
@@ -91,12 +94,16 @@ function enginePatientView(patient) {
    visit. */
 var ENGINE_RETINA_IMAGES = ["FUNDUS_PHOTO", "WIDEFIELD", "OCT_MAC"];
 function engineRetinaSeen(v, isOpenVisit) {
-  /* Recorded = something on the page differs from what a new visit holds. The
-     step list's marks are for display and are never read here. */
+  /* Recorded = a box holds something other than what this visit started with
+     (nothing, or in older visits the normal word). The step list's marks are
+     for display and are never read here. */
   var f = v.fun, blank = _ENGINE_VISIT_TPL ? _ENGINE_VISIT_TPL.fun : f;
   var looked = v.completed.indexOf("fundus") >= 0 || f.findings.length > 0 || f.drawings.length > 0 ||
     ["od", "os"].some(function (e) {
-      return Object.keys(blank[e]).some(function (k) { return String(f[e][k]).trim() !== String(blank[e][k]); });
+      return Object.keys(blank[e]).some(function (k) {
+        var t = String(f[e][k]).trim();
+        return !!t && t !== visitStartWord(v, "fun." + e + "." + k);
+      });
     });
   if (f.dilated && looked) return true;
 

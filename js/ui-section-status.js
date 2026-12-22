@@ -7,7 +7,7 @@
 /*                                                                  */
 /* And the marks that show what was examined (v1.17): the bar at    */
 /* the top of each step, the badge on each part, the eye columns,   */
-/* the key boxes, and boxes still showing prefilled words.          */
+/* the key boxes, and boxes still holding a starting value.         */
 /*                                                                  */
 /* Load order: after section-status.js and dom-escape.js.           */
 /* ═══════════════════════════════════════════════════════════════ */
@@ -186,7 +186,8 @@ function ssBarHtml(step) {
   if (st.cover === "part" && st.missing.length) h += '<span class="ss-say">Not yet: ' + escHtml(st.missing.join(", ")) + '</span>';
   else if (st.cover === "skipped") h += '<span class="ss-say">' + (st.reason ? escHtml(st.reason) + ". " : "") + 'This is on the report. Entering anything below replaces it.</span>';
   if (examFilledByNormal(step)) h += '<span class="ss-say">The number was filled by ✓ Normal, not measured. Type over it if you measured one.</span>';
-  else if (st.prefill && st.sim === null && st.cover === "none") h += '<span class="ss-say">Dashed boxes were filled in for you. They count once you confirm them.</span>';
+  else if (st.prefill && st.sim === null && st.cover === "none") h += '<span class="ss-say">' + (V.boxes_start_empty
+    ? "✓ Normal fills the empty boxes with normal results." : "Dashed boxes were filled in for you. They count once you confirm them.") + '</span>';
 
   if (st.sim === null) {
     if (st.cover === "carried") h += '<button type="button" class="ss-btn" onclick="sectionUiConfirmCarried()">Still correct today</button>';
@@ -218,7 +219,7 @@ function ssBarHtml(step) {
 function ssBlockWords(b, step) {
   if (b.count) return b.count + (b.count === 1 ? " finding" : " findings");
   if (b.cover === "none") return ssIsExam(step) ? "not examined" : "not recorded";
-  if (b.cover === "part" && b.prefill) return (b.finding ? "findings, " : "") + "rest not confirmed";
+  if (b.cover === "part" && b.prefill) return (b.finding ? "findings, " : "") + (V.boxes_start_empty ? "rest empty" : "rest not confirmed");
   return (ssIsExam(step) ? "examined" : "recorded") + (b.finding ? ", findings" : b.normal ? ", normal" : "") + (b.eye ? ", " + b.eye + " only" : "");
 }
 
@@ -228,8 +229,8 @@ function ssBadgeHtml(b, step) {
     escHtml(words.charAt(0).toUpperCase() + words.slice(1)) + '</span>';
   if (_ssSim(step) !== null) return h;
   if (b.prefill) h += '<button type="button" class="ss-btn" onclick="sectionUiMark(\'' + escAttrJs(b.id) + '\',false,event)">' +
-    (b.cover === "none" ? "Confirm normal" : "Rest is normal") + '</button>';
-  else if (_ssMark(V, step, b.id) || (_ssMark(V, step, "") && b.normal)) h += '<button type="button" class="ss-btn ss-undo" onclick="sectionUiMark(\'' + escAttrJs(b.id) + '\',true,event)">Undo</button>';
+    (b.cover !== "none" ? "Rest is normal" : V.boxes_start_empty ? "Mark normal" : "Confirm normal") + '</button>';
+  else if (examCanUndo(step, b.id)) h += '<button type="button" class="ss-btn ss-undo" onclick="sectionUiMark(\'' + escAttrJs(b.id) + '\',true,event)">Undo</button>';
   return h;
 }
 
@@ -237,7 +238,14 @@ function ssBadgeHtml(b, step) {
 function sectionUiMark(block, off, ev) {
   if (ev && ev.stopPropagation) ev.stopPropagation();   /* the badge may sit on a folding heading */
   if (!sectionMarkNormal(V.step, block || "", off)) return;
+  /* The words go into (or out of) the boxes, and the engine reads the boxes. */
+  if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
+  if (typeof renderMain === "function") renderMain();
+  if (typeof renderAdvisory === "function") renderAdvisory();
   sectionUiRefresh(true);
+  /* The page was redrawn: keep the keyboard on the same heading. */
+  var btn = ev && document.querySelector("#ssh_" + block + " .ss-btn");
+  if (btn && btn.focus) btn.focus({ preventScroll: true });
 }
 function sectionUiConfirmCarried() {
   var own = {};

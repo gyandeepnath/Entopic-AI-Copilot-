@@ -110,7 +110,8 @@ function sectionStatus(visit, step) {
   var ev = examStepState(step, v);
   var flag = sectionStatusRaw(v, step);
 
-  if (hasData || ev.entered) return "abnormal";
+  if (hasData || (ev.entered && !ev.normal)) return "abnormal";
+  if (flag === "normal" && v.boxes_start_empty && ev.cover === "none") return "";   /* marked, then every box emptied again */
   if (flag === "abnormal") return "";       /* claimed abnormal but empty — say nothing */
   if (!flag && ev.cover === "full") return "normal";   /* every part confirmed normal, one by one */
   if (!flag && ev.cover === "part") return "abnormal"; /* a record exists; the report says it is partial */
@@ -216,18 +217,16 @@ function sectionStatusSummary(visit) {
 /*   - not ticked, though it was done: "✓ Normal" on the slit lamp  */
 /*     left no trace at all.                                        */
 /*                                                                  */
-/* And a new visit starts with slit lamp, pupils, motility, fundus  */
-/* and Amsler already reading "WNL", "Brisk", "Full", "Clear" …     */
-/* A highlight that counted those would tell a clinician an eye had */
-/* been checked when it had not.                                    */
-/*                                                                  */
 /* THE RULE: a part counts as examined only on something the        */
-/* clinician did — a value that differs from what a blank visit     */
-/* holds, or an explicit "normal". Everything here is worked out    */
-/* by comparing the visit with blankVisit(), so a new default can   */
-/* never pass as a finding, and a visit from an older build (whose  */
-/* missing sections are filled with defaults when it is opened)     */
-/* reads as not examined, which is what it was.                     */
+/* clinician did — an entry, or an explicit "normal". Everything    */
+/* here is worked out against what the visit STARTED with:          */
+/*                                                                  */
+/*   - a new visit starts with its boxes empty (since v1.19.19,     */
+/*     founder 2026-12-22), so any word in them is an entry, and a  */
+/*     box still empty beside one is still to do;                   */
+/*   - an older visit started with "WNL", "Brisk", "Full", "Clear"  */
+/*     … already typed. There those words mean nobody looked, until */
+/*     the clinician confirms them (EXAM_NORMALS, data-model.js).   */
 /*                                                                  */
 /* Display only. The diagnostic engine never reads any of this, and */
 /* V.completed (which the engine does read) is left alone.          */
@@ -350,7 +349,7 @@ var EXAM_MODULE_STORE = { paediatric: "paed", low_vision: "lv", contact_lens: "c
 
 /* "Not done" chosen from a list says the opposite of examined. */
 var _SS_NOT_DONE = /^\s*(not (done|tested|assessed|calculated|performed)|—|-)\s*$/i;
-/* Typed over a prefilled normal with other normal words ("clear and compact").
+/* Typed in place of the usual normal word ("clear and compact").
    Only decides between "examined" and "examined, with findings"; the words
    themselves are always shown beside the mark. */
 var _SS_NORMAL_WORDS = /^\s*(normal|wnl|nad|clear|quiet|white (and|&) quiet|healthy|unremarkable|flat|intact|attached|full(?! thickness)|brisk|ortho|none|nil|no (cells|flare|breaks|defect|rapd|abnormal)|pink|well[- ]defined|isnt|preserved)\b/i;
@@ -372,18 +371,25 @@ function _ssGet(o, path) {
 }
 function _ssText(x) { return String(x === undefined || x === null ? "" : x).trim(); }
 
-/* One field: was it entered by someone, is it still a prefilled normal? */
+/* One field:
+     entered    someone put it there today
+     asUsual    … and it is the usual normal word
+     finding    … and it is not a normal word
+     prefilled  still what the visit started with
+     open       empty, though this box takes a normal word */
 function examField(path, v) {
-  var val = _ssGet(v, path), def = _ssGet(_ssBlank(), path);
-  var r = { entered: false, prefilled: false, carried: false, finding: false };
+  var word = EXAM_NORMALS[path] || "", val = _ssGet(v, path), def = visitStartWord(v, path) || _ssGet(_ssBlank(), path);
+  var r = { entered: false, asUsual: false, prefilled: false, open: false, carried: false, finding: false };
   if (Array.isArray(val)) r.entered = val.some(function (x) { return x !== null && x !== undefined && x !== ""; });
   else if (typeof val === "boolean") r.entered = val === true;
   else {
     var t = _ssText(val), d = _ssText(def);
+    r.open = !t && !!word && !!v.boxes_start_empty;
     if (!t || _SS_NOT_DONE.test(t)) return r;
     if (d && t.toLowerCase() === d.toLowerCase()) { r.prefilled = d !== "None" || path === "pupil.rapd" || path === "mot.nystagmus"; return r; }
     r.entered = true;
-    r.finding = (!!d && path.indexOf("rx.") !== 0 && !_ssNormalWords(t)) || (path === "neuro.cv.status" && t === "Defective");
+    r.asUsual = !!word && t.toLowerCase() === word.toLowerCase();
+    r.finding = (!!(word || d) && path.indexOf("rx.") !== 0 && !r.asUsual && !_ssNormalWords(t)) || (path === "neuro.cv.status" && t === "Defective");
   }
   /* Copied from the last visit and not yet confirmed today. */
   if (r.entered && v.carried && v.carried[path]) { r.entered = false; r.carried = true; }
@@ -420,36 +426,43 @@ function _ssFindingEyes(list) {
   return c;
 }
 
+/* "✓ Normal" on the whole step speaks for the parts that take a normal word,
+   not for a part nobody filled (near acuity, vergence ranges). */
+function _ssSpeaks(b, v) {
+  return b.od.concat(b.os, b.any).some(function (p) { return v.boxes_start_empty ? !!EXAM_NORMALS[p] : examField(p, v).prefilled; });
+}
+
 /* One part of a step:
      cover    "full" | "part" | "none"
-     normal   confirmed normal by the clinician
-     prefill  still shows normal words nobody has confirmed */
+     normal   marked normal by the clinician
+     prefill  has boxes for a normal word that nobody has filled or confirmed */
 function examBlockState(step, b, v) {
-  /* "✓ Normal" on the whole step speaks for the parts that show normal words,
-     not for a part nobody filled (near acuity, vergence ranges). */
-  var sim = _ssSim(step), marked = sim === true || _ssMark(v, step, b.id) ||
-    (_ssMark(v, step, "") && b.od.concat(b.os, b.any).some(function (p) { return examField(p, v).prefilled; }));
-  var out = { id: b.id, l: b.l, cover: "none", finding: false, normal: false, prefill: false, carried: false, entered: false, count: 0, od: null, os: null };
+  var sim = _ssSim(step), marked = sim === true || _ssMark(v, step, b.id) || (_ssMark(v, step, "") && _ssSpeaks(b, v));
+  var out = { id: b.id, l: b.l, cover: "none", finding: false, normal: false, prefill: false, carried: false, entered: false, other: false, count: 0, od: null, os: null };
   if (b.list) {
     out.count = _ssFindingEyes(_ssGet(v, b.list)).n;
-    if (out.count) { out.cover = "full"; out.finding = out.entered = true; }
+    if (out.count) { out.cover = "full"; out.finding = out.entered = out.other = true; }
     return out;
   }
   function side(paths, eye) {
-    var s = { entered: false, prefill: 0 };
+    var s = { entered: false, prefill: 0, open: 0 };
     paths.forEach(function (p) {
       var f = examField(p, v);
       if (f.entered) s.entered = out.entered = true;
+      if (f.entered && !f.asUsual) out.other = true;
       if (f.finding) out.finding = true;
-      if (f.prefilled) s.prefill++;
+      if (f.prefilled || f.open) s.prefill++;
+      if (f.open) s.open++;
       if (f.carried) out.carried = true;
     });
     /* A finding picked for this eye is an examination of this eye. */
     var list = (step === "slit_lamp" && v.sl && v.sl.findings) || (step === "fundus" && v.fun && v.fun.findings);
-    if (eye && list && _ssFindingEyes(list)[eye]) { s.entered = out.entered = out.finding = true; }
-    if (s.prefill && !marked) out.prefill = true;
-    s.full = marked || (s.entered && !s.prefill);
-    s.some = marked || s.entered;
+    if (eye && list && _ssFindingEyes(list)[eye]) { s.entered = out.entered = out.other = out.finding = true; }
+    /* A "normal" does not speak for a box that is empty again. */
+    var sure = sim === true || (marked && !s.open);
+    if (s.prefill && !sure) out.prefill = true;
+    s.full = sure || (s.entered && !s.prefill);
+    s.some = sure || s.entered;
     return s;
   }
   var sides = [];
@@ -466,7 +479,7 @@ function examBlockState(step, b, v) {
   /* Only one eye recorded: said in words wherever the mark is shown. */
   if (out.od && out.os && out.od.some !== out.os.some) out.eye = out.od.some ? "OD" : "OS";
   if (b.one && some && !out.prefill) out.cover = "full";
-  out.normal = marked && !out.finding && !out.entered;   /* never "normal" beside a number */
+  out.normal = marked && some && !out.finding && !out.other;   /* never "normal" beside a number */
   return out;
 }
 
@@ -529,11 +542,12 @@ function examStepState(step, visit, patient) {
     return out;
   }
 
-  var groups = {}, carried = false;
+  var groups = {}, carried = false, other = false;
   out.blocks = EXAM_BLOCKS[step].map(function (b) {
     var s = examBlockState(step, b, v);
     if (s.finding) out.finding = true;
     if (s.entered) out.entered = true;
+    if (s.other) other = true;
     if (s.prefill) out.prefill = true;
     if (s.carried) carried = true;
     if (b.need) groups[b.need] = groups[b.need] || s.cover === "full";
@@ -543,7 +557,9 @@ function examStepState(step, visit, patient) {
   var complete = Object.keys(groups).every(function (g) { return groups[g]; }) && !out.prefill;
   var history = EXAM_HISTORY_STEPS.indexOf(step) >= 0;
 
-  if (_ssMark(v, step, "") || out.sim === true || (complete && some)) { out.cover = "full"; out.normal = !out.finding && !out.entered; }
+  /* The mark alone settles a step whose boxes "✓ Normal" did not write. */
+  var mark = _ssMark(v, step, "") && (!v.boxes_start_empty || !Object.keys(wnlValues(step)).length);
+  if (mark || out.sim === true || (complete && some)) { out.cover = "full"; out.normal = !out.finding && !other; }
   else if (some) out.cover = "part";
   else if (sectionStatusRaw(v, step) === "not_done") { out.cover = "skipped"; out.reason = sectionStatusReason(v, step); }
   if (carried && (out.cover === "none" || (history && !_ssMark(v, step, "")))) { out.cover = "carried"; out.carried = true; }
@@ -555,24 +571,61 @@ function examStepState(step, visit, patient) {
 /* Does this step hold anything a person entered today? */
 function sectionHasEvidence(step, visit) { return examStepState(step, visit).entered; }
 
+/* Which boxes of a mark belong to a part. A sentence in the notes speaks for
+   the whole step, so it goes when any part of the step is undone. */
+function _ssWroteFor(b, filled) {
+  var own = b.od.concat(b.os, b.any);
+  return (filled || []).filter(function (p) { return own.indexOf(p) >= 0 && !/\.notes$/.test(p); });
+}
+
+/* Can this part's "normal" be taken back? */
+function examCanUndo(step, id, visit) {
+  var v = visit || V, b = (EXAM_BLOCKS[step] || []).filter(function (x) { return x.id === id; })[0];
+  if (!b || _ssMark(v, step, id)) return !!b;
+  if (!_ssMark(v, step, "")) return false;
+  var vals = wnlValues(step);
+  return examBlockState(step, b, v).normal ||
+    _ssWroteFor(b, v.sectionStatus[step].filled).some(function (p) { return _ssText(_ssGet(v, p)) === vals[p]; });
+}
+
 /* The clinician says: this step (or one part of it) was examined and normal.
-   Writes no values — only that the normal words on screen are now theirs. */
-function sectionMarkNormal(step, block, off) {
+   One part writes its normal words into its empty boxes. The whole step's words
+   are written by "✓ Normal" (js/wnl-templates.js), which passes the boxes it
+   wrote as `filled`. Undo empties exactly those boxes again. */
+function sectionMarkNormal(step, block, off, filled) {
   if (typeof V === "undefined" || !V) return false;
   if (!V.sectionStatus) V.sectionStatus = {};
-  var key = block ? step + "/" + block : step;
+  var key = block ? step + "/" + block : step, defs = EXAM_BLOCKS[step] || [];
+  var def = defs.filter(function (b) { return b.id === block; })[0];
   if (off) {
-    delete V.sectionStatus[key];
-    if (block && _ssMark(V, step, "")) {          /* undoing one part of a step marked whole */
-      var was = V.sectionStatus[step];
+    var vals = wnlValues(step), wrote = (V.sectionStatus[key] || {}).filled || [];
+    if (block && _ssMark(V, step, "")) {          /* one part of a step marked whole: the others keep theirs */
+      var m = V.sectionStatus[step], keep = defs.filter(function (b) {
+        return b.id !== block && !_ssMark(V, step, b.id) && (_ssSpeaks(b, V) || _ssWroteFor(b, m.filled).length);
+      });
+      wrote = wrote.concat(m.filled || []);
       delete V.sectionStatus[step];
-      (EXAM_BLOCKS[step] || []).forEach(function (b) { if (b.id !== block) V.sectionStatus[step + "/" + b.id] = was; });
+      keep.forEach(function (b) {
+        V.sectionStatus[step + "/" + b.id] = { state: "normal", reason: "", by: m.by || "", at: m.at || "", filled: _ssWroteFor(b, m.filled) };
+      });
     }
+    delete V.sectionStatus[key];
+    wrote.forEach(function (p) {
+      if (def && !/\.notes$/.test(p) && _ssWroteFor(def, [p]).length === 0) return;
+      var at = p.split("."), k = at.pop(), o = _ssGet(V, at.join("."));
+      if (o && _ssText(o[k]) === vals[p]) o[k] = "";
+    });
+    /* The engine reads V.completed: an emptied step was not examined. */
+    var i = (V.completed || []).indexOf(step);
+    if (i >= 0 && typeof stepHasData === "function" && !stepHasData(step, V)) V.completed.splice(i, 1);
     return true;
   }
   if (sectionStatusRaw(V, step) === "not_done") delete V.sectionStatus[step];
+  if (def && V.boxes_start_empty) filled = wnlFill(step, def.od.concat(def.os, def.any).filter(function (p) { return !!EXAM_NORMALS[p]; }));
+  filled = ((V.sectionStatus[key] || {}).filled || []).concat(filled || []);   /* pressed twice */
   V.sectionStatus[key] = { state: "normal", reason: "",
     by: (typeof CU !== "undefined" && CU) ? (CU.name || CU.username || "") : "", at: new Date().toISOString() };
+  if (filled.length) V.sectionStatus[key].filled = filled;
   return true;
 }
 
@@ -592,7 +645,7 @@ function examStepBrief(step, visit, patient) {
   var doneParts = function () {
     return st.blocks.filter(function (b) { return b.cover !== "none"; }).map(function (b) { return b.l; }).join(", ");
   };
-  /* Prefilled normals the clinician typed over, in their own words. */
+  /* What is not normal, in the clinician's own words. */
   var typed = function () {
     var out = [];
     (EXAM_BLOCKS[step] || []).forEach(function (b) {
@@ -648,6 +701,6 @@ if (typeof module !== "undefined" && module.exports) {
     sectionStatusSummary: sectionStatusSummary,
     sectionLabel: sectionLabel,
     EXAM_BLOCKS: EXAM_BLOCKS, examField: examField, examBlockState: examBlockState, examStepState: examStepState,
-    examStepBrief: examStepBrief, examFilledByNormal: examFilledByNormal, sectionMarkNormal: sectionMarkNormal, sectionHasEvidence: sectionHasEvidence
+    examStepBrief: examStepBrief, examFilledByNormal: examFilledByNormal, examCanUndo: examCanUndo, sectionMarkNormal: sectionMarkNormal, sectionHasEvidence: sectionHasEvidence
   };
 }

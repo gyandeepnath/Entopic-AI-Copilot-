@@ -41,17 +41,27 @@ test("a dilated look clears it", () => {
   assert.ok(!shows(dm({ fun: { dilated: true, od: { cd_v: "0.4" }, os: { cd_v: "0.4" } } })));
   assert.ok(!shows(dm({ fun: { dilated: true, os: { mac: "Drusen" } } })), "a changed field is an examination");
   assert.ok(!shows(dm({ fun: { dilated: true, findings: ["Dot haemorrhages"] } })));
-  /* "✓ Normal" on the step writes the cup:disc it stands for (js/wnl-templates.js). */
+  /* "✓ Normal" on the step writes what it stands for (js/wnl-templates.js). */
   const ctx = eng.context;
   ctx.V = vm.runInContext("blankVisit()", ctx);
-  vm.runInContext(read("js/wnl-templates.js").match(/fundus: {4}function[^\n]+/)[0].replace(/^fundus: +/, "(").replace(/,$/, ")()"), ctx);
+  vm.runInContext(read("js/wnl-templates.js") + "; WNL_TEMPLATES.fundus();", ctx);
   assert.ok(!shows(dm({ fun: { dilated: true, od: ctx.V.fun.od, os: ctx.V.fun.os } })), "a normal fundus counts too");
+  assert.ok(!shows(dm({ fun: { dilated: true, od: { mac: "Normal foveal reflex" } } })), "so does a normal word somebody entered");
 });
 
 test("Dilated set to Yes with no fundus recorded is not an examination", () => {
   assert.ok(shows(dm({ fun: { dilated: true } })));
   assert.ok(shows(dm({ fun: { dilated: true }, sectionStatus: { fundus: { state: "not_done", reason: "Patient declined" } } })));
   assert.ok(shows(dm({ dil: { drug: "Tropicamide 1%" } })), "drops alone are not a look at the retina");
+});
+
+test("the normal words an older visit was saved with are not a look at the retina", () => {
+  /* Those visits began with the words in the boxes, and say so by not carrying the mark. */
+  const eye = () => ({ media: "Clear", nrr: "ISNT preserved", disc: "Pink", margin: "Well-defined", mac: "Normal foveal reflex",
+    vessels: "Normal A/V ratio", periph: "Flat, no breaks", vit: "Clear" });
+  const old = (more) => dm({ boxes_start_empty: undefined, fun: Object.assign({ dilated: true, od: eye(), os: eye() }, more) });
+  assert.ok(shows(old()));
+  assert.ok(!shows(old({ os: Object.assign(eye(), { mac: "Drusen" }) })));
 });
 
 test("a photograph or macular OCT of both eyes clears it", () => {

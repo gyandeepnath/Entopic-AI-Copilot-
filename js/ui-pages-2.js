@@ -229,9 +229,7 @@ function pgNeu() {
         '<input value="' + esc(V.neuro.cvf_os) + '" oninput="V.neuro.cvf_os=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="Full / Defect"></div>' +
       '<div class="fi"><label>Amsler Grid</label>' +
         '<select oninput="V.neuro.amsler=this.value;runDiagnosticEngine();renderAdvisory()">' +
-          '<option' + (V.neuro.amsler === "Normal" ? " selected" : "") + '>Normal</option>' +
-          '<option' + (V.neuro.amsler === "Distortion" ? " selected" : "") + '>Distortion</option>' +
-          '<option' + (V.neuro.amsler === "Scotoma" ? " selected" : "") + '>Scotoma</option>' +
+          optionsHtml(V.neuro.amsler, [["", "—"], "Normal", "Distortion", "Scotoma"]) +
         '</select></div>' +
       '<div class="fi full"><label>Neuro Notes</label>' +
         '<textarea oninput="V.neuro.notes=this.value">' + esc(V.neuro.notes) + '</textarea></div>' +

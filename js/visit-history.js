@@ -394,9 +394,9 @@ function nextVisitSummary(visits, patient, opts) {
      - a section holding the wrong kind of value (a string where an object
        belongs) is replaced by the empty section, and the original is KEPT
        under _legacy_values so nothing a clinician wrote is ever discarded.
-   Defaults added this way are the same ones a brand-new visit starts with,
-   so a legacy visit behaves exactly like a new one on every untouched
-   section. Returns the visit (upgraded in place). */
+   A visit saved before the boxes started empty is marked as such, so the
+   normal words it began with are still not taken for an examination
+   (EXAM_NORMALS, js/data-model.js). Returns the visit (upgraded in place). */
 function _vuIsObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
 function _vuClone(x) { return (x && typeof x === "object") ? JSON.parse(JSON.stringify(x)) : x; }
 
@@ -404,6 +404,11 @@ function visitUpgradeShape(v) {
   if (typeof blankVisit !== "function") return v;
   if (!_vuIsObj(v)) return blankVisit();
   var kept = null;
+  if (typeof v.boxes_start_empty !== "boolean") {
+    v.boxes_start_empty = !Object.keys(EXAM_NORMALS).some(function (p) { 
+      return p.split(".").reduce(function (o, k) { return o && o[k]; }, v) === EXAM_NORMALS[p];
+    });
+  }
   (function fill(target, tpl, path) {
     for (var k in tpl) {
       if (!Object.prototype.hasOwnProperty.call(tpl, k)) continue;
@@ -439,11 +444,12 @@ function visitUpgradeShape(v) {
 /* visits where no slit lamp was done.                              */
 /*                                                                  */
 /* So nothing is picked here. It walks whatever the visit holds and */
-/* prints each value that differs from a blank visit. A prefilled   */
-/* normal word is printed only where the clinician confirmed it     */
-/* (js/section-status.js); a field with no name below still prints, */
-/* under its stored name. tests/visit-fields.test.js puts a mark in */
-/* EVERY field a visit has and fails if one does not come out.      */
+/* prints each value that differs from what the visit started with. */
+/* A normal word an older visit began with is printed only where    */
+/* the clinician confirmed it (js/section-status.js). A field with  */
+/* no name below still prints, under its stored name.               */
+/* tests/visit-fields.test.js puts a mark in EVERY field a visit    */
+/* has and fails if one does not come out.                          */
 /* ═══════════════════════════════════════════════════════════════ */
 
 /* [root, heading, exam step that marks it normal or not assessed]. */
@@ -506,7 +512,7 @@ var VF_SETTINGS = {
 var VF_RX = [["hab_", "Current correction"], ["ar_", "Autorefraction"], ["ret_", "Retinoscopy"], ["cyclo_", "Cycloplegic refraction"], ["", "Subjective refraction"], ["fin_", "Final prescription"]];
 /* Not the clinician's record of the patient: the screen's position, the
    engine's working (shown apart, as suggestions), and copies of the above. */
-var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|carried(_at|_from)?$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
+var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|boxes_start_empty$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|carried(_at|_from)?$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
 
 function _vfText(x) {
   if (x === null || x === undefined) return "";
@@ -534,7 +540,7 @@ function _vfLabel(root, key) {
 function _vfRows(d, root, step) {
   var blank = _ssBlank() || {}, rows = [], byKey = {}, shown = [], settings = [];
   var blocks = EXAM_BLOCKS[step] || [];
-  var confirmed = function (path) {        /* a prefilled normal the clinician said yes to */
+  var confirmed = function (path) {        /* a starting value the clinician said yes to */
     return blocks.some(function (b) {
       return b.od.concat(b.os, b.any).indexOf(path) >= 0 && (_ssMark(d, step, "") || _ssMark(d, step, b.id));
     });
@@ -558,7 +564,7 @@ function _vfRows(d, root, step) {
 
   (function walk(o, def, pre) {
     Object.keys(o || {}).forEach(function (k) {
-      var key = pre + k, path = root + "." + key, val = o[k], was = def ? def[k] : undefined;
+      var key = pre + k, path = root + "." + key, val = o[k], was = visitStartWord(d, path) || (def ? def[k] : undefined);
       if (root === "rx" && /^(hab_|ar_|ret_|cyclo_|fin_)?o[ds]_(sph|cyl|ax|add|prism|base)$/.test(key)) return;
       if (k === "drawings" || k === "photos") { if (val && val.length) put(path, key, val.length + " saved with the visit"); return; }
       if (k === "findings") { if (val && val.length) put(path, key, recFindingTexts(val).join(", ")); return; }
