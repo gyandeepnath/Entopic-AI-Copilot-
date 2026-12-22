@@ -72,3 +72,32 @@ test("every subspecialty domain gained conditions in the clinic expansion", () =
     assert.ok((byDomain[d] || 0) > 0, "no new conditions in " + d);
   }
 });
+
+test("every added source (src_also) names a PubMed source, a DOI and what was read", () => {
+  const bad = [];
+  for (const c of SOURCED) {
+    if (c.src_also === undefined) continue;
+    if (!Array.isArray(c.src_also) || !c.src_also.length) { bad.push(c.name + ": src_also is not a list"); continue; }
+    for (const s of [c.src].concat(c.src_also)) {
+      if (s === c.src && !s.read) continue; /* older primary sources carry no doi/read yet */
+      if (!/^\d{6,9}$/.test(String(s.pmid || "")) || !(s.cite || "").trim() || !/^10\.\d{4,}\//.test(String(s.doi || "")) || !/^(full text|abstract)$/.test(String(s.read || "")))
+        bad.push(c.name + ": " + JSON.stringify(s));
+    }
+    if (c.src_also.some((s) => s.pmid === c.src.pmid)) bad.push(c.name + ": added source repeats the main one");
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+test("founder decision 5: 4 single-case sources replaced, 8 backed by an added source", () => {
+  const by = Object.fromEntries(SOURCED.map((c) => [c.name, c]));
+  const swapped = { "Kaposi Sarcoma of the Eyelid": "36325272", "Conjunctival Kaposi Sarcoma": "36325272",
+    "Thiel-Behnke Corneal Dystrophy": "38359414", "Anterior Scleral Staphyloma": "35918955" };
+  for (const [n, pmid] of Object.entries(swapped)) {
+    assert.strictEqual(by[n].src.pmid, pmid, n);
+    assert.strictEqual(by[n].src.read, "full text", n);
+  }
+  const added = ["Capsular Block Syndrome", "Epithelial Downgrowth", "Retained Contact Lens (Lost in Fornix)",
+    "Ophthalmomyiasis Interna", "Scleromalacia Perforans", "Choroidal Tubercles (Disseminated Tuberculosis)",
+    "Intraocular Gnathostomiasis (Live Worm in the Eye)", "Bilateral Diffuse Uveal Melanocytic Proliferation (BDUMP)"];
+  for (const n of added) assert.ok(Array.isArray(by[n].src_also) && by[n].src_also.length >= 1, n);
+});

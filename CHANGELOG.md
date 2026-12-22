@@ -6,6 +6,29 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — Better sources for 12 weakly sourced entries (v1.19.24, KB 1.19.8)
+
+**Why:** founder decision 5. Twelve clinic-expansion entries rested on a single
+case report. Each proposed source was checked on PubMed against the entry's
+signs, and the founder chose "swap 4, add 8".
+
+**What:**
+- Replaced (full text read): eyelid and conjunctival Kaposi sarcoma
+  (Venkateswaran 2021, Expert Rev Ophthalmol 16(6):477-489), Thiel-Behnke
+  (IC3D edition 3, Cornea 2024;43(4):466-527), anterior scleral staphyloma
+  (Rajagopal 2022, Indian J Ophthalmol 70(8):2967-2971).
+- Added beside the old source (abstract read): capsular block, epithelial
+  downgrowth, retained contact lens, ophthalmomyiasis interna,
+  scleromalacia, choroidal tubercles, gnathostomiasis, BDUMP.
+- New optional field `src_also` (list of `{pmid, cite, doi, read}`); `src` on
+  the swapped entries now also carries `doi` and `read`. Tests check both.
+
+**Sign-offs:** sources are not part of the sign-off fingerprint, so no
+sign-off reopens. Signs that the sources do not support are unchanged and
+remain for clinical review.
+
+---
+
 ## 2026-12-22 — Metastasis codes follow the Table of Neoplasms (v1.19.23, KB 1.19.7)
 
 **Why:** three metastasis entries used C79.89 ("other specified sites"). The
