@@ -263,8 +263,10 @@
    1.19.13 (2026-12-22): the first save of a new exam no longer says another
    window saved it when only one is open. No KB change.
    1.19.14 (2026-12-22): the reminder to dilate a diabetic patient stays until a
-   dilated look, or a photograph or macular OCT of both eyes. No KB change. */
-var APP_VERSION = "1.19.14";
+   dilated look, or a photograph or macular OCT of both eyes. No KB change.
+   1.19.15 (2026-12-22): internal documents moved to a private repository; the
+     website serves the app and its guides only. No KB change. */
+var APP_VERSION = "1.19.15";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

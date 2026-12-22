@@ -1,9 +1,9 @@
 # Entopic — System Architecture & Scaling Blueprint
 
 **Document version:** 1.1
-**Covers build:** Entopic v1.19.14, KB v1.19.3 — 148 loaded files (125 in `js/`, 23 in
+**Covers build:** Entopic v1.19.15, KB v1.19.3 — 148 loaded files (125 in `js/`, 23 in
 `knowledge/`), 818 conditions across 9 domains (394 before the 2026-12-15 clinic
-expansion), 145 test files.
+expansion), 146 test files.
 **Counts last verified:** 2026-10-27, regenerated from `index.html` and the repo.
 **Purpose:** A ground-truth teardown of everything in the current system, followed by a target architecture that keeps the same UI and concept but rebuilds the foundations for scale, onboarding, a stable backend, an independent continuously-looping diagnostic engine, and a trustworthy evidence-based knowledge base.
 **Standing constraint:** Entopic is advisory decision-support. Every diagnostic output requires clinical correlation. Nothing here changes that contract.
@@ -11,15 +11,16 @@ expansion), 145 test files.
 > **Read this first — where the real detail now lives.**
 > This document was written against v1.1 and describes the system's *shape*,
 > which is still accurate. It is no longer the most current or most detailed
-> account. Newer, measured analysis lives in `docs/`:
+> account. Newer, measured analysis lives in the private repository
+> `entopic-internal-docs`, written `internal-docs/…` on this page:
 >
 > | For | Read |
 > |---|---|
-> | What every module does and how it is wired | `docs/PHASE0_SYSTEM_UNDERSTANDING.md` |
-> | Whether the architecture survives ten years | `docs/PHASE1_ARCHITECTURE_REVIEW.md` |
-> | Diagrams, ADRs, the ranked Top 100 | `docs/PHASE1_ADDENDUM_DIAGRAMS_ADRS_TOP100.md` |
+> | What every module does and how it is wired | `internal-docs/PHASE0_SYSTEM_UNDERSTANDING.md` |
+> | Whether the architecture survives ten years | `internal-docs/PHASE1_ARCHITECTURE_REVIEW.md` |
+> | Diagrams, ADRs, the ranked Top 100 | `internal-docs/PHASE1_ADDENDUM_DIAGRAMS_ADRS_TOP100.md` |
 > | Why each significant decision was made | `docs/adr/` |
-> | Commercial readiness, honestly | `docs/CTO_LAUNCH_REVIEW_2026-08-01.md` |
+> | Commercial readiness, honestly | `internal-docs/CTO_LAUNCH_REVIEW_2026-08-01.md` |
 > | What changed and why, newest first | `CHANGELOG.md` |
 >
 > Where this document and the code disagree, **the code wins** — check it.
@@ -191,7 +192,7 @@ listener file must load before `app.js`.
 
 The KB is split across **9 domain files** plus three infrastructure files, assembled at load time by `loader.js`.
 
-> **Adding conditions?** Follow `docs/KB_AUTHORING_CHECKLIST.md` — the
+> **Adding conditions?** Follow `internal-docs/KB_AUTHORING_CHECKLIST.md` — the
 > definition-of-done for every new condition. In short: it must arrive with its
 > **engine inputs** (reachable `req` token, rule-out power, surfaces on its own
 > evidence, no cross-conflict, review-flagged) **and** its **"About" content**
@@ -222,7 +223,7 @@ The **`req`/`sup`/`con`** triad — required / supportive / contradicting tokens
 
 **Domain counts (verified 2026-07-26):** Retina 93, Surface & Lids 72, Cornea 61, Neuro-Ophthalmic 55, Anterior/Uveitis 29, Binocular Vision 26, Lens 24, Glaucoma 23, Refractive 11 — **394 conditions**, of which **63** are flagged `urgent`, and **394/394** carry an ICD-10 code.
 
-**Domain counts after the clinic expansion (KB 1.19.0, 2026-12-15):** Retina 174, Surface & Lids 137, Neuro-Ophthalmic 141, Cornea 108, Anterior/Uveitis 88, Glaucoma 52, Binocular Vision 50, Lens 45, Refractive 23 — **818 conditions**, of which **128** are flagged `urgent`. The 424 new entries carry a PubMed source (`src`) but no ICD-10 code yet; see `docs/CLINIC_EXPANSION_2026-12-15.md`.
+**Domain counts after the clinic expansion (KB 1.19.0, 2026-12-15):** Retina 174, Surface & Lids 137, Neuro-Ophthalmic 141, Cornea 108, Anterior/Uveitis 88, Glaucoma 52, Binocular Vision 50, Lens 45, Refractive 23 — **818 conditions**, of which **128** are flagged `urgent`. The 424 new entries carry a PubMed source (`src`) but no ICD-10 code yet; see `internal-docs/CLINIC_EXPANSION_2026-12-15.md`.
 
 ### 5.2 The three token layers
 
@@ -311,7 +312,7 @@ A generic `callClaudeAPI` wrapper (direct browser call, debounced) plus `request
 
 ## 8. Clinical calculators, intake, medications, spectacles
 
-- ~~**`risk-calc.js`**~~ — **QUARANTINED 2026-07-31. Not loaded. Not literature-based.** This entry previously described "three literature-based calculators"; the AI-generated-code review (`docs/AI_CODE_REVIEW_2026-07-31.md`) found that the OHTS and AREDS2 numbers were invented — a home-made points score presented as the published OHTS Cox model, plus nine unsourced risk percentages. The file was loaded on every page and called by nothing. It now lives at `quarantine/risk-calc.UNVERIFIED.js`, out of the load path, and `tests/unverified-clinical-content.test.js` keeps it there.
+- ~~**`risk-calc.js`**~~ — **QUARANTINED 2026-07-31. Not loaded. Not literature-based.** This entry previously described "three literature-based calculators"; the AI-generated-code review (`internal-docs/AI_CODE_REVIEW_2026-07-31.md`) found that the OHTS and AREDS2 numbers were invented — a home-made points score presented as the published OHTS Cox model, plus nine unsourced risk percentages. The file was loaded on every page and called by nothing. It now lives at `quarantine/risk-calc.UNVERIFIED.js`, out of the load path, and `tests/unverified-clinical-content.test.js` keeps it there.
   - **OHTS** and **AREDS2** — fabricated weights and percentages. Cannot return without clinician-supplied, sourced model coefficients.
   - **ETDRS** — severity grading only, categorical, contains no invented numbers; may be salvageable on its own but has not been verified either. Grades both eyes together (a known simplification).
   - **Long-term shape:** clinical constants belong in the knowledge base under the same `review_status` / evidence grading every condition uses, rendered by a generic component — so a calculator is data a clinician signs off, not code.
@@ -361,7 +362,7 @@ generation, nothing feeds back into the engine. Covered by
 
 ## 9b. Roles, modes & tiers (`roles.js`) — one account, switchable personas
 
-Implements the two-axis model in `docs/ROLES_AND_MODES.md`. **Role** (a
+Implements the two-axis model in `internal-docs/ROLES_AND_MODES.md`. **Role** (a
 switchable UI/workflow persona: Student / Clinician / Faculty; more `soon`) is
 separate from **Tier** (entitlement: free / pro / institutional). `roles.js` is a
 DOM-free core: `ENTOPIC_ROLES`, `getActiveRole/setActiveRole/effectiveRole`
@@ -789,7 +790,7 @@ Keep the app fully functional offline. Change the persistence engine, not the wo
 - **Replace `localStorage` with IndexedDB** (async, hundreds of MB, indexable) as the local store. Fixes gap 7's ceiling and unblocks many patients per device. *Done for patient records in v1.9.0 ([ADR-013](docs/adr/013-indexeddb-record-store.md)), keeping synchronous reads by holding records in memory.*
 - **Add a sync engine**: local writes go to an outbox; when online, they sync to the backend; conflicts resolved by last-writer-wins per field or a simple version vector (visits are append-mostly, so conflicts are rare). The clinician never waits on the network to run an exam.
 
-**As built (v1.19.0, migration 012).** Four kinds of copy leave a device, each with its own switch that the server enforces: records (`cloud-replication.js`), a daily backup file and scans (`cloud-backup.js`), all three under the clinic's passphrase key, and reports a clinic agreed to share, sealed to the owner's public key (`cloud-owner.js`). The server stores no key that opens any of them. Whether a clinic agreed, whether a switch is on and whether an opening was logged are decided in SQL; whether a *patient* was told is decided on the device, because the server cannot read the record. Known limit: the device takes the owner's public key from the server. Guide: `docs/BACKUPS_AND_SHARING.md`. Proof: `tools/db/backup-restore.js`.
+**As built (v1.19.0, migration 012).** Four kinds of copy leave a device, each with its own switch that the server enforces: records (`cloud-replication.js`), a daily backup file and scans (`cloud-backup.js`), all three under the clinic's passphrase key, and reports a clinic agreed to share, sealed to the owner's public key (`cloud-owner.js`). The server stores no key that opens any of them. Whether a clinic agreed, whether a switch is on and whether an opening was logged are decided in SQL; whether a *patient* was told is decided on the device, because the server cannot read the record. Known limit: the device takes the owner's public key from the server. Guide: `internal-docs/BACKUPS_AND_SHARING.md`. Proof: `tools/db/backup-restore.js`.
 
 ### C.2 Backend recommendation: Supabase
 
@@ -880,7 +881,7 @@ Generated by `node tools/sync-docs.js` from the `<script>` order in
 **`/js`** — 125 files, in load order:
 
 - `dom-escape.js` (93)
-- `build-info.js` (453)
+- `build-info.js` (455)
 - `start-page.js` (713)
 - `browser-io.js` (101)
 - `kb-authoring.js` (312)

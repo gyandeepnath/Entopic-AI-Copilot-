@@ -1,9 +1,9 @@
 # Personal data breach response plan (India) — DRAFT
 
 > **Draft for the founder's and a lawyer's review. Not legal advice.**
-> This is the *who to tell, by when, and what to say* part. How to contain
-> and investigate an incident in Entopic is in
-> `docs/PHASE6_INCIDENT_RESPONSE_PLAYBOOK.md`; follow both.
+> This is the *who to tell, by when, and what to say* part. For help with
+> containing and investigating an incident in Entopic itself, write to the
+> privacy contact shown at the foot of Entopic's first page.
 
 ## 1. What counts
 

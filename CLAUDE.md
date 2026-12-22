@@ -29,6 +29,13 @@ The founder is a **practicing optometrist, not a software engineer**. This shape
 - **Keep it alive.** When your work changes the design, update `ARCHITECTURE.md` so it stays an accurate reference for the next session.
 - Its recommended **priority order** (foundations first — token registry, then KB schema/evidence, then the looping engine, then persistence, then backend/onboarding, then validation data) is a sensible default. You may resequence with a stated reason.
 
+### Where the internal documents are (2026-12-22)
+
+This repository and the website are public. By the founder's decision the reviews, audits, threat model, rule and clinical manuals, open clinical questions (`NEEDS_REVIEW.md`), working notes (`CONTINUE_HERE.md`) and the full change history to v1.19.13 live in the **private** repository `gyandeepnath/entopic-internal-docs`, under the same paths. Attach it when you need one, and write new ones there.
+
+- Keep `CHANGELOG.md` entries here short: what changed and why. A weakness, a limit or how a rule works goes in the private repository.
+- `docs/` here holds only guides for users, plus `docs/adr/`, which the tests read. `_config.yml` lists what the website leaves out, and `tests/public-files.test.js` checks both.
+
 ---
 
 ## 3. How to work (continuous-improvement loop)

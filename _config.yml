@@ -1,0 +1,16 @@
+# What GitHub Pages leaves off the website (2026-12-22).
+# The site is the app and the guides people need. Everything below stays in the
+# repository because the checks or the engineering work use it, but it has no
+# business on the public site. tests/public-files.test.js keeps this list right.
+exclude:
+  - ARCHITECTURE.md
+  - CHANGELOG.md
+  - CLAUDE.md
+  - README.md
+  - docs/adr
+  - db
+  - quarantine
+  - server
+  - tests
+  - tools
+  - package.json

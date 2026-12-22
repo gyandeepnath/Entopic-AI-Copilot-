@@ -879,7 +879,7 @@ function renderCloudCard() {
             '<input id="cloudCfgKey" placeholder="anon public key" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:180px">' +
             '<button class="btn btn-p" style="font-size:.6rem" onclick="cloudUiConnect()">Connect</button>' +
           '</div>' +
-          '<div id="cloudMsg" class="home-settings-status" style="color:var(--md)">Your own project: free to set up (~10 min), see docs/BACKEND_OWNERSHIP.md.</div>'
+          '<div id="cloudMsg" class="home-settings-status" style="color:var(--md)">Your own project: about 10 minutes, see <a href="docs/OWN_SERVER.md" target="_blank" rel="noopener">the guide</a>.</div>'
         : '<div class="home-settings-status" style="color:var(--md)">Only the practice administrator can connect a backend project.</div>');
   } else if (s.state === "signedout") {
     body =
