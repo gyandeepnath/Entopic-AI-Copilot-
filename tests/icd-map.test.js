@@ -46,7 +46,7 @@ const ICD_RE = /^[A-TV-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$/;
 /* The handful of 3-character codes in the map that ARE valid billable leaves
    with no further subdivision (verified via the ICD-10 tool at authoring time).
    These legitimately have no dot, so they are exempt from the dot heuristic. */
-const BILLABLE_3CHAR = new Set(["G08"]);
+const BILLABLE_3CHAR = new Set(["G08", "A90", "B20"]);
 
 test("every ICD entry is well-formed and looks billable (not a bare header)", () => {
   const bad = [];

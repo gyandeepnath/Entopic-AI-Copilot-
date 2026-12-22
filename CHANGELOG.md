@@ -6,6 +6,34 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — ICD codes for the clinic expansion; codes confirmed separately (v1.19.22, KB 1.19.6)
+
+**Why:** the 424 conditions added in the clinic expansion had no ICD-10-CM
+code. 403 of them already carried the founder's sign-off, whose fingerprint
+included the code, so adding codes would have reopened every one. The founder
+chose "Separate code check".
+
+**What:**
+- `knowledge/icd-map.js`: one default code for each of the 424 conditions,
+  each looked up and validated as a billable FY2027 code with the ICD-10 tool,
+  every one `NEEDS_CLINICAL_REVIEW`. Six older codes corrected: PVD, CME, CRVO
+  and BRVO no longer default to the right eye; solar retinopathy uses its own
+  code (H31.02-); myopic macular degeneration no longer uses the CNV code.
+- `js/kb-signoffs.js`: a code from the ICD map is no longer part of the
+  content a sign-off covers. A sign-off covers a map code only when it names
+  that code (`icd_signed`); otherwise the code shows as provisional until it
+  is confirmed in the map. A code written on the condition itself is still
+  fingerprinted. `js/kb-review.js` and `knowledge/loader.js` follow the same
+  rule; the Admin export writes `icd_signed`.
+- `knowledge/verified.js`: the 392 sign-offs that were made with a map code on
+  screen were re-fingerprinted under the new rule, each only after it matched
+  the content it signed, with `icd_signed` naming that code. All 795 hold.
+- `tests/icd-code-check.test.js` pins the rule.
+
+**Divergence:** none from `ARCHITECTURE.md`.
+
+---
+
 ## 2026-12-22 — "✓ Normal" writes no measurements (v1.19.21)
 
 **Why:** one tap wrote 6/6, 15 mmHg and a cup:disc ratio of 0.3 that nobody had

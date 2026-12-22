@@ -286,9 +286,14 @@
      15 mmHg or a cup:disc of 0.3, which nobody had measured. Acuity and
      pressure have no such button now; the fundus one writes the words and
      leaves C/D to be entered. Saved visits keep their numbers, marked as
-     not measured. No KB change. */
-var APP_VERSION = "1.19.21";
-var KB_VERSION = "1.19.5";
+     not measured. No KB change.
+   1.19.22 / KB 1.19.6 (2026-12-22): founder decision 6: every clinic-expansion
+     condition carries a validated default ICD-10-CM code (424 added, 6 older
+     codes corrected). A code from the ICD map is now confirmed separately
+     from the sign-off on its condition, so the founder's sign-offs all hold
+     and each new code shows as provisional until he confirms it. */
+var APP_VERSION = "1.19.22";
+var KB_VERSION = "1.19.6";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 

@@ -66,11 +66,33 @@ var SIGNOFF_HASHED_FIELDS = [
    Canonical: fields in a fixed order, arrays sorted, so a reordering
    that changes nothing clinically does not invalidate a signature. */
 
-function signoffCanonical(cond) {
+/* ── The ICD code is confirmed separately (founder decision, 2026-12-22) ──
+   A code that comes from the provisional ICD map (knowledge/icd-map.js) is
+   NOT part of the content a sign-off attests to. Adding or correcting a
+   mapped code therefore leaves the clinician's sign-off on the condition in
+   place, and the code itself stays "provisional" until it is confirmed —
+   either in the map (status VERIFIED_BY_CLINICIAN) or by a sign-off that was
+   recorded while that same code was on the condition (the legacy
+   fingerprint below, which covers the code).
+   A code written on the condition itself (not from the map) is still part of
+   the fingerprint exactly as before. */
+function signoffCodeIsMapped(cond) {
+  return !!(cond && cond.icd && typeof ICD_MAP !== "undefined" && ICD_MAP &&
+            Object.prototype.hasOwnProperty.call(ICD_MAP, cond.name) &&
+            ICD_MAP[cond.name] && ICD_MAP[cond.name].icd10 === cond.icd);
+}
+
+function signoffCodeConfirmedInMap(cond) {
+  return signoffCodeIsMapped(cond) && ICD_MAP[cond.name].status === "VERIFIED_BY_CLINICIAN";
+}
+
+function signoffCanonical(cond, withMappedCode) {
   var parts = [];
+  var dropCode = !withMappedCode && signoffCodeIsMapped(cond);
   for (var i = 0; i < SIGNOFF_HASHED_FIELDS.length; i++) {
     var k = SIGNOFF_HASHED_FIELDS[i];
     var v = cond ? cond[k] : undefined;
+    if (k === "icd" && dropCode) v = "";
     if (Array.isArray(v)) {
       v = v.map(function (x) {
         return (x && typeof x === "object") ? JSON.stringify(x) : String(x);
@@ -86,14 +108,35 @@ function signoffCanonical(cond) {
 /* FNV-1a, 32-bit, hex. Deterministic across browsers and Node, fast enough
    to run over the whole KB at boot. Not a cryptographic hash and not used
    as one: it detects accidental content drift, not adversarial tampering. */
-function signoffHash(cond) {
-  var s = signoffCanonical(cond);
+function signoffFnv(s) {
   var h = 0x811c9dc5;
   for (var i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
     h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
   }
   return ("0000000" + h.toString(16)).slice(-8);
+}
+
+/* The fingerprint a new sign-off records: content, without a mapped code. */
+function signoffHash(cond) {
+  return signoffFnv(signoffCanonical(cond, false));
+}
+
+/* The fingerprint used before 2026-12-22: content including the code. A
+   sign-off that matches it was recorded with this exact code on screen, so it
+   also covers the code. Identical to signoffHash when the code is not mapped. */
+function signoffLegacyHash(cond) {
+  return signoffFnv(signoffCanonical(cond, true));
+}
+
+/* Whether the code on a signed-off condition counts as confirmed. */
+function signoffCodeStatus(cond, st) {
+  if (!cond || !cond.icd) return cond ? (cond.icd_status || "") : "";
+  if (st && st.state === "verified" && (st.codeSigned || signoffCodeConfirmedInMap(cond))) {
+    return "VERIFIED_BY_CLINICIAN";
+  }
+  if (signoffCodeConfirmedInMap(cond)) return "VERIFIED_BY_CLINICIAN";
+  return "NEEDS_CLINICAL_REVIEW";
 }
 
 
@@ -163,10 +206,19 @@ function signoffState(cond, map) {
     return { state: "stale", record: rec,
              reason: "This sign-off carries no content fingerprint, so it cannot show what was reviewed." };
   }
-  if (rec.hash !== signoffHash(cond)) {
-    return { state: "stale", record: rec, reason: "The content changed after this sign-off." };
+  var mapped = signoffCodeIsMapped(cond);
+  if (rec.hash === signoffHash(cond)) {
+    /* Without a mapped code the two fingerprints are the same and the
+       sign-off covers the code. With one, it covers the content, and the
+       code only when the record names that same code (icd_signed: the code
+       that was on screen when it was signed). */
+    return { state: "verified", record: rec,
+             codeSigned: !mapped || (!!rec.icd_signed && rec.icd_signed === cond.icd) };
   }
-  return { state: "verified", record: rec };
+  if (mapped && rec.hash === signoffLegacyHash(cond)) {
+    return { state: "verified", record: rec, codeSigned: true };
+  }
+  return { state: "stale", record: rec, reason: "The content changed after this sign-off." };
 }
 
 /* This device's sign-offs, plus those baked into knowledge/verified.js
@@ -181,7 +233,8 @@ function signoffAllRecords() {
     for (var n in KB_VERIFIED) {
       if (!Object.prototype.hasOwnProperty.call(KB_VERIFIED, n) || !KB_VERIFIED[n]) continue;
       out[n] = { name: n, on: KB_VERIFIED[n].on || "", by: KB_VERIFIED[n].by || "",
-                 hash: KB_VERIFIED[n].hash || "", baked: true };
+                 hash: KB_VERIFIED[n].hash || "", icd_signed: KB_VERIFIED[n].icd_signed || "",
+                 baked: true };
     }
   }
   var map = signoffLoad();
@@ -202,7 +255,7 @@ function signoffApplyAll(all) {
     var st = signoffState(cond, map);
     if (st.state === "verified") {
       cond.review_status = "VERIFIED_BY_CLINICIAN";
-      cond.icd_status = "VERIFIED_BY_CLINICIAN";
+      cond.icd_status = signoffCodeStatus(cond, st);
       cond.review_verified_on = st.record.on;
       cond.review_verified_by = st.record.by;
       cond.review_stale = false;
@@ -212,7 +265,7 @@ function signoffApplyAll(all) {
          The old attestation is kept and surfaced so the re-review starts
          from "you approved this on <date>, here is what changed". */
       cond.review_status = "NEEDS_CLINICAL_REVIEW";
-      if (cond.icd_status === "VERIFIED_BY_CLINICIAN") cond.icd_status = "NEEDS_CLINICAL_REVIEW";
+      if (cond.icd_status === "VERIFIED_BY_CLINICIAN" && !signoffCodeConfirmedInMap(cond)) cond.icd_status = "NEEDS_CLINICAL_REVIEW";
       cond.review_stale = true;
       cond.review_prev_on = st.record.on;
       cond.review_prev_by = st.record.by;

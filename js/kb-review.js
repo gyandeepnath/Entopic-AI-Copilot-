@@ -88,7 +88,11 @@ function kbRapidVerify(name, verifiedBy) {
   if (!rec) return null;   /* not persisted → do not report it as verified */
 
   c.review_status = "VERIFIED_BY_CLINICIAN";
-  c.icd_status = "VERIFIED_BY_CLINICIAN";
+  /* A code from the provisional ICD map is confirmed separately: signing the
+     condition does not confirm it (js/kb-signoffs.js). */
+  c.icd_status = (typeof signoffCodeStatus === "function")
+    ? signoffCodeStatus(c, { state: "verified", codeSigned: !signoffCodeIsMapped(c) })
+    : "VERIFIED_BY_CLINICIAN";
   c.review_verified_on = rec.on;
   c.review_verified_by = rec.by;
   c.review_stale = false;
@@ -109,8 +113,14 @@ function kbBuildVerifiedExport() {
         /* The content fingerprint travels with the attestation, so a baked
            sign-off goes stale if the condition is later changed — it used to
            be dropped here, and a committed sign-off then vouched for any text. */
+        /* Keep the fingerprint the sign-off was recorded with when it still
+           matches: one recorded with the code on screen also covers the code. */
+        var st = (typeof signoffState === "function") ? signoffState(c) : null;
+        var mapped = (typeof signoffCodeIsMapped === "function") && signoffCodeIsMapped(c);
         entries.push({ name: c.name, on: c.review_verified_on || "", by: c.review_verified_by || "",
-                       hash: (typeof signoffHash === "function") ? signoffHash(c) : "" });
+                       hash: (typeof signoffHash === "function") ? signoffHash(c) : "",
+                       /* the mapped code this sign-off also covers, if any */
+                       icd_signed: (mapped && st && st.state === "verified" && st.codeSigned) ? c.icd : "" });
       }
     }
   }
@@ -119,7 +129,8 @@ function kbBuildVerifiedExport() {
   for (var j = 0; j < entries.length; j++) {
     lines.push('  ' + JSON.stringify(entries[j].name) + ': { on: ' +
       JSON.stringify(entries[j].on) + ', by: ' + JSON.stringify(entries[j].by) +
-      ', hash: ' + JSON.stringify(entries[j].hash) + ' }');
+      ', hash: ' + JSON.stringify(entries[j].hash) +
+      (entries[j].icd_signed ? ', icd_signed: ' + JSON.stringify(entries[j].icd_signed) : '') + ' }');
   }
   var body =
     '/* ═══════════════════════════════════════════════════════════════ */\n' +

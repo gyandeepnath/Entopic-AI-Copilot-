@@ -123,7 +123,14 @@ if (typeof KB_EXPANSION !== "undefined") {
          ships to. Review flags only — content is untouched. */
       if (typeof KB_VERIFIED !== "undefined" && KB_VERIFIED[cond.name]) {
         cond.review_status = "VERIFIED_BY_CLINICIAN";
-        cond.icd_status = "VERIFIED_BY_CLINICIAN";
+        /* A code from the provisional ICD map is confirmed separately, not by
+           the sign-off (js/kb-signoffs.js re-checks this at boot and marks a
+           code confirmed when the sign-off was recorded with it). */
+        var mappedCode = typeof ICD_MAP !== "undefined" && ICD_MAP[cond.name] &&
+                         ICD_MAP[cond.name].icd10 === cond.icd;
+        if (!mappedCode || ICD_MAP[cond.name].status === "VERIFIED_BY_CLINICIAN") {
+          cond.icd_status = "VERIFIED_BY_CLINICIAN";
+        }
         cond.review_verified_on = KB_VERIFIED[cond.name].on || "";
         cond.review_verified_by = KB_VERIFIED[cond.name].by || "";
       }
@@ -174,8 +181,8 @@ if (typeof KB_EXPANSION !== "undefined") {
    engine-only sandbox sees; tests/build-info.test.js keeps it equal to
    KB_VERSION so the two cannot drift again. */
 var KB_META = {
-  version: "1.19.5",
-  date: "2026-12-21",
+  version: "1.19.6",
+  date: "2026-12-22",
   conditions: KNOWLEDGE_ALL.length,
   domains: Object.keys(KNOWLEDGE_DOMAINS).length,
   author: "Entopic Clinical Team",
