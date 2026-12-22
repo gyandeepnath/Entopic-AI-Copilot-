@@ -160,8 +160,10 @@ function gsiSignedIn(data, asAdmin) {
     if (asAdmin) gsiSay("This Google account is not Entopic's administrator. Signed in as a normal account.", true);
     var local = gsiFindLocal(who.id);
     if (local) { gsiEnter(local); return; }
-    if (prof && prof.app_role) { gsiEnter(gsiMakeLocal(who, { role: prof.app_role, name: prof.display_name || who.name })); return; }
-    gsiShowSetup(who);
+    /* A new account on a device with patient records needs approval (decision 7). */
+    var need = typeof signupApprovalNeeded === "function" && signupApprovalNeeded() !== "none";
+    if (prof && prof.app_role && !need) { gsiEnter(gsiMakeLocal(who, { role: prof.app_role, name: prof.display_name || who.name })); return; }
+    gsiShowSetup(who, prof);
   };
   var profile = function (founder) {
     cloudApi("/rest/v1/profiles?user_id=eq." + encodeURIComponent(who.id) + "&select=app_role,display_name", {}, function (e2, rows) {
@@ -209,9 +211,11 @@ function gsiEnterAdmin(who) {
 }
 
 /* First Google sign-in anywhere: one short form, then in. */
-function gsiShowSetup(who) {
+function gsiShowSetup(who, prof) {
   GSI.pending = who;
-  var n = document.getElementById("inp_gn"); if (n) n.value = who.name || "";
+  var n = document.getElementById("inp_gn"); if (n) n.value = (prof && prof.display_name) || who.name || "";
+  var r = document.getElementById("inp_gr"); if (r && prof && prof.app_role) r.value = prof.app_role;
+  if (typeof signupApprovalRefresh === "function") signupApprovalRefresh("gsi");
   var t = document.getElementById("gsiSetupWho"); if (t) t.textContent = who.email;
   if (typeof showView === "function") showView("googleSetupView", "loginView");
   var s = document.getElementById("setupView"); if (s) s.style.display = "none";
@@ -219,10 +223,17 @@ function gsiShowSetup(who) {
 function gsiFinishSetup() {
   var who = GSI.pending; if (!who) return;
   var v = function (id) { var e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; };
-  var user = gsiMakeLocal(who, { role: v("inp_gr") || "clinician", name: v("inp_gn") || who.name, cred: v("inp_gc"), clinic: v("inp_gcl") });
-  GSI.pending = null;
-  if (typeof showView === "function") showView("loginView", "googleSetupView");
-  gsiEnter(user);
+  var ap = typeof signupApprovalCollect === "function" ? signupApprovalCollect(loadUsers(), "gsi") : { kind: "none" };
+  if (ap.msg) { alert(ap.msg); return; }
+  var go = function () {
+    if (GSI.pending !== who) return;
+    var user = gsiMakeLocal(who, { role: v("inp_gr") || "clinician", name: v("inp_gn") || who.name, cred: v("inp_gc"), clinic: v("inp_gcl") });
+    GSI.pending = null;
+    if (typeof showView === "function") showView("loginView", "googleSetupView");
+    gsiEnter(user);
+  };
+  if (ap.kind === "none") { go(); return; }
+  signupApprovalCheck(ap, who.email).then(function (ok) { if (ok) go(); else alert(ap.failMsg); });
 }
 function gsiCancelSetup() {
   GSI.pending = null;

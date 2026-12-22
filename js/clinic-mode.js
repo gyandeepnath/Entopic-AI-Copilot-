@@ -104,27 +104,29 @@ function signupApprovalNeeded() {
 }
 
 
-/* Shows or hides the approval fields on Create account; returns the kind. */
-function signupApprovalRefresh() {
+/* Shows or hides the approval fields; returns the kind. pre "gsi" is the
+   Google first-sign-in form, otherwise Create account. */
+function signupApprovalRefresh(pre) {
   var kind = signupApprovalNeeded();
   if (typeof document === "undefined") return kind;
-  var g = function (id) { return document.getElementById(id); }, admin = kind === "admin";
-  if (g("setupApproveBox")) g("setupApproveBox").style.display = kind === "none" ? "none" : "";
-  if (g("setupApproveUserField")) g("setupApproveUserField").style.display = kind === "user" ? "" : "none";
-  if (g("setupApproveNote")) g("setupApproveNote").textContent = admin
+  pre = pre || "setup";
+  var g = function (id) { return document.getElementById(pre + id); }, admin = kind === "admin";
+  if (g("ApproveBox")) g("ApproveBox").style.display = kind === "none" ? "none" : "";
+  if (g("ApproveUserField")) g("ApproveUserField").style.display = kind === "user" ? "" : "none";
+  if (g("ApproveNote")) g("ApproveNote").textContent = admin
     ? "This terminal is in clinic mode. The administrator approves a new account by typing the admin password here."
     : "This device already holds patient records. Someone who already has an account here approves the new one with their own password.";
-  if (g("setupApprovePassLabel")) g("setupApprovePassLabel").textContent = admin ? "Admin password" : "Their password";
+  if (g("ApprovePassLabel")) g("ApprovePassLabel").textContent = admin ? "Admin password" : "Their password";
   return kind;
 }
 
 /* Reads the approval fields: {kind, user, pass, approver}, plus msg to stop. */
-function signupApprovalCollect(users) {
-  var r = { kind: signupApprovalRefresh(), user: "", pass: "", approver: null };
+function signupApprovalCollect(users, pre) {
+  var r = { kind: signupApprovalRefresh(pre), user: "", pass: "", approver: null, passId: pre === "gsi" ? "inp_gap" : "inp_sap" };
   if (r.kind === "none") return r;
   var val = function (id) { var e = typeof document !== "undefined" && document.getElementById(id); return e ? String(e.value || "") : ""; };
-  r.pass = val("inp_sap");
-  r.user = r.kind === "admin" ? (typeof ADMIN_USERNAME !== "undefined" ? ADMIN_USERNAME : "") : val("inp_sau").trim();
+  r.pass = val(r.passId);
+  r.user = r.kind === "admin" ? (typeof ADMIN_USERNAME !== "undefined" ? ADMIN_USERNAME : "") : val(pre === "gsi" ? "inp_gau" : "inp_sau").trim();
   if (!r.pass || !r.user) {
     r.msg = r.kind === "admin"
       ? "This device holds patient records. The administrator approves a new account: ask them to type the admin password below."
@@ -149,7 +151,7 @@ function signupApprovalCheck(r, newUser) {
     if (ok) loginClearFailures(r.user); else loginRecordFailure(r.user);
     r.failMsg = r.kind === "admin" ? "That is not the administrator password. The account was not created."
       : "That username and password do not match an account on this device. The account was not created.";
-    if (ok && typeof document !== "undefined") { var f = document.getElementById("inp_sap"); if (f) f.value = ""; }
+    if (ok && typeof document !== "undefined") { var f = document.getElementById(r.passId || "inp_sap"); if (f) f.value = ""; }
     if (typeof logAudit === "function") {
       try { logAudit(ok ? "account_approved" : "account_approval_failed",
         "New account @" + newUser + (ok ? " approved by @" : " refused: wrong approving password for @") + r.user, {}); } catch (e) {}

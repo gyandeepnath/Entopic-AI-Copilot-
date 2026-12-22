@@ -6,6 +6,22 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — Google sign-in follows the same approval rule (v1.19.26, KB 1.19.9)
+
+**Why:** founder decision 7 covers every new account. Continue with Google made
+a local account on its own, even on a device with patient records.
+
+**What:** a first Google sign-in on such a device shows the usual short form
+with the same approval fields; the account is made only after an existing
+user's password (the admin's in clinic mode) is right. The role saved on the
+server no longer skips that step there. A Google account that already exists on
+the device signs straight in, and devices without patient records are
+unchanged. Tested with Google simulated, since it isn't set up yet
+(`tests/google-signin.test.js`). The ICD map's header comment was shortened to
+keep the JavaScript inside its 4.25 MB budget.
+
+---
+
 ## 2026-12-22 — A new account needs approval on a device with patient records (v1.19.25)
 
 **Why:** founder decision 7 ("Existing user approves"). Anyone at a device could

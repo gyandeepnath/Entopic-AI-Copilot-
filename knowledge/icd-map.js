@@ -1,32 +1,11 @@
-/* ═══════════════════════════════════════════════════════════════ */
-/* ICD-10-CM CODE MAP                                              */
-/*                                                                  */
-/* Maps condition display names → a DEFAULT ICD-10-CM code.         */
-/* Loaded before loader.js, which backfills each condition's `icd`  */
-/* field from here (engine + coding page already read `cond.icd`).  */
-/*                                                                  */
-/* PROVENANCE & SAFETY                                              */
-/* - Every code here was looked up and validated against the        */
-/*   ICD-10-CM code set of its date (via the ICD-10 MCP tool).       */
-/*   Codes are real and billable (valid_for_hipaa_transactions);     */
-/*   none were invented.                                            */
-/* - Defaults use the "unspecified eye / unspecified stage" variant, */
-/*   because the app does not yet capture laterality/stage at coding */
-/*   time. The clinician must refine laterality/stage/etiology.     */
-/* - `status: "NEEDS_CLINICAL_REVIEW"` on every entry: the founder    */
-/*   must confirm each mapping is the correct code for the intended  */
-/*   clinical entity before it is treated as authoritative. A valid  */
-/*   code is not necessarily the RIGHT code for a given condition.   */
-/* - Entries flagged `caution` are known judgment calls (ambiguous   */
-/*   mapping, a non-specific "unspecified/other" bucket, or an       */
-/*   assumption such as diabetes type / laterality).                 */
-/*                                                                  */
-/* Coverage: all 818 conditions (394 curated + 424 clinic          */
-/* expansion, 2026-12-22). Extend by hand, one verified code at a    */
-/* time. A code here is confirmed SEPARATELY from the sign-off on    */
-/* its condition (js/kb-signoffs.js): set status to                  */
-/* "VERIFIED_BY_CLINICIAN" only on the founder's word for that code. */
-/* ═══════════════════════════════════════════════════════════════ */
+/* ICD-10-CM CODE MAP: condition name -> DEFAULT ICD-10-CM code. loader.js
+   backfills each condition's `icd` from here. Every code was validated against
+   the code set of its date (ICD-10 tool); none invented. Defaults use the
+   unspecified eye/stage variant; the clinician refines laterality, stage and
+   cause. Every entry is NEEDS_CLINICAL_REVIEW: a valid code is not always the
+   right one. `caution` marks judgment calls. Covers all 818 conditions
+   (2026-12-22). A code is confirmed separately from its condition's sign-off
+   (js/kb-signoffs.js): "VERIFIED_BY_CLINICIAN" only on the founder's word. */
 "use strict";
 
 var ICD_MAP = {

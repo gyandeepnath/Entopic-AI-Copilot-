@@ -215,3 +215,70 @@ test("Google sends the person back to the app's folder, with or without index.ht
   b.run("gsiStart(false)"); await tick();
   assert.strictEqual(new URL(b.ctx.went).searchParams.get("redirect_to"), "https://x.github.io/Entopic-AI-Copilot-/");
 });
+
+/* ── Founder decision 7: a new account on a device with patient records
+   needs approval, by Google too (Google simulated here; not set up yet). ── */
+function withApproval(b, patients) {
+  const ls = {};
+  b.ctx.localStorage = { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } };
+  b.ctx.Uint8Array = Uint8Array; b.ctx.TextDecoder = TextDecoder; b.ctx.Number = Number; b.ctx.Math = Math; b.ctx.Date = Date; b.ctx.Object = Object; b.ctx.Array = Array; b.ctx.RegExp = RegExp; b.ctx.parseInt = parseInt; b.ctx.isNaN = isNaN; b.ctx.Error = Error;
+  b.ctx.patients = patients; b.ctx.alerts = [];
+  b.run("function loadPatients(){ return patients; } function alert(m){ alerts.push(m); } function logAudit(){}");
+  ["gsiApproveBox", "gsiApproveUserField", "gsiApproveNote", "gsiApprovePassLabel", "inp_gau", "inp_gap"].forEach((id) => { b.els[id] = { id, style: { display: "none" }, value: "", textContent: "" }; });
+  const read = (f) => fs.readFileSync(path.resolve(__dirname, "..", f), "utf8");
+  vm.runInContext(read("js/auth-crypto.js"), b.ctx);
+  const cm = read("js/clinic-mode.js");
+  vm.runInContext(cm.slice(0, cm.indexOf('if (typeof document !== "undefined") {')), b.ctx);
+  return ls;
+}
+async function ownerAccount(b) {
+  const cred = await b.run('authMakeCredentials("owner-pass")');
+  b.users.push(Object.assign({ id: "u0", username: "drowner", name: "Dr Owner", role: "clinician" }, cred));
+}
+
+test("decision 7: a new Google account on a device with patient records waits for an existing user's approval", async () => {
+  const b = setup({ search: "?code=abc", store: { entopic_gsi_verifier: "ver" }, fetch: () => res(token),
+    api: (p, o, cb) => cb(null, p.indexOf("am_i_founder") >= 0 ? false : [{ app_role: "faculty", display_name: "Dr Asha Das" }]) });
+  withApproval(b, [{ id: "p1", name: "Real Patient" }]);
+  await ownerAccount(b);
+  b.run("gsiHandleReturn()"); await tick();
+  assert.strictEqual(b.users.length, 1, "the server's role alone does not make an account here");
+  assert.strictEqual(b.els.googleSetupView.style.display, "block", "the form is shown, with the approval fields");
+  assert.strictEqual(b.els.gsiApproveBox.style.display, "");
+  assert.strictEqual(b.els.inp_gr.value, "faculty", "the server's role is filled in");
+  b.run("gsiFinishSetup()");
+  assert.match(b.ctx.alerts[0], /approves the new one/);
+  assert.strictEqual(b.users.length, 1);
+  b.els.inp_gau.value = "drowner"; b.els.inp_gap.value = "wrong";
+  b.run("gsiFinishSetup()");
+  for (let i = 0; i < 200 && b.ctx.alerts.length < 2; i++) await tick();
+  assert.match(b.ctx.alerts[1], /do not match an account/);
+  assert.strictEqual(b.users.length, 1);
+  b.els.inp_gap.value = "owner-pass";
+  b.run("gsiFinishSetup()");
+  for (let i = 0; i < 200 && b.users.length < 2; i++) await tick();
+  assert.strictEqual(b.users.length, 2);
+  assert.strictEqual(b.users[1].google, true);
+  assert.strictEqual(b.run("CU.cloud_user_id"), "g-1");
+});
+
+test("decision 7: a Google account that already exists on the device signs straight in, with no approval", async () => {
+  const b = setup({ search: "?code=abc", store: { entopic_gsi_verifier: "ver" }, fetch: () => res(token),
+    api: (p, o, cb) => cb(null, p.indexOf("am_i_founder") >= 0 ? false : []),
+    users: [{ id: "u9", username: "asha@example.org", google: true, cloud_user_id: "g-1", role: "clinician" }] });
+  withApproval(b, [{ id: "p1", name: "Real Patient" }]);
+  b.run("gsiHandleReturn()"); await tick();
+  assert.strictEqual(b.run("CU.id"), "u9");
+  assert.ok(b.ctx.home);
+  assert.strictEqual(b.users.length, 1);
+});
+
+test("decision 7: with no patient records the server's role still makes the account at once", async () => {
+  const b = setup({ search: "?code=abc", store: { entopic_gsi_verifier: "ver" }, fetch: () => res(token),
+    api: (p, o, cb) => cb(null, p.indexOf("am_i_founder") >= 0 ? false : [{ app_role: "faculty", display_name: "Dr Asha Das" }]) });
+  withApproval(b, []);
+  await ownerAccount(b);
+  b.run("gsiHandleReturn()"); await tick();
+  assert.strictEqual(b.users.length, 2);
+  assert.strictEqual(b.run("CU.role"), "faculty");
+});
