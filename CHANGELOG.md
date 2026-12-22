@@ -6,6 +6,14 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — An OCT no longer clears the diabetic reminder (v1.19.20)
+
+**Why:** the founder's decision. The ADA Standards of Care 2026 name a dilated
+examination and retinal photography for retinopathy screening, and not OCT.
+
+**What:** the reminder to dilate a diabetic patient waits for a dilated look or a
+photograph of both eyes.
+
 ## 2026-12-22 — The examination boxes start empty (v1.19.19)
 
 **Why:** a new visit opened with "WNL", "Brisk", "Full", "Clear" already in the

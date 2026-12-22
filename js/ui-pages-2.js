@@ -258,8 +258,8 @@ function pgInv() {
         '<input class="e-in" type="number" value="' + esc(V.inv.oct_rnfl_od) + '" oninput="V.inv.oct_rnfl_od=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="μm">' +
         '<input class="e-in" type="number" value="' + esc(V.inv.oct_rnfl_os) + '" oninput="V.inv.oct_rnfl_os=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="μm">' +
       '<div class="e-l">CST (μm)</div>' +
-        '<input class="e-in" type="number" value="' + esc(V.inv.oct_cst_od) + '" oninput="V.inv.oct_cst_od=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="μm">' +
-        '<input class="e-in" type="number" value="' + esc(V.inv.oct_cst_os) + '" oninput="V.inv.oct_cst_os=this.value;runDiagnosticEngine();renderAdvisory()" placeholder="μm">' +
+        '<input class="e-in" type="number" value="' + esc(V.inv.oct_cst_od) + '" oninput="V.inv.oct_cst_od=this.value" placeholder="μm">' +
+        '<input class="e-in" type="number" value="' + esc(V.inv.oct_cst_os) + '" oninput="V.inv.oct_cst_os=this.value" placeholder="μm">' +
       '<div class="e-l">GCC (μm)</div>' +
         '<input class="e-in" type="number" value="' + esc(V.inv.oct_ganglion_od) + '" oninput="V.inv.oct_ganglion_od=this.value" placeholder="μm">' +
         '<input class="e-in" type="number" value="' + esc(V.inv.oct_ganglion_os) + '" oninput="V.inv.oct_ganglion_os=this.value" placeholder="μm">' +

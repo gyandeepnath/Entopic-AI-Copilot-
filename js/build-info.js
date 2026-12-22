@@ -279,8 +279,10 @@
    1.19.19 (2026-12-22): founder decision: the slit-lamp, pupil, motility, fundus
      and Amsler boxes start empty instead of holding normal words. "✓ Normal"
      writes them all in one tap and Undo empties them again. Visits saved
-     before this keep their words and their marks. No KB change. */
-var APP_VERSION = "1.19.19";
+     before this keep their words and their marks. No KB change.
+   1.19.20 (2026-12-22): founder decision: an OCT no longer clears the reminder
+     to dilate a diabetic patient. No KB change. */
+var APP_VERSION = "1.19.20";
 var KB_VERSION = "1.19.5";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

@@ -87,12 +87,11 @@ function enginePatientView(patient) {
    silenced the reminder that asks for dilation. The founder decided
    (2026-12-22) that it stays until one of these is recorded:
      1. a fundus examination with Dilated set to Yes, or
-     2. for BOTH eyes, a retinal photograph marked done on this visit's
-        order, or a macular OCT (typed, or marked done on the order).
-   An RNFL or ganglion-cell OCT is a picture of the nerve, so it does not
-   count. Orders live on the patient, so they are read only for the open
+     2. a retinal photograph of BOTH eyes, marked done on this visit's order.
+   No OCT counts (founder, 2026-12-22): it can miss disease outside the
+   macula. Orders live on the patient, so they are read only for the open
    visit. */
-var ENGINE_RETINA_IMAGES = ["FUNDUS_PHOTO", "WIDEFIELD", "OCT_MAC"];
+var ENGINE_RETINA_IMAGES = ["FUNDUS_PHOTO", "WIDEFIELD"];
 function engineRetinaSeen(v, isOpenVisit) {
   /* Recorded = a box holds something other than what this visit started with
      (nothing, or in older visits the normal word). The step list's marks are
@@ -107,7 +106,7 @@ function engineRetinaSeen(v, isOpenVisit) {
     });
   if (f.dilated && looked) return true;
 
-  var od = engineMeasured(v.inv.oct_cst_od) !== null, os = engineMeasured(v.inv.oct_cst_os) !== null;
+  var od = false, os = false;
   var p = (isOpenVisit && typeof P !== "undefined") ? P : null, id = (typeof CV !== "undefined") ? CV : null;
   (id && p && Array.isArray(p.orders) ? p.orders : []).forEach(function (o) {
     if (!o || o.visit_id !== id || o.status === "cancelled" || !Array.isArray(o.items)) return;

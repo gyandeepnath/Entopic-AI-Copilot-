@@ -4,7 +4,7 @@
 /* "Diabetic patient — dilated fundus examination indicated" went    */
 /* away after any entry on the Fundus step, even with Dilated set to */
 /* No. The founder decided (2026-12-22) that it stays until a        */
-/* dilated look, a retinal photograph or a macular OCT is recorded.  */
+/* dilated look or a retinal photograph is recorded. No OCT counts.  */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -64,21 +64,22 @@ test("the normal words an older visit was saved with are not a look at the retin
   assert.ok(!shows(old({ os: Object.assign(eye(), { mac: "Drusen" }) })));
 });
 
-test("a photograph or macular OCT of both eyes clears it", () => {
+test("a photograph of both eyes clears it", () => {
   assert.ok(!shows(dm(), order("FUNDUS_PHOTO", "OU")));
   assert.ok(!shows(dm(), order("WIDEFIELD", "OU")));
-  assert.ok(!shows(dm(), order("OCT_MAC", "OU", { status: "reviewed" })));
-  assert.ok(!shows(dm({ inv: { oct_cst_od: "260", oct_cst_os: "255" } })));
+  assert.ok(!shows(dm(), order("FUNDUS_PHOTO", "OU", { status: "reviewed" })), "signed off is still done");
 });
 
-test("one eye, a test not yet done, another visit or a nerve scan do not", () => {
+test("a photograph of one eye, not yet taken, or from another visit does not", () => {
   assert.ok(shows(dm(), order("FUNDUS_PHOTO", "OD")));
-  assert.ok(shows(dm({ inv: { oct_cst_od: "260" } })));
   assert.ok(shows(dm(), order("FUNDUS_PHOTO", "OU", { items: [{ code: "FUNDUS_PHOTO", eye: "OU", status: "ordered" }] })));
   assert.ok(shows(dm(), order("FUNDUS_PHOTO", "OU", { visit_id: "v0" })));
   assert.ok(shows(dm(), order("FUNDUS_PHOTO", "OU", { status: "cancelled" })));
-  assert.ok(shows(dm(), order("OCT_RNFL", "OU")));
-  assert.ok(shows(dm({ inv: { oct_rnfl_od: "90", oct_rnfl_os: "88" } })));
+});
+
+test("no OCT clears it, macular or nerve, ordered or typed", () => {
+  for (const c of ["OCT_MAC", "OCT_RNFL", "OCT_GCC", "OCTA"]) assert.ok(shows(dm(), order(c, "OU")), c);
+  assert.ok(shows(dm({ inv: { oct_cst_od: "260", oct_cst_os: "255", oct_rnfl_od: "90", oct_rnfl_os: "88" } })));
 });
 
 test("a damaged record never silences it or the red flags", () => {
@@ -88,10 +89,9 @@ test("a damaged record never silences it or the red flags", () => {
   assert.ok(all.some((m) => /RAPD detected/.test(m)));
 });
 
-test("the tests it reads exist, and the page updates as they are entered", () => {
+test("the tests it reads exist, and the panel updates when Dilated is set", () => {
   const codes = vm.runInContext("ENGINE_RETINA_IMAGES", eng.context);
   const catalogue = read("js/investigations.js"), page = read("js/ui-pages-2.js");
   for (const c of codes) assert.ok(catalogue.includes('code: "' + c + '"'), c + " is not a test that can be ordered");
   assert.match(page, /V\.fun\.dilated=this\.value===\\'Yes\\';runDiagnosticEngine\(\);renderAdvisory\(\)/);
-  assert.match(page, /V\.inv\.oct_cst_os=this\.value;runDiagnosticEngine\(\);renderAdvisory\(\)/);
 });
