@@ -1806,6 +1806,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "chorioretinal_coloboma": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "chorioretinal_scar": {
     "type_hint": "sign",
     "sources": [
@@ -3289,7 +3303,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 1
@@ -4352,8 +4366,8 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 3,
-      "sup": 29,
+      "req": 2,
+      "sup": 30,
       "con": 4,
       "temporal": 0,
       "tests": 0
@@ -6055,7 +6069,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -13880,8 +13894,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 975,
-  "reachable": 891,
+  "total": 976,
+  "reachable": 892,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

@@ -1215,6 +1215,7 @@ var FUN_FINDINGS = {
   ],
 
   "Choroid": [
+    "Chorioretinal coloboma (white bare-sclera gap, inferior, since birth)",
     "Multiple orange-red RPE patches (BDUMP)",
     "Dark choroidal detachment (suprachoroidal bleed)",
     "Sclopetaria (chorioretinal rupture, bare sclera)",

@@ -567,7 +567,7 @@ var KB_EXPANSION = [
   "req": ["reduced_vision", "nystagmus_other_eye"], "sup": ["young_age", "field_defect", "pale_disc", "family_history"],
   "con": ["pain", "redness", "older_age", "sudden_vision_loss"], "temporal": ["chronic"], "tests": ["pale_disc"], "exclusions": [] },
 { "name": "Chorioretinal Coloboma", "domain": "Retina", "route": "retina",
-  "req": ["field_defect", "young_age"], "sup": ["reduced_vision", "leukocoria", "family_history", "peripheral_field_loss"],
+  "req": ["chorioretinal_coloboma"], "sup": ["field_defect", "iris_coloboma", "disc_coloboma", "reduced_vision", "leukocoria", "family_history", "peripheral_field_loss"],
   "con": ["pain", "redness", "older_age", "itching_dominant"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 
 /* Inherited cone / pigment */

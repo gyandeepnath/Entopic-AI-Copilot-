@@ -6,6 +6,25 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — Chorioretinal coloboma needs a recorded coloboma (v1.19.18, KB 1.19.5)
+
+**Why:** ordinary glaucoma findings (field defect, raised pressure, a large cup)
+listed Chorioretinal Coloboma second. Its required findings were a field defect
+and `young_age`, and the age-token change turned the second into "any age", so
+a field defect alone matched it completely. The founder chose the fix.
+
+**What:**
+- New Choroid finding "Chorioretinal coloboma (white bare-sclera gap, inferior,
+  since birth)" (`js/data-model.js`), recorded as `chorioretinal_coloboma`
+  (`knowledge/finding-token-map.js`).
+- `knowledge/expansion.js`: the condition requires that finding; a field defect,
+  iris or disc coloboma, reduced vision, leukocoria, family history and
+  peripheral field loss support it.
+- Its 2026-12-16 sign-off no longer matched and was removed
+  (`knowledge/verified.js`): it is back in the review queue.
+- `tests/coloboma-definition.test.js`: glaucoma pictures at 35, 45 and 62 no
+  longer list it; a recorded coloboma leads its own picture.
+
 ## 2026-12-22 — Vitreous haemorrhage raises its own urgent alert; common signs listed again (v1.19.17, KB 1.19.4)
 
 **Why:** decision 4 of the review list. The founder chose to change the rule

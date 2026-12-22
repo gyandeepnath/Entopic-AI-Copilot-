@@ -426,6 +426,7 @@ var FINDING_TOKEN_MAP = {
   "Optic disc drusen (buried / visible)": ["disc_drusen"],
   "Disc melanocytoma (dark lesion)": ["dark_disc_lesion"],
   "Disc coloboma / excavation": ["disc_coloboma"],
+  "Chorioretinal coloboma (white bare-sclera gap, inferior, since birth)": ["chorioretinal_coloboma"],
   "Myelinated nerve fibres": ["myelinated_nerve_fibres"],
   "Retinal embolus (Hollenhorst plaque)": ["retinal_embolus"],
   "Sectoral retinal whitening (infarct)": ["sectoral_retinal_infarct"],

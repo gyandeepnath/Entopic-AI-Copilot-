@@ -120,7 +120,6 @@ var KB_VERIFIED = {
   "Chemical Eye Burn": { on: "2026-12-16", by: "Administrator", hash: "ca304781" },
   "Chemosis (Conjunctival Edema)": { on: "2026-12-16", by: "Administrator", hash: "67119df6" },
   "Chlamydial (Adult Inclusion) Conjunctivitis": { on: "2026-12-16", by: "Administrator", hash: "76762186" },
-  "Chorioretinal Coloboma": { on: "2026-12-16", by: "Administrator", hash: "211b4189" },
   "Chorioretinitis Sclopetaria": { on: "2026-12-16", by: "Administrator", hash: "1ba0fdcf" },
   "Choroidal Effusion (Post-operative)": { on: "2026-12-16", by: "Administrator", hash: "23f3f954" },
   "Choroidal Hemangioma": { on: "2026-12-16", by: "Administrator", hash: "37813646" },

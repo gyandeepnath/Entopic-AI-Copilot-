@@ -272,9 +272,12 @@
      its own urgent alert, like sudden vision loss, so neither sign's early
      warning depends on how many conditions list it; both are listed again in
      13 clinic-expansion conditions where clinically true. The partial-match
-     limit for condition-named banners stays at 5. */
-var APP_VERSION = "1.19.17";
-var KB_VERSION = "1.19.4";
+     limit for condition-named banners stays at 5.
+   1.19.18 / KB 1.19.5 (2026-12-22): founder decision: Chorioretinal Coloboma needs a
+     recorded coloboma (a new Choroid finding) instead of any field defect, so
+     ordinary glaucoma findings no longer list it second. */
+var APP_VERSION = "1.19.18";
+var KB_VERSION = "1.19.5";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 
