@@ -122,7 +122,8 @@ function visitDigest(v, full) {
 function _nvAgo(days) {
   if (days === null) return "";
   if (days < 1) return "today";
-  if (days < 14) return days + " day" + (days === 1 ? "" : "s") + " ago";
+  if (days === 1) return "yesterday";
+  if (days < 14) return days + " days ago";
   if (days < 60) return Math.round(days / 7) + " weeks ago";
   if (days < 730) return Math.round(days / 30.4) + " months ago";
   return Math.round(days / 365) + " years ago";

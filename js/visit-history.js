@@ -358,7 +358,7 @@ function nextVisitSummary(visits, patient, opts) {
 
   return {
     id: last.id, date: last.date || "", by: last.authored_by || last.updated_by || "",
-    days: isNaN(seen) ? null : Math.max(0, Math.floor((now - seen) / 864e5)),
+    days: isNaN(seen) ? null : Math.max(0, recDayGap(seen, now)),
     visits: done.length, amended: typeof recIsAmended === "function" && recIsAmended(last),
     diagnoses: dxDiagnoses(d).map(dxItemText), differentials: dxDifferentials(d).map(dxItemText),
     earlier: earlier.slice(0, 5),

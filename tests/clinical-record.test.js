@@ -152,6 +152,14 @@ test("the interval between consecutive visits is stated", () => {
   assert.strictEqual(rec[1].gap_days, 94, "94 days between visits is clinical context");
 });
 
+test("days are counted on the calendar, not in 24-hour blocks", () => {
+  const at = (d, h) => new Date(2026, 11, d, h, 0).toISOString();
+  assert.strictEqual(R.recDayGap(at(21, 22), at(22, 9)), 1, "late yesterday is not today");
+  assert.strictEqual(R.recDayGap(at(21, 8), at(21, 20)), 0);
+  assert.strictEqual(R.recDayGap(at(21, 8), at(23, 20)), 2, "and two days is not three");
+  assert.strictEqual(R.recDayGap("", at(21, 8)), null);
+});
+
 test("each entry carries its clinician and an amendment is declared", () => {
   const rec = R.recBuildContinuous("pA", VISITS);
   assert.strictEqual(rec[0].author, "Dr Nair");

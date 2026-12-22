@@ -445,10 +445,12 @@ function recWhen(iso) {
   return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes());
 }
 
+/* Days on the clinic's calendar, not 24-hour blocks: a visit late yesterday
+   used to read "today" the next morning. */
 function recDayGap(a, b) {
-  var t1 = Date.parse(a), t2 = Date.parse(b);
-  if (isNaN(t1) || isNaN(t2)) return null;
-  return Math.round((t2 - t1) / 86400000);
+  var d1 = new Date(a), d2 = new Date(b);
+  if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return null;
+  return Math.round((d2.setHours(0, 0, 0, 0) - d1.setHours(0, 0, 0, 0)) / 86400000);
 }
 
 

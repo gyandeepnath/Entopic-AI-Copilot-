@@ -235,6 +235,9 @@ test("the next-visit summary picks what matters, compares the numbers, and holds
   assert.strictEqual(va.cells[1], null, "a value not measured is a gap, never a zero or a guess");
 
   const card = b.run("nextVisitCard(nextVisitSummary(__visits, P))");
+  b.ctx.__late = new Date(2026, 10, 4, 7, 0).getTime();
+  b.ctx.__visits[0].date = new Date(2026, 10, 3, 22, 0).toISOString();
+  assert.match(b.run("nextVisitCard(nextVisitSummary(__visits, P, { now: __late }))"), /, yesterday/, "a visit last night, seen this morning");
   const paper = text(card.replace(/<div class="alert-box urgent no-print">[\s\S]*?<\/div><\/div>/, ""));
   b.run("__visits[0].data.dxList.map(function (d) { return d.n; })").forEach((n) =>
     assert.ok(paper.indexOf(n) < 0, n + " was only suggested but prints on the summary"));

@@ -6,6 +6,11 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — "Last seen" counts calendar days (v1.19.16)
+
+- A visit late one day read "today" the next morning, and the gap between visits
+  was counted in 24-hour blocks. Both now count days on the clinic's calendar.
+
 ## 2026-12-22 — Internal documents are no longer public (v1.19.15)
 
 **Why:** the founder's decision. Anyone could open Entopic's reviews and manuals
@@ -22,14 +27,8 @@ practice that wants its own server has a guide of its own (`docs/OWN_SERVER.md`)
 after any entry on the Fundus step, even with Dilated set to No. The founder
 decided that it stays.
 
-**What (js/engine-inputs.js `engineRetinaSeen`, js/engine.js):**
-- It clears when a fundus look is recorded with Dilated set to Yes, or when a
-  retinal photograph or macular OCT of both eyes is recorded at the visit, typed
-  or marked done on this visit's order.
-- Drops alone, one eye, a test ordered but not done, another visit's test, and an
-  RNFL or ganglion-cell OCT do not clear it.
-- The panel updates as Dilated or the macular thickness is entered, not only on
-  leaving the step.
+**What:** it now waits for a dilated look, a photograph or a macular OCT, and the
+panel updates as they are entered.
 
 ## 2026-12-22 — No false "another window" warning on a new exam (v1.19.13)
 
