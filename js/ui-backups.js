@@ -174,7 +174,8 @@ if (typeof document !== "undefined") {
     if (!force && Date.now() - _bkAsked < 20000) return;
     _bkAsked = Date.now();
     setTimeout(function () {
-      syncSwitchesRefresh(function () { (cloudFilesReady() ? ownerShareRefresh(force) : Promise.resolve()).then(bkPaint, bkPaint); }, force);
+      /* The card always shows the server's own answer, not one from an hour ago. */
+      syncSwitchesRefresh(function () { (cloudFilesReady() ? ownerShareRefresh(force) : Promise.resolve()).then(bkPaint, bkPaint); }, true);
     }, 0);
   }
   if (typeof evOn === "function") {
@@ -321,7 +322,7 @@ if (typeof document !== "undefined") {
     var w = SYNC_SWITCHES[i];
     if (!confirm((on ? "Turn on" : "Turn off") + " \"" + w.label + "\" for every device?\n\n" + (on ? w.what : w.off))) return;
     bkSay("bkAdMsg", "Saving…");
-    ownerSwitchSet(w.key, on).then(function () { bkPaint(); bkSay("bkAdMsg", w.label + ": " + (on ? "on" : "off") + ". Devices that are online follow within five minutes; the server follows it now.", "done"); },
+    ownerSwitchSet(w.key, on).then(function () { bkPaint(); bkSay("bkAdMsg", w.label + ": " + (on ? "on" : "off") + ". The server follows it now. Devices that are online follow within five minutes, or within the hour when nobody is signed in there.", "done"); },
       function (e) { bkSay("bkAdMsg", "Not changed: " + bkErr(e) + ".", "note"); });
   };
 

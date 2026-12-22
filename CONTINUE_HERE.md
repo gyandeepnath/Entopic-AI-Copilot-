@@ -7,9 +7,8 @@ just start a session on this repo/branch and read, in order: **`CLAUDE.md` →
 
 ## Backups, switches and shared reports (v1.19.0, 2026-12-22)
 - Guide: `docs/BACKUPS_AND_SHARING.md`. Code: `js/cloud-backup.js`, `js/cloud-owner.js`,
-  `js/ui-backups.js`, **migration 012, not yet run on the live server**: it waits for
-  the founder to confirm the change there. Until then Account and Admin say "Not set up on the server yet",
-  records still sync, and no backup file or scan is sent. Lawyer questions: `NEEDS_REVIEW.md`.
+  `js/ui-backups.js`, migration 012 (on the live server since 2026-12-22). On a server
+  without it, Account and Admin say "Not set up on the server yet" and only records sync. Lawyer questions: `NEEDS_REVIEW.md`.
 - A new field on the patient record is not sent to the owner until the notice, the agreement
   and `tests/owner-sharing.test.js` name it. New exam fields go by themselves.
 - After any change to sync, storage or backup run `tools/db/backup-restore.js` (local

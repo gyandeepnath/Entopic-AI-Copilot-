@@ -26,7 +26,8 @@ copies there and shares nothing with the owner.
 
 Each applies to every device and every clinic on Entopic's server. The server
 follows a change at once and refuses what is off, so a device that has not
-heard yet cannot get round it; devices online show it within five minutes.
+heard yet cannot get round it; devices online show it within five minutes, or
+within the hour when nobody is signed in on them.
 Every change is logged. Only the owner's own Google account can flip them;
 another administrator sees their state.
 

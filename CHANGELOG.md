@@ -6,6 +6,16 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — Backups are on for the live server (v1.19.12)
+
+- **Migration 012 is on the live server**, confirmed by the founder. Its tables,
+  policies and functions were compared with the tested copy and are the same,
+  and a run-through as a clinic, an outsider and the owner behaved as in the
+  tests; that run was undone, nothing of it is stored.
+- A switch now reaches a device where nobody is signed in within the hour, not
+  twelve, and Account and Admin ask the server each time they are opened
+  (js/cloud-backup.js, js/ui-backups.js).
+
 ## 2026-12-22 — An archived visit never gains a diagnosis (v1.19.11)
 
 - When an old visit moved to an archive file, the short entry left behind stored
@@ -206,9 +216,9 @@ clinic agrees first and its patients are told.
 - **A patient's research answer** is now kept on their record too, so an answer
   or a withdrawal on one device holds on all.
 - **Migration 012** (additive): switches and their log, private buckets, the
-  backup list, agreements, sealed copies, the opening log. **Not yet run on the
-  live server:** the founder has to confirm it there. Until then the app says
-  "Not set up on the server yet" and sends records only.
+  backup list, agreements, sealed copies, the opening log. On the live
+  server since 2026-12-22 (see v1.19.12); a server without it gets records only
+  and the app says "Not set up on the server yet".
 
 **Proof:** `tools/db/backup-restore.js` restores a made-up clinic of 120
 patients onto a device with nothing and compares every part, scans byte by

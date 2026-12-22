@@ -56,7 +56,7 @@ var SYNC_SWITCHES = [
 ];
 var SYNC_SWITCH_KEY = "entopic_sync_switches";
 var SYNC_SWITCH_FRESH_MS = 5 * 60000;            /* signed in */
-var SYNC_SWITCH_IDLE_MS = 12 * 3600000;          /* signed out: twice a day is plenty */
+var SYNC_SWITCH_IDLE_MS = 55 * 60000;            /* signed out: at each hourly look */
 var _syncSwitches = null, _syncSwitchBusy = null;
 
 function syncSwitchState() {

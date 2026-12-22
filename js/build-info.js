@@ -257,8 +257,10 @@
    1.19.10 (2026-12-22): on a phone the box for writing a diagnosis takes the full
    width. No KB change.
    1.19.11 (2026-12-22): an archived visit keeps the clinician's diagnosis and
-   Entopic's suggestion apart. No KB change. */
-var APP_VERSION = "1.19.11";
+   Entopic's suggestion apart. No KB change.
+   1.19.12 (2026-12-22): backups, scans and the switches are on for the live
+   server; a switch reaches a signed-out device within the hour. No KB change. */
+var APP_VERSION = "1.19.12";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
