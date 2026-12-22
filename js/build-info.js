@@ -291,9 +291,12 @@
      condition carries a validated default ICD-10-CM code (424 added, 6 older
      codes corrected). A code from the ICD map is now confirmed separately
      from the sign-off on its condition, so the founder's sign-offs all hold
-     and each new code shows as provisional until he confirms it. */
-var APP_VERSION = "1.19.22";
-var KB_VERSION = "1.19.6";
+     and each new code shows as provisional until he confirms it.
+   1.19.23 / KB 1.19.7 (2026-12-22): metastasis codes follow the ICD-10-CM Table of
+     Neoplasms: choroidal and orbital metastasis C79.49, orbital metastatic
+     neuroblastoma C79.51 (bone). All provisional. */
+var APP_VERSION = "1.19.23";
+var KB_VERSION = "1.19.7";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 

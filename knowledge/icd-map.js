@@ -789,7 +789,7 @@ var ICD_MAP = {
   "Optic Disc Coloboma":
     { icd10: "Q14.2", label: "Congenital malformation of optic disc", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "congenital disc coloboma; may be part of CHARGE or other syndromes", verified: "2026-07-17 ICD-10-CM 2026" },
   "Choroidal Metastasis":
-    { icd10: "C79.89", label: "Secondary malignant neoplasm of other specified sites", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "choroidal metastasis; code the primary tumour (commonly breast/lung) as well", verified: "2026-07-17 ICD-10-CM 2026" },
+    { icd10: "C79.49", label: "Secondary malignant neoplasm of other parts of nervous system", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "the Table of Neoplasms gives C79.49 as the secondary code for choroid and eye; code the primary tumour (commonly breast or lung) as well. Corrected 2026-12-22 from C79.89", verified: "2026-12-22 ICD-10-CM 2027" },
 
   /* ─ Batch 12 (common Lens conditions) ─ */
   "Mature Cataract":
@@ -1014,7 +1014,7 @@ var ICD_MAP = {
     { icd10: "D31.60", label: "Benign neoplasm of unspecified site of unspecified orbit", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "choristoma coded as benign orbital neoplasm; laterality per patient", verified: "2026-12-22 ICD-10-CM 2027" },
   /* Neuro-Ophthalmic */
   "Orbital Metastasis":
-    { icd10: "C79.89", label: "Secondary malignant neoplasm of other specified sites", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "code the primary cancer as well", verified: "2026-12-22 ICD-10-CM 2027" },
+    { icd10: "C79.49", label: "Secondary malignant neoplasm of other parts of nervous system", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "the Table of Neoplasms gives C79.49 for orbit and orbital soft parts; a metastasis in the orbital bone is C79.51. Code the primary cancer as well. Corrected 2026-12-22 from C79.89", verified: "2026-12-22 ICD-10-CM 2027" },
   "Fronto-ethmoidal Mucocele":
     { icd10: "J34.1", label: "Cyst and mucocele of nose and nasal sinus", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "sinus code; orbital displacement may be coded additionally", verified: "2026-12-22 ICD-10-CM 2027" },
   "IgG4-Related Orbital Disease":
@@ -1052,7 +1052,7 @@ var ICD_MAP = {
     { icd10: "H04.119", label: "Dacryops of unspecified lacrimal gland", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "laterality per patient", verified: "2026-12-22 ICD-10-CM 2027" },
   /* Neuro-Ophthalmic */
   "Orbital Metastatic Neuroblastoma":
-    { icd10: "C79.89", label: "Secondary malignant neoplasm of other specified sites", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "code the primary neuroblastoma as well", verified: "2026-12-22 ICD-10-CM 2027" },
+    { icd10: "C79.51", label: "Secondary malignant neoplasm of bone", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "neuroblastoma usually spreads to the orbital bones, which the Table of Neoplasms codes C79.51; a soft-tissue deposit is C79.49. Code the primary neuroblastoma as well. Corrected 2026-12-22 from C79.89", verified: "2026-12-22 ICD-10-CM 2027" },
   /* Surface & Lids */
   "Subconjunctival Orbital Fat Prolapse":
     { icd10: "H05.89", label: "Other disorders of orbit", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "no dedicated code", verified: "2026-12-22 ICD-10-CM 2027" },
@@ -1417,7 +1417,7 @@ var ICD_MAP = {
   "Persistent Pupillary Membrane":
     { icd10: "Q13.89", label: "Other congenital malformations of anterior segment of eye", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", verified: "2026-12-22 ICD-10-CM 2027" },
   "Iris Metastasis":
-    { icd10: "C79.49", label: "Secondary malignant neoplasm of other parts of nervous system", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "eye metastases are indexed here; code the primary cancer as well", verified: "2026-12-22 ICD-10-CM 2027" },
+    { icd10: "C79.49", label: "Secondary malignant neoplasm of other parts of nervous system", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "the Table of Neoplasms gives C79.49 as the secondary code for iris and eye; code the primary cancer as well", verified: "2026-12-22 ICD-10-CM 2027" },
   "Granulomatosis with Polyangiitis (Ocular)":
     { icd10: "M31.30", label: "Wegener's granulomatosis without renal involvement", laterality: "n/a", status: "NEEDS_CLINICAL_REVIEW", caution: "M31.31 if the kidney is involved", verified: "2026-12-22 ICD-10-CM 2027" },
   /* Retina */

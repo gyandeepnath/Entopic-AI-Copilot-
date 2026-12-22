@@ -6,6 +6,20 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — Metastasis codes follow the Table of Neoplasms (v1.19.23, KB 1.19.7)
+
+**Why:** three metastasis entries used C79.89 ("other specified sites"). The
+ICD-10-CM Table of Neoplasms gives C79.49 as the secondary code for choroid,
+eye, iris and orbit (soft parts), and C79.51 for orbital bone.
+
+**What:** `knowledge/icd-map.js`: Choroidal Metastasis and Orbital Metastasis
+C79.89 → C79.49; Orbital Metastatic Neuroblastoma C79.89 → C79.51, since it
+usually involves the orbital bones. All stay `NEEDS_CLINICAL_REVIEW`.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-22 — ICD codes for the clinic expansion; codes confirmed separately (v1.19.22, KB 1.19.6)
 
 **Why:** the 424 conditions added in the clinic expansion had no ICD-10-CM
