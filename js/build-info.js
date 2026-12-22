@@ -259,8 +259,10 @@
    1.19.11 (2026-12-22): an archived visit keeps the clinician's diagnosis and
    Entopic's suggestion apart. No KB change.
    1.19.12 (2026-12-22): backups, scans and the switches are on for the live
-   server; a switch reaches a signed-out device within the hour. No KB change. */
-var APP_VERSION = "1.19.12";
+   server; a switch reaches a signed-out device within the hour. No KB change.
+   1.19.13 (2026-12-22): the first save of a new exam no longer says another
+   window saved it when only one is open. No KB change. */
+var APP_VERSION = "1.19.13";
 var KB_VERSION = "1.19.3";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";

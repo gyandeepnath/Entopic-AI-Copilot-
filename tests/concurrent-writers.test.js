@@ -300,3 +300,32 @@ test("doSave reports a missing patient record instead of claiming success", () =
   /* the visit itself was still written — the report is about the patient */
   assert.strictEqual(res.visit_written, true);
 });
+
+/* ═══ A VISIT THIS WINDOW JUST MADE IS NOT SOMEONE ELSE'S ═══
+   newPatient() and startFollowUpVisit() left the seen stamp at the last
+   visit's, so the first save of every exam after the first one in a sitting
+   warned "Another window saved this visit" and stored a copy as a conflict.
+   Seen on the live app, 2026-12-22. */
+for (const [name, file, start] of [
+  ["a new patient", "js/app.js", "newPatient"],
+  ["a follow-up visit", "js/ui-chart.js", "startFollowUpVisit"]
+]) {
+  test("no false warning on the first save of " + name, () => {
+    const c = saveSandbox();
+    const call = (e) => vm.runInContext(e, c);
+    const src = read(file), at = src.indexOf("function " + start + "(");
+    vm.runInContext(src.slice(at, src.indexOf("\n}\n", at) + 3), c);
+    call(`var n = 0; newRecordId = function (k) { return k + (++n); };
+      blankVisit = function () { return { cc: "" }; };
+      blankPatient = function (id, mrn) { return { id: id, mrn: mrn, created: "c" }; };
+      openExam = function () {}; _lastCompletedVisit = function () { return null; };
+      savePatients([{ id: "p0", first_name: "A" }]);`);
+    c.CP = "p0"; c.P = { id: "p0", first_name: "A" };
+    call(`setVisitSeenStamp("2026-12-21T09:00:00.000Z");`);   /* the exam before */
+    call(start + "()");
+    call(`V.cc = "typed"`);
+    assert.strictEqual(call("doSave()").visit_written, true);
+    assert.deepStrictEqual(c._events.filter((e) => e[0] === "visit:conflict"), []);
+    assert.ok(!call("loadVisits()").some((v) => (v.conflicts || []).length), "no copy kept as a conflict");
+  });
+}

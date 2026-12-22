@@ -6,6 +6,20 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-22 — No false "another window" warning on a new exam (v1.19.13)
+
+**Why:** seen on the live app with one window open: a new or follow-up exam
+said "Another window saved this visit while you had it open" the first time it
+was saved, and kept a spare copy of the visit as a conflict. The save compares
+the visit with the stamp this window last saw, and a visit made here never set
+that stamp, so it still held the one from the exam before. Approved by the
+founder, 2026-12-22.
+
+**What:** `newPatient()`, `openPatient()` (`js/app.js`) and
+`startFollowUpVisit()` (`js/ui-chart.js`) record the stamp when they make the
+visit. A real save from a second window is still caught and still kept. Two
+tests in `tests/concurrent-writers.test.js` fail without the change.
+
 ## 2026-12-22 — Backups are on for the live server (v1.19.12)
 
 - **Migration 012 is on the live server**, confirmed by the founder. Its tables,

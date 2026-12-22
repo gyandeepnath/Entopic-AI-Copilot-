@@ -374,6 +374,9 @@ function startFollowUpVisit() {
     date: new Date().toISOString(), updated: new Date().toISOString()
   });
   saveVisits(visits);
+  /* Made by this window. Left at the last visit's stamp, the first save
+     warned that "another window" had written this one. */
+  if (typeof setVisitSeenStamp === "function") setVisitSeenStamp(visits[visits.length - 1].updated);
   if (typeof logAudit === "function") logAudit("visit_started",
     (prior ? "Follow-up visit started" : "Initial visit started") + (carried ? " (" + carried + " history field(s) carried forward, unconfirmed)" : ""),
     { patient_id: CP, visit_id: vid });

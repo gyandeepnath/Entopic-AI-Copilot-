@@ -1347,7 +1347,7 @@ function newPatient() {
      record with no author at all. */
   if (typeof recStampVisit === "function") recStampVisit(nv, (typeof CU !== "undefined" ? CU : null));
   visits.push(nv);
-  saveVisits(visits);
+  saveVisits(visits); if (typeof setVisitSeenStamp === "function") setVisitSeenStamp(nv.updated); /* made here, so not "another window" */
 
   if (typeof logAudit === "function") {
     logAudit("patient_created", "New patient registered", { patient_id: pid, visit_id: vid });
@@ -1379,7 +1379,7 @@ function openPatient(pid) {
   else {
     CV = newRecordId("v"); V = blankVisit();
     visits.push({ id: CV, patient_id: pid, data: V, status: "in_progress", date: new Date().toISOString(), updated: new Date().toISOString() });
-    saveVisits(visits);
+    saveVisits(visits); if (typeof setVisitSeenStamp === "function") setVisitSeenStamp(visits[visits.length - 1].updated);
   }
   openExam();
 }
