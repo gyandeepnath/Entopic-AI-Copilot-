@@ -5,6 +5,16 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.68 / KB 1.19.43 — Older age no longer counts against five later-onset conditions (decision 45)
+
+- Removed "60 and over" from the conditions counted against Leber Hereditary Optic Neuropathy, Retinal Dialysis, Multifocal Choroiditis & Panuveitis, Craniopharyngioma and Functional (Non-Organic) Visual Loss.
+- The giant cell arteritis pictures (sudden loss of vision with an afferent pupil defect at 60, 70 and 80, with and without disc swelling, pain on eye movement, headache, jaw pain and scalp tenderness) are unchanged.
+- No warning or urgent row is lost or gained; one other condition's list changes order; the 57 sparse visits are unchanged. Functional visual loss still needs its own signs before it shows.
+- Craniopharyngioma still requires a child's age, so this changes nothing for it in adults.
+- Optic neuritis and MOG optic neuritis keep older age against them: without it they can outrank giant cell arteritis after 60 when the eye hurts to move.
+- 4 sign-offs reset, so 147 conditions now need re-signing in Admin.
+
+---
 ## v1.19.67 / KB 1.19.42 — Older age no longer counts against 57 lifelong conditions (decision 44)
 
 - 116 conditions counted "60 and over" against themselves. It is removed from 57 that are lifelong (inherited, congenital or long-standing) and are still seen in older adults: Marcus Gunn Jaw-Winking Ptosis, Blepharophimosis-Ptosis-Epicanthus Inversus Syndrome (BPES), Congenital Eyelid Coloboma, Plexiform Neurofibroma of the Eyelid (NF1), Peters Anomaly, Meesmann Corneal Dystrophy, Macular Corneal Dystrophy, Congenital Hereditary Endothelial Dystrophy (CHED), Gelatinous Drop-like Corneal Dystrophy, Kayser-Fleischer Ring (Wilson Disease), Cystinosis (Corneal Crystals), Mucopolysaccharidosis (Corneal Clouding), Brittle Cornea Syndrome, Stargardt Disease, Best Vitelliform Dystrophy, Choroideremia, Retinopathy of Prematurity (Cicatricial), Gyrate Atrophy, Familial Exudative Vitreoretinopathy (FEVR), Chorioretinal Coloboma, Ocular Albinism, Achromatopsia, Leber Congenital Amaurosis, North Carolina Macular Dystrophy, X-Linked Retinoschisis, Usher Syndrome, Bardet-Biedl Syndrome Retinopathy, Enhanced S-Cone Syndrome, Retinal Racemose Haemangioma (Wyburn-Mason), Persistent Fetal Vasculature, Incontinentia Pigmenti Retinopathy, Norrie Disease, Retinal Capillary Haemangioblastoma (von Hippel-Lindau), Combined Hamartoma of the Retina and RPE, Optic Nerve Hypoplasia, Tilted Disc Syndrome, Optic Disc Coloboma, Latent Nystagmus, Orbital Lymphatic Malformation (Lymphangioma), Orbital Plexiform Neurofibroma, Dominant Optic Atrophy (Kjer), Morning Glory Disc Anomaly, Wolfram Syndrome (Optic Atrophy), Duane Retraction Syndrome, Brown Syndrome, Strabismic Amblyopia, Anisometropic Amblyopia, Nystagmus Blockage Syndrome, Dissociated Horizontal Deviation, Deprivation Amblyopia, Meridional Amblyopia, Ectopia Lentis (Marfan), Microspherophakia, Lamellar (Zonular) Cataract, Wilson Disease Sunflower Cataract, Ectopia Lentis (Homocystinuria), Infantile (Congenital) Nystagmus.

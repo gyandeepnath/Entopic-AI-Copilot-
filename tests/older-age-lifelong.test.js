@@ -27,3 +27,8 @@ test("at 70, a lifelong condition still leads on its own picture", () => {
     assert.strictEqual(Array.from(P.eng.runCase(b.V, b.P).dxList)[0].n, n);
   });
 });
+
+test("decision 45: five later-onset conditions no longer count older age against them", () => {
+  ["Leber Hereditary Optic Neuropathy", "Retinal Dialysis", "Multifocal Choroiditis & Panuveitis", "Craniopharyngioma", "Functional (Non-Organic) Visual Loss"]
+    .forEach((n) => assert.strictEqual(against(n), false, n));
+});
