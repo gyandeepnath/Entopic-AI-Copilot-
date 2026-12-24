@@ -52,7 +52,7 @@ var KB_REFRACTIVE = [
   "route": "refractive",
   "req": ["near_blur"],
   "sup": ["age_over_40", "holding_far", "difficulty_reading", "headache_near", "difficulty_reading", "worse_evening", "improves_with_correction", "older_age"],
-  "con": ["distance_blur", "reduced_vision", "distortion", "field_loss", "young_age", "floaters"],
+  "con": ["distance_blur", "reduced_vision", "distortion", "field_loss", "young_age", "under_35_age", "floaters"],
   "temporal": ["progressive"],
   "tests": ["add_required"],
   "exclusions": []

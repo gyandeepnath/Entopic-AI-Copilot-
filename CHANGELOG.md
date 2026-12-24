@@ -6,6 +6,28 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Presbyopia is marked down under age 35 (v1.19.50, KB 1.19.33)
+
+**Why:** founder decision 28 ("Under 35"). Presbyopia counted age against itself only under
+18, so near blur alone at 25 put presbyopia first, as at 60. The cut-off is 35, not 40:
+in 800 presbyopes in India, 35.75% were presbyopic at or before 38 (Jain 1982, Am J Optom
+Physiol Opt 59(12):1002-4, doi:10.1097/00006324-198212000-00012).
+
+**What:** a new age token, `under_35_age` (threshold `age_presbyopia_min`, 35), is a
+contradiction for presbyopia only. Near blur at 25 to 34: hyperopia, posterior subcapsular
+cataract and accommodative insufficiency lead, presbyopia 4th (17%). From 35, or with no
+age recorded, nothing changes: a classic presbyopic picture at 35 to 38 keeps presbyopia
+1st (75%).
+
+**Unchanged:** every condition's own case keeps its rank; no warnings change. One common
+sparse visit (near blur, age 25) changes as intended.
+
+**Sign-offs:** presbyopia's sign-off is removed (90 unsigned).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — An anticholinergic drug can explain near blur without a wide pupil (v1.19.49, KB 1.19.32)
 
 **Why:** founder decision 27 ("Drug or wide pupil"). Drug-induced accommodative paresis

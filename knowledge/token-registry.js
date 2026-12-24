@@ -13241,6 +13241,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "under_35_age": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 0,
+      "con": 1,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "under_40_age": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -14025,8 +14039,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 985,
-  "reachable": 901,
+  "total": 986,
+  "reachable": 902,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

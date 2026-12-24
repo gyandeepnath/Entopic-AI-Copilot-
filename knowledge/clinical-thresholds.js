@@ -87,6 +87,16 @@ var CLINICAL_THRESHOLDS = {
     where: "token derivation — age brackets",
     src: "", status: "UNVERIFIED"
   },
+  age_presbyopia_min: {
+    v: 35, unit: "years", op: "<",
+    what: "Below this age presbyopia is marked down (used ONLY by Presbyopia; founder decision 28)",
+    emits: ["under_35_age"],
+    where: "token derivation — age brackets",
+    src: "", status: "UNVERIFIED",
+    note: "Founder decision 28 chose 35 over 40: Jain 1982, Am J Optom Physiol Opt " +
+          "59(12):1002-4, doi:10.1097/00006324-198212000-00012 (800 presbyopes in India; " +
+          "35.75% presbyopic at or before 38)."
+  },
   age_over_40: {
     v: 40, unit: "years", op: ">=",
     what: "Age at which presbyopic / age-related conditions become plausible",

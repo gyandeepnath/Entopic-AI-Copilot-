@@ -559,7 +559,6 @@ var KB_VERIFIED = {
   "Posterior Uveitis": { on: "2026-12-16", by: "Administrator", hash: "ef3827bd", icd_signed: "H30.90" },
   "Posterior Vitreous Detachment (PVD)": { on: "2026-12-16", by: "Administrator", hash: "6b9cdfd7", icd_signed: "H43.811" },
   "Pre-eclampsia / HELLP Choroidopathy": { on: "2026-12-16", by: "Administrator", hash: "8a1e568a" },
-  "Presbyopia": { on: "2026-12-16", by: "Administrator", hash: "0800ba3e", icd_signed: "H52.4" },
   "Preseptal Cellulitis": { on: "2026-12-16", by: "Administrator", hash: "88ce4a45", icd_signed: "L03.213" },
   "Pressure-Induced Stromal Keratitis (after LASIK)": { on: "2026-12-16", by: "Administrator", hash: "e9de506b" },
   "Primary Acquired Melanosis (Conjunctiva)": { on: "2026-12-16", by: "Administrator", hash: "d62890ac" },

@@ -460,3 +460,17 @@ test("decision 27: an anticholinergic with near blur reaches accommodative pares
   assert.ok(list("Oxybutynin 5mg", "50").indexOf("Drug-Induced Accommodative Paresis") >= 0);
   assert.ok(list("", "25").indexOf("Drug-Induced Accommodative Paresis") < 0);
 });
+
+/* Founder decision 28 (2026-12-24, "Under 35"): presbyopia is marked down
+   below 35 (under_35_age), so near blur at 25 leads with hyperopia and
+   accommodative insufficiency. 35 not 40: in 800 Indian presbyopes, 35.75%
+   were presbyopic at or before 38 (Jain 1982, Am J Optom Physiol Opt
+   59(12):1002-4, doi:10.1097/00006324-198212000-00012). */
+test("decision 28: presbyopia is lowered under 35, not from 35 on", () => {
+  const rank = (a, s) => eng.runCase({ symptoms: s }, a ? { age: a } : {}).dxList.map((d) => d.n).indexOf("Presbyopia");
+  const classic = ["near_blur", "holding_far", "difficulty_reading", "worse_evening"];
+  assert.ok(rank("25", ["near_blur"]) > 0);
+  assert.strictEqual(rank("35", classic), 0);
+  assert.strictEqual(rank("38", classic), 0);
+  assert.strictEqual(rank("", ["near_blur", "difficulty_reading"]), 0);
+});

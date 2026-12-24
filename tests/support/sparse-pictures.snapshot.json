@@ -67,9 +67,9 @@
   },
   "Near blur, age 25": {
     "top3": [
-      "Presbyopia 30",
       "Hyperopia 30",
-      "Posterior Subcapsular Cataract (PSC) 30"
+      "Posterior Subcapsular Cataract (PSC) 30",
+      "Accommodative Insufficiency 30"
     ],
     "alerts": []
   },
