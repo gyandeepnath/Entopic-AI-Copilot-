@@ -135,7 +135,7 @@ function dxPut(visit, role, text, suggestion) {
     it.role = role;
   } else {
     it = { id: "dx_" + Date.now().toString(36) + "_" + (++_dxSeq), text: text, role: role, eye: "",
-           src: suggestion ? "engine" : "own", engine: suggestion ? _dxStr(suggestion.n) : "",
+           src: suggestion ? (suggestion.src || "engine") : "own", engine: suggestion ? _dxStr(suggestion.n) : "",
            icd: suggestion ? _dxStr(suggestion.icd) : "", code: "" };
     items.push(it);
   }
@@ -266,11 +266,29 @@ function dxLeaveText(id, value) { if (!_dxStr(value)) dxRemove(id); }
 function dxAddOwn(role) {
   var el = document.getElementById("dxOwn");
   if (!el || !_dxStr(el.value)) { if (el) el.focus(); return; }
-  dxPut(V, role, el.value, null);
+  dxPut(V, role, el.value, dxKbMatch(el.value));
   dxTyped("dx", "");
   _dxRedraw();
   el = document.getElementById("dxOwn");
   if (el) el.focus();
+}
+
+/* Founder ask 2026-12-25: the conditions Entopic knows, offered as the
+   clinician types. A name picked from the list carries its ICD code, as a
+   suggestion does; anything else is kept as the clinician's own words. */
+function dxKbMatch(text) {
+  var t = _dxStr(text).toLowerCase();
+  if (!t || typeof KNOWLEDGE_ALL === "undefined" || !KNOWLEDGE_ALL) return null;
+  for (var i = 0; i < KNOWLEDGE_ALL.length; i++) {
+    var c = KNOWLEDGE_ALL[i];
+    if (c && c.name && c.name.toLowerCase() === t) return { n: c.name, icd: c.icd || "", src: "own" };
+  }
+  return null;
+}
+function dxKbListHtml() {
+  if (typeof KNOWLEDGE_ALL === "undefined" || !KNOWLEDGE_ALL) return "";
+  var names = KNOWLEDGE_ALL.map(function (c) { return c && c.name; }).filter(Boolean).sort();
+  return '<datalist id="dxKbList">' + names.map(function (n) { return '<option value="' + escHtml(n) + '">'; }).join("") + '</datalist>';
 }
 
 /* Words typed in an add box and not added yet. They stay in the box when the
@@ -338,11 +356,11 @@ function dxChoiceCard() {
     (order.length ? order.map(_dxRowHtml).join("")
       : '<div class="dxc-none">Nothing chosen yet. The report will say “' + DX_NONE_TEXT + '”.</div>');
 
-  h += '<div class="dxc-add"><input id="dxOwn" aria-label="Write a diagnosis in your own words" placeholder="Write your own, e.g. Dry eye disease (evaporative)" ' +
+  h += '<div class="dxc-add"><input id="dxOwn" list="dxKbList" autocomplete="off" aria-label="Search the conditions Entopic knows, or write a diagnosis in your own words" placeholder="Type a few letters to search, or write your own" ' +
       'value="' + escHtml(dxTyped("dx")) + '" oninput="dxTyped(\'dx\',this.value)" ' +
       'onkeydown="if(event.key===\'Enter\')dxAddOwn(\'dx\')">' +
     '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'dx\')">＋ Diagnosis</button>' +
-    '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'ddx\')">＋ Differential</button></div>';
+    '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'ddx\')">＋ Differential</button>' + dxKbListHtml() + '</div>';
 
   var last = dxFromLastVisit();
   if (last) {

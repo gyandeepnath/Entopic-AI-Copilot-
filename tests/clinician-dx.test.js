@@ -426,3 +426,18 @@ test("an exam left open on an earlier day can be completed from the chart; today
   b.run("__visits = [{ id: 'a', status: 'in_progress', date: '2026-12-01T09:00:00Z', data: blankVisit() }]");
   assert.strictEqual(b.run("_leftOpenVisit(" + now + ")"), null, "an exam with nothing in it");
 });
+
+test("founder ask 2026-12-25: the add box offers the conditions Entopic knows, and a pick carries its code", () => {
+  const { run } = setup();
+  run("V = blankVisit();");
+  const list = run("dxKbListHtml()");
+  assert.match(list, /<datalist id="dxKbList">/);
+  assert.ok((list.match(/<option /g) || []).length >= 800, "every condition is offered");
+  const m = run("JSON.stringify(dxKbMatch('primary open angle glaucoma (poag)'))");
+  assert.ok(JSON.parse(m).icd, "a picked name carries the condition's code");
+  assert.strictEqual(run("dxKbMatch('my own words')"), null);
+  run("dxPut(V, 'dx', 'Primary Open Angle Glaucoma (POAG)', dxKbMatch('Primary Open Angle Glaucoma (POAG)'))");
+  const it = JSON.parse(run("JSON.stringify(dxChosen(V)[0])"));
+  assert.strictEqual(it.src, "own");
+  assert.ok(it.icd);
+});

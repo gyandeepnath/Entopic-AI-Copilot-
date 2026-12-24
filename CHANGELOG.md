@@ -5,6 +5,13 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.72 / KB 1.19.44 — Search the conditions Entopic knows while adding a diagnosis (founder ask, part 6)
+
+- The box where you add your own diagnosis now offers every condition in Entopic's knowledge base as you type a few letters. A name picked from the list carries its ICD-10 code into the report; anything else typed stays your own words.
+- In the condition builder, the name box offers the same list, and says when the condition you are writing is already in Entopic, so it is not added twice.
+- No engine or condition content changed. Test added to tests/clinician-dx.test.js.
+
+---
 ## v1.19.71 / KB 1.19.44 — Normal results now lower what they argue against (founder ask, part 1)
 
 - Until now a normal result changed nothing: with high pressure, cupping, a field defect and a shallow chamber, angle-closure glaucoma stayed first at 80% after open angles were entered on gonioscopy; with blur at 50, a clear lens left nuclear cataract at 68%. Only a normal pressure was ever read.

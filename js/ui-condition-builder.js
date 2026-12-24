@@ -354,8 +354,10 @@ function cbRender() {
        'as yours. It can never displace or hide a red flag.</div>';
 
   h += '<div class="cb-field"><div class="cb-lab">Name</div>' +
-    '<input id="cbName" value="' + escHtml(d.name) + '" placeholder="e.g. Evening dryness — my pattern" ' +
-    'oninput="CB.draft.name=this.value">' +
+    '<input id="cbName" list="cbKbNames" autocomplete="off" value="' + escHtml(d.name) + '" placeholder="e.g. Evening dryness — my pattern" ' +
+    'oninput="CB.draft.name=this.value;cbNameCheck(this.value)">' +
+    ((typeof dxKbListHtml === "function") ? dxKbListHtml().replace('id="dxKbList"', 'id="cbKbNames"') : '') +
+    '<div id="cbNameHint" class="cb-hint">' + escHtml(cbNameHintText(d.name)) + '</div>' +
     '</div>';
 
   h += cbTokenChips("req", "Required findings", "— all of these must be present for it to fire");
@@ -419,4 +421,15 @@ function cbMyConditionsHtml() {
   h += '<button class="btn btn-p" style="margin-top:8px" onclick="cbOpen()">New condition +</button>';
   h += '</div>';
   return h;
+}
+
+/* Founder ask 2026-12-25: say when the condition is already in Entopic, so a
+   clinician who cannot see the knowledge base does not write it again. */
+function cbNameHintText(name) {
+  var hit = (typeof dxKbMatch === "function") ? dxKbMatch(name) : null;
+  return hit ? hit.n + " is already in Entopic's knowledge base. Open it from Knowledge to see what it uses, or name yours differently." : "";
+}
+function cbNameCheck(name) {
+  var el = (typeof document !== "undefined") ? document.getElementById("cbNameHint") : null;
+  if (el) el.textContent = cbNameHintText(name);
 }
