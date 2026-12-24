@@ -321,7 +321,92 @@ function renderSpectacleAdvisor() {
   }
   h += '</div>';
 
+  /* Frame (founder ask, 2026-12-25) */
+  var frame = recommendFrame();
+  if (frame.length) {
+    h += '<div style="padding:8px;border:1px solid var(--fg);border-radius:var(--r);margin-bottom:8px;background:var(--sn)">';
+    h += '<div style="font-weight:600;font-size:.7rem;margin-bottom:3px">Frame</div>';
+    for (var fi = 0; fi < frame.length; fi++) h += '<div style="font-size:.56rem;color:var(--sl);padding:1px 0">' + frame[fi] + '</div>';
+    h += '</div>';
+  }
+
+  /* One tap into the prescription's lens boxes: blanks only, never over a choice. */
+  var plan = saPrescriptionPicks();
+  var fills = Object.keys(plan).filter(function (k) { return plan[k] && !(V.rx && V.rx[k]); });
+  if (fills.length) {
+    h += '<button class="btn btn-s" style="font-size:.6rem" onclick="saUsePicks()">Use these in the prescription (' +
+      fills.map(function (k) { return plan[k]; }).join(", ") + ')</button>';
+    h += '<div style="font-size:.5rem;color:var(--sv);margin-top:2px">Fills only the lens boxes you have not chosen yet; you can change each one in the prescription.</div>';
+  }
+
   return h;
+}
+
+/* The advisor's picks, mapped onto the prescription's own option lists
+   (RX_LENS_TYPES / _MATERIALS / _COATINGS in js/ui-report.js). */
+function saPrescriptionPicks() {
+  var pick = function (text, list) {
+    if (!text || !Array.isArray(list)) return "";
+    var t = String(text).toLowerCase(), best = "", at = 1e9;
+    list.forEach(function (o) { if (!o) return; var i = t.indexOf(o.toLowerCase()); if (i >= 0 && i < at) { best = o; at = i; } });
+    return best;
+  };
+  var out = { lens_type: "", lens_material: "", lens_coating: "" };
+  var mats = (typeof RX_LENS_MATERIALS !== "undefined") ? RX_LENS_MATERIALS : [];
+  var idx = recommendLensIndex();
+  out.lens_material = pick(idx && idx.index, mats);
+  if (!out.lens_material && idx && /1\.6[07]/.test(idx.index)) out.lens_material = pick("Hi-Index " + /1\.6[07]/.exec(idx.index)[0], mats);
+  if (saAge() > 0 && saAge() < 16 && mats.indexOf("Polycarbonate (1.59)") >= 0) out.lens_material = "Polycarbonate (1.59)";
+  var primary = (recommendLensDesign() || []).filter(function (d) { return d.priority === "primary"; })[0];
+  var types = (typeof RX_LENS_TYPES !== "undefined") ? RX_LENS_TYPES : [];
+  if (primary) {
+    var d = String(primary.design).toLowerCase();
+    out.lens_type = /occupational|office/.test(d) ? "Occupational / Office"
+      : /digital|freeform/.test(d) ? "Progressive — Digital/Freeform"
+      : /progressive/.test(d) ? "Progressive — Standard"
+      : /bifocal/.test(d) ? "Bifocal — Flat Top D28"
+      : /single vision/.test(d) ? "Single Vision" : "";
+    if (types.indexOf(out.lens_type) < 0) out.lens_type = "";
+  } else if (types.indexOf("Single Vision") >= 0) out.lens_type = "Single Vision";
+  var essential = (recommendCoatings() || []).filter(function (c) { return c.priority === "essential"; })[0];
+  out.lens_coating = essential ? pick(essential.coating.replace(/\/AR/, ""), (typeof RX_LENS_COATINGS !== "undefined") ? RX_LENS_COATINGS : []) : "";
+  if (essential && !out.lens_coating && /anti-reflect/i.test(essential.coating)) out.lens_coating = "Anti-reflective (MAR)";
+  return out;
+}
+
+function saUsePicks() {
+  if (typeof V === "undefined" || !V) return;
+  if (!V.rx) V.rx = {};
+  var plan = saPrescriptionPicks(), n = 0;
+  Object.keys(plan).forEach(function (k) { if (plan[k] && !V.rx[k]) { V.rx[k] = plan[k]; n++; } });
+  if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
+  if (typeof toast === "function") toast(n ? "Added to the prescription's lens boxes." : "The lens boxes are already chosen.");
+  if (typeof renderMain === "function") renderMain();
+}
+
+/* Frame advice from the prescription. Plain optics: edge (minus) and centre
+   (plus) thickness grow with the lens's size, so a smaller, rounder frame
+   keeps a strong lens thinner and lighter; a multifocal needs frame depth
+   for its reading zone; children's lenses and frames are chosen for impact
+   safety. Qualitative only: no fitting measurement is invented here. */
+function recommendFrame() {
+  var out = [];
+  var mer = function (e) {
+    var sph = parseFloat(saRx(e, "sph")), cyl = parseFloat(saRx(e, "cyl"));
+    sph = isFinite(sph) ? sph : 0; cyl = isFinite(cyl) ? cyl : 0;
+    return [sph, sph + cyl];
+  };
+  var all = mer("od").concat(mer("os"));
+  var minMer = Math.min.apply(null, all), maxMer = Math.max.apply(null, all);
+  if (minMer <= -6) out.push("Strong minus power: a smaller, rounder frame with a full rim hides the thick lens edges.");
+  if (maxMer >= 4) out.push("Strong plus power: a small, round frame keeps the lens centre thinner and lighter.");
+  var hasAdd = !!(parseFloat(saRx("od", "add")) || parseFloat(saRx("os", "add")));
+  if (hasAdd) out.push("Bifocal or progressive: choose a frame deep enough for the reading zone, and check the fitting height the lens design needs.");
+  var seOd = mer("od")[0] + (mer("od")[1] - mer("od")[0]) / 2, seOs = mer("os")[0] + (mer("os")[1] - mer("os")[0]) / 2;
+  if (Math.abs(seOd - seOs) >= 2) out.push("Unequal powers: the same lens material in both eyes and a smaller frame keep the two lenses' thickness and weight closer.");
+  var age = saAge();
+  if (age > 0 && age < 16) out.push("Child: a sturdy frame with spring hinges, and polycarbonate or Trivex lenses for impact safety.");
+  return out;
 }
 
 /* ═══════════════════════════════════════════════════════════════ */

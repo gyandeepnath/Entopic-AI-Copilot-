@@ -41,3 +41,19 @@ test("spherical equivalent and correction to 6/6", () => {
   assert.match(rows[0].correction, /full/);
   assert.match(rows[1].correction, /corrects only to 6\/12/);
 });
+
+test("lens advice fills the prescription's blank lens boxes only, and frame advice follows the power", () => {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/ui-report.js"), "utf8").match(/var RX_LENS_TYPES[\s\S]*?var RX_VALIDITY_OPTIONS/)[0].replace("var RX_VALIDITY_OPTIONS", "var _x"), ctx);
+  vm.runInContext("V = blankVisit(); P = { age: '30' }; V.rx.od_sph='-7.00'; V.rx.os_sph='-6.50';", ctx);
+  const picks = JSON.parse(vm.runInContext("JSON.stringify(saPrescriptionPicks())", ctx));
+  assert.match(picks.lens_material, /^Hi-Index 1\.(67|74)$/);
+  assert.strictEqual(picks.lens_type, "Single Vision");
+  assert.strictEqual(picks.lens_coating, "Anti-reflective (MAR)");
+  vm.runInContext("V.rx.lens_material='Glass'; saUsePicks();", ctx);
+  assert.strictEqual(vm.runInContext("V.rx.lens_material", ctx), "Glass", "a choice already made is kept");
+  assert.strictEqual(vm.runInContext("V.rx.lens_type", ctx), "Single Vision");
+  const frame = JSON.parse(vm.runInContext("JSON.stringify(recommendFrame())", ctx));
+  assert.ok(frame.some((x) => /minus/.test(x)));
+  vm.runInContext("P = { age: '8' }; V = blankVisit(); V.rx.od_sph='+1.00'; V.rx.os_sph='+1.00';", ctx);
+  assert.strictEqual(JSON.parse(vm.runInContext("JSON.stringify(saPrescriptionPicks())", ctx)).lens_material, "Polycarbonate (1.59)");
+});

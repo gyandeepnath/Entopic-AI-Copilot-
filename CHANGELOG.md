@@ -5,6 +5,13 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.74 / KB 1.19.44 — Lens advice goes into the prescription with one tap, and frame advice (founder ask, part 5)
+
+- The spectacle advisor now has a button that puts its lens type, material and essential coating into the prescription's lens boxes. It fills only the boxes not chosen yet, so a choice already made is kept, and each one can still be changed. For a child under 16 it picks polycarbonate, for impact safety.
+- A new Frame section gives plain advice from the powers: a smaller, rounder full-rim frame for strong minus lenses, a small round frame for strong plus, enough depth for a bifocal or progressive, the same material in both eyes when the powers differ by 2 D or more, and a sturdy frame with spring hinges for a child. It names no fitting measurement.
+- No engine or condition content changed. Test added to tests/refraction-analysis.test.js.
+
+---
 ## v1.19.73 / KB 1.19.44 — Refraction analysis: the type of refractive error, and whether it corrects to 6/6 (founder ask, part 4)
 
 - Under the subjective refraction, each eye's powers are now named: myopia or hyperopia, or simple, compound or mixed astigmatism by its two principal meridians, with the axis read as with-the-rule (minus-cylinder axis 180 ± 30), against-the-rule (90 ± 30) or oblique, in either cylinder form, and the spherical equivalent (AAO Refractive Errors PPP, Ophthalmology 2023;130(3):P1-P60, doi 10.1016/j.ophtha.2022.10.031).
