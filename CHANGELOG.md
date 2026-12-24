@@ -6,6 +6,40 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Medication alerts read negatives and allergies, list high risk first, and name their sources (v1.19.46, KB 1.19.29)
+
+**Why:** founder decision 24 ("Fix reading and advice"). The Advisory panel's Medication
+Alerts (`checkMedicationAlerts`, js/ui-advisory.js) matched a drug name anywhere, so
+"No steroids" showed three steroid alerts and "Allergic to doxycycline" a doxycycline
+alert, although the engine already ignores both. `riskOrder[a.risk] || 3` turned "high"
+(0) into 3, so high-risk effects were listed last. Four pieces of drug advice were wrong
+or incomplete, and no entry named a source.
+
+**What:**
+- Mentions are read as the engine reads them (`medMentionStatus`): negated and allergy
+  mentions raise nothing; past use still counts. High risk is listed first.
+- Hydroxychloroquine: dose ≤5 mg/kg/day real weight; AAO 2016 (Marmor, Ophthalmology
+  123(6):1386-94, doi 10.1016/j.ophtha.2016.01.058) asks for a baseline fundus exam, then
+  yearly SD-OCT and automated fields from 5 years, looking beyond the central macula in
+  Asian patients; RCOphth 2020 (Yusuf 2021, Eye 35(6):1532-1537, doi
+  10.1038/s41433-020-01380-2) has no baseline test and yearly monitoring from 5 years.
+  Both start sooner with risk factors. The guideline is named beside each.
+- Chloroquine: yearly monitoring from 1 year of use (RCOphth 2020); dose ≤2.3 mg/kg/day
+  real weight (AAO 2016).
+- Apixaban, rivaroxaban, dabigatran, edoxaban and an unnamed "anticoagulant" or "blood
+  thinner" have their own entry, without the INR advice, which stays with warfarin.
+- Topiramate: with sudden blur, eye pain, a myopic shift, a shallow chamber or raised IOP,
+  urgent referral and same-day contact with the prescriber about stopping it (withdrawal
+  can bring on seizures); iridotomy does not help ciliochoroidal effusion.
+- Every entry carries a source, shown under its alert: six are sourced (steroids, HCQ, CQ,
+  tamsulosin, topiramate, ethambutol); eleven are marked "UNSOURCED — awaiting founder
+  review".
+- The differential, red-flag alerts and 57 common visits are unchanged. No sign-offs reset.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Reminder to check eye pressure and lens for steroid users (v1.19.45, KB 1.19.28)
 
 **Why:** founder decision 23 ("Any steroid route"). Nothing reminded the clinician to check

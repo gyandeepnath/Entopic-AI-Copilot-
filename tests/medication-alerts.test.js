@@ -1,0 +1,53 @@
+/* Founder decision 24 (2026-12-24, "Fix reading and advice"): the Advisory
+   panel's Medication Alerts (js/ui-advisory.js, checkMedicationAlerts) read a
+   mention the way the engine does, list high risk first, and carry a source.
+   "No steroids" had shown three steroid alerts and "allergic to doxycycline" a
+   doxycycline alert; `riskOrder[a.risk] || 3` had sorted high risk (0) last. */
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const vm = require("vm");
+const fs = require("fs");
+const path = require("path");
+
+function load() {
+  const ctx = { console };
+  vm.createContext(ctx);
+  const root = path.join(__dirname, "..");
+  for (const f of ["knowledge/medications.js", "js/medication-checker.js"]) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx);
+  const src = fs.readFileSync(path.join(root, "js/ui-advisory.js"), "utf8");
+  const i = src.indexOf("function checkMedicationAlerts");
+  vm.runInContext(src.slice(i, src.indexOf("\n}\n", i) + 3), ctx);
+  return ctx;
+}
+const ctx = load();
+const alerts = (t) => Array.from(ctx.checkMedicationAlerts(t));
+
+test("decision 24: negated and allergy mentions raise no medication alert", () => {
+  assert.strictEqual(alerts("No steroids").length, 0);
+  assert.strictEqual(alerts("Allergic to doxycycline").length, 0);
+  assert.ok(alerts("Prednisolone 5mg").length > 0);
+  assert.ok(alerts("Stopped prednisolone last year").length > 0, "past use still counts");
+});
+
+test("decision 24: high-risk effects come first", () => {
+  const r = alerts("Prednisolone 5mg").map((a) => a.risk);
+  assert.strictEqual(r[0], "high");
+  assert.deepStrictEqual(r, r.slice().sort((a, b) => ({ high: 0, moderate: 1, low: 2 }[a] - { high: 0, moderate: 1, low: 2 }[b])));
+});
+
+test("decision 24: the four corrected drug notes", () => {
+  const act = (t) => alerts(t).map((a) => a.action).join(" | ");
+  assert.ok(/AAO 2016: baseline fundus exam/.test(act("hydroxychloroquine 200mg")) && /RCOphth 2020: no baseline test/.test(act("hydroxychloroquine 200mg")));
+  assert.ok(/Asian patients test beyond the central macula/.test(act("hydroxychloroquine 200mg")));
+  assert.ok(/yearly monitoring from 1 year of use \(RCOphth 2020\)/.test(act("chloroquine 250mg")));
+  assert.ok(!/INR/.test(act("apixaban 5mg")) && !/INR/.test(act("rivaroxaban 20mg")));
+  assert.ok(/INR/.test(act("warfarin 5mg")));
+  assert.ok(/urgent referral, and same-day contact with the prescriber/.test(act("topiramate 50mg")) && /seizures/.test(act("topiramate 50mg")));
+});
+
+test("decision 24: every drug carries a source or is marked unsourced", () => {
+  for (const m of vm.runInContext("MEDICATION_OCULAR_EFFECTS", ctx)) {
+    assert.ok(typeof m.source === "string" && m.source.length > 10, m.drug);
+  }
+});

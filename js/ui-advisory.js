@@ -90,7 +90,8 @@ function renderAdvisory() {
         /* Drug name, effect and action all come from the medications data file,
            which a published bundle can extend. */
         h += '<div class="alert-box warn" style="font-size:.6rem"><b>' + escH(ma.drug) + '</b>: ' + escH(ma.effect) +
-          (ma.action ? '<br><span style="color:var(--sl)">' + escH(ma.action) + '</span>' : '') + '</div>';
+          (ma.action ? '<br><span style="color:var(--sl)">' + escH(ma.action) + '</span>' : '') +
+          (ma.source ? '<br><span style="color:var(--sv);font-size:.52rem">Source: ' + escH(ma.source) + '</span>' : '') + '</div>';
       }
       /* CS-10. Stating the limit is the safety feature. A clinician who sees a
          drug list produce alerts will reasonably infer that the ones it does
@@ -537,6 +538,11 @@ function checkMedicationAlerts(medicationText) {
       if (hit) { found = true; break; }
     }
 
+    /* Decision 24: read the mention as the engine does. "No steroids" and
+       "allergic to doxycycline" showed the drug's alerts. Past use still counts. */
+    if (found && typeof medMentionStatus === "function" && typeof medStatusCountsAsExposure === "function" &&
+        !medStatusCountsAsExposure(medMentionStatus(text, med.aliases[a]))) found = false;
+
     if (found) {
       /* Add each effect as a separate alert */
       for (var e = 0; e < med.effects.length; e++) {
@@ -545,7 +551,8 @@ function checkMedicationAlerts(medicationText) {
           drug: med.drug,
           effect: eff.condition + ' (risk: ' + eff.risk + ', onset: ' + eff.onset + ')',
           action: eff.action,
-          risk: eff.risk
+          risk: eff.risk,
+          source: med.source || ""
         });
       }
     }
@@ -554,7 +561,10 @@ function checkMedicationAlerts(medicationText) {
   /* Sort by risk level */
   var riskOrder = { "high": 0, "moderate": 1, "low": 2 };
   alerts.sort(function(a, b) {
-    return (riskOrder[a.risk] || 3) - (riskOrder[b.risk] || 3);
+    /* "|| 3" turned high (0) into 3, so high risk sorted LAST (decision 24). */
+    var ra = Object.prototype.hasOwnProperty.call(riskOrder, a.risk) ? riskOrder[a.risk] : 3;
+    var rb = Object.prototype.hasOwnProperty.call(riskOrder, b.risk) ? riskOrder[b.risk] : 3;
+    return ra - rb;
   });
 
   return alerts;
