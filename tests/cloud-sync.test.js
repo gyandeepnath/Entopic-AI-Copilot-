@@ -433,3 +433,63 @@ test("an expired sign-in is renewed once, with the public key, then the call is 
   assert.deepStrictEqual(seen.map((x) => x.auth), ["Bearer old-at", "Bearer k", "Bearer new-at"]);
   assert.strictEqual(vm.runInContext("CLOUD.session.refresh_token", s), "new-rt");
 });
+
+
+/* ── Decision 37, fix 4: two devices change one patient's orders offline ── */
+function orderOf(id, extra) {
+  return Object.assign({ id, created_at: "2026-12-20T09:00:00Z", status: "ordered", reviewed_at: "",
+    items: [{ code: "OCT", eye: "OU", status: "ordered", result: {} }] }, extra || {});
+}
+const synced = (orders) => ({ id: "p1", first_name: "Asha", orders,
+  updated: "2026-12-20T09:00:00Z", _cloud_updated: "2026-12-20T09:00:01Z", _cloud_local: "2026-12-20T09:00:00Z" });
+
+test("decision 37: orders raised on two offline devices are both kept, none doubled", () => {
+  const sb = makeSandbox({ patients: [synced([orderOf("o1")])] });
+  /* this device, offline: raised o2 */
+  const mine = sb._patients[0];
+  mine.orders.push(orderOf("o2", { updated_at: "2026-12-21T10:00:00Z" })); mine.updated = "2026-12-21T10:00:00Z";
+  /* the other device, offline: raised o3, then synced first */
+  const theirs = { id: "p1", first_name: "Asha", updated: "2026-12-21T11:00:00Z",
+    orders: [orderOf("o1"), orderOf("o3", { updated_at: "2026-12-21T11:00:00Z" })] };
+  const n = sb.cloudMergeRows("patients", [{ id: "p1", data: theirs, updated_at: "2026-12-21T11:00:05Z" }]);
+  assert.strictEqual(n, 1);
+  assert.deepStrictEqual([...sb._patients[0].orders].map((o) => o.id).sort(), ["o1", "o2", "o3"]);
+  assert.deepStrictEqual([...sb.cloudConflicts()], [], "orders alone are not a conflict");
+  assert.ok(sb.cloudIsDirtyRecord(sb._patients[0]), "the merged record is pushed back");
+});
+
+test("decision 37: one order edited on both devices keeps the result and the review", () => {
+  const sb = makeSandbox({ patients: [synced([orderOf("o1")])] });
+  const mine = sb._patients[0];
+  /* this device: the technician recorded the OCT result */
+  mine.orders[0] = orderOf("o1", { updated_at: "2026-12-21T10:00:00Z", status: "completed",
+    items: [{ code: "OCT", eye: "OU", status: "completed", result: { cmt: 250 }, performed_at: "2026-12-21T10:00:00Z" }] });
+  mine.updated = "2026-12-21T10:00:00Z";
+  /* the other device: the clinician added a note to the same order, later */
+  const theirs = { id: "p1", first_name: "Asha", updated: "2026-12-21T11:00:00Z",
+    orders: [orderOf("o1", { updated_at: "2026-12-21T11:00:00Z", note: "please do macula cube" })] };
+  sb.cloudMergeRows("patients", [{ id: "p1", data: theirs, updated_at: "2026-12-21T11:00:05Z" }]);
+  const o = sb._patients[0].orders;
+  assert.strictEqual(o.length, 1);
+  assert.strictEqual(o[0].note, "please do macula cube", "the later edit is the base");
+  assert.strictEqual(o[0].items[0].status, "completed", "the result recorded offline is not lost");
+  assert.strictEqual(o[0].items[0].result.cmt, 250);
+});
+
+test("decision 37: other fields changed on both sides stay a conflict, with the orders merged", () => {
+  const sb = makeSandbox({ patients: [synced([orderOf("o1")])] });
+  const mine = sb._patients[0];
+  mine.first_name = "Asha K"; mine.orders.push(orderOf("o2", { updated_at: "2026-12-21T10:00:00Z" })); mine.updated = "2026-12-21T10:00:00Z";
+  const theirs = { id: "p1", first_name: "Asha R", updated: "2026-12-21T11:00:00Z", orders: [orderOf("o1"), orderOf("o3")] };
+  sb.cloudMergeRows("patients", [{ id: "p1", data: theirs, updated_at: "2026-12-21T11:00:05Z" }]);
+  assert.deepStrictEqual([...sb.cloudConflicts()], ["patients:p1"]);
+  assert.strictEqual(sb._patients[0].first_name, "Asha K", "local kept, as before");
+  assert.deepStrictEqual([...sb._patients[0].orders].map((x) => x.id).sort(), ["o1", "o2", "o3"]);
+});
+
+test("decision 37: existing orders with no updated_at carry over unchanged", () => {
+  const sb = makeSandbox({ patients: [synced([orderOf("o1"), orderOf("o2")])] });
+  const n = sb.cloudMergeRows("patients", [{ id: "p1", data: synced([orderOf("o1"), orderOf("o2")]), updated_at: "2026-12-20T09:00:01Z" }]);
+  assert.strictEqual(n, 0);
+  assert.deepStrictEqual([...sb._patients[0].orders].map((o) => o.id), ["o1", "o2"]);
+});

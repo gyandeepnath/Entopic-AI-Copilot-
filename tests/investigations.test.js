@@ -245,3 +245,15 @@ test("opening an investigation report goes through the validated opener", () => 
   assert.match(body, /attachOpenRecord\(rec\)/, "one opener for both attachment surfaces");
   assert.doesNotMatch(body, /document\.write|\.location\s*=/, "no second, unvalidated copy");
 });
+
+test("decision 37: a changed order gets its own updated_at, an untouched one keeps its own", () => {
+  const sb = makeSandbox();
+  openExam(sb);
+  const a = raise(sb), b = raise(sb, ["FFA"]);
+  const before = clone(stored(sb).orders);
+  assert.ok(before.every((o) => o.updated_at), "a new order is stamped");
+  sb.invCancelOrder(a.id);
+  const after = stored(sb).orders;
+  assert.strictEqual(after.find((o) => o.id === b.id).updated_at, before.find((o) => o.id === b.id).updated_at, "the other order is not restamped");
+  assert.ok(after.find((o) => o.id === a.id).updated_at >= before.find((o) => o.id === a.id).updated_at);
+});

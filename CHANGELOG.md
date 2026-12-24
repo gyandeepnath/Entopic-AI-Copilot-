@@ -6,6 +6,33 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Two devices changing one patient's orders no longer clash (v1.19.62, KB 1.19.41)
+
+**Why:** founder decision 37, fix 4. A patient record syncs whole. When two devices changed the
+same patient's investigation orders before either synced, the second was recorded as a conflict
+and its orders or results did not arrive.
+
+**What (`js/cloud-replication.js`, `js/investigations.js`):**
+- Each order now carries its own `updated_at`, stamped when that order changes.
+- On a sync clash, orders are merged one by one, by id: an order raised on either device is
+  kept once; for one order edited on both, the later edit is the base, a recorded result is
+  never replaced by a test not yet done, a review is kept, and a result outweighs a cancel.
+- If the two copies differ only in their orders, the merge settles it and the result is pushed.
+  If anything else differs too, the orders are still merged and the conflict is recorded, as
+  before.
+- Existing orders need no change: an order with no `updated_at` falls back to its creation time.
+
+**Divergence:** the decision described each order as its own synced record. That needs a new
+table on every clinic's server. Merging orders inside the patient record gives the same result
+for two devices without a server change, so it was done that way. NEEDS_REVIEW keeps the separate
+table as an option for a busy unit.
+
+**Tests:** orders raised on two offline devices are both kept, none doubled; one order edited on
+both keeps the result and the later note; other fields changed on both stay a conflict with the
+orders merged; existing orders with no stamp carry over unchanged.
+
+---
+
 ## 2026-12-24 — A typed hydroxychloroquine counts toward HCQ retinopathy (v1.19.61, KB 1.19.41)
 
 **Why:** founder decision 37, fix 3. Typing hydroxychloroquine showed the medication note but

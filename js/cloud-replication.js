@@ -425,6 +425,7 @@ function cloudMergeRows(kind, rows) {
       continue;
     }
     if (remoteNewer && !localModified) { local[idx] = rec; changed++; }
+    else if (remoteNewer && localModified && kind === "patients" && cloudMergePatientOrders(prev, rec)) { changed++; }
     else if (remoteNewer && localModified) { cloudRecordConflict(kind, row.id); }
     /* else: local is newer or unchanged — keep it */
   }
@@ -437,6 +438,52 @@ function cloudMergeRows(kind, rows) {
     try { save(local); } finally { CLOUD._suppress = false; }
   }
   return changed;
+}
+
+/* ── Two devices, one patient's orders (decision 37, fix 4) ──────────
+   A patient record syncs whole. When this device and another both changed the
+   same patient before either synced, the orders are merged order by order, by
+   id, so neither device's order, result or review is lost or doubled. If the
+   two copies differ only in their orders, that is the whole merge: the result
+   is saved and pushed. If anything else differs too, the orders are still
+   merged into this device's copy and the conflict is recorded as before.
+   Returns true when the merge settled the conflict. */
+function cloudOrderStamp(o) { return cloudEpoch(o.updated_at || o.reviewed_at || o.created_at); }
+function cloudItemRank(it) { return !it ? -1 : it.status === "completed" ? 2 : it.status === "in_progress" ? 1 : 0; }
+function cloudMergeOrder(a, b) {
+  var base = cloudOrderStamp(b) > cloudOrderStamp(a) ? b : a, other = base === a ? b : a;
+  var m = JSON.parse(JSON.stringify(base));
+  var oi = Array.isArray(other.items) ? other.items : [];
+  m.items = (Array.isArray(m.items) ? m.items : []).map(function (it, i) {
+    var o = oi[i] && it && oi[i].code === it.code && oi[i].eye === it.eye ? oi[i] : null;
+    return o && cloudItemRank(o) > cloudItemRank(it) ? JSON.parse(JSON.stringify(o)) : it;
+  });
+  if (!m.reviewed_at && other.reviewed_at) { m.reviewed_at = other.reviewed_at; m.reviewed_by = other.reviewed_by; m.review_note = other.review_note; m.status = "reviewed"; }
+  var started = m.items.some(function (it) { return cloudItemRank(it) > 0; });
+  if (m.status === "cancelled" && started) m.status = "ordered";       /* a result outweighs a cancel */
+  if (typeof invRecomputeStatus === "function") invRecomputeStatus(m);
+  m.updated_at = new Date(Math.max(cloudOrderStamp(a), cloudOrderStamp(b))).toISOString();
+  return m;
+}
+function cloudMergeOrders(mine, theirs) {
+  var out = [], at = Object.create(null);
+  (Array.isArray(mine) ? mine : []).concat(Array.isArray(theirs) ? theirs : []).forEach(function (o) {
+    if (!o || typeof o !== "object") return;
+    if (!o.id) { out.push(o); return; }
+    if (at[o.id] === undefined) { at[o.id] = out.length; out.push(o); }
+    else out[at[o.id]] = cloudMergeOrder(out[at[o.id]], o);
+  });
+  return out;
+}
+function cloudMergePatientOrders(prev, rec) {
+  var skip = { orders: 1, updated: 1 };
+  function rest(p) { var c = {}; Object.keys(p).sort().forEach(function (k) { if (!skip[k] && k.indexOf("_cloud") !== 0) c[k] = p[k]; }); return JSON.stringify(c); }
+  if (!Array.isArray(prev.orders) && !Array.isArray(rec.orders)) return false;
+  prev.orders = cloudMergeOrders(prev.orders, rec.orders);
+  if (rest(prev) !== rest(rec)) return false;
+  prev._cloud_updated = rec._cloud_updated; prev._cloud_local = rec._cloud_local;   /* in step with the server's copy, then newer: pushed */
+  prev.updated = new Date(Math.max(Date.now(), cloudEpoch(rec.updated) + 1)).toISOString();
+  return true;
 }
 
 /* Conflicts are surfaced, not swallowed. */

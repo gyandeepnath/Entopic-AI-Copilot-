@@ -380,7 +380,7 @@ function invSavePatient(pt) {
   var stamp = new Date().toISOString();
   pt.updated = stamp;
   for (var i = 0; i < pts.length; i++) {
-    if (pts[i].id === pt.id) { pts[i] = pt; found = true; break; }
+    if (pts[i].id === pt.id) { invStampChangedOrders(pts[i].orders, pt.orders, stamp); pts[i] = pt; found = true; break; }
   }
   if (!found) return false;
   var ok = savePatients(pts) !== false;
@@ -390,6 +390,20 @@ function invSavePatient(pt) {
     P.updated = stamp;
   }
   return ok;
+}
+
+/* Decision 37, fix 4: each order carries its own `updated_at`, so sync can
+   merge two devices' changes to one patient's orders order by order
+   (cloudMergeOrders, js/cloud-replication.js). An order whose content changed
+   since it was stored gets this save's stamp. */
+function invStampChangedOrders(before, after, stamp) {
+  var old = Object.create(null);
+  (Array.isArray(before) ? before : []).forEach(function (o) { if (o && o.id) old[o.id] = o; });
+  function body(o) { var c = {}; for (var k in o) if (k !== "updated_at") c[k] = o[k]; return JSON.stringify(c); }
+  (Array.isArray(after) ? after : []).forEach(function (o) {
+    if (!o || typeof o !== "object" || !o.id) return;
+    if (!old[o.id] || body(old[o.id]) !== body(o)) o.updated_at = stamp;
+  });
 }
 
 /* Apply `fn` to the STORED copy of a patient and write it. The exam's `P` may
