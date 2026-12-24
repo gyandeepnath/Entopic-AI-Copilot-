@@ -223,3 +223,14 @@ test("decision 15: past amblyopia adds its own history sign, not suppression", (
   assert.ok(users.includes("Anisometropic Amblyopia"));
   assert.ok(require("vm").runInContext("isContextOnlyToken('amblyopia_history')", eng.context));
 });
+
+/* Founder decision 17 (2026-12-24): a dendritic ulcer is not by itself a
+   recurrence (a first HSV episode is not one), so the exam finding no longer
+   adds recurrent_episode. It put Ligneous Conjunctivitis 2nd beside every
+   dendrite. A recurrence is recorded as onset "Recurrent". */
+test("decision 17: the dendritic ulcer finding does not add a recurrence", () => {
+  const map = require("vm").runInContext("FINDING_TOKEN_MAP", eng.context);
+  const toks = Array.from(map["Dendritic ulcer"]);
+  assert.ok(toks.includes("dendritic_ulcer"));
+  assert.ok(!toks.includes("recurrent_episode"));
+});

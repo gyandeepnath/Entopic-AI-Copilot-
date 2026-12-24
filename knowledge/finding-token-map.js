@@ -327,7 +327,7 @@ var FINDING_TOKEN_MAP = {
   "Cobblestone papillae": ["giant_papillae","itching_dominant","cobblestone_papillae"],
   "Epithelial defect": ["pain_acute","foreign_body_sensation","epithelial_defect"],
   "Punctate staining (SPK)": ["punctate_staining","dryness","punctate_staining_spk"],
-  "Dendritic ulcer": ["pain_moderate","photophobia","recurrent_episode","dendritic_ulcer"],
+  "Dendritic ulcer": ["pain_moderate","photophobia","dendritic_ulcer"],
   "Stromal infiltrate": ["pain_severe","reduced_vision","stromal_infiltrate"],
   "Corneal edema": ["corneal_edema","blur","halos"],
   "Corneal opacity — central": ["corneal_opacity","reduced_vision","corneal_opacity_central"],

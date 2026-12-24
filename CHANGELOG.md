@@ -6,6 +6,24 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — A dendritic ulcer is not a recurrence (v1.19.39, KB 1.19.22)
+
+**Why:** founder decision 17 ("Stop it counting"). The "Dendritic ulcer" exam finding
+added `recurrent_episode`, although a first herpes episode is not a recurrence. A red,
+photophobic eye with a dendrite showed Ligneous Conjunctivitis 2nd (54%) and Behcet 4th.
+
+**What:**
+- The finding now adds pain, photophobia and `dendritic_ulcer` only.
+- Red, photophobic eye with a dendrite: Herpes Simplex Keratitis stays 1st (72% to 68%);
+  Ligneous Conjunctivitis and Behcet no longer show.
+- With onset "Recurrent" the result is as before (Herpes Simplex Keratitis 80%,
+  Ligneous Conjunctivitis 2nd at 55%).
+- No condition changed, so no sign-offs reset; no test presentation changed.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Toxoplasma and Behcet keep a route through past uveitis (v1.19.38, KB 1.19.21)
 
 **Why:** founder decision 16 ("Add both routes"). Since v1.19.36 the past uveitis tick

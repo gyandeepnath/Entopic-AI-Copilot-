@@ -10566,8 +10566,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "dictionary",
-      "engine_derived",
-      "finding_map"
+      "engine_derived"
     ],
     "usage": {
       "req": 8,
