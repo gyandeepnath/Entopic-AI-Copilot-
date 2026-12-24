@@ -22,8 +22,10 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── ANTIMALARIALS ── */
   {
     drug: "Hydroxychloroquine",
+    use_token: "hcq_use",
     source: "Marmor 2016 (AAO), Ophthalmology 123(6):1386-94, doi 10.1016/j.ophtha.2016.01.058; Yusuf 2021 (RCOphth 2020), Eye 35(6):1532-1537, doi 10.1038/s41433-020-01380-2",
-    aliases: ["hydroxychloroquine", "plaquenil", "HCQ"],
+    /* Decision 37: Indian brands from 1mg's hydroxychloroquine page (2026-12-24). */
+    aliases: ["hydroxychloroquine", "plaquenil", "HCQ", "hcqs", "zy-q", "zy q", "zyq", "oxcq", "hqtor", "qdmrd", "hyq", "cartiquin", "winflam", "hq-star"],
     effects: [
       { condition: "Macular toxicity (Bull's eye)", risk: "moderate", onset: "years (>5 years use)", action: "Dose ≤5 mg/kg/day real weight. AAO 2016: baseline fundus exam, then yearly SD-OCT and automated fields from 5 years (sooner with major risk factors); in Asian patients test beyond the central macula (24-2 / 30-2). RCOphth 2020: no baseline test; yearly from 5 years, sooner with risk factors." },
       { condition: "Corneal deposits", risk: "low", onset: "months", action: "Usually asymptomatic — monitor" }
@@ -32,6 +34,7 @@ var MEDICATION_OCULAR_EFFECTS = [
 
   {
     drug: "Chloroquine",
+    use_token: "hcq_use",
     source: "Yusuf 2021 (RCOphth 2020), Eye 35(6):1532-1537, doi 10.1038/s41433-020-01380-2; Marmor 2016 (AAO), Ophthalmology 123(6):1386-94",
     aliases: ["chloroquine"],
     effects: [

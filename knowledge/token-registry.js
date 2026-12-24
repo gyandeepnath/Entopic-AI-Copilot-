@@ -5216,6 +5216,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "hcq_use": {
+    "type_hint": "symptom",
+    "sources": [
+      "symptom_chip"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "head_injury_history": {
     "type_hint": "symptom",
     "sources": [
@@ -14067,8 +14081,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 988,
-  "reachable": 904,
+  "total": 989,
+  "reachable": 905,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

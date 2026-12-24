@@ -310,7 +310,6 @@ var KB_VERIFIED = {
   "Hordeolum (Stye)": { on: "2026-12-16", by: "Administrator", hash: "3f24d010", icd_signed: "H00.019" },
   "Horizontal Gaze Palsy": { on: "2026-12-16", by: "Administrator", hash: "90701f57" },
   "Horner Syndrome": { on: "2026-12-16", by: "Administrator", hash: "164c40cd", icd_signed: "G90.2" },
-  "Hydroxychloroquine (Plaquenil) Retinopathy": { on: "2026-12-16", by: "Administrator", hash: "3053e4c4", icd_signed: "H35.389" },
   "Hyperacute Gonococcal Conjunctivitis": { on: "2026-12-16", by: "Administrator", hash: "88358f1b" },
   "Hypermature (Morgagnian) Cataract": { on: "2026-12-16", by: "Administrator", hash: "64088387", icd_signed: "H25.89" },
   "Hyperopia": { on: "2026-12-16", by: "Administrator", hash: "730cbd1d", icd_signed: "H52.00" },

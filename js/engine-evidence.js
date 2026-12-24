@@ -66,7 +66,7 @@ var CONTEXT_ONLY_TOKENS = {
   prostaglandin_drop_use: 1, quinine_use: 1, radiation_history: 1, recent_fever_history: 1,
   recent_major_surgery_history: 1, rifabutin_use: 1, sinus_disease_history: 1, skin_disease_history: 1,
   sti_history: 1, systemic_infection_history: 1, tamoxifen_use: 1, tb_history: 1,
-  topical_anaesthetic_abuse: 1, topiramate_use: 1, vegetative_trauma_history: 1, vigabatrin_use: 1
+  topical_anaesthetic_abuse: 1, topiramate_use: 1, vegetative_trauma_history: 1, vigabatrin_use: 1, hcq_use: 1
 };
 
 /* Own property only — an inherited one answering here would make EVERY token

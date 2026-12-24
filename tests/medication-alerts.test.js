@@ -66,3 +66,15 @@ test("decision 33: the empty differential note for a child's reduced vision", ()
   assert.ok(/refractive error or amblyopia/.test(child) && /cycloplegic refraction/.test(child) && /examine the fundus/.test(child));
   assert.ok(!/refractive/.test(ctx2.emptyDifferentialNote({ engine_tokens: ["reduced_vision", "age_over_40"] })));
 });
+
+/* Decision 37, fix 3: a typed hydroxychloroquine or chloroquine raises hcq_use,
+   as its tick box does, and a negation, an allergy or a relative's does not. */
+test("decision 37: typed hydroxychloroquine reaches HCQ retinopathy", () => {
+  const { createEngine } = require("../tools/lib/load-engine");
+  const e = createEngine();
+  const tok = (m) => Array.from(e.runCase({ symptoms: ["bulls_eye_maculopathy"], hxM: { medications: m } }, { age: "55" }).tokens || []);
+  for (const m of ["HCQS 200 mg daily", "Zy-Q 200", "chloroquine 250", "stopped HCQ last year"]) assert.ok(tok(m).includes("hcq_use"), m);
+  for (const m of ["allergic to hydroxychloroquine", "no hydroxychloroquine", "mother takes hydroxychloroquine", "hydroquinone cream"]) assert.ok(!tok(m).includes("hcq_use"), m);
+  const c = e.context.KNOWLEDGE_ALL.find((x) => x.name === "Hydroxychloroquine (Plaquenil) Retinopathy");
+  assert.ok(c.sup.includes("hcq_use"));
+});

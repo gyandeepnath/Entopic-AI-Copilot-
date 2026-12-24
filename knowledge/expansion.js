@@ -825,7 +825,7 @@ var KB_EXPANSION = [
   "req": ["roth_spots"], "sup": ["reduced_vision", "floaters", "field_loss"],
   "con": ["itching_dominant", "pain", "redness", "gradual_blur", "distortion"], "temporal": ["acute", "subacute"], "tests": ["roth_spots"], "exclusions": [] },
 { "name": "Hydroxychloroquine (Plaquenil) Retinopathy", "domain": "Retina", "route": "retina",
-  "req": ["bulls_eye_maculopathy"], "sup": ["central_scotoma", "reduced_vision", "difficulty_reading", "glare"],
+  "req": ["bulls_eye_maculopathy"], "sup": ["hcq_use", "central_scotoma", "reduced_vision", "difficulty_reading", "glare"],
   "con": ["pain", "redness", "sudden_vision_loss", "itching_dominant", "flashes"], "temporal": ["chronic", "progressive"], "tests": ["bulls_eye_maculopathy"], "exclusions": [] },
 { "name": "Congenital Hypertrophy of the RPE (CHRPE)", "domain": "Retina", "route": "retina",
   "req": ["rpe_hypertrophy_lesion"], "sup": ["young_age", "field_loss"],

@@ -701,6 +701,7 @@ var SYM_CATS = {
     fingolimod_use: "Fingolimod (MS medicine)",
     interferon_use: "Interferon treatment (e.g. for hepatitis, MS or melanoma)",
     ethambutol_use: "Ethambutol or isoniazid (TB medicines)",
+    hcq_use: "Hydroxychloroquine or chloroquine",
     methanol_exposure: "Drank illicit or home-made alcohol",
     aminoglycoside_use: "Gentamicin or another aminoglycoside antibiotic",
     anticonvulsant_use: "Epilepsy medicine (e.g. phenytoin, carbamazepine)"

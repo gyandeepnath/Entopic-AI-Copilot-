@@ -6,6 +6,29 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — A typed hydroxychloroquine counts toward HCQ retinopathy (v1.19.61, KB 1.19.41)
+
+**Why:** founder decision 37, fix 3. Typing hydroxychloroquine showed the medication note but
+added nothing to the differential: HCQ retinopathy had no history token and no tick box.
+
+**What:**
+- New context-only token `hcq_use` ("Hydroxychloroquine or chloroquine") under Medicines &
+  Exposures (`js/data-model.js`, `js/engine-evidence.js`).
+- `knowledge/medications.js`: Hydroxychloroquine and Chloroquine raise `hcq_use`. Indian brands
+  added from 1mg's hydroxychloroquine page (2026-12-24): HCQS, Zy-Q, OxcQ, Hqtor, Qdmrd, HYQ,
+  Cartiquin, Winflam, HQ-Star. "Hydroquin" is left out, because it is too close to
+  hydroquinone, a skin cream.
+- Hydroxychloroquine (Plaquenil) Retinopathy lists `hcq_use` as supporting. Its sign-off is
+  removed, so it needs re-signing.
+- As for the other typed medicines: past use counts; a negation, an allergy or a relative's
+  medicine does not.
+
+**Measured:** a bull's eye maculopathy at 55 lists HCQ retinopathy 1st at 68% without the drug
+and 73% with it. 818 own cases: only HCQ retinopathy's own two pictures change, still 1st; no
+alert or urgent row lost; the 57 sparse visits unchanged. One sign-off reset (99 to re-sign).
+
+---
+
 ## 2026-12-24 — Only an administrator sets the AI connection (v1.19.60, KB 1.19.40)
 
 **Why:** founder decision 37, fix 2. Any signed-in user could set the AI key or proxy, which
