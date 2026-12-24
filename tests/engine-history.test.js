@@ -294,3 +294,34 @@ test("decision 19: suppression does not lift ROP on reduced vision alone", () =>
   assert.ok(withSupp <= without + 1e-9, "ROP " + without + " -> " + withSupp);
   assert.ok(withSupp < 0.4);
 });
+
+/* Founder decision 20 (2026-12-24, "Record the sign only"): the fundus finding
+   "Microaneurysms" no longer asserts a diagnosis of diabetes. Retinopathy
+   signs are found in about 9% of adults without diabetes (Bao 2020, Curr Eye
+   Res 45(2):173-176, doi 10.1080/02713683.2019.1659977). Without diabetes
+   recorded, Diabetic Retinopathy needs microaneurysms with dot-blot
+   haemorrhages or hard exudates, and a warning asks for a glucose and blood
+   pressure check. */
+test("decision 20: the microaneurysm finding records the sign, not diabetes", () => {
+  const map = require("vm").runInContext("FINDING_TOKEN_MAP", eng.context);
+  const toks = Array.from(map["Microaneurysms"]);
+  assert.ok(toks.includes("microaneurysms"));
+  assert.ok(!toks.includes("diabetes_history"));
+});
+
+test("decision 20: microaneurysms without diabetes ask for a glucose and blood pressure check", () => {
+  const run = (extra) => eng.runCase(Object.assign({ fun: { findings: ["Microaneurysms"] } }, extra || {}), { age: "55" });
+  const warned = (o) => (o.alerts || []).some((a) => /Microaneurysms with no diabetes recorded/.test(a.m) && /HbA1c/.test(a.m));
+  assert.ok(warned(run()));
+  assert.ok(!warned(run({ hxM: { dm: true } })), "no check once diabetes is recorded");
+  assert.ok(!Array.from(run().dxList).some((d) => d.n === "Diabetic Retinopathy"), "one sign alone does not make the diagnosis");
+});
+
+test("decision 20: diabetic retinopathy without known diabetes needs a second retinal sign", () => {
+  const top = (findings, hx) => eng.runCase(Object.assign({ fun: { findings } }, hx || {}), { age: "55" }).dxList[0];
+  assert.strictEqual(top(["Microaneurysms", "Dot-blot hemorrhages"]).n, "Diabetic Retinopathy");
+  assert.strictEqual(top(["Microaneurysms", "Hard exudates"]).n, "Diabetic Retinopathy");
+  const known = top(["Microaneurysms"], { hxM: { dm: true } });
+  assert.strictEqual(known.n, "Diabetic Retinopathy");
+  assert.ok(known.prob >= 0.7);
+});

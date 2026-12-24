@@ -164,6 +164,17 @@ var RED_FLAG_RULES = [
          "something found.",
     status: "UNVERIFIED"
   },
+  {
+    id: "microaneurysms_no_diabetes",
+    fires_when: "Microaneurysms are recorded and no diabetes is recorded",
+    match: "Microaneurysms with no diabetes recorded — check blood glucose (HbA1c) and blood pressure; also consider vein occlusion, radiation retinopathy and macular telangiectasia",
+    level: "warn", uses: [],
+    why: "Founder decision 20 (2026-12-24): the finding no longer asserts " +
+         "diabetes. Retinopathy signs occur in about 9% of adults without " +
+         "diabetes (Bao 2020, Curr Eye Res 45(2):173-176), so the sign asks " +
+         "for undiagnosed diabetes and hypertension to be looked for.",
+    status: "UNVERIFIED"
+  },
 
   /* ── SIGN-DRIVEN ────────────────────────────────────────────── */
   {

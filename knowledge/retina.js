@@ -76,6 +76,7 @@ var KB_RETINA = [
   "name": "Diabetic Retinopathy",
   "route": "retina",
   "req": ["diabetes_history"],
+  "alt_req": [["microaneurysms", "dot_blot_hemorrhages"], ["microaneurysms", "hard_exudates"]],
   "sup": ["blur", "floaters", "distortion", "reduced_vision"],
   "con": [],
   "temporal": ["chronic"],

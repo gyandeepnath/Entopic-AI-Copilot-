@@ -454,7 +454,7 @@ var FINDING_TOKEN_MAP = {
   "Foveal reflex absent": ["central_blur","foveal_reflex_absent"],
   "Macular star": ["macular_star"],
   "Cherry red spot": ["sudden_vision_loss","cherry_red_spot"],
-  "Microaneurysms": ["blur","diabetes_history","microaneurysms"],
+  "Microaneurysms": ["blur","microaneurysms"],
   "Dot-blot hemorrhages": ["blur","dot_blot_hemorrhages"],
   "Flame hemorrhages": ["blur","flame_hemorrhages"],
   "Hard exudates": ["blur","hard_exudates"],

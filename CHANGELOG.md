@@ -6,6 +6,40 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — A microaneurysm no longer counts as diagnosed diabetes (v1.19.42, KB 1.19.25)
+
+**Why:** founder decision 20 ("Record the sign only"). Ticking the fundus finding
+"Microaneurysms" also recorded a history of diabetes, so diabetic retinopathy came 1st
+at 76% for a patient with no diabetes recorded, and other causes could not rank.
+Typing "microaneurysm" in the vessels box did not do this. Retinopathy signs are found
+in 9.4% of adults aged 40 and over without diabetes (Bao 2020, Curr Eye Res
+45(2):173-176, doi 10.1080/02713683.2019.1659977).
+
+**What:**
+- The finding now records the sign only.
+- A new warning: "Microaneurysms with no diabetes recorded — check blood glucose
+  (HbA1c) and blood pressure; also consider vein occlusion, radiation retinopathy and
+  macular telangiectasia". It shows whenever microaneurysms are recorded without
+  diabetes.
+- Diabetic Retinopathy gains a second route without known diabetes: microaneurysms
+  with dot-blot haemorrhages, or with hard exudates. Known diabetes is unchanged
+  (microaneurysms with diabetes: 76%).
+- Other causes rank: after past radiation, radiation retinopathy ties 1st at 68%
+  (diabetic retinopathy had led at 78%); with sectoral blur and hypertension, vein
+  occlusions lead at 58%.
+- Ranks lower: microaneurysms alone, or with flame haemorrhages and hypertension, now
+  list nothing but the warning (diabetic retinopathy had shown at 76%). Among the
+  conditions' own test cases, 14 of 2,454 change: HIV microvasculopathy and radiation
+  retinopathy each beat diabetic retinopathy in one; proliferative diabetic retinopathy
+  (urgent) leaves 2, because it rested on the recorded diabetes; vitreous haemorrhage
+  78% to 76%. No urgent warning is lost. The 57 common visits and everyday pictures are
+  unchanged.
+- One sign-off removed (Diabetic Retinopathy).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Suppression results count, after a sparse-score fix (v1.19.41, KB 1.19.24)
 
 **Why:** founder decision 19 ("Fix the scoring first"). Worth 4-dot and Bagolini

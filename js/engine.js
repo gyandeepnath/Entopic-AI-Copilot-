@@ -1450,6 +1450,8 @@ function computeAlerts(tokens, visit) {
   if (V.hxM && V.hxM.dm && !engineRetinaSeen(V, visit === undefined)) {
     alerts.push({ m: "Diabetic patient — dilated fundus examination indicated", l: "warn" });
   }
+  /* Decision 20: microaneurysms with no diabetes recorded: undiagnosed diabetes, or another cause. */
+  if (tokens.indexOf("microaneurysms") >= 0 && tokens.indexOf("diabetes_history") < 0) alerts.push({ m: "Microaneurysms with no diabetes recorded — check blood glucose (HbA1c) and blood pressure; also consider vein occlusion, radiation retinopathy and macular telangiectasia", l: "warn" });
 
   /* Bilateral disc edema */
   if (tokens.indexOf("bilateral_disc_swelling") >= 0) {

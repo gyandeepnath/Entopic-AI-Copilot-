@@ -219,7 +219,6 @@ var KB_VERIFIED = {
   "Diabetic Macular Edema": { on: "2026-12-16", by: "Administrator", hash: "fcb72592", icd_signed: "E11.311" },
   "Diabetic Papillopathy": { on: "2026-12-16", by: "Administrator", hash: "e31734d9", icd_signed: "H47.099" },
   "Diabetic Refractive Shift": { on: "2026-12-16", by: "Administrator", hash: "8e59b885" },
-  "Diabetic Retinopathy": { on: "2026-12-16", by: "Administrator", hash: "9f1a3528", icd_signed: "E11.319" },
   "Diabetic Snowflake Cataract": { on: "2026-12-16", by: "Administrator", hash: "32d6aeb4", icd_signed: "E11.36" },
   "Diffuse Lamellar Keratitis (after LASIK)": { on: "2026-12-16", by: "Administrator", hash: "253ce22d" },
   "Diffuse Unilateral Subacute Neuroretinitis (DUSN)": { on: "2026-12-16", by: "Administrator", hash: "986595c7" },
