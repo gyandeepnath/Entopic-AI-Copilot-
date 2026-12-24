@@ -389,7 +389,6 @@ var KB_VERIFIED = {
   "Leukaemic Anterior Segment Infiltration (Pseudohypopyon)": { on: "2026-12-16", by: "Administrator", hash: "2b464c1e" },
   "Leukaemic Retinopathy": { on: "2026-12-16", by: "Administrator", hash: "c944e40b" },
   "Lid Wiper Epitheliopathy": { on: "2026-12-16", by: "Administrator", hash: "09683676" },
-  "Ligneous Conjunctivitis": { on: "2026-12-16", by: "Administrator", hash: "6732b6a6", icd_signed: "H10.519" },
   "Limbal Stem Cell Deficiency": { on: "2026-12-16", by: "Administrator", hash: "10658f6b", icd_signed: "H18.899" },
   "Lipaemia Retinalis": { on: "2026-12-16", by: "Administrator", hash: "a783e56f" },
   "Lipid Keratopathy": { on: "2026-12-16", by: "Administrator", hash: "eb4d843c" },

@@ -6,6 +6,31 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Ligneous conjunctivitis requires its membrane (v1.19.40, KB 1.19.23)
+
+**Why:** founder decision 18 ("Membrane + recurrence"). It required only a red eye and
+a recurrence, so it showed 2nd beside a recurrent dendrite and on three other
+conditions' top three (Canaliculitis, Chlamydial adult inclusion conjunctivitis,
+Superior Limbic Keratoconjunctivitis). Its hallmark is thick, wood-like
+pseudomembranes (Celkan 2017, J Thromb Thrombolysis 43(1):132-138,
+doi 10.1007/s11239-016-1416-6).
+
+**What:**
+- Required: "Pseudomembrane / membrane on tarsal conjunctiva" and a recurrence (onset
+  "Recurrent"). A red eye is now a supporting sign.
+- Recurrent red eye with a membrane in a child: 1st (66% to 78%). It leaves all three
+  other lists and joins none.
+- Ranks lower: a first visit with a chronic red eye and a membrane, 3rd (about 20%);
+  a recurrent red eye with discharge and no membrane recorded, 1st (74%) to 3rd (21%).
+- An acute red eye with a membrane still shows Membranous / Pseudomembranous
+  Conjunctivitis 1st (63-69%); ligneous conjunctivitis is 4th-5th (15%).
+- No other condition's score changed (some lists gain an entry at their end where
+  ligneous conjunctivitis left). One sign-off removed.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — A dendritic ulcer is not a recurrence (v1.19.39, KB 1.19.22)
 
 **Why:** founder decision 17 ("Stop it counting"). The "Dendritic ulcer" exam finding

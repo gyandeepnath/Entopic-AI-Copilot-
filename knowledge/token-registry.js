@@ -10109,7 +10109,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 0,
       "con": 0,
       "temporal": 0,
@@ -10603,8 +10603,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 4,
-      "sup": 137,
+      "req": 3,
+      "sup": 138,
       "con": 307,
       "temporal": 0,
       "tests": 0

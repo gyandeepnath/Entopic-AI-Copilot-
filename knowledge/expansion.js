@@ -222,7 +222,7 @@ var KB_EXPANSION = [
   "req": ["contact_lens_use", "itching_dominant"], "sup": ["ropy_discharge", "foreign_body_sensation", "reduced_wear_time", "redness", "chronic_irritation", "giant_papillae"],
   "con": ["pain_severe", "reduced_vision", "purulent_discharge"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Ligneous Conjunctivitis", "domain": "Surface & Lids", "route": "surface",
-  "req": ["redness", "recurrent_episode"], "sup": ["discharge", "young_age", "foreign_body_sensation", "chronic_irritation", "watering"],
+  "req": ["pseudomembrane", "recurrent_episode"], "sup": ["discharge", "young_age", "foreign_body_sensation", "chronic_irritation", "watering", "redness"],
   "con": ["pain_severe", "reduced_vision", "sudden_vision_loss"], "temporal": ["chronic", "recurrent"], "tests": [], "exclusions": [] },
 
 /* ═══ Lacrimal / lids (batch 2) ═══ */

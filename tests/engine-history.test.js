@@ -234,3 +234,15 @@ test("decision 17: the dendritic ulcer finding does not add a recurrence", () =>
   assert.ok(toks.includes("dendritic_ulcer"));
   assert.ok(!toks.includes("recurrent_episode"));
 });
+
+/* Founder decision 18 (2026-12-24): Ligneous Conjunctivitis requires its
+   hallmark membrane with a recurrence ("Membrane + recurrence"); a red eye
+   supports it. Required [redness, recurrent_episode] alone put it beside a
+   recurrent dendrite and on three other conditions' lists. */
+test("decision 18: ligneous conjunctivitis requires the membrane and a recurrence", () => {
+  const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
+  const c = K.find((x) => x.name === "Ligneous Conjunctivitis");
+  assert.strictEqual(JSON.stringify(c.req), JSON.stringify(["pseudomembrane", "recurrent_episode"]));
+  assert.ok(c.sup.includes("redness"));
+  assert.ok(!c.alt_req, "no first-visit route (founder's choice)");
+});
