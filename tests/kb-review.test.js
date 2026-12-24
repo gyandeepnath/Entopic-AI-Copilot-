@@ -82,7 +82,8 @@ test("kbRapidVerify flips review + ICD status, records who/when, and works only 
      confirmed separately, so signing the condition leaves it provisional;
      a code written on the condition itself is covered by the sign-off. */
   const mapped = evalIn("signoffCodeIsMapped(findCondition(" + JSON.stringify(name) + "))");
-  assert.strictEqual(c.icd_status, mapped ? "NEEDS_CLINICAL_REVIEW" : "VERIFIED_BY_CLINICIAN",
+  const inMap = evalIn("signoffCodeConfirmedInMap(findCondition(" + JSON.stringify(name) + "))");
+  assert.strictEqual(c.icd_status, mapped && !inMap ? "NEEDS_CLINICAL_REVIEW" : "VERIFIED_BY_CLINICIAN",
     "a mapped code stays provisional; an authored code is covered by the sign-off");
   assert.strictEqual(c.review_verified_by, "Dr Founder");
   assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(c.review_verified_on), "dated");

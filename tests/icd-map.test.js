@@ -69,7 +69,7 @@ test("every mapped condition name exists in the knowledge base", () => {
 test("every ICD entry is review-flagged and carries provenance", () => {
   const bad = [];
   for (const [name, e] of Object.entries(ICD_MAP)) {
-    if (e.status !== "NEEDS_CLINICAL_REVIEW") bad.push(`${name}: missing NEEDS_CLINICAL_REVIEW`);
+    if (e.status !== "NEEDS_CLINICAL_REVIEW" && e.status !== "VERIFIED_BY_CLINICIAN") bad.push(`${name}: bad status ${e.status}`);
     if (!e.verified) bad.push(`${name}: missing verified provenance`);
     if (!e.label) bad.push(`${name}: missing official label`);
   }
@@ -104,4 +104,16 @@ test("ICD code propagates into the engine's dxList", () => {
   const top = out.dxList[0];
   assert.ok(top.n.indexOf("Acute Angle Closure") >= 0);
   assert.strictEqual(top.icd, "H40.219", "AACC ICD code reaches the differential entry");
+});
+
+test("founder decision 6 (2026-12-24): exactly the 431 listed codes are confirmed", () => {
+  const confirmed = Object.keys(ICD_MAP).filter((n) => ICD_MAP[n].status === "VERIFIED_BY_CLINICIAN");
+  assert.strictEqual(confirmed.length, 431, "one confirmation of the whole decision-6 list");
+  /* Spot checks: the seven corrected codes and a new one are confirmed, an older unlisted mapping is not. */
+  assert.strictEqual(ICD_MAP["Posterior Vitreous Detachment (PVD)"].icd10, "H43.819");
+  assert.strictEqual(ICD_MAP["Posterior Vitreous Detachment (PVD)"].status, "VERIFIED_BY_CLINICIAN");
+  assert.strictEqual(ICD_MAP["Choroidal Metastasis"].icd10, "C79.49");
+  assert.strictEqual(ICD_MAP["Choroidal Metastasis"].status, "VERIFIED_BY_CLINICIAN");
+  assert.strictEqual(ICD_MAP["Merkel Cell Carcinoma of the Eyelid"].status, "VERIFIED_BY_CLINICIAN");
+  assert.strictEqual(ICD_MAP["Primary Open Angle Glaucoma (POAG)"].status, "NEEDS_CLINICAL_REVIEW");
 });

@@ -6,6 +6,23 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — 431 ICD codes confirmed (v1.19.28, KB 1.19.11)
+
+**Why:** founder decision 6. The founder confirmed the whole list of 431 codes
+sent on 2026-12-22 (424 new, 7 corrected) with one "Confirm all".
+
+**What:**
+- Before confirming, the list was checked against the current code map: all
+  431 conditions are there with the same codes, none added or changed since.
+- Those 431 entries in knowledge/icd-map.js now read `VERIFIED_BY_CLINICIAN`,
+  so the app no longer shows their codes as provisional. The other 387 mapped
+  codes stay `NEEDS_CLINICAL_REVIEW`.
+- This is one confirmation of the whole list, not 431 separate reviews; the
+  map's header says so.
+- No sign-off changes: a mapped code is outside the sign-off fingerprint.
+
+---
+
 ## 2026-12-24 — Better sources for 9 more case-report entries (v1.19.27, KB 1.19.10)
 
 **Why:** founder decision 5, second batch ("Swap 5, add 4"). Nine entries rested
