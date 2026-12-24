@@ -4279,8 +4279,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 11,
-      "sup": 83,
+      "req": 4,
+      "sup": 90,
       "con": 6,
       "temporal": 0,
       "tests": 0

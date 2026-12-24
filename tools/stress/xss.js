@@ -122,13 +122,24 @@ const PAYLOADS = {
        sweep stays in the DOM, and would then be reported against whichever
        sweep ran next — attributing a real defect to the wrong screen. Reload
        rather than hand-clean, so nothing stale survives anywhere. */
-    await page.goto(URL);
-    await page.waitForFunction(() => typeof window.renderHome === "function");
-    await page.evaluate(() => {
-      window.alert = () => {}; window.confirm = () => true;
-      window.__xss = 0;
-      try { localStorage.clear(); } catch (e) {}
-    });
+    /* The app can reload itself once while it boots (a storage step), which
+       destroys the page an evaluate is running in. Retry the reset after the
+       reload rather than fail the sweep on it (flaked on CI 2026-12-24). */
+    for (let tries = 0; ; tries++) {
+      try {
+        await page.goto(URL);
+        await page.waitForFunction(() => typeof window.renderHome === "function");
+        await page.evaluate(() => {
+          window.alert = () => {}; window.confirm = () => true;
+          window.__xss = 0;
+          try { localStorage.clear(); } catch (e) {}
+        });
+        break;
+      } catch (e) {
+        if (tries >= 2 || !/context was destroyed|navigat/i.test(String(e && e.message))) throw e;
+        await page.waitForLoadState("load").catch(() => {});
+      }
+    }
     const err = await page.evaluate(setup);
     await page.waitForTimeout(120);
     const handlers = await liveHandlers();

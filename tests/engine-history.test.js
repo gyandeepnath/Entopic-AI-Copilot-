@@ -151,3 +151,21 @@ test("decision 10: a visit saved before the change keeps every tick, with no inh
   for (const t of ["family_history_glaucoma", "family_history_amd", "family_history_myopia"]) assert.ok(toks.indexOf(t) >= 0, t);
   assert.strictEqual(toks.indexOf("family_history"), -1, "an old record has no inherited tick and must not gain one");
 });
+
+/* Founder decision 11 (2026-12-24): for the six corneal dystrophies and Kjer DOA
+   a family history supports the diagnosis instead of being required, so each can
+   be suggested when nobody in the family is known to be affected. LHON, Best
+   disease, choroideremia and FEVR still require it: without a tighter definition,
+   dropping it put them on 9 to 14 other conditions' lists. */
+test("decision 11: family history supports, not requires, the seven chosen conditions", () => {
+  const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
+  const get = (n) => K.find((c) => c.name === n);
+  for (const n of ["Lattice Corneal Dystrophy", "Granular Corneal Dystrophy", "Posterior Polymorphous Corneal Dystrophy",
+    "Meesmann Corneal Dystrophy", "Macular Corneal Dystrophy", "Gelatinous Drop-like Corneal Dystrophy", "Dominant Optic Atrophy (Kjer)"]) {
+    assert.strictEqual(get(n).req.indexOf("family_history"), -1, n + " no longer requires it");
+    assert.ok(get(n).sup.indexOf("family_history") >= 0, n + " still counts it as support");
+  }
+  for (const n of ["Best Vitelliform Dystrophy", "Choroideremia", "Familial Exudative Vitreoretinopathy (FEVR)", "Leber Hereditary Optic Neuropathy"]) {
+    assert.ok(get(n).req.indexOf("family_history") >= 0, n + " still requires it");
+  }
+});

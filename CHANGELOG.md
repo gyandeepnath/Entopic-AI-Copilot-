@@ -6,6 +6,28 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Family history no longer required for seven inherited conditions (v1.19.33, KB 1.19.16)
+
+**Why:** founder decision 11 ("Drop it for 7"). Eleven inherited conditions
+required a family history tick. Entered through the app with their own signs
+and no tick, the corneal dystrophies and Kjer DOA came 3rd to 6th; Best disease
+and LHON did not show.
+
+**What:**
+- For Lattice, Granular, Macular, Meesmann, Gelatinous Drop-like and Posterior
+  Polymorphous Corneal Dystrophy and Kjer Dominant Optic Atrophy, family history
+  is now a supporting sign. Each comes first from its own signs, and each joins
+  at most three other conditions' top three.
+- LHON, Best disease, choroideremia and FEVR still require it: dropping it for
+  them put them on 9 to 14 other lists. Tighter definitions come first.
+- 7 sign-offs reset (the seven conditions above).
+- Browser check `tools/stress/xss.js` retries its reset when the app reloads
+  itself during boot, instead of failing.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Each family history tick counts for its own disease (v1.19.32, KB 1.19.15)
 
 **Why:** founder decision 10 ("Each tick for its disease"). All five family
