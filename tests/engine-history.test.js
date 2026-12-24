@@ -448,3 +448,15 @@ test("decision 26: a drug's risk counts only for conditions that list it", () =>
   assert.ok(prob("Prednisolone 5mg", ["glare"], "Drug-induced Cataract (Steroid)") > prob("", ["glare"], "Cortical Cataract"));
   assert.ok(prob("Ethambutol 800mg", ["color_vision_loss"], "Ethambutol Optic Neuropathy") >= 60);
 });
+
+/* Founder decision 27 (2026-12-24, "Drug or wide pupil"): near blur with a
+   recorded anticholinergic reaches drug-induced accommodative paresis without
+   bilateral mydriasis. Systemic antimuscarinics lower accommodation with only
+   a small pupil change (Erginturk Acar et al., Cutan Ocul Toxicol
+   2016;35(3):181-4, doi:10.3109/15569527.2015.1072547). */
+test("decision 27: an anticholinergic with near blur reaches accommodative paresis", () => {
+  const list = (m, a) => eng.runCase({ symptoms: ["near_blur"], hxM: { medications: m } }, { age: a }).dxList.map((d) => d.n);
+  assert.strictEqual(list("Oxybutynin 5mg", "25")[0], "Drug-Induced Accommodative Paresis");
+  assert.ok(list("Oxybutynin 5mg", "50").indexOf("Drug-Induced Accommodative Paresis") >= 0);
+  assert.ok(list("", "25").indexOf("Drug-Induced Accommodative Paresis") < 0);
+});

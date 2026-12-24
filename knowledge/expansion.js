@@ -2205,7 +2205,7 @@ var KB_EXPANSION = [
   "req": ["night_distance_blur"], "sup": ["distance_blur","worse_evening","myopia","young_adult_age","under_40_age","reduced_vision"],
   "con": ["halos","field_loss","gradual_blur"], "temporal": ["intermittent"], "tests": [], "exclusions": [] },
 { "name": "Drug-Induced Accommodative Paresis", "domain": "Refractive", "route": "refractive",
-  "req": ["near_blur","bilateral_mydriasis"], "sup": ["anticholinergic_use","photophobia_mild","bilateral","glare","under_40_age"],
+  "req": ["near_blur","bilateral_mydriasis"], "alt_req": [["near_blur","anticholinergic_use"]], "sup": ["anticholinergic_use","photophobia_mild","bilateral","glare","under_40_age"],
   "con": ["anisocoria","ptosis","diplopia","pain"], "temporal": ["acute","sudden_onset"], "tests": [], "exclusions": [] },
 { "name": "Spectacle Non-Tolerance", "domain": "Refractive", "route": "refractive",
   "req": ["new_glasses_intolerance"], "sup": ["asthenopia","headache","distortion","fatigue","ghosting","unequal_refractive_error","reduced_vision"],

@@ -6,6 +6,29 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — An anticholinergic drug can explain near blur without a wide pupil (v1.19.49, KB 1.19.32)
+
+**Why:** founder decision 27 ("Drug or wide pupil"). Drug-induced accommodative paresis
+required bilateral mydriasis, so a 25-year-old on oxybutynin with near blur had presbyopia
+first and no drug cause. Systemic antimuscarinics lower accommodation with only a small
+pupil change: in 120 women on fesoterodine, accommodation fell from 2.28 to 1.68 D at 30
+days while the pupil grew from 4.12 to 4.68 mm (Erginturk Acar et al., Cutan Ocul Toxicol
+2016;35(3):181-4, doi:10.3109/15569527.2015.1072547).
+
+**What:** drug-induced accommodative paresis takes near blur with either bilateral
+mydriasis or a recorded anticholinergic. Oxybutynin + near blur: 1st at 34% at age 25;
+2nd at 30% at age 50, after presbyopia (34%). With bilateral mydriasis nothing changes.
+
+**Ranks lower:** nothing. Pharmacological Mydriasis's own full case lists the paresis
+higher; Pharmacological Mydriasis stays 1st. Alerts and the 57 common sparse visits are
+unchanged.
+
+**Sign-offs:** drug-induced accommodative paresis's sign-off is removed (89 unsigned).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — A typed drug's risk counts only where it belongs (v1.19.48, KB 1.19.31)
 
 **Why:** founder decision 26 ("Only where it belongs"). A typed drug adds a risk token

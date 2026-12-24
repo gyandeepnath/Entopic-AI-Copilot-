@@ -230,7 +230,6 @@ var KB_VERIFIED = {
   "Dome-Shaped Macula": { on: "2026-12-16", by: "Administrator", hash: "e96afcd0" },
   "Downbeat Nystagmus": { on: "2026-12-16", by: "Administrator", hash: "63e2218a", icd_signed: "H55.09" },
   "Doyne Honeycomb Retinal Dystrophy": { on: "2026-12-16", by: "Administrator", hash: "3985c0b0" },
-  "Drug-Induced Accommodative Paresis": { on: "2026-12-16", by: "Administrator", hash: "c707b9cd" },
   "Drug-Induced Trichomegaly": { on: "2026-12-16", by: "Administrator", hash: "d749ae3f" },
   "Drug-induced Bilateral Angle Closure (Topiramate / Sulfa)": { on: "2026-12-16", by: "Administrator", hash: "1bddb200" },
   "Dry Eye Disease - Aqueous Deficient": { on: "2026-12-16", by: "Administrator", hash: "31099c93", icd_signed: "H16.229" },
