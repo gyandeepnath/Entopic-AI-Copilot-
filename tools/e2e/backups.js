@@ -47,7 +47,18 @@ function ok(name, cond, detail) {
     page.said = [];
     page.on("pageerror", (e) => errors.push(who.slice(0, 4) + ": " + e));
     page.on("dialog", (d) => { page.said.push(d.message()); d.accept(); });
-    page.enter = async () => {
+    page.enter = async (tries) => {
+      /* The app can reload itself once while booting (a new build or service
+         worker taking over); a navigation then destroys the page context mid-
+         step. Wait for the new page and try again, as tools/stress/xss.js does. */
+      try { await page.enterOnce(); }
+      catch (e) {
+        if ((tries || 0) >= 2 || !/context was destroyed|navigat/i.test(String(e))) throw e;
+        await page.waitForLoadState("load").catch(() => {});
+        return page.enter((tries || 0) + 1);
+      }
+    };
+    page.enterOnce = async () => {
       await page.waitForFunction(() => typeof renderHome === "function" && typeof bkRows === "function" && !recordsNotReadyMessage());
       /* Signing in has its own tests; here the session a sign-in leaves is set. */
       await page.evaluate(([who, google]) => {
