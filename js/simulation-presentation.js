@@ -206,8 +206,20 @@ var SIM_MEASURED = {
   }},
 
   /* ── Context, from where a clinician records it ── */
-  family_history: { rule: "family history flags", step: "hx_family", apply: function (V) {
+  family_history: { rule: "hxF.inherited", step: "hx_family", apply: function (V) {
+    V.hxF.inherited = true; return "Family history — inherited eye disease";
+  }},
+  family_history_glaucoma: { rule: "hxF.glaucoma", step: "hx_family", apply: function (V) {
     V.hxF.glaucoma = true; return "Family history — glaucoma";
+  }},
+  family_history_amd: { rule: "hxF.amd", step: "hx_family", apply: function (V) {
+    V.hxF.amd = true; return "Family history — AMD";
+  }},
+  family_history_keratoconus: { rule: "hxF.keratoconus", step: "hx_family", apply: function (V) {
+    V.hxF.keratoconus = true; return "Family history — keratoconus";
+  }},
+  family_history_myopia: { rule: "hxF.myopia_high", step: "hx_family", apply: function (V) {
+    V.hxF.myopia_high = true; return "Family history — high myopia";
   }},
   diabetes_history: { rule: "hxM.dm", step: "hx_medical", apply: function (V) {
     V.hxM.dm = true; return "Systemic — diabetes";

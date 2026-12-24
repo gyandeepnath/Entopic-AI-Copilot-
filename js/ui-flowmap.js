@@ -389,8 +389,8 @@ function renderTokenLayer() {
     "diabetes_history", "hypertension_history", "autoimmune_history", "thyroid_history",
     "asthma_atopy", "eczema_history", "ra_history", "sle_history", "ms_history",
     "migraine_history", "contact_lens_use", "contact_lens_history", "trauma_history",
-    "post_surgery", "blepharitis_history", "recurrent_episode", "suppression",
-    "family_history", "risk_detachment"
+    "post_surgery", "blepharitis_history", "recurrent_episode", "suppression", "family_history",
+    "family_history_glaucoma", "family_history_amd", "family_history_keratoconus", "family_history_myopia", "risk_detachment"
   ];
 
   var tempTokenSet = [

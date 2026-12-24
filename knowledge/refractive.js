@@ -18,7 +18,7 @@ var KB_REFRACTIVE = [
   "name": "Myopia",
   "route": "refractive",
   "req": ["distance_blur"],
-  "sup": ["clear_near", "squinting", "better_near", "young_age", "family_history", "worse_distance", "improves_with_correction", "headache", "night_blindness"],
+  "sup": ["clear_near", "squinting", "better_near", "young_age", "family_history_myopia", "worse_distance", "improves_with_correction", "headache", "night_blindness"],
   "con": ["near_blur", "reduced_vision", "distortion", "field_loss", "floaters", "pain", "redness"],
   "temporal": ["chronic", "progressive"],
   "tests": ["minus_acceptance", "improves_with_minus"],

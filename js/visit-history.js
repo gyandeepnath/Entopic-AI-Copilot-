@@ -66,7 +66,7 @@ var CARRY_FLAGS = [
   ["hxM", "asthma"], ["hxM", "eczema"], ["hxM", "ra"], ["hxM", "sle"],
   ["hxM", "ms"], ["hxM", "migraine"],
   ["hxF", "glaucoma"], ["hxF", "amd"], ["hxF", "rd"], ["hxF", "strabismus"],
-  ["hxF", "dm"], ["hxF", "keratoconus"], ["hxF", "myopia_high"]
+  ["hxF", "dm"], ["hxF", "keratoconus"], ["hxF", "myopia_high"], ["hxF", "inherited"]
 ];
 
 /* Array-valued history. */
@@ -215,7 +215,7 @@ var HISTORY_SAID = {
   thyroid: /thyro/i, asthma: /asthma|atop/i, eczema: /eczema|dermatitis/i, ra: /rheumatoid/i,
   sle: /lupus|\bsle\b/i, ms: /multiple sclerosis/i, migraine: /migraine/i,
   glaucoma: /glaucoma/i, amd: /\bamd\b|\barmd\b|macular degeneration/i, rd: /retinal detachment/i,
-  strabismus: /squint|strabism|lazy eye/i, keratoconus: /keratoconus/i, myopia_high: /high myop/i,
+  strabismus: /squint|strabism|lazy eye/i, keratoconus: /keratoconus/i, myopia_high: /high myop/i, inherited: /inherit|heredit|dystroph/i,
   cl_wear: /contact lens/i, trauma: /trauma|injur/i, surgery: /surg|operat|lasik/i,
   blepharitis: /blepharitis/i, uveitis: /uveitis|iritis/i, herpes: /herpe|zoster|\bhsv\b|\bhzv\b/i,
   amblyopia: /amblyop|lazy eye/i

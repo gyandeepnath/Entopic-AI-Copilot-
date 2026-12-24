@@ -349,16 +349,16 @@ function collectTokens(visit, patient) {
 
   /* ── SOURCE 8: Family history ── */
   if (V.hxF) {
-    if (V.hxF.glaucoma)    addToken("family_history");
-    if (V.hxF.amd)         addToken("family_history");
-    if (V.hxF.rd)          { addToken("family_history"); addToken("risk_detachment"); }
-    if (V.hxF.keratoconus) addToken("family_history");
-    if (V.hxF.myopia_high) addToken("family_history");
-    /* A FAMILY history of diabetes is not the patient's diabetes. It used to
-       emit diabetes_history — the token Diabetic Macular Edema, PDR and
-       Diabetic Papillopathy REQUIRE — so a patient with distortion and a
-       diabetic parent was shown Diabetic Macular Edema. It stays on the
-       record; it contributes no diagnostic token (see NEEDS_REVIEW.md). */
+    /* Each tick feeds its own disease only (founder decision 10, 2026-12-24). */
+    if (V.hxF.glaucoma)    addToken("family_history_glaucoma");
+    if (V.hxF.amd)         addToken("family_history_amd");
+    if (V.hxF.rd)          addToken("risk_detachment");
+    if (V.hxF.keratoconus) addToken("family_history_keratoconus");
+    if (V.hxF.myopia_high) addToken("family_history_myopia");
+    if (V.hxF.inherited)   addToken("family_history");
+    /* A FAMILY history of diabetes is not the patient's diabetes: it once
+       emitted diabetes_history, which Diabetic Macular Edema, PDR and Diabetic
+       Papillopathy REQUIRE. It stays on the record and adds no token. */
   }
 
 

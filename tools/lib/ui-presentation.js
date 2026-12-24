@@ -64,7 +64,11 @@ function recipe(t, V, st) {
   if (HXM[t]) { V.hxM[HXM[t]] = true; return "history"; }
   if (HXO[t]) { V.hxO.flags.push(HXO[t]); return "history"; }
   switch (t) {
-    case "family_history": V.hxF.glaucoma = true; return "history";
+    case "family_history": V.hxF.inherited = true; return "history";
+    case "family_history_glaucoma": V.hxF.glaucoma = true; return "history";
+    case "family_history_amd": V.hxF.amd = true; return "history";
+    case "family_history_keratoconus": V.hxF.keratoconus = true; return "history";
+    case "family_history_myopia": V.hxF.myopia_high = true; return "history";
     case "risk_detachment": V.hxF.rd = true; return "history";
     case "high_iop": st.iop = Math.max(st.iop || 0, 28); return "measure";
     case "very_high_iop": st.iop = 40; return "measure";

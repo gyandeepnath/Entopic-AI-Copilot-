@@ -1264,7 +1264,8 @@ var FAMILY_FLAGS = [
   { key: "strabismus",  label: "Strabismus / Amblyopia" },
   { key: "dm",          label: "Diabetes" },
   { key: "keratoconus", label: "Keratoconus" },
-  { key: "myopia_high", label: "High Myopia" }
+  { key: "myopia_high", label: "High Myopia" },
+  { key: "inherited",   label: "Other inherited eye disease" }
 ];
 
 var OCULAR_HISTORY_FLAGS = [
@@ -1327,7 +1328,7 @@ function blankVisit() {
     },
     hxF: {
       glaucoma: false, amd: false, rd: false, strabismus: false,
-      dm: false, keratoconus: false, myopia_high: false,
+      dm: false, keratoconus: false, myopia_high: false, inherited: false,
       details: ""
     },
     hxS: { smoking: "", vdu: "", occupation: "" },

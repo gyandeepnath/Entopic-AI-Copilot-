@@ -34,7 +34,7 @@ var KB_EXPANSION = [
   "req": ["distortion"], "sup": ["central_blur", "micropsia", "reduced_contrast", "reduced_vision", "stress_history", "steroid_history", "recurrent_episode"],
   "con": ["night_blindness", "pain", "sudden_vision_loss", "field_loss"], "temporal": ["chronic", "recurrent"], "tests": ["subretinal_fluid", "macular_screening_needed"], "exclusions": [] },
 { "name": "Myopic Macular Degeneration", "domain": "Retina", "route": "retina",
-  "req": ["central_blur", "myopia"], "sup": ["distortion", "reduced_vision", "progressive_blur", "central_scotoma", "reduced_contrast", "family_history"],
+  "req": ["central_blur", "myopia"], "sup": ["distortion", "reduced_vision", "progressive_blur", "central_scotoma", "reduced_contrast", "family_history_myopia"],
   "con": ["pain", "redness", "sudden_vision_loss", "hyperopia"], "temporal": ["chronic", "progressive"], "tests": [], "exclusions": [] },
 { "name": "Stargardt Disease", "domain": "Retina", "route": "retina",
   "req": ["central_scotoma", "young_age"], "sup": ["central_blur", "color_vision_loss", "family_history", "reduced_vision", "reduced_contrast", "photophobia_mild"],
@@ -118,7 +118,7 @@ var KB_EXPANSION = [
   "req": ["high_iop", "trauma_history"], "sup": ["cd_asymmetry", "recent_eye_trauma", "increased_cd", "field_defect", "reduced_vision", "hyphema_visible"],
   "con": ["itching_dominant", "normal_iop", "bilateral"], "temporal": ["chronic"], "tests": ["increased_cd"], "exclusions": [] },
 { "name": "Juvenile Open Angle Glaucoma", "domain": "Glaucoma", "route": "glaucoma",
-  "req": ["high_iop", "young_age"], "sup": ["family_history", "myopia", "increased_cd", "nrr_thinning", "field_defect", "cd_asymmetry"],
+  "req": ["high_iop", "young_age"], "sup": ["family_history_glaucoma", "myopia", "increased_cd", "nrr_thinning", "field_defect", "cd_asymmetry"],
   "con": ["older_age", "pain_severe", "redness", "normal_iop"], "temporal": ["chronic", "progressive"], "tests": ["increased_cd", "nrr_thinning"], "exclusions": [] },
 
 /* ═══ NEURO-OPHTHALMOLOGY ═══ */
@@ -796,7 +796,7 @@ var KB_EXPANSION = [
 
 /* ═══ Batch 13 (2026-07-17) — common Refractive & Binocular conditions ═══ */
 { "name": "High (Pathological) Myopia", "domain": "Refractive", "route": "refractive",
-  "req": ["high_myopia"], "sup": ["distance_blur", "reduced_vision", "family_history", "floaters", "glare"],
+  "req": ["high_myopia"], "sup": ["distance_blur", "reduced_vision", "family_history_myopia", "floaters", "glare"],
   "con": ["itching_dominant", "redness", "pain", "near_blur", "sudden_onset"], "temporal": ["chronic", "progressive"], "tests": [], "exclusions": [] },
 { "name": "Aniseikonia", "domain": "Refractive", "route": "refractive",
   "req": ["image_size_difference"], "sup": ["eye_strain", "headache", "difficulty_reading", "near_strain"],
@@ -1334,10 +1334,10 @@ var KB_EXPANSION = [
 
 /* ═══ Batch 20C (2026-12-15) — clinic expansion: glaucoma ═══ */
 { "name": "Primary Angle Closure Suspect (PACS)", "domain": "Glaucoma", "route": "glaucoma",
-  "req": ["narrow_angle","normal_iop"], "sup": ["shallow_ac","hyperopia","family_history","bilateral","anticholinergic_use","older_age"],
+  "req": ["narrow_angle","normal_iop"], "sup": ["shallow_ac","hyperopia","family_history_glaucoma","bilateral","anticholinergic_use","older_age"],
   "con": ["high_iop","anterior_synechiae","increased_cd","field_defect","pain_severe"], "temporal": ["chronic"], "tests": ["narrow_angle"], "exclusions": [] },
 { "name": "Primary Angle Closure (PAC)", "domain": "Glaucoma", "route": "glaucoma",
-  "req": ["anterior_synechiae"], "sup": ["high_iop","shallow_ac","hyperopia","halos","family_history","older_age"],
+  "req": ["anterior_synechiae"], "sup": ["high_iop","shallow_ac","hyperopia","halos","family_history_glaucoma","older_age"],
   "con": ["increased_cd","field_defect","nrr_thinning","rubeosis_iridis","cells_present"], "temporal": ["chronic","intermittent"], "tests": ["high_iop"], "exclusions": [] },
 { "name": "Drug-induced Bilateral Angle Closure (Topiramate / Sulfa)", "domain": "Glaucoma", "route": "urgent", "urgent": true,
   "req": ["shallow_ac","acute_myopic_shift"], "sup": ["topiramate_use","bilateral","choroidal_effusion","high_iop","pain","halos","reduced_vision"],
@@ -2220,7 +2220,7 @@ var KB_EXPANSION = [
   "req": ["astigmatism","chalazion"], "sup": ["variable_blur","distance_blur","ghosting","reduced_vision","unequal_vision"],
   "con": ["pain","redness","paediatric_age"], "temporal": ["subacute"], "tests": [], "exclusions": [] },
 { "name": "Progressive Childhood Myopia", "domain": "Refractive", "route": "refractive",
-  "req": ["myopia","rapid_myopia_progression"], "sup": ["paediatric_age","distance_blur","reduced_vision","squinting","family_history","screen_use_exacerbation"],
+  "req": ["myopia","rapid_myopia_progression"], "sup": ["paediatric_age","distance_blur","reduced_vision","squinting","family_history_myopia","screen_use_exacerbation"],
   "con": ["older_age","sudden_onset","hyperopia"], "temporal": ["progressive"], "tests": ["improves_with_correction"], "exclusions": [] },
 { "name": "Refractive Surprise after Cataract Surgery", "domain": "Refractive", "route": "refractive",
   "req": ["refractive_surprise"], "sup": ["post_surgery","iol_in_bag","reduced_vision","distance_blur","unequal_refractive_error","older_age"],

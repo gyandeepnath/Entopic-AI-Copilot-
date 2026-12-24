@@ -39,11 +39,12 @@ const tokensFor = (visitOverrides) =>
 /* ═══ 1. EACH FAMILY-HISTORY FLAG PRODUCES ITS TOKEN ═══ */
 
 const FH_TOKENS = [
-  ["glaucoma",    { glaucoma: true },    ["family_history"]],
-  ["AMD",         { amd: true },         ["family_history"]],
-  ["retinal detachment", { rd: true },   ["family_history", "risk_detachment"]],
-  ["keratoconus", { keratoconus: true }, ["family_history"]],
-  ["high myopia", { myopia_high: true }, ["family_history"]]
+  ["glaucoma",    { glaucoma: true },    ["family_history_glaucoma"]],
+  ["AMD",         { amd: true },         ["family_history_amd"]],
+  ["retinal detachment", { rd: true },   ["risk_detachment"]],
+  ["keratoconus", { keratoconus: true }, ["family_history_keratoconus"]],
+  ["high myopia", { myopia_high: true }, ["family_history_myopia"]],
+  ["other inherited eye disease", { inherited: true }, ["family_history"]]
 ];
 
 for (const [name, hxF, expected] of FH_TOKENS) {
@@ -119,4 +120,34 @@ test("a family history of retinal detachment is not silently dropped", () => {
   const toks = tokensFor({ hxF: { rd: true } });
   assert.ok(toks.indexOf("risk_detachment") >= 0,
     "family history of retinal detachment did not add risk_detachment: " + JSON.stringify(toks));
+});
+
+
+/* Founder decision 10 (2026-12-24): each tick is evidence for its own disease
+   only. A parent with AMD no longer meets a corneal dystrophy's requirement or
+   supports POAG; only "Other inherited eye disease" reads as the generic flag. */
+test("decision 10: a disease-specific family tick does not emit the generic hereditary token", () => {
+  for (const k of ["glaucoma", "amd", "rd", "keratoconus", "myopia_high"]) {
+    const toks = tokensFor({ hxF: { [k]: true } });
+    assert.strictEqual(toks.indexOf("family_history"), -1, k + " must not satisfy the inherited conditions");
+  }
+});
+
+test("decision 10: each specific token is used only by its own disease's conditions", () => {
+  const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
+  const users = (t) => K.filter((c) => [].concat(c.req || [], c.sup || [], c.con || []).indexOf(t) >= 0).map((c) => String(c.name)).sort().slice();
+  const plain = (t) => JSON.parse(JSON.stringify(users(t)));
+  assert.deepStrictEqual(plain("family_history_glaucoma"), ["Glaucoma Suspect / Ocular Hypertension", "Juvenile Open Angle Glaucoma",
+    "Normal Tension Glaucoma (NTG)", "Primary Angle Closure (PAC)", "Primary Angle Closure Glaucoma (PACG)",
+    "Primary Angle Closure Suspect (PACS)", "Primary Open Angle Glaucoma (POAG)"]);
+  assert.deepStrictEqual(plain("family_history_myopia"), ["High (Pathological) Myopia", "Myopia", "Myopic Macular Degeneration", "Progressive Childhood Myopia"]);
+  assert.deepStrictEqual(plain("family_history_amd"), ["Age-related Macular Degeneration (Dry)", "Age-related Macular Degeneration (Wet)"]);
+  assert.deepStrictEqual(plain("family_history_keratoconus"), ["Keratoconus"]);
+});
+
+test("decision 10: a visit saved before the change keeps every tick, with no inherited tick added", () => {
+  const old = { glaucoma: true, amd: true, rd: false, strabismus: false, dm: false, keratoconus: false, myopia_high: true, details: "" };
+  const toks = tokensFor({ hxF: old });
+  for (const t of ["family_history_glaucoma", "family_history_amd", "family_history_myopia"]) assert.ok(toks.indexOf(t) >= 0, t);
+  assert.strictEqual(toks.indexOf("family_history"), -1, "an old record has no inherited tick and must not gain one");
 });

@@ -347,6 +347,9 @@ function buildClinicalSummary() {
   if (V.hxF.glaucoma) famFlags.push("Glaucoma");
   if (V.hxF.amd) famFlags.push("AMD");
   if (V.hxF.keratoconus) famFlags.push("Keratoconus");
+  if (V.hxF.rd) famFlags.push("Retinal detachment");
+  if (V.hxF.myopia_high) famFlags.push("High myopia");
+  if (V.hxF.inherited) famFlags.push("Other inherited eye disease");
   if (famFlags.length > 0) s += "FamHx: " + famFlags.join(", ") + "\n";
 
   /* VA */

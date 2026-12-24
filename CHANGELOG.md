@@ -6,6 +6,32 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Each family history tick counts for its own disease (v1.19.32, KB 1.19.15)
+
+**Why:** founder decision 10 ("Each tick for its disease"). All five family
+history ticks emitted one shared token, so a parent with AMD met part of Lattice
+Corneal Dystrophy's requirement and supported POAG. There was no tick at all for
+a family history of a corneal dystrophy, Best disease or LHON.
+
+**What:**
+- Glaucoma, AMD, keratoconus and high myopia each emit their own token
+  (`family_history_glaucoma`, `_amd`, `_keratoconus`, `_myopia`). A family
+  history of retinal detachment emits `risk_detachment` only.
+- New tick, "Other inherited eye disease", emits the shared `family_history`
+  read by the inherited conditions (11 require it, about 80 use it as support).
+- The 7 glaucoma and 4 myopia conditions now read their own tick; dry and wet AMD
+  and keratoconus gain their own tick as support.
+- Visits saved before this keep every tick under the same name; none gains the
+  new tick.
+- The content change resets 14 sign-offs, as agreed: POAG, PACG, NTG, glaucoma
+  suspect / ocular hypertension, JOAG, PACS, PAC, myopia, high myopia,
+  progressive childhood myopia, myopic macular degeneration, dry AMD, wet AMD
+  and keratoconus.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Second ICD list confirmed after a fit check (v1.19.31, KB 1.19.14)
 
 **Why:** the founder confirmed the corrected second list of 387 ICD-10-CM codes

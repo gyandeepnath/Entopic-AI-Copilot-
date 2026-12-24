@@ -273,7 +273,7 @@ var EXAM_BLOCKS = {
   ],
   hx_family: [
     _ssBlock("detail", "Family and social", "", "hx", { any: ["hxF.glaucoma", "hxF.amd", "hxF.rd", "hxF.strabismus", "hxF.dm", "hxF.keratoconus",
-      "hxF.myopia_high", "hxF.details", "hxS.smoking", "hxS.vdu", "hxS.occupation"] })
+      "hxF.myopia_high", "hxF.inherited", "hxF.details", "hxS.smoking", "hxS.vdu", "hxS.occupation"] })
   ],
   va: [
     _ssBlock("dist", "Distance", "Distance VA", "va", { od: ["va.od_un", "va.od_aid", "va.od_ph", "va.od_bva"], os: ["va.os_un", "va.os_aid", "va.os_ph", "va.os_bva"] }),

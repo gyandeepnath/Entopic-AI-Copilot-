@@ -4280,8 +4280,68 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 11,
-      "sup": 94,
+      "sup": 83,
       "con": 6,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "family_history_amd": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 2,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "family_history_glaucoma": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 7,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "family_history_keratoconus": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "family_history_myopia": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 4,
+      "con": 0,
       "temporal": 0,
       "tests": 0
     },
@@ -13894,8 +13954,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 976,
-  "reachable": 892,
+  "total": 980,
+  "reachable": 896,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

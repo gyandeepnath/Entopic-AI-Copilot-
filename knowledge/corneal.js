@@ -95,7 +95,7 @@ var KB_CORNEAL = [
   "name": "Keratoconus",
   "route": "anterior",
   "req": ["irregular_astigmatism"],
-  "sup": ["progressive_blur", "glare", "ghosting", "young_age"],
+  "sup": ["progressive_blur", "glare", "ghosting", "young_age", "family_history_keratoconus"],
   "con": ["pain_severe", "redness"],
   "temporal": ["progressive"],
   "tests": ["topography_abnormal", "corneal_thinning"],

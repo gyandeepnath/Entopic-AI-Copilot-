@@ -46,7 +46,8 @@ var CONTEXT_ONLY_TOKENS = {
      five-year-old with red, itchy eyes and no discharge (found 2026-12-15). */
   paediatric_age: 1, young_adult_age: 1, under_40_age: 1,
   /* background / risk history */
-  family_history: 1,
+  family_history: 1, family_history_glaucoma: 1, family_history_amd: 1,
+  family_history_keratoconus: 1, family_history_myopia: 1,
   diabetes_history: 1, hypertension_history: 1, autoimmune_history: 1,
   thyroid_history: 1, eczema_history: 1, ra_history: 1, sle_history: 1,
   ms_history: 1, migraine_history: 1,
