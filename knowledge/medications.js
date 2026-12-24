@@ -65,7 +65,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     drug: "Amiodarone",
     use_token: "amiodarone_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Sahyoun 2022, BMJ Open Ophthalmol 7(1):e000943, doi 10.1136/bmjophth-2021-000943 (vortex keratopathy); Wasinska-Borowiec 2017, Curr Pharm Des 23(4):586-595, doi 10.2174/1381612823666170124113826 (optic neuropathy). Not yet covered by a source: how often the deposits occur",
     aliases: ["amiodarone", "cordarone"],
     effects: [
       { condition: "Corneal verticillata (whorl deposits)", risk: "high", onset: "months", action: "Almost universal — usually asymptomatic. Monitor." },
@@ -77,7 +77,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     drug: "Alendronate",
     use_token: "bisphosphonate_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Chartrand 2023, J Ocul Pharmacol Ther 39(1):3-16, doi 10.1089/jop.2022.0094",
     aliases: ["alendronate", "fosamax", "risedronate", "bisphosphonate"],
     effects: [
       { condition: "Anterior uveitis / scleritis", risk: "low", onset: "days-weeks", action: "Rare — consider if new onset uveitis in bisphosphonate user" }
@@ -87,11 +87,11 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── ISOTRETINOIN ── */
   {
     drug: "Isotretinoin",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Ruiz-Lozano 2020, Dermatol Ther 33(6):e14029, doi 10.1111/dth.14029. Not yet covered by a source: reduced night vision",
     aliases: ["isotretinoin", "accutane", "roaccutane"],
     effects: [
-      { condition: "Dry eye / MGD", risk: "high", onset: "weeks", action: "Meibomian gland dysfunction — may be permanent. Lubricants." },
-      { condition: "Contact lens intolerance", risk: "high", onset: "weeks", action: "Advise against CL wear during treatment" },
+      { condition: "Dry eye / MGD", risk: "high", onset: "weeks", action: "Evaporative dry eye from meibomian gland dysfunction — lubricants and lid care." },
+      { condition: "Contact lens intolerance", risk: "high", onset: "weeks", action: "Lenses may become uncomfortable — review contact lens wear during treatment" },
       { condition: "Night vision decrease", risk: "moderate", onset: "weeks", action: "May affect dark adaptation" }
     ]
   },
@@ -111,7 +111,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     drug: "Rifabutin",
     use_token: "rifabutin_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Testi 2020, Ocul Immunol Inflamm 28(7):1069-1075, doi 10.1080/09273948.2019.1691240. Not yet covered by a source: hypopyon",
     aliases: ["rifabutin"],
     effects: [
       { condition: "Anterior uveitis", risk: "moderate", onset: "weeks-months", action: "Hypopyon uveitis reported — monitor for AC cells" }
@@ -121,7 +121,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── SILDENAFIL ── */
   {
     drug: "Sildenafil",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Barroso 2021, J Ophthalmic Vis Res 16(2):248-259, doi 10.18502/jovr.v16i2.9088 (NAION); da Cruz 2020, Int J Retina Vitreous 6:38, doi 10.1186/s40942-020-00241-0 (transient colour change)",
     aliases: ["sildenafil", "viagra", "tadalafil", "cialis", "PDE5 inhibitor"],
     effects: [
       { condition: "Blue tinge / chromatopsia", risk: "moderate", onset: "hours", action: "Transient — resolves. PDE6 cross-reactivity." },
@@ -132,7 +132,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── TETRACYCLINES ── */
   {
     drug: "Doxycycline",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Tan 2020, Am J Clin Dermatol 21(2):163-172, doi 10.1007/s40257-019-00485-z",
     aliases: ["doxycycline", "tetracycline", "minocycline"],
     effects: [
       { condition: "Intracranial hypertension (pseudotumor)", risk: "low", onset: "weeks", action: "Check for papilledema if headaches develop" }
@@ -143,10 +143,10 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     drug: "Vigabatrin",
     use_token: "vigabatrin_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "US Sabril prescribing information (boxed warning); UK SmPC section 4.4 (medicines.org.uk); background: Foroozan 2018, J Neuroophthalmol 38(4):442-450, doi 10.1097/WNO.0000000000000609",
     aliases: ["vigabatrin", "sabril"],
     effects: [
-      { condition: "Peripheral visual field constriction", risk: "high", onset: "months-years", action: "Irreversible — baseline VF and 6-monthly monitoring mandatory" }
+      { condition: "Peripheral visual field constriction", risk: "high", onset: "months-years", action: "Irreversible — test the visual field within 4 weeks of starting, then every 3 months (never more than 6 months apart), and 3–6 months after stopping" }
     ]
   },
 
@@ -154,7 +154,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     drug: "Warfarin",
     use_token: "anticoagulant_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Sun 2017, JAMA Ophthalmol 135(8):864-870, doi 10.1001/jamaophthalmol.2017.2199 (intraocular bleeding). Not yet covered by a source: subconjunctival haemorrhage and the INR check",
     aliases: ["warfarin", "coumadin"],
     effects: [
       { condition: "Subconjunctival hemorrhage", risk: "moderate", onset: "any time", action: "Usually benign — check INR if recurrent" },
@@ -165,7 +165,7 @@ var MEDICATION_OCULAR_EFFECTS = [
     /* Decision 24: the INR is not used to monitor these drugs. */
     drug: "Anticoagulant (DOAC or unnamed)",
     use_token: "anticoagulant_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Sun 2017, JAMA Ophthalmol 135(8):864-870, doi 10.1001/jamaophthalmol.2017.2199 (intraocular bleeding; lower than warfarin, not settled: Caldeira 2015, doi 10.1001/jamaophthalmol.2015.0985). Not yet covered by a source: subconjunctival haemorrhage",
     aliases: ["anticoagulant", "blood thinner", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "xarelto"],
     effects: [
       { condition: "Subconjunctival hemorrhage", risk: "moderate", onset: "any time", action: "Usually benign — if recurrent, review the anticoagulant with the prescriber" },
@@ -176,10 +176,10 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── ANTIDEPRESSANTS ── */
   {
     drug: "SSRIs",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Acan 2017, Clin Exp Optom 100(1):83-86, doi 10.1111/cxo.12415 (tear film); Yang 2019, J Curr Glaucoma Pract 13(3):104-109, doi 10.5005/jp-journals-10078-1261 (angle closure)",
     aliases: ["sertraline", "fluoxetine", "paroxetine", "citalopram", "escitalopram", "SSRI", "antidepressant"],
     effects: [
-      { condition: "Dry eye", risk: "moderate", onset: "weeks-months", action: "Anticholinergic effect — assess tear film" },
+      { condition: "Dry eye", risk: "moderate", onset: "weeks-months", action: "Tear film may be less stable — assess tear film" },
       { condition: "Mydriasis risk", risk: "low", onset: "variable", action: "Caution in narrow angles" }
     ]
   },
@@ -188,10 +188,10 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     drug: "Anticholinergics",
     use_token: "anticholinergic_use",
-    source: "UNSOURCED — awaiting founder review",
+    source: "Katipoglu 2023, Eye 37(14):2921-2925, doi 10.1038/s41433-023-02442-x and Prado-Mel 2022, BMC Pharmacol Toxicol 23:94, doi 10.1186/s40360-022-00637-8 (dry eye; link less conclusive); Yang 2019, J Curr Glaucoma Pract 13(3):104-109, doi 10.5005/jp-journals-10078-1261 (angle closure); Erginturk Acar 2016, Cutan Ocul Toxicol 35(3):181-4, doi 10.3109/15569527.2015.1072547 (accommodation)",
     aliases: ["oxybutynin", "tolterodine", "solifenacin", "anticholinergic", "benztropine", "atropine systemic"],
     effects: [
-      { condition: "Dry eye", risk: "high", onset: "weeks", action: "Reduced tear secretion — lubricants" },
+      { condition: "Dry eye", risk: "moderate", onset: "weeks", action: "Reduced tear secretion — lubricants" },
       { condition: "Angle closure risk", risk: "moderate", onset: "variable", action: "Mydriasis — check AC depth in hyperopes" },
       { condition: "Accommodation impairment", risk: "moderate", onset: "days", action: "Cycloplegic effect — near blur" }
     ]

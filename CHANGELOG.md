@@ -6,6 +6,31 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Sources for the 11 unsourced drug notes, and four notes corrected (v1.19.57, KB 1.19.39)
+
+**Why:** founder decision 35 ("Sources and fixes"). Eleven entries in `knowledge/medications.js`
+showed "UNSOURCED — awaiting founder review" as their source.
+
+**What:**
+- Every entry now names its source (journal, volume, issue, DOI or the drug label). Claims no
+  source covers yet are listed in the source text as "Not yet covered by a source".
+- Vigabatrin: field testing within 4 weeks of starting, then every 3 months (never more than 6
+  months apart), and 3–6 months after stopping, as the US label and UK SmPC section 4.4 say.
+  The note said every 6 months.
+- Isotretinoin: "may be permanent" and "advise against contact lens wear" are softened; the
+  source does not state either.
+- SSRIs: the "anticholinergic effect" explanation for dry eye is removed; no source states it.
+- Anticholinergics: dry eye risk lowered from high to moderate, because a systematic review
+  (Prado-Mel 2022) found the link with dry eye less conclusive.
+- Blood thinners: Sun 2017 (JAMA Ophthalmol) covers intraocular bleeding and the comparison with
+  warfarin. It does not cover subconjunctival haemorrhage or the INR check.
+
+**Measured:** the 818 own cases, all alerts and urgent rows, and the 57 sparse visits are
+unchanged. The only change in the medication panel is oxybutynin's dry eye row, now moderate;
+all three of its rows still show, in the same order. No sign-offs reset.
+
+---
+
 ## 2026-12-24 — Juvenile open-angle glaucoma reaches patients under 40 (v1.19.56, KB 1.19.38)
 
 **Why:** founder decision 34 ("Under 40"). The entry needed an age under 18, so it rarely
