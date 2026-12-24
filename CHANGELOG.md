@@ -5,6 +5,16 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.65 — Delete a duplicate, or a record made by mistake (decision 42)
+
+- Admin → Privacy and record retention has "Delete a duplicate, or a record made by mistake": an administrator types the record number, picks one of those two reasons, and types the patient's name. It is the only way to delete a record still inside the retention period.
+- Refused when the record holds a completed visit (the visits are named), is on hold, or shares its record number with another record. Moving visits to the right patient is not built.
+- A copy of the record downloads first. The access history says who, when and why, with no clinical detail. The disposal records keep the record number, visit count and reason, without the name.
+- The clinic's other devices are told, and the server keeps only an empty marker in place of the record. Backup files made earlier, on the server or on a computer, still hold the record.
+- A record that comes back is named on the deleting device's Privacy screen. Tested on a real database: a restore of an older backup brings it back only until that device's next sync; a device that edited the record before it heard of the deletion keeps its edit, records a conflict, and sends the record back, and the deleting device then lists it.
+- Tests added to tests/privacy-retention.test.js and tools/db/backup-restore.js (101 checks).
+
+---
 ## v1.19.64 — Practice exams stay on the device (decision 41)
 
 - Practice exams and their visits are no longer sent to the server, put in the server's daily backup file, or have their scans copied there. They are still in a downloaded backup file and in this device's own automatic copies.

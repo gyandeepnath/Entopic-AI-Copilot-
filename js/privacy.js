@@ -315,6 +315,68 @@ function retentionErase(patientId, opts) {
 }
 
 
+/* ── Decision 42 (v1.19.65): a duplicate, or a record made by mistake ──
+   The one way to delete a record still inside the retention period. An
+   administrator names the record by its record number and gives one of two
+   reasons. A record that holds a completed visit is refused, with those
+   visits named: moving them to the right patient is not built. The
+   deletion downloads a copy first (deletePatient), tells the clinic's other
+   devices, and is written in the access history and in the disposal records,
+   so a copy that comes back from an old backup is listed. */
+var RECORD_DELETE_REASONS = { duplicate: "a duplicate of another record", mistake: "registered by mistake" };
+
+function recordDeleteCheck(mrn, reason) {
+  if (typeof isAdmin === "function" && !isAdmin()) return { ok: false, reason: "administrator only" };
+  if (!Object.prototype.hasOwnProperty.call(RECORD_DELETE_REASONS, reason)) return { ok: false, reason: "choose why: a duplicate, or registered by mistake" };
+  var want = String(mrn || "").trim().toLowerCase();
+  if (!want) return { ok: false, reason: "type the record number" };
+  var hits = (typeof loadPatients === "function" ? loadPatients() : []).filter(function (p) {
+    return p && p.id && !p.deleted && String(p.mrn || "").trim().toLowerCase() === want;
+  });
+  if (!hits.length) return { ok: false, reason: "no record on this device has that record number" };
+  if (hits.length > 1) return { ok: false, reason: "more than one record has that record number" };
+  var pt = hits[0];
+  if (Object.prototype.hasOwnProperty.call(retentionLoad().holds, pt.id)) return { ok: false, reason: "this record is on hold" };
+  var done = (typeof loadVisits === "function" ? loadVisits() : []).filter(function (v) {
+    return v && v.patient_id === pt.id && v.status === "completed";
+  });
+  if (done.length) {
+    return { ok: false, completed: done.length, reason: "this record holds " + done.length + " completed visit(s), so it is not deleted: " +
+      done.map(function (v) { return String(v.date || "").slice(0, 10) + (v.visit_type ? " (" + String(v.visit_type).replace(/_/g, " ") + ")" : ""); }).join(", ") };
+  }
+  return { ok: true, patient: pt, label: ((pt.first_name || "") + " " + (pt.last_name || "")).trim() || pt.mrn || "this patient" };
+}
+
+function recordDeleteMistake(mrn, reason, opts) {
+  opts = opts || {};
+  var c = recordDeleteCheck(mrn, reason);
+  if (!c.ok) return Promise.resolve(c);
+  var pt = c.patient, label = c.label;
+  var typed = opts.typed !== undefined ? opts.typed : (typeof prompt === "function" ? prompt(
+    "DELETE a record that is " + RECORD_DELETE_REASONS[reason] + "\n\n" + label + "  [" + (pt.mrn || "") + "]\n\n" +
+    "A copy of this record downloads first. Backup files made earlier still hold it.\n\nType the patient's name exactly to confirm:", "") : null);
+  if (typed === null || typed === undefined) return Promise.resolve({ ok: false, reason: "cancelled" });
+  if (String(typed).trim().toLowerCase() !== label.toLowerCase()) return Promise.resolve({ ok: false, reason: "name did not match" });
+  var visits = (typeof loadVisits === "function" ? loadVisits() : []).filter(function (v) { return v && v.patient_id === pt.id; }).length;
+  return Promise.resolve(deletePatient(pt.id, { typed: label, why: "deleted as " + RECORD_DELETE_REASONS[reason] })).then(function (res) {
+    if (!res || !res.ok) return res || { ok: false, reason: "not deleted" };
+    var led = retentionLoad();
+    led.disposals.push({ patient_id: pt.id, mrn: pt.mrn || "", visits: visits, kind: reason,
+      disposed_at: new Date().toISOString(), disposed_by: _who() });
+    _retentionSave(led);
+    return res;
+  });
+}
+
+function privacyDeleteFromForm() {
+  var mrn = _privVal("privDelMrn"), why = _privVal("privDelWhy");
+  recordDeleteMistake(mrn, why).then(function (res) {
+    if (res && !res.ok && res.reason !== "cancelled" && typeof alert === "function") alert("Nothing was deleted: " + res.reason + ".");
+    if (res && res.ok && typeof toast === "function") toast("Record deleted; a copy was downloaded");
+    _privRefresh();
+  });
+}
+
 /* ═══════════════════════════════════════════════════════════════ */
 /* THE NOTICE — what the patient reads                              */
 /* Built from what this installation actually does, so it never    */
@@ -613,8 +675,9 @@ function privacyAdminScreen() {
       rev.held.length + ' on hold · ' + rev.notYet + ' inside the period' +
       (rev.unknown.length ? ' · ' + rev.unknown.length + ' with no usable date (kept)' : '') + '</div>';
     if (rev.returned.length) h += '<div style="font-size:.6rem;color:#c0392b;margin-top:4px">' + rev.returned.length +
-      ' record(s) erased earlier are back on this device, usually because an older backup was restored. ' +
-      'They are listed again below when due; check before keeping them.</div>';
+      ' record(s) erased or deleted earlier are back on this device, usually because an older backup was restored or another device sent an edit made before it heard: ' +
+      _privEsc(rev.returned.slice(0, 5).map(function (r) { return (r.name || "(no name)") + (r.mrn ? " [" + r.mrn + "]" : ""); }).join(", ")) +
+      (rev.returned.length > 5 ? ' and more' : '') + '. Check before keeping them.</div>';
     rev.due.slice(0, 25).forEach(function (r) {
       h += '<div style="font-size:.6rem;margin-top:4px;padding:4px;border:1px solid var(--gr);border-radius:3px">' +
         _privEsc(r.name || "(no name)") + (r.mrn ? ' [' + _privEsc(r.mrn) + ']' : '') +
@@ -631,6 +694,12 @@ function privacyAdminScreen() {
         ' · ' + _privEsc(r.hold.reason) +
         (_privIdOk(r.patient_id) ? ' <button class="btn btn-s" onclick="privacyReleasePrompt(\'' + r.patient_id + '\')" style="font-size:.54rem">Release</button>' : '') + '</div>';
     });
+    h += '<div style="margin-top:10px;font-size:.62rem"><b>Delete a duplicate, or a record made by mistake</b> ' +
+      '<span style="color:var(--sv)">(the only deletion inside the period; a record with a completed visit is not deleted)</span>' +
+      '<div style="margin-top:4px"><input id="privDelMrn" placeholder="Record number" style="font-size:.6rem;padding:3px 5px;width:140px"> ' +
+      '<select id="privDelWhy" style="font-size:.6rem"><option value="">Why?</option><option value="duplicate">A duplicate of another record</option>' +
+      '<option value="mistake">Registered by mistake</option></select> ' +
+      '<button class="btn btn-s" onclick="privacyDeleteFromForm()" style="font-size:.6rem;color:#c0392b">Delete…</button></div></div>';
     var disp = retentionLoad().disposals.length;
     if (disp) h += '<div style="font-size:.58rem;margin-top:4px;color:var(--sv)">' + disp + ' record(s) erased under this schedule so far (disposal records kept).</div>';
   }

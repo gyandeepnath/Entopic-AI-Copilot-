@@ -986,7 +986,10 @@ function completeVisit() {
    Retention rules for clinical records vary by jurisdiction and may forbid
    deletion outright — that is a policy question for the practice, and the
    snapshot at least means the data still exists to comply with. */
-function deletePatient(patientId) {
+/* opts.why: the reason written in the access history (decision 42).
+   opts.typed: the typed name, given by a test instead of asking. */
+function deletePatient(patientId, opts) {
+  opts = opts || {};
   var pts = loadPatients();
   var pt = null;
   for (var pi = 0; pi < pts.length; pi++) if (pts[pi].id === patientId) { pt = pts[pi]; break; }
@@ -996,7 +999,7 @@ function deletePatient(patientId) {
   var theirs = allVisits.filter(function (v) { return v.patient_id === patientId; });
   var label = ((pt.first_name || "") + " " + (pt.last_name || "")).trim() || pt.mrn || "this patient";
 
-  var typed = (typeof prompt === "function") ? prompt(
+  var typed = opts.typed !== undefined ? opts.typed : (typeof prompt === "function") ? prompt(
     "PERMANENTLY DELETE a patient record\n\n" +
     label + (pt.mrn ? "  [" + pt.mrn + "]" : "") + "\n" +
     theirs.length + " visit(s) will be destroyed. This CANNOT be undone.\n\n" +
@@ -1037,7 +1040,7 @@ function deletePatient(patientId) {
     : new Promise(function (resolve) { resolve(downloadBackupFile(snapshot, suffix)); });
 
   return written.then(function () {
-    return _deletePatientNow(patientId, label);
+    return _deletePatientNow(patientId, label, null, opts.why);
   }, function (e) {
     if (typeof alert === "function") {
       alert("Could not save a snapshot of this record, so NOTHING was deleted.\n\n(" +
@@ -1052,7 +1055,7 @@ function deletePatient(patientId) {
    removed anyway — leaving orphaned visits, an audit entry saying
    "deleted", and deletion notices already sent to the clinic's other
    devices. */
-function _deletePatientNow(patientId, label, auditNote) {
+function _deletePatientNow(patientId, label, auditNote, why) {
   var visits = loadVisits();
   var goneVisits = visits.filter(function (v) { return v.patient_id === patientId; }).map(function (v) { return v.id; });
   var kept = visits.filter(function (v) { return v.patient_id !== patientId; });
@@ -1085,7 +1088,7 @@ function _deletePatientNow(patientId, label, auditNote) {
   scans.forEach(function (f) { if (typeof fsForget === "function") fsForget(f); });
   /* `auditNote` lets the retention schedule (js/privacy.js), which erases
      WITHOUT a snapshot on purpose, say so instead of claiming one exists. */
-  if (typeof logAudit === "function") logAudit("patient_deleted", "Patient \"" + label + "\" and " + goneVisits.length + " visit(s) deleted (" + (auditNote || "snapshot downloaded first") + ")", { patient_id: patientId });
+  if (typeof logAudit === "function") logAudit("patient_deleted", "Patient \"" + label + "\" and " + goneVisits.length + " visit(s) deleted (" + (why ? why + "; " : "") + (auditNote || "snapshot downloaded first") + ")", { patient_id: patientId });
   return { ok: true, visits_deleted: goneVisits.length };
 }
 

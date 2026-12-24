@@ -283,6 +283,48 @@ function fill(n) {
   A.run("cloudDrain()"); await A.quiet(log, 200);
   check("back online, the edit goes", A.run("cloudPendingCount().total") === 0);
 
+  console.log("\nDeleting a duplicate or a record made by mistake (decision 42)");
+  const mk = (id, mrn, status) => `var ps = loadPatients(); var p = blankPatient("${id}", "${mrn}"); p.first_name = "Dup"; p.last_name = "${id}"; p.created = p.updated = new Date().toISOString(); ps.push(p); savePatients(ps);` +
+    `var vs = loadVisits(); vs.push({ id: "${id}_v", patient_id: "${id}", date: new Date().toISOString(), status: "${status}", data: blankVisit(), updated: new Date().toISOString() }); saveVisits(vs);`;
+  A.run(mk("dup1", "MRN-DUP1", "in_progress") + mk("dup2", "MRN-DUP2", "completed") + mk("dup3", "MRN-DUP3", "in_progress"));
+  A.run("cloudDrain()"); await A.quiet(log, 200);
+  await call(C, "return " + P2("cloudPull(ok);") + ";"); await C.quiet(log, 100);
+  check("the three test records reach device C", C.run("loadPatients().filter(function (p) { return /^dup/.test(p.id); }).length") === 3);
+  const withDup = A.run("loadPatients().filter(function (p) { return !p.practice; }).length");
+  r = await call(A, "return cloudBackupNow({ manual: true });");
+  check("a backup holding the duplicate is made first", r.ok, r.reason);
+  A.run("_cu = CU; CU = { username: 'clinic-admin', name: 'Dr Admin', admin: true };");
+  r = await call(A, "return recordDeleteMistake('MRN-DUP2', 'duplicate', { typed: 'Dup dup2' });");
+  check("a record with a completed visit is not deleted, and the visit is named", !r.ok && /1 completed visit/.test(r.reason) && A.run("loadPatients().some(function (p) { return p.id === 'dup2'; })"), r.reason);
+  r = await call(A, "return recordDeleteMistake('MRN-DUP1', 'nonsense', { typed: 'Dup dup1' });");
+  check("only the two reasons are taken", !r.ok && /choose why/.test(r.reason));
+  r = await call(A, "return recordDeleteMistake('MRN-DUP1', 'duplicate', { typed: 'Dup dup1' });");
+  check("a duplicate with no completed visit is deleted, with its visit", r && r.ok && r.visits_deleted === 1 && !A.run("loadPatients().some(function (p) { return p.id === 'dup1'; })"), JSON.stringify(r));
+  const entry = JSON.parse(A.run("JSON.stringify(loadAudit().filter(function (e) { return e.action === 'patient_deleted'; }).pop())"));
+  check("the history says who, when and why, with no clinical detail", entry.user === "clinic-admin" && !!entry.ts && /deleted as a duplicate of another record/.test(entry.details || entry.detail || entry.text || JSON.stringify(entry)) && !/Gritty|Dry eye|iop/i.test(JSON.stringify(entry)), JSON.stringify(entry));
+  A.run("cloudDrain()"); await A.quiet(log, 200);
+  const tomb = sql("select deleted::text || ' ' || data::text from public.patients where id = 'dup1'"), vtomb = sql("select deleted::text from public.visits where id = 'dup1_v'");
+  check("the server's active copy is gone: a tombstone with nothing readable", /^true \{"id": "dup1", "deleted": true\}$/.test(tomb) && vtomb === "true", tomb + " / visit " + vtomb);
+  await call(C, "return " + P2("cloudPull(ok);") + ";"); await C.quiet(log, 100);
+  check("device C, with no edits of its own, drops it at the next sync", !C.run("loadPatients().some(function (p) { return p.id === 'dup1'; })") && !C.run("loadVisits().some(function (v) { return v.id === 'dup1_v'; })"));
+  const older = (await call(B, "return cloudBackupList();")).find((x) => x.patients === withDup);
+  B.c._row = older; await call(B, "return cloudBackupRestore(_row);"); await new Promise((x) => setTimeout(x, 400)); await B.boot();
+  check("restoring a backup made before the deletion brings it back on that device", B.run("loadPatients().some(function (p) { return p.id === 'dup1'; })"));
+  B.run("phiSetConsent(true)"); await call(B, `return cloudSetPassphrase(${JSON.stringify(PASS)}, CLOUD.clinicId);`);
+  B.run("cloudStart()"); await B.quiet(log, 300);
+  check("…and the next sync removes it again, without sending it back", !B.run("loadPatients().some(function (p) { return p.id === 'dup1'; })") && sql("select deleted::text from public.patients where id = 'dup1'") === "true");
+  /* A device that edited the record before it heard of the deletion. */
+  C.run("CLOUD._suppress = true; var ps = loadPatients(); ps.forEach(function (p) { if (p.id === 'dup3') { p.occupation = 'Edited on C'; p.updated = new Date().toISOString(); } }); savePatients(ps); CLOUD._suppress = false; CLOUD.dirty.patients = false;");
+  r = await call(A, "return recordDeleteMistake('MRN-DUP3', 'mistake', { typed: 'Dup dup3' });");
+  A.run("cloudDrain()"); await A.quiet(log, 200);
+  await call(C, "return " + P2("cloudPull(ok);") + ";");
+  check("a device with its own unsent edit keeps it and records a conflict", C.run("cloudConflicts().length") > 0 && C.run("loadPatients().some(function (p) { return p.id === 'dup3'; })"));
+  C.run("CLOUD.dirty.patients = true; cloudDrain()"); await C.quiet(log, 200);
+  await call(A, "return " + P2("cloudPull(ok);") + ";"); await A.quiet(log, 100);
+  const back = A.run("JSON.stringify(retentionReview().returned.map(function (x) { return x.patient_id; }))");
+  check("if that edit is then sent, the record comes back, and the deleting device lists it as back", /dup3/.test(back), back + " server deleted=" + sql("select deleted from public.patients where id = 'dup3'"));
+  A.run("CU = _cu;");
+
   console.log("\nErasure");
   A.run("retentionRecordDisposal({ patient_id: 'pt9', mrn: 'MRN-T1009' }); _cbStateSet({ at: '', print: '' });");
   await new Promise((x) => setTimeout(x, 50));

@@ -279,3 +279,47 @@ test("a patient's notice stamp is current only for this version", () => {
   p.privacy_notice.version = "older";
   assert.strictEqual(c.privacyNoticeIsCurrent(p), false);
 });
+
+/* ── Decision 42 (v1.19.65): a duplicate, or a record made by mistake ── */
+
+function dupState(extra) {
+  return Object.assign({
+    patients: [pt("dupA"), pt("dupB"), pt("same1", { mrn: "MRN-X" }), pt("same2", { mrn: "MRN-X" })],
+    visits: [visit("dupA", yearsAgo(0.1), { status: "in_progress" }), visit("dupB", yearsAgo(0.2), { visit_type: "follow_up" })]
+  }, extra || {});
+}
+function withDelete(c) {
+  c._dp = [];
+  c.deletePatient = (id, o) => { c._dp.push({ id, o: JSON.parse(JSON.stringify(o)) }); return Promise.resolve({ ok: true, visits_deleted: 1 }); };
+  return c;
+}
+
+test("decision 42: a record inside the period with no completed visit is deleted as a duplicate, and recorded", async () => {
+  const c = withDelete(sandbox(dupState()));
+  const res = await c.recordDeleteMistake("mrn-dupa", "duplicate", { typed: "Asha dupA" });
+  assert.strictEqual(res.ok, true);
+  assert.deepStrictEqual(plain(c._dp), [{ id: "dupA", o: { typed: "Asha dupA", why: "deleted as a duplicate of another record" } }]);
+  const d = plain(c.retentionLoad().disposals);
+  assert.deepStrictEqual([d.length, d[0].patient_id, d[0].kind, d[0].mrn, "name" in d[0]], [1, "dupA", "duplicate", "MRN-dupA", false]);
+  const back = c.retentionReview({ years: 3, now: new Date(NOW).toISOString() });
+  assert.deepStrictEqual(plain(back.returned.map((x) => x.patient_id)), ["dupA"], "if it comes back, it is listed");
+});
+
+test("decision 42: refused for a completed visit (named), a hold, two records with one number, another reason, a mistyped name, or a non-administrator", async () => {
+  const c = withDelete(sandbox(dupState()));
+  let r = await c.recordDeleteMistake("MRN-dupB", "mistake", { typed: "Asha dupB" });
+  assert.match(r.reason, /1 completed visit\(s\), so it is not deleted: \d{4}-\d\d-\d\d \(follow up\)/);
+  r = await c.recordDeleteMistake("MRN-X", "mistake", { typed: "Asha same1" });
+  assert.match(r.reason, /more than one record/);
+  r = await c.recordDeleteMistake("MRN-dupA", "patient asked", { typed: "Asha dupA" });
+  assert.match(r.reason, /choose why/);
+  r = await c.recordDeleteMistake("MRN-dupA", "duplicate", { typed: "someone else" });
+  assert.match(r.reason, /did not match/);
+  c.retentionHold("dupA", "complaint open");
+  r = await c.recordDeleteMistake("MRN-dupA", "duplicate", { typed: "Asha dupA" });
+  assert.match(r.reason, /on hold/);
+  const n = withDelete(sandbox(dupState({ admin: false })));
+  r = await n.recordDeleteMistake("MRN-dupA", "duplicate", { typed: "Asha dupA" });
+  assert.match(r.reason, /administrator only/);
+  assert.strictEqual(c._dp.length + n._dp.length, 0, "nothing was deleted");
+});
