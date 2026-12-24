@@ -434,3 +434,17 @@ test("decision 25: a typed drug reaches its own optic neuropathy", () => {
   assert.strictEqual(top("Ethambutol 800mg", ["color_vision_loss", "reduced_vision"]), "Ethambutol Optic Neuropathy");
   assert.strictEqual(top("Amiodarone 200mg", ["disc_edema", "reduced_vision"]), "Amiodarone Optic Neuropathy");
 });
+
+/* Founder decision 26 (2026-12-24, "Only where it belongs"): a typed drug's
+   RISK token is a fact only for a condition that lists it. "Oxybutynin" with
+   near blur lifted presbyopia's sparse halving (36% -> 73%); a steroid with
+   glare still counts as two facts for steroid cataract. */
+test("decision 26: a drug's risk counts only for conditions that list it", () => {
+  const prob = (m, s, name) => {
+    const d = eng.runCase({ symptoms: s, hxM: { medications: m } }, { age: "60" }).dxList.find((x) => x.n === name);
+    return d ? Math.round(d.prob * 100) : 0;
+  };
+  assert.strictEqual(prob("Oxybutynin 5mg", ["near_blur"], "Presbyopia"), prob("", ["near_blur"], "Presbyopia"));
+  assert.ok(prob("Prednisolone 5mg", ["glare"], "Drug-induced Cataract (Steroid)") > prob("", ["glare"], "Cortical Cataract"));
+  assert.ok(prob("Ethambutol 800mg", ["color_vision_loss"], "Ethambutol Optic Neuropathy") >= 60);
+});

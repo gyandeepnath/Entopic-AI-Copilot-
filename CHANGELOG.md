@@ -6,6 +6,26 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — A typed drug's risk counts only where it belongs (v1.19.48, KB 1.19.31)
+
+**Why:** founder decision 26 ("Only where it belongs"). A typed drug adds a risk token
+(raised eye pressure, angle closure, toxic optic nerve damage, floppy iris, macular
+screening). Each counted as a recorded finding for every condition, so it lifted the
+halving that a one-finding visit gets: oxybutynin with near blur gave presbyopia 73%
+instead of 36%; hydroxychloroquine with central blur doubled macular hole and AMD.
+
+**What:** a risk token now counts as a finding only for a condition that lists it.
+Steroid with glare keeps steroid cataract at 68%; ethambutol with colour vision loss
+keeps ethambutol optic neuropathy at 68%. Unrelated conditions go back to the score
+they get without the drug.
+
+**Unchanged:** all 818 conditions' own cases, every warning, the 57 common sparse visits
+and the everyday cases. No sign-offs reset.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Typed medicines count like their tick boxes (v1.19.47, KB 1.19.30)
 
 **Why:** founder decision 25 ("Count typed medicines"). A drug typed in the medication list

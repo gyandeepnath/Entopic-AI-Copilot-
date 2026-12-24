@@ -87,11 +87,25 @@ var TEMPORAL_DESCRIPTOR_TOKENS = {
   intermittent: 1, recurrent: 1, variable: 1, stable: 1, seasonal: 1,
   gradual: 1, constant: 1, episodic: 1
 };
-function engineFactCount(tokens, dropCommon) {
+/* Decision 26 (2026-12-24): a typed drug adds a RISK token (js/medication-
+   checker.js). It is real evidence for the condition that lists it, so it
+   still counts there: steroid + glare is two facts for steroid cataract. For
+   any other condition it is not a recorded finding: "Oxybutynin" + near blur
+   lifted presbyopia from 36% to 73%. */
+var MED_RISK_TOKENS = { raised_iop_risk: 1, angle_closure_risk: 1, toxic_optic_risk: 1,
+                        ifis_risk: 1, macular_screening_needed: 1 };
+function engineConditionListsToken(cond, t) {
+  if (!cond) return false;
+  var lists = [cond.req, cond.sup, cond.tests].concat(Array.isArray(cond.alt_req) ? cond.alt_req : []);
+  for (var i = 0; i < lists.length; i++) if (lists[i] && lists[i].indexOf(t) >= 0) return true;
+  return false;
+}
+function engineFactCount(tokens, dropCommon, cond) {
   var n = 0, temporal = false;
   for (var i = 0; i < tokens.length; i++) {
     var t = tokens[i];
     if (isContextOnlyToken(t)) continue;
+    if (cond !== undefined && Object.prototype.hasOwnProperty.call(MED_RISK_TOKENS, t) && !engineConditionListsToken(cond, t)) continue;
     if (Object.prototype.hasOwnProperty.call(TEMPORAL_DESCRIPTOR_TOKENS, t)) { temporal = true; continue; }
     if (dropCommon && isNonDiscriminatingToken(t)) continue;
     n++;
@@ -107,8 +121,8 @@ function engineFactCount(tokens, dropCommon) {
    4-dot suppression result had lifted ROP from 30 to 60. A timing word
    ("sudden") is not such a finding, and a condition that explains the
    finding keeps the lift (gradual blur + reduced vision: cataract 76). */
-function engineSparseByCommonSign(tokens, xf) {
-  if (engineFactCount(tokens, true) >= 2 || !xf || xf.length !== 1 || xf[0]) return false;
+function engineSparseByCommonSign(tokens, xf, cond) {
+  if (engineFactCount(tokens, true, cond) >= 2 || !xf || xf.length !== 1 || xf[0]) return false;
   var pf = enginePresentationFacts(tokens)[0] || [];
   return !pf.every(function (t) { return Object.prototype.hasOwnProperty.call(TEMPORAL_DESCRIPTOR_TOKENS, t); });
 }
