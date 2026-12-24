@@ -5,6 +5,15 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.63 — Ask the browser to keep records (decision 40)
+
+- After each sign-in Entopic asks the browser to keep its records when the disk runs low (`navigator.storage.persist`). Chrome, Edge and Safari answer silently, so a no there is asked again at the next sign-in. Firefox shows its own Allow prompt, so after a no it is asked again only from the button in Backups and sharing.
+- Backups and sharing has a new first row, "This browser's storage": Kept, Not agreed, Not offered or Not asked yet.
+- When the browser has not agreed and there is no server copy and no backup file from the last 7 days, the row says this browser holds the only copy, with a Download a backup file button beside it.
+- Safari in a tab: the row says that Safari deletes a site's stored records after 7 days of use without a tap there, and that on an iPhone or iPad a Home Screen copy is exempt (WebKit, Tracking Prevention in WebKit). WebKit's pages do not say whether a granted request also stops that deletion. Not tested on a real iPhone, iPad or Mac.
+- Added to js/storage-autobackup.js; new test tests/storage-persist.test.js.
+
+---
 
 ## 2026-12-24 — Two devices changing one patient's orders no longer clash (v1.19.62, KB 1.19.41)
 

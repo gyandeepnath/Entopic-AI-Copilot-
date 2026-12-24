@@ -201,12 +201,12 @@ test("the Backups card says in words what is copied, whether it is on, and who c
   assert.match(rows().find((r) => r.name === "Copies on the server").text, /nothing from this device is there/);
   await armed(d);
   const names = rows().map((r) => r.name);
-  assert.deepStrictEqual(names, ["Automatic copies on this device", "Patient records and reports", "Backup files", "Scans and photos", "Readable reports for Entopic's owner"]);
-  assert.match(rows()[2].text, /Only your clinic can open them, with its passphrase/);
-  assert.deepStrictEqual([rows()[4].word, /Nobody outside your clinic can read your records/.test(rows()[4].text)], ["Not shared", true]);
+  assert.deepStrictEqual(names, ["This browser's storage", "Automatic copies on this device", "Patient records and reports", "Backup files", "Scans and photos", "Readable reports for Entopic's owner"]);
+  assert.match(rows()[3].text, /Only your clinic can open them, with its passphrase/);
+  assert.deepStrictEqual([rows()[5].word, /Nobody outside your clinic can read your records/.test(rows()[5].text)], ["Not shared", true]);
   d.run("_syncSwitchKeep({ record_sync: false, server_backups: false, scan_copies: false, device_backups: false })");
-  assert.deepStrictEqual(rows().slice(0, 4).map((r) => r.word), ["Off", "Paused", "Off", "Off"]);
-  rows().slice(0, 4).forEach((r) => assert.match(r.text, /Switched off by Entopic's administrator/, r.name));
+  assert.deepStrictEqual(rows().slice(1, 5).map((r) => r.word), ["Off", "Paused", "Off", "Off"]);
+  rows().slice(1, 5).forEach((r) => assert.match(r.text, /Switched off by Entopic's administrator/, r.name));
 });
 
 test("every switch says what turning it off does to the copies already made", async () => {

@@ -303,3 +303,118 @@ if (typeof module !== "undefined" && module.exports) {
     autobackupStart: autobackupStart
   };
 }
+
+/* ── KEEP THIS BROWSER'S RECORDS ── (marker: storage-persist) */
+/* ═══════════════════════════════════════════════════════════ */
+/* ENTOPIC — KEEP THIS BROWSER'S RECORDS (decision 40, v1.19.63)   */
+/*                                                                  */
+/* Patient records live in the browser's own storage. A browser    */
+/* may clear that storage when the disk runs low, unless the site  */
+/* has asked to keep it (navigator.storage.persist). Entopic asks  */
+/* once after each sign-in until the browser agrees.               */
+/*                                                                  */
+/* Chrome, Edge and Safari answer silently from their own history  */
+/* with the site, so a no there costs nothing to ask again on a    */
+/* later sign-in. Firefox shows its own Allow prompt, so after a   */
+/* no there Entopic does not ask again by itself.                  */
+/*                                                                  */
+/* What is NOT known (written down so nobody assumes it): whether  */
+/* a granted request, or adding Entopic to the Home Screen, stops  */
+/* Safari's seven-day deletion of script-written data. Not tested  */
+/* on a real iPhone or iPad. See the CHANGELOG for v1.19.63.       */
+/* ═══════════════════════════════════════════════════════════ */
+
+var PERSIST_KEY = "entopic_storage_persist";
+
+function persistState() {
+  try {
+    var s = JSON.parse(localStorage.getItem(PERSIST_KEY) || "null");
+    return s && typeof s === "object" ? s : { state: "unknown", at: null, prompted: false };
+  } catch (e) { return { state: "unknown", at: null, prompted: false }; }
+}
+function _persistSave(s) {
+  try { localStorage.setItem(PERSIST_KEY, JSON.stringify(s)); } catch (e) {}
+  return s;
+}
+
+/* Firefox is the browser that shows a prompt of its own. */
+function persistBrowserPrompts() {
+  var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  return /Firefox\//.test(ua) && !/Seamonkey\//.test(ua);
+}
+
+/* Resolves to { state: "kept" | "not_agreed" | "unavailable", asked: bool }. */
+function storagePersistAfterSignIn() {
+  var st = navigator && navigator.storage;
+  if (!st || typeof st.persist !== "function" || typeof st.persisted !== "function") {
+    _persistSave({ state: "unavailable", at: new Date().toISOString(), prompted: false });
+    return Promise.resolve({ state: "unavailable", asked: false });
+  }
+  var prev = persistState();
+  return st.persisted().then(function (already) {
+    if (already) {
+      _persistSave({ state: "kept", at: new Date().toISOString(), prompted: !!prev.prompted });
+      return { state: "kept", asked: false };
+    }
+    var prompts = persistBrowserPrompts();
+    /* After a no on a browser that shows a prompt, leave it to a person. */
+    if (prompts && prev.prompted && prev.state === "not_agreed") return { state: "not_agreed", asked: false };
+    return st.persist().then(function (ok) {
+      _persistSave({ state: ok ? "kept" : "not_agreed", at: new Date().toISOString(), prompted: prev.prompted || prompts });
+      return { state: ok ? "kept" : "not_agreed", asked: true };
+    });
+  }).catch(function () {
+    return { state: persistState().state, asked: false };
+  });
+}
+
+/* Safari in a tab, not opened from the Home Screen. WebKit's tracking
+   prevention page: script-written storage (IndexedDB included) is deleted
+   after 7 days of browser use with no tap, click or key on the site, and a
+   Home Screen web app's own site is exempt. Whether a granted persist()
+   also stops that deletion is not said on WebKit's pages. */
+function persistSafariTab() {
+  var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  var safari = /Safari\//.test(ua) && /Version\//.test(ua) && !/(Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg|Android)\//.test(ua);
+  var standalone = (typeof navigator !== "undefined" && navigator.standalone === true) ||
+    (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  return safari && !standalone;
+}
+
+/* Is there another copy of this device's records anywhere? */
+function persistOtherCopy() {
+  var synced = typeof cloudConfigured === "function" && cloudConfigured() &&
+    typeof cloudSignedIn === "function" && cloudSignedIn() &&
+    typeof phiArmed === "function" && phiArmed() &&
+    (typeof syncSwitchOn !== "function" || syncSwitchOn("record_sync"));
+  var fileFresh = typeof autobackupExportIsStale === "function" && !autobackupExportIsStale();
+  return synced || fileFresh;
+}
+
+/* One row for the Backups and sharing card. */
+function persistRow() {
+  var s = persistState().state;
+  var only = s !== "kept" && !persistOtherCopy();
+  return {
+    name: "This browser's storage",
+    word: s === "kept" ? "Kept" : s === "not_agreed" ? "Not agreed" : s === "unavailable" ? "Not offered" : "Not asked yet",
+    tone: s === "kept" ? "done" : "note",
+    only: only,
+    text: (s === "kept"
+      ? "This browser has agreed to keep Entopic's records when its disk runs low. Clearing the browser's data by hand still removes them."
+      : s === "not_agreed"
+        ? "This browser has not agreed to keep Entopic's records, so it may clear them when its disk is nearly full. Entopic asks again at the next sign-in" + (persistBrowserPrompts() ? " only if you press the button below." : ".")
+        : s === "unavailable"
+          ? "This browser cannot be asked to keep Entopic's records, so it may clear them when its disk is nearly full."
+          : "Entopic asks this browser to keep its records at sign-in.") +
+      (persistSafariTab() ? " Safari deletes a site's stored records after 7 days of use without a tap on that site. On an iPhone or iPad, add Entopic to the Home Screen and open it from there, which Apple exempts from this." : "") +
+      (only ? " This browser holds the only copy of these records: no server copy and no backup file from the last " + (typeof AUTOBACKUP_STALE_DAYS !== "undefined" ? AUTOBACKUP_STALE_DAYS : 7) + " days." : "")
+  };
+}
+
+/* The button under the row: a person asks, so Firefox may show its prompt. */
+function persistAskNow() {
+  var s = persistState();
+  if (s.state === "not_agreed") _persistSave({ state: s.state, at: s.at, prompted: false });
+  return storagePersistAfterSignIn();
+}

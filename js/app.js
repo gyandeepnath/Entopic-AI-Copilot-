@@ -173,7 +173,7 @@ function doLogin() {
   };
   var noteSuccess = function () {
     if (typeof loginClearFailures === "function") loginClearFailures(u);
-  };
+    if (typeof storagePersistAfterSignIn === "function") storagePersistAfterSignIn().then(function () { if (typeof bkPaint === "function") bkPaint(); }); };
 
   /* Super-admin sign-in: verified against a salted PBKDF2 hash (H-5), async.
      The admin session is ephemeral — never stored in the users list. If the

@@ -39,6 +39,7 @@ function bkCount(n, one, many) { return n + " " + (n === 1 ? one : (many || one 
 /* One line per kind of copy: { name, word, tone: done|note|off, text }. */
 function bkRows() {
   var rows = [], on = syncSwitchOn, st = cloudBackupState(), snaps = [];
+  if (typeof persistRow === "function") rows.push(persistRow());
   try { snaps = autobackupSnapshots(); } catch (e) { snaps = []; }
   rows.push({ name: "Automatic copies on this device", word: on("device_backups") ? "On" : "Off", tone: on("device_backups") ? "done" : "note",
     text: (snaps.length ? bkCount(snaps.length, "copy", "copies") + " kept, the newest from " + bkWhen(snaps[0].at) + ". " : "None made yet. ") +
@@ -142,6 +143,8 @@ if (typeof document !== "undefined") {
       '<div class="home-settings-desc">Every copy made of what is on this device, and who can open it.</div>';
     rows.forEach(function (r, i) {
       var after = "";
+      if (r.only && !(typeof isGuest === "function" && isGuest())) after += '<div style="margin-top:6px">' + bkBtn("Download a backup file", "exportBackup(function () { window.bkPaint(); })", true) + '</div>';
+      if (r.word === "Not agreed" && typeof persistBrowserPrompts === "function" && persistBrowserPrompts()) after += '<div style="margin-top:6px">' + bkBtn("Ask this browser again", "persistAskNow().then(window.bkPaint)") + '</div>';
       if (i === rows.length - 1) {
         after = '<div style="margin-top:6px">' +
           (a ? bkBtn("When they opened them (" + (s.opened || []).length + ")", "bkOpened()") + bkBtn("What was agreed", "bkAgreement()") : "") +
@@ -184,6 +187,7 @@ if (typeof document !== "undefined") {
     evOn("owner:locked", bkPaint);
   }
 
+  window.bkPaint = bkPaint;
   window.bkNow = function () {
     bkSay("bkMsg", "Locking, sending and reading it back…");
     syncSwitchesRefresh(function () {
