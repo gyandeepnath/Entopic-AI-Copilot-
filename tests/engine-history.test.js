@@ -206,3 +206,20 @@ test("decision 14: past uveitis and past herpes add their own signs, not a recur
   assert.ok(get("Herpes Simplex Keratitis").sup.includes("herpes_history"));
   assert.strictEqual(JSON.stringify(get("Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)").alt_req), JSON.stringify([["high_iop", "uveitis_history"]]));
 });
+
+/* Founder decision 15 (2026-12-24): the past amblyopia tick is history, not
+   a suppression test result. It used to add "suppression" as a substantive
+   sign, which read as if suppression had been tested and lifted unrelated
+   conditions (retinopathy of prematurity 30% -> 60% for a child with reduced
+   vision). It now adds context-only amblyopia_history, supporting the same 15
+   amblyopia and squint conditions. */
+test("decision 15: past amblyopia adds its own history sign, not suppression", () => {
+  const t = tokensFor({ hxO: { flags: ["amblyopia"] } });
+  assert.ok(t.includes("amblyopia_history"));
+  assert.ok(!t.includes("suppression"));
+  const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
+  const users = K.filter((c) => (c.sup || []).includes("amblyopia_history")).map((c) => c.name);
+  assert.strictEqual(users.length, 15);
+  assert.ok(users.includes("Anisometropic Amblyopia"));
+  assert.ok(require("vm").runInContext("isContextOnlyToken('amblyopia_history')", eng.context));
+});

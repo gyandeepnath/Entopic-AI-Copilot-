@@ -171,10 +171,10 @@ var KB_EXPANSION = [
 
 /* ═══ BINOCULAR VISION / STRABISMUS ═══ */
 { "name": "Basic Exotropia", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["exo_distance"], "sup": ["exo_near", "intermittent_eye_out", "closing_one_eye", "asthenopia", "worse_distance", "squinting", "suppression"],
+  "req": ["exo_distance"], "sup": ["exo_near", "intermittent_eye_out", "closing_one_eye", "asthenopia", "worse_distance", "squinting", "suppression", "amblyopia_history"],
   "con": ["eye_inward", "constant_deviation", "reduced_vision"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Sensory Strabismus", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["constant_deviation"], "sup": ["reduced_vision", "suppression", "unequal_vision", "trauma_history", "young_age", "closing_one_eye"],
+  "req": ["constant_deviation"], "sup": ["reduced_vision", "suppression", "unequal_vision", "trauma_history", "young_age", "closing_one_eye", "amblyopia_history"],
   "con": ["intermittent_eye_out", "asthenopia", "diplopia"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Decompensated Phoria", "domain": "Binocular Vision", "route": "binocular",
   "req": ["intermittent_diplopia"], "sup": ["asthenopia", "headache_near", "eye_strain", "worse_evening", "fatigue", "difficulty_reading", "double_vision_near"],
@@ -182,10 +182,10 @@ var KB_EXPANSION = [
 
 /* ═══ Binocular / accommodative / strabismus (batch 2) ═══ */
 { "name": "Amblyopia (Refractive)", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["unequal_vision", "unequal_refractive_error"], "sup": ["young_age", "suppression", "reduced_vision", "family_history", "squinting"],
+  "req": ["unequal_vision", "unequal_refractive_error"], "sup": ["young_age", "suppression", "reduced_vision", "family_history", "squinting", "amblyopia_history"],
   "con": ["sudden_onset", "pain", "redness", "distortion", "field_loss"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Consecutive Exotropia", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["exo_distance", "post_surgery"], "sup": ["intermittent_eye_out", "asthenopia", "closing_one_eye", "diplopia", "suppression"],
+  "req": ["exo_distance", "post_surgery"], "sup": ["intermittent_eye_out", "asthenopia", "closing_one_eye", "diplopia", "suppression", "amblyopia_history"],
   "con": ["eye_inward", "reduced_vision", "pain"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Accommodative Esotropia", "domain": "Binocular Vision", "route": "binocular",
   "req": ["eso_near", "high_ACA_ratio"], "sup": ["young_age", "hyperopia", "asthenopia", "headache_near", "difficulty_reading", "intermittent_diplopia"],
@@ -199,7 +199,7 @@ var KB_EXPANSION = [
 
 /* ═══ Refractive (batch 2) ═══ */
 { "name": "Anisometropic Refractive Error", "domain": "Refractive", "route": "refractive",
-  "req": ["unequal_refractive_error"], "sup": ["unequal_vision", "asthenopia", "headache", "suppression", "young_age", "improves_with_correction"],
+  "req": ["unequal_refractive_error"], "sup": ["unequal_vision", "asthenopia", "headache", "suppression", "young_age", "improves_with_correction", "amblyopia_history"],
   "con": ["reduced_vision", "distortion", "field_loss", "pain", "redness"], "temporal": ["chronic"], "tests": ["refraction_difference"], "exclusions": [] },
 { "name": "Pseudomyopia (Accommodative Spasm)", "domain": "Refractive", "route": "refractive",
   "req": ["distance_blur", "spasm"], "sup": ["near_strain", "variable_blur", "screen_use_exacerbation", "headache", "fluctuating_blur", "worse_evening"],
@@ -894,7 +894,7 @@ var KB_EXPANSION = [
   "req": ["screen_use_exacerbation"], "sup": ["asthenopia", "eye_strain", "headache", "worse_evening", "dryness", "fluctuating_blur", "difficulty_near"],
   "con": ["sudden_vision_loss", "pain_severe", "redness", "flashes", "field_loss"], "temporal": ["chronic", "intermittent"], "tests": [], "exclusions": [] },
 { "name": "Strabismic Amblyopia", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["reduced_vision", "manifest_squint"], "sup": ["suppression", "unequal_vision", "young_age", "family_history"],
+  "req": ["reduced_vision", "manifest_squint"], "sup": ["suppression", "unequal_vision", "young_age", "family_history", "amblyopia_history"],
   "con": ["sudden_onset", "pain", "redness", "older_age"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Photokeratitis", "domain": "Cornea", "route": "anterior",
   "req": ["pain_severe", "uv_exposure"], "sup": ["photophobia", "foreign_body_sensation", "watering", "redness", "bilateral"],
@@ -905,7 +905,7 @@ var KB_EXPANSION = [
 
 /* ═══ Batch 18 (2026-07-18) — genuinely-missing common conditions ═══ */
 { "name": "Anisometropic Amblyopia", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["reduced_vision", "unequal_refractive_error"], "sup": ["suppression", "unequal_vision", "young_age", "family_history"],
+  "req": ["reduced_vision", "unequal_refractive_error"], "sup": ["suppression", "unequal_vision", "young_age", "family_history", "amblyopia_history"],
   "con": ["manifest_squint", "sudden_onset", "pain", "older_age"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Uveitic Glaucoma", "domain": "Glaucoma", "route": "glaucoma",
   "req": ["high_iop", "cells_present"], "sup": ["keratic_precipitates", "reduced_vision", "uveitis_history"],
@@ -914,7 +914,7 @@ var KB_EXPANSION = [
   "req": ["contact_lens_intolerance", "pain"], "sup": ["redness", "photophobia", "foreign_body_sensation", "watering", "reduced_wear_time"],
   "con": ["gradual_onset", "itching_dominant", "purulent_discharge"], "temporal": ["acute", "subacute"], "tests": [], "exclusions": [] },
 { "name": "Latent Nystagmus", "domain": "Neuro-Ophthalmic", "route": "neuro",
-  "req": ["nystagmus_other_eye"], "sup": ["manifest_squint", "young_age", "suppression", "reduced_vision"],
+  "req": ["nystagmus_other_eye"], "sup": ["manifest_squint", "young_age", "suppression", "reduced_vision", "amblyopia_history"],
   "con": ["older_age", "sudden_onset", "pain"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Optic Disc Drusen", "domain": "Neuro-Ophthalmic", "route": "neuro",
   "req": ["disc_drusen"], "sup": ["field_loss"], "con": ["reduced_vision", "sudden_vision_loss", "pain"],
@@ -1231,7 +1231,7 @@ var KB_EXPANSION = [
   "req": ["scleralised_cornea"], "sup": ["paediatric_age","bilateral","reduced_vision","corneal_opacity_peripheral","family_history","hyperopia"],
   "con": ["pain_severe","purulent_discharge","recent_eye_trauma","itching_dominant"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Posterior Keratoconus", "domain": "Cornea", "route": "anterior",
-  "req": ["posterior_corneal_excavation"], "sup": ["paediatric_age","reduced_vision","irregular_astigmatism","corneal_opacity_central","suppression"],
+  "req": ["posterior_corneal_excavation"], "sup": ["paediatric_age","reduced_vision","irregular_astigmatism","corneal_opacity_central","suppression", "amblyopia_history"],
   "con": ["progressive_blur","pain","redness","fleischer_ring"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Brittle Cornea Syndrome", "domain": "Cornea", "route": "anterior",
   "req": ["generalized_corneal_thinning","blue_sclera"], "sup": ["hearing_loss_history","paediatric_age","high_myopia","irregular_astigmatism","reduced_vision","recent_eye_trauma"],
@@ -2118,7 +2118,7 @@ var KB_EXPANSION = [
 
 /* ═══ Batch 20G (2026-12-15) — clinic expansion: strabismus, binocular vision, children and refraction ═══ */
 { "name": "Microtropia (Monofixation Syndrome)", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["small_angle_deviation"], "sup": ["unequal_refractive_error","reduced_vision","suppression","reduced_stereopsis","unequal_vision","paediatric_age"],
+  "req": ["small_angle_deviation"], "sup": ["unequal_refractive_error","reduced_vision","suppression","reduced_stereopsis","unequal_vision","paediatric_age", "amblyopia_history"],
   "con": ["diplopia","sudden_onset","intermittent_eye_out"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Acute Acquired Comitant Esotropia", "domain": "Binocular Vision", "route": "binocular",
   "req": ["eye_inward","comitant_diplopia"], "sup": ["horizontal_diplopia","eso_distance","screen_use_exacerbation","young_adult_age","myopia"],
@@ -2151,7 +2151,7 @@ var KB_EXPANSION = [
   "req": ["nystagmus_dampens_convergence","eye_inward"], "sup": ["nystagmus_other_eye","abnormal_head_posture","manifest_squint","constant_deviation","reduced_vision","paediatric_age"],
   "con": ["oscillopsia","older_age","sudden_onset","diplopia"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Partially Accommodative Esotropia", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["residual_eso_with_glasses"], "sup": ["hyperopia","eye_inward","eso_near","eso_distance","suppression","reduced_vision","paediatric_age"],
+  "req": ["residual_eso_with_glasses"], "sup": ["hyperopia","eye_inward","eso_near","eso_distance","suppression","reduced_vision","paediatric_age", "amblyopia_history"],
   "con": ["limited_abduction","sudden_onset","exo_distance"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Dissociated Horizontal Deviation", "domain": "Binocular Vision", "route": "binocular",
   "req": ["dhd_drift"], "sup": ["vertical_eye_drift","manifest_squint","intermittent_eye_out","post_surgery","paediatric_age"],
@@ -2160,7 +2160,7 @@ var KB_EXPANSION = [
   "req": ["limited_elevation"], "sup": ["ptosis","restricted_motility","abnormal_head_posture","manifest_squint","paediatric_age","reduced_vision"],
   "con": ["recent_eye_trauma","pain_eye_movement","sudden_onset","proptosis"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Deprivation Amblyopia", "domain": "Binocular Vision", "route": "binocular",
-  "req": ["reduced_vision","early_visual_deprivation"], "sup": ["unequal_vision","paediatric_age","manifest_squint","nystagmus_other_eye","post_surgery","suppression"],
+  "req": ["reduced_vision","early_visual_deprivation"], "sup": ["unequal_vision","paediatric_age","manifest_squint","nystagmus_other_eye","post_surgery","suppression", "amblyopia_history"],
   "con": ["sudden_onset","pain","older_age"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Bilateral Refractive (Isoametropic) Amblyopia", "domain": "Binocular Vision", "route": "binocular",
   "req": ["reduced_vision","high_hyperopia"], "sup": ["bilateral","hyperopia","paediatric_age","astigmatism","difficulty_reading"],

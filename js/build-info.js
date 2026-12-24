@@ -295,8 +295,8 @@
    1.19.23 / KB 1.19.7 (2026-12-22): metastasis codes follow the ICD-10-CM Table of
      Neoplasms: choroidal and orbital metastasis C79.49, orbital metastatic
      neuroblastoma C79.51 (bone). All provisional. */
-var APP_VERSION = "1.19.36";
-var KB_VERSION = "1.19.19";
+var APP_VERSION = "1.19.37";
+var KB_VERSION = "1.19.20";
 var BUILD_COMMIT = "dev";
 var BUILD_DATE = "2026-12-15";
 

@@ -62,7 +62,7 @@ var KB_REFRACTIVE = [
   "name": "Anisometropia",
   "route": "refractive",
   "req": ["unequal_refractive_error"],
-  "sup": ["unequal_vision", "suppression", "asthenopia", "headache", "family_history", "young_age", "difficulty_reading"],
+  "sup": ["unequal_vision", "suppression", "asthenopia", "headache", "family_history", "young_age", "difficulty_reading", "amblyopia_history"],
   "con": ["reduced_vision", "distortion", "field_loss", "pain", "redness"],
   "temporal": ["chronic"],
   "tests": ["refraction_difference"],

@@ -342,7 +342,7 @@ function collectTokens(visit, patient) {
       if (flag === "blepharitis") addToken("blepharitis_history");
       if (flag === "uveitis")     addToken("uveitis_history"); /* decision 14: own signs, */
       if (flag === "herpes")      addToken("herpes_history");  /* not a recurrence */
-      if (flag === "amblyopia")   addToken("suppression");
+      if (flag === "amblyopia")   addToken("amblyopia_history"); /* decision 15: history, not a test result */
     }
   }
 

@@ -262,6 +262,11 @@ var SIM_MEASURED = {
     if (!V.hxO.flags) V.hxO.flags = [];
     if (V.hxO.flags.indexOf("herpes") < 0) V.hxO.flags.push("herpes");
     return "History of ocular herpes";
+  }},
+  amblyopia_history: { rule: "hxO.flags contains amblyopia", step: "hx_ocular", apply: function (V) {
+    if (!V.hxO.flags) V.hxO.flags = [];
+    if (V.hxO.flags.indexOf("amblyopia") < 0) V.hxO.flags.push("amblyopia");
+    return "History of amblyopia";
   }}
 };
 

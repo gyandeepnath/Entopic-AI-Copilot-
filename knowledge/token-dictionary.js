@@ -204,6 +204,7 @@ var TOKEN_DICTIONARY = {
   "eczema_history":            ["eczema", "atopy", "dermatitis"],
   "blepharitis_history":       ["previous blepharitis", "lid disease history"],
   "uveitis_history":           ["history of uveitis", "previous uveitis", "past iritis"],
+  "amblyopia_history":         ["history of amblyopia", "lazy eye as a child", "previous patching"],
   "herpes_history":            ["history of ocular herpes", "previous herpes eye", "past cold sore in the eye"],
   "history_trauma_or_infection": ["old injury", "previous infection"],
   "stress_history":            ["stress", "stressful period", "anxiety"],

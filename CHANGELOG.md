@@ -6,6 +6,31 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Past amblyopia counts as history, not a suppression result (v1.19.37, KB 1.19.20)
+
+**Why:** founder decision 15 ("Own sign, as support"). The past amblyopia tick added
+`suppression`, the sign for a binocular vision test result, so the evidence read as
+if suppression had been tested. As a full sign it also lifted unrelated conditions:
+a child with reduced vision and the tick got Retinopathy of Prematurity at 60%
+instead of 30%.
+
+**What:**
+- The tick now adds `amblyopia_history`, a background token that supports a
+  diagnosis but cannot create one alone. It supports the same 15 amblyopia and
+  squint conditions that list `suppression`.
+- No longer lifted by the tick: Retinopathy of Prematurity (child with reduced
+  vision, 60% to 30%) and Myopia (adult with distance blur, 60% to 30%).
+- Unchanged: anisometropic amblyopia still comes first (62%) for a child with
+  reduced vision and unequal refraction.
+- Across all 818 conditions' test presentations, no condition changed. The 15
+  changed conditions' sign-offs were removed and need signing again.
+- Found, not changed: the Worth 4-dot, Bagolini and suppression fields in the
+  binocular vision exam do not reach the engine at all, before or after this change.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Past uveitis and past herpes count as history, not a recurrence (v1.19.36, KB 1.19.19)
 
 **Why:** founder decision 14 ("Own sign, as support"). Both ticks added
