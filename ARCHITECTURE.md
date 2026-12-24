@@ -1,7 +1,7 @@
 # Entopic — System Architecture & Scaling Blueprint
 
 **Document version:** 1.1
-**Covers build:** Entopic v1.19.29, KB v1.19.12 — 148 loaded files (125 in `js/`, 23 in
+**Covers build:** Entopic v1.19.30, KB v1.19.13 — 148 loaded files (125 in `js/`, 23 in
 `knowledge/`), 818 conditions across 9 domains (394 before the 2026-12-15 clinic
 expansion), 151 test files.
 **Counts last verified:** 2026-10-27, regenerated from `index.html` and the repo.

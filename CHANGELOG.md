@@ -6,6 +6,29 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Better sources for 15 older entries (v1.19.30, KB 1.19.13)
+
+**Why:** founder decision 5, older sources ("Swap 5, add 10"). The 153 entries
+whose source predates 2015 were checked on PubMed: all 152 papers are real, and
+author, title, journal and year match each citation. 33 rested on one to six
+cases or on a treatment paper; newer sources were sought for those.
+
+**What:**
+- Replaced (abstracts read): posterior lenticonus (Jain 2021, 48 eyes), periorbital
+  syringoma (Williams 2016 systematic review), chorioretinitis sclopetaria
+  (Ludwig 2019, 6 cases plus 59 published), megalopapilla (Lee 2015, 50 eyes),
+  congenital ocular motor apraxia (Salman 2015 review).
+- Added in `src_also`: orbital metastatic neuroblastoma (Harreld 2016), thioridazine
+  retinopathy (Somisetty 2023), congenital dacryocele (Ali 2016), brow ptosis
+  (Perumal 2018), Avellino and posterior crocodile shagreen (IC3D 2024, full text),
+  tight lens syndrome (CLEAR 2021), leukaemic pseudohypopyon (Asghar 2026),
+  voluntary nystagmus (Kaski 2016), latent hyperopia (Mimouni 2016).
+- 18 entries keep their source: nothing better has been published since 2015.
+- Edits are in knowledge/expansion-sources.js only; the app does not load it, and
+  no sign-off reopens.
+
+---
+
 ## 2026-12-24 — Expansion sources moved out of the app's startup code (v1.19.29, KB 1.19.12)
 
 **Why:** the JavaScript the app loads at start was within about 190 bytes of

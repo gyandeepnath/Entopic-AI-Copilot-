@@ -130,3 +130,16 @@ test("sources sit in their own file, outside the app's boot bundle", () => {
   const html = fs.readFileSync(path.resolve(__dirname, "..", "index.html"), "utf8");
   assert.ok(!/expansion-sources\.js/.test(html), "the app does not load the sources");
 });
+
+test("founder decision 5 (older sources, 2026-12-24): swap 5, add 10", () => {
+  const by = Object.fromEntries(SOURCED.map((c) => [c.name, c]));
+  const swapped = { "Posterior Lenticonus": "34084033", "Syringoma (Periorbital)": "26850654",
+    "Chorioretinitis Sclopetaria": "30834355", "Megalopapilla": "25178150", "Congenital Ocular Motor Apraxia": "25783597" };
+  for (const [n, pmid] of Object.entries(swapped)) assert.strictEqual(by[n].src.pmid, pmid, n);
+  const added = { "Orbital Metastatic Neuroblastoma": "26599346", "Thioridazine Retinopathy": "36971705",
+    "Congenital Dacryocele": "27260576", "Brow Ptosis": "29466811", "Avellino Corneal Dystrophy (Granular Type 2)": "38359414",
+    "Posterior Crocodile Shagreen (incl. Central Cloudy Dystrophy)": "38359414", "Tight Lens Syndrome": "33775382",
+    "Leukaemic Anterior Segment Infiltration (Pseudohypopyon)": "41401403", "Voluntary Nystagmus": "27719854",
+    "Latent Hyperopia": "26686513" };
+  for (const [n, pmid] of Object.entries(added)) assert.ok((by[n].src_also || []).some((s) => s.pmid === pmid), n);
+});
