@@ -5,6 +5,14 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.69 / KB 1.19.44 — A warning for outer (temporal) field loss (decision 46)
+
+- Whenever outer (temporal) field loss is entered, a warning shows. In both eyes it points to the optic chiasm (pituitary tumour, craniopharyngioma, meningioma): plot both fields and arrange brain imaging within days. When the eye is not stated, it also says that in one eye only a retinal cause such as a nasal retinal detachment is possible, so dilate and look at the retina.
+- With sudden onset, severe pain or double vision it is urgent: send to hospital today for possible pituitary apoplexy, which needs same-day brain imaging and a check for cortisol deficiency (Briet 2015, Endocr Rev 36(6):622-645, doi 10.1210/er.2015-1042).
+- It changes no score: all 818 conditions' lists are unchanged. 15 warnings are added across 7 conditions' pictures. For Pituitary Apoplexy the general "urgent condition in the differential" line is replaced by this more specific urgent warning, since it names the condition; the condition is still marked urgent.
+- New red-flag entries chiasm_field_loss and chiasm_field_loss_urgent (unverified). New test: tests/chiasm-field-alert.test.js.
+
+---
 ## v1.19.68 / KB 1.19.43 — Older age no longer counts against five later-onset conditions (decision 45)
 
 - Removed "60 and over" from the conditions counted against Leber Hereditary Optic Neuropathy, Retinal Dialysis, Multifocal Choroiditis & Panuveitis, Craniopharyngioma and Functional (Non-Organic) Visual Loss.

@@ -245,6 +245,25 @@ var RED_FLAG_RULES = [
     status: "UNVERIFIED"
   },
   {
+    id: "chiasm_field_loss_urgent",
+    fires_when: "Outer (temporal) field loss is recorded with sudden onset, severe pain or double vision",
+    match: "Outer (temporal) field loss with",
+    level: "urgent", uses: [],
+    why: "Founder decision 46. Sudden severe headache is the main symptom of pituitary apoplexy, sometimes with " +
+         "visual disturbance or ocular palsy, and untreated corticotropic deficiency may be life threatening " +
+         "(Briet 2015, Endocr Rev 36(6):622-645, doi 10.1210/er.2015-1042).",
+    status: "UNVERIFIED"
+  },
+  {
+    id: "chiasm_field_loss",
+    fires_when: "Outer (temporal) field loss is recorded without sudden onset, severe pain or double vision",
+    match: "Outer (temporal) field loss —",
+    level: "warn", uses: [],
+    why: "Founder decision 46. A field defect in both eyes points to the chiasm and needs brain imaging; in one " +
+         "eye only, a nasal retinal detachment is among the causes, so the retina is examined dilated.",
+    status: "UNVERIFIED"
+  },
+  {
     id: "leukocoria",
     fires_when: "A white red-reflex is recorded in either eye in the paediatric module",
     match: "Leukocoria (white pupil reflex) — URGENT referral",
