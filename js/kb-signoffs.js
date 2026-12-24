@@ -102,6 +102,14 @@ function signoffCanonical(cond, withMappedCode) {
     }
     parts.push(k + "=" + (typeof v === "object" ? JSON.stringify(v) : String(v)));
   }
+  /* A second route of required signs (founder decision 13) is attested too.
+     Added only when present, so every condition without one keeps its
+     fingerprint, and any later edit to either route asks for a new sign-off. */
+  if (cond && Array.isArray(cond.alt_req) && cond.alt_req.length) {
+    parts.push("alt_req=" + JSON.stringify(cond.alt_req.map(function (r) {
+      return (r || []).map(String).slice().sort();
+    }).sort()));
+  }
   return parts.join("|");
 }
 

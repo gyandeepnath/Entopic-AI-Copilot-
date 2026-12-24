@@ -345,3 +345,52 @@ if (typeof module !== "undefined" && module.exports) {
     engineAttributeContradictions: engineAttributeContradictions
   };
 }
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* SECOND ROUTES OF REQUIRED SIGNS (founder decision 13, 2026-12-24) */
+/*                                                                  */
+/* A condition may list alt_req: extra sets of required signs, any  */
+/* one of which can stand in for its main req list. Best disease,   */
+/* for example, is met by its egg-yolk lesion OR by central blur    */
+/* with an affected relative. A condition is scored on each route   */
+/* and keeps its best score. Under a second route the main required */
+/* signs count as supporting signs, so they still add weight.       */
+/* Conditions without alt_req are scored exactly as before.         */
+/* ═══════════════════════════════════════════════════════════════ */
+function conditionReqRoutes(cond) {
+  return [cond.req || []].concat(Array.isArray(cond.alt_req) ? cond.alt_req : []);
+}
+
+function conditionRouteMet(cond, has) {
+  var routes = conditionReqRoutes(cond);
+  for (var i = 0; i < routes.length; i++) {
+    if (!routes[i].length) continue;
+    var all = true;
+    for (var j = 0; j < routes[i].length; j++) { if (!has(routes[i][j])) { all = false; break; } }
+    if (all) return true;
+  }
+  return false;
+}
+
+function conditionAsRoute(cond, route) {
+  var c = Object.assign({}, cond);
+  c.req = route.slice();
+  c.alt_req = undefined;
+  c.sup = (cond.sup || []).filter(function (t) { return route.indexOf(t) < 0; })
+    .concat((cond.req || []).filter(function (t) { return route.indexOf(t) < 0; }));
+  return c;
+}
+
+/* Returns { result, cond }: the best score and the route it came from, so
+   the evidence shown is the evidence that route was scored on. */
+function scoreConditionRoutes(cond, tokens, tokenSet, setAside) {
+  var best = { result: scoreCondition(cond, tokens, tokenSet, setAside), cond: cond };
+  var alt = Array.isArray(cond.alt_req) ? cond.alt_req : [];
+  for (var i = 0; i < alt.length; i++) {
+    if (!alt[i] || !alt[i].length) continue;
+    var rc = conditionAsRoute(cond, alt[i]);
+    var r = scoreCondition(rc, tokens, tokenSet, setAside);
+    if (r.score > best.result.score) best = { result: r, cond: rc };
+  }
+  return best;
+}

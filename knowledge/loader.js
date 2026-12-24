@@ -181,7 +181,7 @@ if (typeof KB_EXPANSION !== "undefined") {
    engine-only sandbox sees; tests/build-info.test.js keeps it equal to
    KB_VERSION so the two cannot drift again. */
 var KB_META = {
-  version: "1.19.17",
+  version: "1.19.18",
   date: "2026-12-24",
   conditions: KNOWLEDGE_ALL.length,
   domains: Object.keys(KNOWLEDGE_DOMAINS).length,
@@ -316,13 +316,20 @@ function rebuildKbIndexes() {
     if (!KB_ROUTE_INDEX[c.route]) KB_ROUTE_INDEX[c.route] = [];
     KB_ROUTE_INDEX[c.route].push(c);
     if (c.req && c.req.length > 0) {
-      var t = c.req[0];
-      if (!KB_REQ_FIRST_INDEX[t]) KB_REQ_FIRST_INDEX[t] = [];
-      KB_REQ_FIRST_INDEX[t].push(c);
-      for (var r = 0; r < c.req.length; r++) {
-        var rt = c.req[r];
-        if (!KB_REQ_TOKEN_INDEX[rt]) KB_REQ_TOKEN_INDEX[rt] = [];
-        KB_REQ_TOKEN_INDEX[rt].push(c);
+      /* Index every route of required signs: the main req list and any
+         alt_req routes (founder decision 13), so a condition is considered
+         whenever the evidence could meet either one. */
+      var sets = [c.req].concat(c.alt_req || []);
+      for (var si = 0; si < sets.length; si++) {
+        if (!sets[si] || !sets[si].length) continue;
+        var t = sets[si][0];
+        if (!KB_REQ_FIRST_INDEX[t]) KB_REQ_FIRST_INDEX[t] = [];
+        if (KB_REQ_FIRST_INDEX[t].indexOf(c) < 0) KB_REQ_FIRST_INDEX[t].push(c);
+        for (var r = 0; r < sets[si].length; r++) {
+          var rt = sets[si][r];
+          if (!KB_REQ_TOKEN_INDEX[rt]) KB_REQ_TOKEN_INDEX[rt] = [];
+          if (KB_REQ_TOKEN_INDEX[rt].indexOf(c) < 0) KB_REQ_TOKEN_INDEX[rt].push(c);
+        }
       }
     } else {
       /* A condition with no required token can score from supportive

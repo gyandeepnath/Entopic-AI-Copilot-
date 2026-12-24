@@ -93,6 +93,9 @@ function validateKbBundle(bundle) {
         if (!isStrArray(c[fields[f]])) errors.push(c.name + ": " + fields[f] + " must be an array of strings");
       }
       if (c.urgent !== undefined && typeof c.urgent !== "boolean") errors.push(c.name + ": urgent must be boolean");
+      if (c.alt_req !== undefined && c.alt_req !== null &&
+          !(Array.isArray(c.alt_req) && c.alt_req.every(function (r) { return isStrArray(r) && r.length > 0; })))
+        errors.push(c.name + ": alt_req must be a list of non-empty lists of strings");
       count++;
     }
   }

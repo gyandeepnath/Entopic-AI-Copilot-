@@ -1669,8 +1669,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 10,
-      "sup": 35,
+      "req": 9,
+      "sup": 36,
       "con": 3,
       "temporal": 0,
       "tests": 0
@@ -4279,8 +4279,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 2,
-      "sup": 92,
+      "req": 0,
+      "sup": 94,
       "con": 6,
       "temporal": 0,
       "tests": 0
@@ -6381,6 +6381,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "juvenile_vitelliform_lesion": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "kayser_fleischer_ring": {
     "type_hint": "sign",
     "sources": [
@@ -7951,6 +7965,20 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 13,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
+  "midperipheral_choroidal_atrophy": {
+    "type_hint": "sign",
+    "sources": [
+      "finding_map"
+    ],
+    "usage": {
+      "req": 1,
+      "sup": 0,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -13954,8 +13982,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 980,
-  "reachable": 896,
+  "total": 982,
+  "reachable": 898,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

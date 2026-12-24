@@ -58,6 +58,17 @@ function kbNormalizeDraft(draft) {
   for (var f = 0; f < KB_ARRAY_FIELDS.length; f++) {
     out[KB_ARRAY_FIELDS[f]] = cleanList(draft[KB_ARRAY_FIELDS[f]]);
   }
+  /* Second routes of required signs (founder decision 13): written as
+     "a, b; c, d" in the editor, or stored as [["a","b"],["c","d"]]. */
+  var alt = draft.alt_req, altOut = [];
+  if (typeof alt === "string") alt = alt.split(";");
+  if (Array.isArray(alt)) {
+    for (var ai = 0; ai < alt.length; ai++) {
+      var route = cleanList(alt[ai]);
+      if (route.length) altOut.push(route);
+    }
+  }
+  if (altOut.length) out.alt_req = altOut;
   /* every authored/edited clinical entry is provisional until verified —
      editing a previously-verified condition makes it provisional AGAIN
      (the founder must re-verify what changed). The separate "mark
@@ -185,6 +196,12 @@ function kbLintCondition(draft, ctx) {
       }
     });
   }
+  (c.alt_req || []).forEach(function (route) {
+    route.forEach(function (t) {
+      if (!tokenInfo[t] || tokenInfo[t].reachable === false)
+        warn("unknown_alt_req_token", "Token \"" + t + "\" in a second route of required signs is not produced by any input, so that route can never be met.", "alt_req");
+    });
+  });
   /* unknown / no-clickable sup/con/temporal/test tokens are softer (they only tune score) */
   ["sup", "con", "temporal", "tests"].forEach(function (field) {
     c[field].forEach(function (t) {

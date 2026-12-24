@@ -165,14 +165,16 @@ test("decision 11: family history supports, not requires, the seven chosen condi
     assert.strictEqual(get(n).req.indexOf("family_history"), -1, n + " no longer requires it");
     assert.ok(get(n).sup.indexOf("family_history") >= 0, n + " still counts it as support");
   }
+  /* Decision 13: Best disease and choroideremia keep family history as a
+     second route of required signs, beside a fundus finding of their own. */
   for (const n of ["Best Vitelliform Dystrophy", "Choroideremia"]) {
-    assert.ok(get(n).req.indexOf("family_history") >= 0, n + " still requires it");
+    assert.ok((get(n).alt_req || []).some((r) => r.indexOf("family_history") >= 0), n + " keeps the family history route");
   }
 });
 
 /* Founder decision 12 (2026-12-24): LHON and FEVR get tighter definitions of their
    own signs, so family history can support rather than gate them. Best disease and
-   choroideremia keep requiring it until each has a fundus finding of its own. */
+   choroideremia got a fundus finding of their own in decision 13 (kb-alt-req.test.js). */
 test("decision 12: LHON and FEVR are defined by their own signs, family history supports", () => {
   const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
   const get = (n) => K.find((c) => c.name === n);

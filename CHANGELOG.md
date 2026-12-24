@@ -6,6 +6,39 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Best disease and choroideremia: a fundus finding each, family history kept as a second route (v1.19.35, KB 1.19.18)
+
+**Why:** founder decision 13 ("Add both, blur optional", then "Build it, reword it").
+Both conditions required a family history tick, so Best disease did not show and
+choroideremia came 3rd when nobody in the family was known to be affected. Requiring
+blur or the lesion alone would lose patients: in Laich 2024 (Ophthalmology
+131(7):845-854, doi 10.1016/j.ophtha.2024.01.027) 61.5% of 222 patients had worsening
+central vision and 30.6% of eyes showed the yellow vitelliform lesion.
+
+**What:**
+- Two new fundus findings: "Egg-yolk vitelliform macular lesion (child or young
+  adult)" and "Mid-peripheral choroidal atrophy showing choroidal vessels or sclera
+  (central island spared)". "Scalloped" was not used: it is the classic descriptor
+  of gyrate atrophy.
+- Best disease now requires the lesion; central blur and family history support it.
+  Choroideremia requires night blindness and the mid-peripheral atrophy.
+- New optional `alt_req` field: a second route of required signs. Both keep their old
+  family history route through it (central blur or night blindness with an affected
+  relative), so a patient found that way today is still found. The engine scores each
+  route and keeps the best. Conditions without `alt_req` score exactly as before
+  (checked across all 818 conditions' presentations).
+- The sign-off fingerprint covers `alt_req` when present, the remote bundle check
+  validates it, and the knowledge editor has a field for it. The cloud
+  `kb_conditions` table gains an `alt_req` column (migration 013, additive, default
+  `[]`).
+- With no family tick, both come first from their own finding and neither reaches the
+  top three for refractive error, amblyopia, dry eye or retinitis pigmentosa.
+- The two changed conditions' sign-offs were removed and need signing again.
+
+**Divergence:** `ARCHITECTURE.md` now documents `alt_req`.
+
+---
+
 ## 2026-12-24 — LHON and FEVR defined by their own signs (v1.19.34, KB 1.19.17)
 
 **Why:** founder decision 12 ("LHON and FEVR only"). Both still required a family

@@ -56,7 +56,8 @@ function kbFindConditionForEdit(name) {
         urgent: !!c.urgent, icd: c.icd || "", icd_label: c.icd_label || "",
         req: (c.req || []).slice(), sup: (c.sup || []).slice(), con: (c.con || []).slice(),
         temporal: (c.temporal || []).slice(), tests: (c.tests || []).slice(),
-        exclusions: (c.exclusions || []).slice()
+        exclusions: (c.exclusions || []).slice(),
+        alt_req: (c.alt_req || []).map(function (r) { return r.slice(); })
       };
     }
   }
@@ -195,6 +196,9 @@ function renderKbEditor(draft) {
         '</div>' +
 
         tokenField("kbeReq", "Required tokens (hallmark — must be present to score)", draft.req, "The defining feature(s). If nothing in the exam produces one of these, the condition can never surface — you'll be warned.") +
+        '<div class="kbe-field"><label>Or required instead (another route; separate routes with ;)</label>' +
+          '<input id="kbeAltReq" class="kbe-tok" list="kbeTokens" value="' + esc((draft.alt_req || []).map(function (r) { return r.join(", "); }).join("; ")) + '" ' +
+          'placeholder="e.g. central_blur, family_history" oninput="kbEditorValidate()"></div>' +
         tokenField("kbeSup", "Supportive tokens (raise confidence)", draft.sup) +
         tokenField("kbeCon", "Contradicting tokens (lower / rule out)", draft.con) +
         tokenField("kbeTemporal", "Temporal (acute / chronic / progressive / …)", draft.temporal) +
@@ -245,7 +249,8 @@ function kbEditorReadForm() {
     name: v("kbeName"), domain: v("kbeDomain"), route: v("kbeRoute"), urgent: chk("kbeUrgent"),
     icd: v("kbeIcd"), icd_label: v("kbeIcdLabel"),
     req: v("kbeReq"), sup: v("kbeSup"), con: v("kbeCon"),
-    temporal: v("kbeTemporal"), tests: v("kbeTests"), exclusions: v("kbeExcl")
+    temporal: v("kbeTemporal"), tests: v("kbeTests"), exclusions: v("kbeExcl"),
+    alt_req: v("kbeAltReq")
   };
 }
 
@@ -278,7 +283,7 @@ function kbEditorCloudRow(cond) {
   return {
     name: cond.name, domain: cond.domain || "Authored", route: cond.route,
     req: cond.req, sup: cond.sup, con: cond.con, temporal: cond.temporal,
-    tests: cond.tests, exclusions: cond.exclusions, urgent: !!cond.urgent,
+    tests: cond.tests, exclusions: cond.exclusions, alt_req: cond.alt_req || [], urgent: !!cond.urgent,
     icd10: cond.icd || null, icd_label: cond.icd_label || null,
     review_status: "NEEDS_CLINICAL_REVIEW",
     provenance: { source: "kb-editor", authored: new Date().toISOString().slice(0, 10) }

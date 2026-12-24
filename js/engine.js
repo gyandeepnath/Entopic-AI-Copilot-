@@ -1043,11 +1043,7 @@ function selectRoutes(tokens) {
       for (var pci = 0; pci < candidates.length; pci++) {
         var cand = candidates[pci];
         if (routes.indexOf(cand.route) >= 0) continue;
-        var allReq = true;
-        for (var pri = 0; pri < cand.req.length; pri++) {
-          if (!routeTokSet.has(cand.req[pri])) { allReq = false; break; }
-        }
-        if (allReq) addRoute(cand.route);
+        if (conditionRouteMet(cand, function (t) { return routeTokSet.has(t); })) addRoute(cand.route);
       }
     }
   } else if (typeof KNOWLEDGE_ALL !== "undefined") {
@@ -1055,11 +1051,7 @@ function selectRoutes(tokens) {
       var cond = KNOWLEDGE_ALL[ci];
       if (routes.indexOf(cond.route) >= 0) continue;
       if (!cond.req || cond.req.length === 0) continue;
-      var allReqPresent = true;
-      for (var ri = 0; ri < cond.req.length; ri++) {
-        if (tokens.indexOf(cond.req[ri]) === -1) { allReqPresent = false; break; }
-      }
-      if (allReqPresent) addRoute(cond.route);
+      if (conditionRouteMet(cond, function (t) { return tokens.indexOf(t) >= 0; })) addRoute(cond.route);
     }
   }
 
@@ -1892,7 +1884,7 @@ function _engineDifferential(tokens) {
   var condOf = Object.create(null);
 
   function scoreOne(cond, isGated, setAside) {
-    var scoreResult = scoreCondition(cond, tokens, scoreTokenSet, setAside);
+    var scored = scoreConditionRoutes(cond, tokens, scoreTokenSet, setAside), scoreResult = scored.result;
     if (scoreResult.score <= 0 && !isGated) return;
     condOf[cond.name] = cond;
     /* Gating confers VISIBILITY, not inflated confidence. A gated condition is
@@ -1904,7 +1896,7 @@ function _engineDifferential(tokens) {
        pain+photophobia presentation) and overstated displayed confidence.
        Removing it keeps the differential honest; safety is unaffected because
        red-flag ALERTS are computed separately and are un-suppressible. */
-    var evidence = generateEvidence(cond, tokens, scoreResult, scoreTokenSet);
+    var evidence = generateEvidence(scored.cond, tokens, scoreResult, scoreTokenSet);
     results.push({
       name: cond.name,
       score: scoreResult.score,
