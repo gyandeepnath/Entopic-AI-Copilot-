@@ -6,6 +6,31 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Second ICD list confirmed after a fit check (v1.19.31, KB 1.19.14)
+
+**Why:** the founder confirmed the corrected second list of 387 ICD-10-CM codes
+("Confirm all"). With the 431 confirmed earlier today, every mapped code is now
+confirmed. Before the list went to him, each code was checked for fit, not only
+validity: every condition was compared with the official titles of all 2,677
+billable eye codes (H00-H59, FY2027).
+
+**What:**
+- 28 codes corrected, among them choroidal rupture (H31.329), Vogt-Koyanagi-Harada
+  (H20.829), morgagnian cataract (H25.20), thyroid eye disease (H05.839), sickle
+  cell retinopathy (H36.819), traumatic hyphema (S05.10XA), commotio retinae
+  (S05.8X9A), Hollenhorst plaque (H34.219), eyelid basal cell and sebaceous
+  carcinoma (C44.111, C44.131, the unspecified eyelid), and orbital and
+  conjunctival lymphoma (C85.99, no subtype assumed before biopsy).
+- Three notes corrected: hemiretinal vein occlusion, Demodex blepharitis (B88.01)
+  and post-operative choroidal effusion (hemorrhagic and serous were reversed).
+- No condition's sign-off changed: 795 signed off before and after, none stale.
+
+**Divergence:** none. The official Index and Tabular notes could not be read
+from the build environment; the codes that rest on them are listed in the
+private review notes for a coder's check.
+
+---
+
 ## 2026-12-24 — Better sources for 15 older entries (v1.19.30, KB 1.19.13)
 
 **Why:** founder decision 5, older sources ("Swap 5, add 10"). The 153 entries
