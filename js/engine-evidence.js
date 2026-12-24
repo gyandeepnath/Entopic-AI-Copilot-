@@ -139,6 +139,16 @@ var GATE_STEP_ASIDE = {
     "Corneal Ulcer", "Contact Lens Related Keratitis", "Pythium Keratitis", "Nocardia Keratitis",
     "Herpes Simplex Stromal Keratitis (Immune / Necrotizing)"]
 };
+/* Decision 30 (2026-12-24): an age that makes a condition unlikely is set
+   aside when the clinician has SEEN that condition's own sign on examination
+   (KB field age_unless). A nuclear opacity seen at 25 is nuclear cataract,
+   whatever the usual age; only the age contradiction is set aside. */
+function engineAgeConSetAside(cond, t, has) {
+  if (!cond || !Array.isArray(cond.age_unless) || !/_age$/.test(t)) return false;
+  for (var i = 0; i < cond.age_unless.length; i++) if (has(cond.age_unless[i])) return true;
+  return false;
+}
+
 function engineGateStepAside(results, floor) {
   var listed = Object.create(null);
   for (var i = 0; i < results.length; i++) if (results[i].score >= floor) listed[results[i].name] = true;
@@ -388,7 +398,7 @@ function engineAttributeContradictions(results, tokens, condOf) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CONTEXT_ONLY_TOKENS: CONTEXT_ONLY_TOKENS, isContextOnlyToken: isContextOnlyToken,
-    engineFactCount: engineFactCount, engineSparseByCommonSign: engineSparseByCommonSign, engineGateStepAside: engineGateStepAside, engineEvidenceClasses: engineEvidenceClasses,
+    engineFactCount: engineFactCount, engineSparseByCommonSign: engineSparseByCommonSign, engineGateStepAside: engineGateStepAside, engineAgeConSetAside: engineAgeConSetAside, engineEvidenceClasses: engineEvidenceClasses,
     engineTokenDf: engineTokenDf, isNonDiscriminatingToken: isNonDiscriminatingToken,
     isDistinctiveToken: isDistinctiveToken, isSubstantiveToken: isSubstantiveToken,
     enginePresentationFacts: enginePresentationFacts, engineSetFacts: engineSetFacts,

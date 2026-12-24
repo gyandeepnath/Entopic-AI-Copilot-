@@ -495,3 +495,14 @@ test("decision 29: age-bound conditions are lowered, GCA stays urgent", () => {
   const tokens = (a) => Array.from(run(["near_blur"], a).tokens);
   assert.ok(tokens("49").includes("under_50_age") && !tokens("50").includes("under_50_age") && !tokens("").includes("under_50_age"));
 });
+
+/* Founder decision 30 (2026-12-24, "Lower unless seen"): nuclear and cortical
+   cataract are marked down under 40 on symptoms alone, but a lens opacity
+   recorded on examination sets the age aside (KB field age_unless). */
+test("decision 30: age-related cataract drops under 40 unless the opacity is seen", () => {
+  const top = (s, a) => eng.runCase({ symptoms: s }, { age: a }).dxList.map((d) => d.n);
+  assert.notStrictEqual(top(["gradual_blur", "glare"], "25")[0], "Nuclear Sclerotic Cataract");
+  assert.strictEqual(top(["nuclear_sclerosis_grade_2", "gradual_blur", "high_myopia"], "25")[0], "Nuclear Sclerotic Cataract");
+  assert.strictEqual(top(["cortical_opacity", "glare"], "25")[0], "Cortical Cataract");
+  assert.strictEqual(top(["gradual_blur", "glare"], "60")[0].endsWith("Cataract"), true);
+});

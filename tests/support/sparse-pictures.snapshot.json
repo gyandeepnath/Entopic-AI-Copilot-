@@ -7,7 +7,7 @@
   },
   "Gradual blur, age 8": {
     "top3": [
-      "Nuclear Sclerotic Cataract 57",
+      "Nuclear Sclerotic Cataract 32",
       "Retinopathy of Prematurity (Cicatricial) 23"
     ],
     "alerts": []
@@ -43,7 +43,7 @@
   },
   "Gradual blur, age 25": {
     "top3": [
-      "Nuclear Sclerotic Cataract 57"
+      "Nuclear Sclerotic Cataract 32"
     ],
     "alerts": []
   },

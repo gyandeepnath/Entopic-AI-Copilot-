@@ -1164,7 +1164,7 @@ function scoreCondition(condition, tokens, tokenSet, setAside) {
   /* Contradicting tokens — except any set aside as belonging to a second,
      separate problem (engineAttributeContradictions, stage 7b). */
   for (var ci = 0; ci < condition.con.length; ci++) {
-    if (has(condition.con[ci]) && !(setAside && setAside[condition.con[ci]])) conMatched++;
+    if (has(condition.con[ci]) && !(setAside && setAside[condition.con[ci]]) && !engineAgeConSetAside(condition, condition.con[ci], has)) conMatched++;
   }
 
   /* Objective test/sign tokens (condition.tests). When the tokenizer has
@@ -1342,7 +1342,7 @@ function generateEvidence(condition, tokens, scoreResult, tokenSet) {
   for (var ci = 0; ci < condition.con.length; ci++) {
     var ct = condition.con[ci];
     if (!has(ct)) continue;
-    if (sa && sa[ct]) setAside.push(ct + " (explained by " + sa[ct] + ")");
+    if (sa && sa[ct]) setAside.push(ct + " (explained by " + sa[ct] + ")"); else if (engineAgeConSetAside(condition, ct, has)) setAside.push(ct + " (set aside: the sign was seen on examination)");
     else contradicted.push(ct);
   }
 

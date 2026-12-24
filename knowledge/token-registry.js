@@ -13263,7 +13263,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 3,
       "sup": 14,
-      "con": 0,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },

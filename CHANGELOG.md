@@ -6,6 +6,35 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Age-related cataract is marked down under 40 unless the opacity is seen (v1.19.52, KB 1.19.35)
+
+**Why:** founder decision 30 ("Lower unless seen"), the corrected cataract part of decision
+29. Nuclear and cortical cataract came first at ages 3 and 25 on symptoms alone. The first
+version also marked down an opacity seen on examination: a nuclear opacity at 25 with high
+myopia fell below high myopia.
+
+**What:**
+- Nuclear sclerotic and cortical cataract: `under_40_age` is a contradiction.
+- New KB field `age_unless`, read by `engineAgeConSetAside` (js/engine-evidence.js): when
+  one of the listed examination signs is recorded (nuclear sclerosis grades 1 to 4; cortical
+  opacity), the age contradiction is set aside and the reasoning says so.
+- Blur and glare alone at 3 or 25: posterior polar cataract leads (60%); nuclear and
+  cortical 38%. A seen opacity keeps its cataract 1st at any age (nuclear + high myopia at
+  25: 62% vs 48%). Steroid, traumatic, diabetic and posterior subcapsular cataract are
+  separate conditions and do not change.
+- Cut-off 40 is reasonable, not proven: Sarkar et al., Indian J Ophthalmol 2023;71(5):1905-12,
+  doi:10.4103/ijo.IJO_2020_22; Das et al., J Family Med Prim Care 2019;8(6):2120-3,
+  doi:10.4103/jfmpc.jfmpc_267_19 (both hospital-based).
+
+**Unchanged:** no condition's own case ranks lower; no warning or urgent row is lost. Two
+common sparse visits (gradual blur at 8 and 25) drop nuclear cataract from 57% to 32%.
+
+**Sign-offs:** nuclear sclerotic and cortical cataract are removed (94 unsigned).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Dry AMD, giant cell arteritis and congenital glaucoma are marked down at unlikely ages (v1.19.51, KB 1.19.34)
 
 **Why:** founder decision 29 ("Lower all five"). These conditions came first at ages where

@@ -18,7 +18,8 @@ var KB_LENS = [
   "route": "lens",
   "req": ["gradual_blur"],
   "sup": ["glare", "reduced_contrast", "older_age", "ghosting", "halos", "difficulty_reading", "night_blindness", "reduced_vision", "distance_blur", "nuclear_sclerosis_grade_2", "nuclear_sclerosis_grade_4"],
-  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "flashes"],
+  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "flashes", "under_40_age"],
+  "age_unless": ["nuclear_sclerosis_grade_1", "nuclear_sclerosis_grade_2", "nuclear_sclerosis_grade_3", "nuclear_sclerosis_grade_4"],
   "temporal": ["progressive", "chronic"],
   "tests": ["nuclear_sclerosis_grade_3", "reduced_vision"],
   "exclusions": []
@@ -29,7 +30,8 @@ var KB_LENS = [
   "route": "lens",
   "req": ["glare"],
   "sup": ["gradual_blur", "ghosting", "older_age", "halos", "reduced_contrast", "night_blindness", "difficulty_reading", "fluctuating_blur"],
-  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss"],
+  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "under_40_age"],
+  "age_unless": ["cortical_opacity"],
   "temporal": ["progressive"],
   "tests": ["cortical_opacity"],
   "exclusions": []
