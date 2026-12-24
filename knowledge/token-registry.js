@@ -177,6 +177,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "abnormal_red_reflex": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 1,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "ac_iol": {
     "type_hint": "sign",
     "sources": [
@@ -5090,7 +5104,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 3,
       "sup": 34,
-      "con": 12,
+      "con": 11,
       "temporal": 0,
       "tests": 0
     },
@@ -7807,7 +7821,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 2,
-      "sup": 18,
+      "sup": 19,
       "con": 5,
       "temporal": 0,
       "tests": 0
@@ -8963,7 +8977,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 19,
       "sup": 95,
-      "con": 55,
+      "con": 57,
       "temporal": 0,
       "tests": 0
     },
@@ -9795,7 +9809,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -12145,7 +12159,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 2,
       "sup": 5,
-      "con": 0,
+      "con": 1,
       "temporal": 0,
       "tests": 0
     },
@@ -13178,7 +13192,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 6,
       "sup": 23,
-      "con": 2,
+      "con": 3,
       "temporal": 0,
       "tests": 0
     },
@@ -13915,7 +13929,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 4,
-      "sup": 1,
+      "sup": 2,
       "con": 0,
       "temporal": 0,
       "tests": 3
@@ -14053,8 +14067,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 987,
-  "reachable": 903,
+  "total": 988,
+  "reachable": 904,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

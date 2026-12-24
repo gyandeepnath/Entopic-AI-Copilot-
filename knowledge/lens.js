@@ -18,7 +18,7 @@ var KB_LENS = [
   "route": "lens",
   "req": ["gradual_blur"],
   "sup": ["glare", "reduced_contrast", "older_age", "ghosting", "halos", "difficulty_reading", "night_blindness", "reduced_vision", "distance_blur", "nuclear_sclerosis_grade_2", "nuclear_sclerosis_grade_4"],
-  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "flashes", "under_40_age"],
+  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "flashes", "under_40_age", "paediatric_age"],
   "age_unless": ["nuclear_sclerosis_grade_1", "nuclear_sclerosis_grade_2", "nuclear_sclerosis_grade_3", "nuclear_sclerosis_grade_4"],
   "temporal": ["progressive", "chronic"],
   "tests": ["nuclear_sclerosis_grade_3", "reduced_vision"],
@@ -30,7 +30,7 @@ var KB_LENS = [
   "route": "lens",
   "req": ["glare"],
   "sup": ["gradual_blur", "ghosting", "older_age", "halos", "reduced_contrast", "night_blindness", "difficulty_reading", "fluctuating_blur"],
-  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "under_40_age"],
+  "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss", "under_40_age", "paediatric_age"],
   "age_unless": ["cortical_opacity"],
   "temporal": ["progressive"],
   "tests": ["cortical_opacity"],
@@ -52,7 +52,7 @@ var KB_LENS = [
   "name": "Traumatic Cataract",
   "route": "lens",
   "req": ["trauma_history"],
-  "sup": ["blur", "reduced_vision", "gradual_blur", "glare", "recent_eye_trauma", "ghosting", "hyphema_visible"],
+  "sup": ["blur", "reduced_vision", "gradual_blur", "glare", "recent_eye_trauma", "ghosting", "hyphema_visible", "white_cataract"],
   "con": ["sudden_vision_loss", "redness", "itching_dominant"],
   "temporal": ["variable"],
   "tests": ["lens_opacity", "zonule_assessment"],
@@ -63,11 +63,13 @@ var KB_LENS = [
   "name": "Congenital Cataract",
   "route": "lens",
   "req": ["leukocoria"],
-  "sup": ["young_age", "family_history", "reduced_vision", "squinting"],
-  "con": ["older_age", "pain", "redness", "gradual_blur"],
+  "alt_req": [["abnormal_red_reflex", "paediatric_age"], ["white_cataract", "paediatric_age"], ["cortical_opacity", "paediatric_age"], ["nuclear_sclerosis_grade_1", "paediatric_age"], ["nuclear_sclerosis_grade_2", "paediatric_age"], ["nuclear_sclerosis_grade_3", "paediatric_age"], ["nuclear_sclerosis_grade_4", "paediatric_age"]],
+  "sup": ["young_age", "family_history", "reduced_vision", "squinting", "abnormal_red_reflex", "poor_fixation_infant", "manifest_squint"],
+  "con": ["older_age", "pain", "redness", "trauma_history", "steroid_history"],
   "temporal": ["chronic"],
   "tests": ["white_cataract", "lens_opacity"],
-  "exclusions": []
+  "exclusions": [],
+  "urgent": true
 },
 
 {

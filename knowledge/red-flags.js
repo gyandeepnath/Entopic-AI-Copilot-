@@ -213,6 +213,17 @@ var RED_FLAG_RULES = [
     status: "UNVERIFIED"
   },
   {
+    id: "abnormal_red_reflex",
+    fires_when: "A dull or absent red reflex is recorded in either eye in the paediatric module, with no white reflex",
+    match: "Dull or absent red reflex — URGENT referral",
+    level: "urgent", uses: [],
+    why: "Founder decision 31: an absent or asymmetric red reflex is abnormal and needs urgent " +
+         "referral for cataract or retinoblastoma (Bowman & Foster, Community Eye Health " +
+         "2019;32(107):54); NICE NG12 advises considering urgent referral within two weeks for " +
+         "an absent red reflex.",
+    status: "UNVERIFIED"
+  },
+  {
     id: "leukocoria",
     fires_when: "A white red-reflex is recorded in either eye in the paediatric module",
     match: "Leukocoria (white pupil reflex) — URGENT referral",

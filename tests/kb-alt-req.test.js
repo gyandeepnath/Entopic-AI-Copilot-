@@ -42,7 +42,7 @@ test("decision 13: Best disease and choroideremia definitions", () => {
   assert.deepStrictEqual(plain(get(CHM).alt_req), [["night_blindness", "family_history"]]);
   const n = eng.context.KNOWLEDGE_ALL.filter((c) => Array.isArray(c.alt_req) && c.alt_req.length).map((c) => c.name).sort();
   assert.deepStrictEqual(plain(n), [BEST, CHM, "Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)",
-    "Toxoplasma Retinochoroiditis", "Behcet Disease (Ocular)", "Diabetic Retinopathy", "Drug-induced Cataract (Steroid)", "Drug-Induced Accommodative Paresis"].sort(),
+    "Toxoplasma Retinochoroiditis", "Behcet Disease (Ocular)", "Diabetic Retinopathy", "Drug-induced Cataract (Steroid)", "Drug-Induced Accommodative Paresis", "Congenital Cataract", "Retinoblastoma"].sort(),
     "only these have a second route (Posner-Schlossman: decision 14; toxoplasma and Behcet: decision 16; diabetic retinopathy: decision 20; steroid cataract: decision 22)");
 });
 

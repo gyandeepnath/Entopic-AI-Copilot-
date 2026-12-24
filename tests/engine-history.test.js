@@ -506,3 +506,23 @@ test("decision 30: age-related cataract drops under 40 unless the opacity is see
   assert.strictEqual(top(["cortical_opacity", "glare"], "25")[0], "Cortical Cataract");
   assert.strictEqual(top(["gradual_blur", "glare"], "60")[0].endsWith("Cataract"), true);
 });
+
+/* Founder decision 31 (2026-12-24, "Reach it, mark urgent"): congenital
+   cataract is reached from a lens opacity seen in a child or a dull or absent
+   red reflex, not only from leukocoria, and is urgent. Trauma or steroid use
+   recorded puts traumatic or steroid cataract first. Sources: Bowman & Foster,
+   Community Eye Health 2019;32(107):54; Medsinge & Nischal, Clin Ophthalmol
+   2015;9:77-90, doi:10.2147/OPTH.S59009; Mohammadpour et al., J Curr
+   Ophthalmol 2019;31(2):118-26, doi:10.1016/j.joco.2018.11.005. */
+test("decision 31: a child's seen opacity or abnormal red reflex reaches congenital cataract", () => {
+  const run = (V, a) => eng.runCase(V, { age: a });
+  const top = (V, a) => run(V, a).dxList.map((d) => d.n);
+  assert.strictEqual(top({ symptoms: ["nuclear_sclerosis_grade_2", "gradual_blur"] }, "3")[0], "Congenital Cataract");
+  assert.strictEqual(top({ symptoms: ["nuclear_sclerosis_grade_2", "gradual_blur"] }, "25")[0], "Nuclear Sclerotic Cataract");
+  const dull = run({ symptoms: [], paed: { red_reflex_od: "Dull", red_reflex_os: "Normal / symmetrical" } }, "3");
+  assert.ok(dull.dxList.some((d) => d.n === "Retinoblastoma" && d.urgent));
+  assert.ok(dull.dxList.some((d) => d.n === "Congenital Cataract"));
+  assert.ok(dull.alerts.some((a) => a.l === "urgent" && /red reflex/i.test(a.m)));
+  assert.strictEqual(top({ symptoms: ["cortical_opacity", "glare", "trauma_history"] }, "8")[0], "Traumatic Cataract");
+  assert.strictEqual(top({ symptoms: ["white_cataract", "trauma_history"] }, "8")[0], "Traumatic Cataract");
+});

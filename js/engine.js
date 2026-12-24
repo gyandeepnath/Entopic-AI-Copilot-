@@ -754,7 +754,7 @@ function collectTokens(visit, patient) {
         V.paed.red_reflex_os === "White (leukocoria)") {
       addToken("leukocoria");
     }
-    if (V.paed.squint_present === "Yes") addToken("manifest_squint");
+    if (V.paed.squint_present === "Yes") addToken("manifest_squint"); if (/^(Dull|Absent)$/.test(V.paed.red_reflex_od || "") || /^(Dull|Absent)$/.test(V.paed.red_reflex_os || "")) addToken("abnormal_red_reflex");
     if (V.paed.amblyopia_suspected === "Present") addToken("reduced_vision");
   }
   if (V.cl && V.cl.comfort === "Poor") addToken("contact_lens_intolerance");
@@ -1470,8 +1470,8 @@ function computeAlerts(tokens, visit) {
 
   /* Leukocoria — classic pediatric red flag. Wording confirmed by the founder
      2026-12-21 (NICE NG12 / CHECT: urgent referral within 2 weeks, phone ahead). */
-  if (tokens.indexOf("leukocoria") >= 0) {
-    alerts.push({ m: "Leukocoria (white pupil reflex) — URGENT referral to paediatric ophthalmology within 2 weeks; phone the eye unit. Rule out retinoblastoma first; also congenital cataract, Coats disease, persistent fetal vasculature, retinopathy of prematurity", l: "urgent" });
+  if (tokens.indexOf("leukocoria") >= 0 || tokens.indexOf("abnormal_red_reflex") >= 0) {
+    alerts.push({ m: tokens.indexOf("leukocoria") < 0 ? "Dull or absent red reflex — URGENT referral to paediatric ophthalmology within 2 weeks; rule out retinoblastoma and congenital cataract" : "Leukocoria (white pupil reflex) — URGENT referral to paediatric ophthalmology within 2 weeks; phone the eye unit. Rule out retinoblastoma first; also congenital cataract, Coats disease, persistent fetal vasculature, retinopathy of prematurity", l: "urgent" });
   }
 
   return alerts;

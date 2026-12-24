@@ -531,7 +531,7 @@ var KB_EXPANSION = [
 
 /* Vision/life-threatening pediatric */
 { "name": "Retinoblastoma", "domain": "Retina", "route": "urgent",
-  "req": ["leukocoria", "young_age"], "sup": ["reduced_vision", "eye_inward", "family_history", "red_patch"],
+  "req": ["leukocoria", "young_age"], "alt_req": [["abnormal_red_reflex", "young_age"]], "sup": ["reduced_vision", "eye_inward", "family_history", "red_patch"],
   "con": ["older_age", "pain", "itching_dominant", "purulent_discharge"], "temporal": ["progressive"], "tests": ["macular_screening_needed"], "urgent": true, "exclusions": [] },
 { "name": "Ocular Toxocariasis", "domain": "Anterior / Uveitis", "route": "retina",
   "req": ["floaters", "young_age"], "sup": ["reduced_vision", "eye_inward", "vitreous_cells", "leukocoria"],

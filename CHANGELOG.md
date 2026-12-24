@@ -6,6 +6,50 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Congenital cataract is reached from a child's opacity or red reflex, and is urgent (v1.19.53, KB 1.19.36)
+
+**Why:** founder decision 31 ("Reach it, mark urgent"). Congenital cataract required a
+white pupil and counted gradual blur against itself, so a 3-year-old with a lens opacity
+seen on examination got age-related cataract first. A dull or absent red reflex in the
+paediatric section raised no token and no warning.
+
+**What:**
+- New token `abnormal_red_reflex` from the paediatric module (red reflex Dull or Absent).
+  The leukocoria alert now also fires for it, with its own wording: "Dull or absent red
+  reflex — URGENT referral to paediatric ophthalmology within 2 weeks" (red-flags id
+  abnormal_red_reflex, UNVERIFIED).
+- Congenital cataract: alt_req routes for a child (`paediatric_age`) with an abnormal red
+  reflex, a white cataract, a cortical opacity or a graded nuclear opacity; poor fixation
+  and manifest squint support it; gradual blur no longer counts against it; trauma or
+  steroid use recorded counts against it; marked urgent.
+- Retinoblastoma: alt_req [abnormal_red_reflex, young_age], so a dull or absent reflex
+  lists it with its urgent warning.
+- Nuclear and cortical cataract: `paediatric_age` is a contradiction, and the decision 30
+  set-aside does not cover the paediatric bracket.
+- Traumatic cataract lists white cataract as support, so a white cataract after injury
+  lists it (it was missing before).
+- Ranks (6 months, 3 and 8 years): opacity seen, congenital cataract 1st (51%, urgent);
+  dull reflex, retinoblastoma 1st (34%, urgent) with congenital cataract 2nd; absent reflex
+  with squint, congenital cataract 1st (68%), retinoblastoma 2nd (58%). With trauma or a
+  steroid, traumatic or steroid cataract stays 1st. At 25, nothing changes.
+- Sources: Bowman & Foster, Community Eye Health 2019;32(107):54 (PMID 32123475); NICE NG12
+  (absent red reflex: consider urgent referral within 2 weeks); Medsinge & Nischal, Clin
+  Ophthalmol 2015;9:77-90, doi:10.2147/OPTH.S59009; Mohammadpour et al., J Curr Ophthalmol
+  2019;31(2):118-26, doi:10.1016/j.joco.2018.11.005.
+
+**Gains in warnings:** six own cases gain an urgent row where congenital cataract is listed
+(anterior polar cataract, diabetic snowflake cataract, choroidal osteoma). None is lost.
+
+**Unchanged:** no condition's own case ranks lower. One common sparse visit (gradual blur
+at 8) now leads with retinopathy of prematurity (23%); a fix is coming separately.
+
+**Sign-offs:** congenital cataract, retinoblastoma and traumatic cataract are removed (97
+unsigned).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Age-related cataract is marked down under 40 unless the opacity is seen (v1.19.52, KB 1.19.35)
 
 **Why:** founder decision 30 ("Lower unless seen"), the corrected cataract part of decision

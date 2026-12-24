@@ -38,7 +38,9 @@ test("curated conditions are frozen (guard against silent drops); expansion may 
   assert.strictEqual(curated.length, 137, "expected 137 curated conditions");
   /* 21 -> 20 (KB 1.16.0): the founder took the urgent flag off Panuveitis
      (2026-12-14). A deliberate change, recorded in CHANGELOG.md. */
-  assert.strictEqual(curated.filter((c) => c.urgent).length, 20, "expected 20 curated urgent conditions");
+  /* 20 -> 21 (KB 1.19.36): founder decision 31 marked Congenital Cataract
+     urgent (2026-12-24, "Reach it, mark urgent"). */
+  assert.strictEqual(curated.filter((c) => c.urgent).length, 21, "expected 21 curated urgent conditions");
   assert.ok(ALL.length >= 137, "total KB must not shrink below the curated set");
   assert.ok(Object.keys(kb.KNOWLEDGE_DOMAINS).length >= 9, "expected at least 9 domains");
 });

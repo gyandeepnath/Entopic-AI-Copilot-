@@ -144,7 +144,7 @@ var GATE_STEP_ASIDE = {
    (KB field age_unless). A nuclear opacity seen at 25 is nuclear cataract,
    whatever the usual age; only the age contradiction is set aside. */
 function engineAgeConSetAside(cond, t, has) {
-  if (!cond || !Array.isArray(cond.age_unless) || !/_age$/.test(t)) return false;
+  if (!cond || !Array.isArray(cond.age_unless) || !/_age$/.test(t) || t === "paediatric_age" || t === "young_age") return false;
   for (var i = 0; i < cond.age_unless.length; i++) if (has(cond.age_unless[i])) return true;
   return false;
 }
