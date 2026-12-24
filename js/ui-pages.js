@@ -255,7 +255,8 @@ function pgCC() {
 
   /* Optional validated dry-eye score (collapsed by default). */
   if (typeof osdiTool === "function") h += osdiTool();
-  if (typeof examNoteToolHtml === "function") h += examNoteToolHtml();
+  /* The exam-as-notes box is off until its sorter is reworked (v1.19.77: it
+     wrote false normals and wrong eyes on harder notes). */
 
   /* Symptom chips — expanded 12-group layout */
   h += '<div class="dv"><span>Select Symptoms</span></div>';

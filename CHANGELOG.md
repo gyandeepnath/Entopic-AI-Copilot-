@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.77 / KB 1.19.44 — The exam-as-notes box is taken off while it is fixed
+
+- The box added in v1.19.76 wrote wrong findings on harder notes: a normal fundus despite "except drusen" or a detachment in the same sentence, the right eye's lens grade for the left eye, open angles from "Mother has open angle glaucoma", a normal fundus from "No fundus view possible", and last visit's pressures as today's. It is off the Chief Complaint page until it is reworked and tested. Visits it already filled keep their values, which the clinician can see and change in each step.
+
+---
 ## v1.19.76 / KB 1.19.44 — The whole exam written as notes, sorted into the exam (founder ask, part 7)
 
 - The Chief Complaint page has a new box, The whole exam in your own words. Write the exam as you would in notes, for example "VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.", and press Sort it into the exam.
