@@ -407,7 +407,11 @@ function cloudSetPassphrase(pass, clinicId) {
     return cloudCall("/rest/v1/patients?clinic_id=eq." + encodeURIComponent(clinicId) + "&deleted=eq.false&select=data&order=updated_at.asc&limit=1")
       .then(function (rows) {
         var env = rows && rows[0] && rows[0].data;
-        if (!phiIsEnvelope(env)) return true;               /* first device of a new clinic */
+        if (!phiIsEnvelope(env)) {                          /* first device of a new clinic */
+          if (String(pass).length >= PHI_PASSPHRASE_MIN_NEW) return true;
+          phiClearKey();
+          throw new Error("A new clinic's passphrase must be at least " + PHI_PASSPHRASE_MIN_NEW + " characters.");
+        }
         return phiDecrypt(env).then(function () { return true; }, function () {
           phiClearKey();
           throw new Error("That is not the passphrase this clinic's records are locked with. Check it with a colleague whose device already syncs.");

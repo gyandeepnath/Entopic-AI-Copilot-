@@ -475,11 +475,14 @@ test("a key cached before the vault existed is upgraded in place", async () => {
   /* legacy state: plain hex key, no vault */
   const legacyHex = "ab".repeat(32);
   ctx.localStorage.setItem("entopic_cloud_phi_keyhex", legacyHex);
-  assert.strictEqual(ctx.phiKeyReady(), true, "legacy key still works with the vault off");
+  /* Decision 37: a key cached before then is a version 1 key. It still opens
+     old rows, but the device waits for the passphrase before it writes. */
+  assert.strictEqual(ctx.phiKeyReady(), false, "a version 1 key alone does not arm writing");
+  assert.strictEqual(ctx.phiNeedsKeyUpgrade(), true, "the device asks for the passphrase once more");
 
   await ctx.vaultEnable(PASS);
-  vm.runInContext("_phiKey = null;", ctx);
-  await ctx.phiLoadKey();          /* triggers the opportunistic re-wrap */
+  vm.runInContext("_phiKey = null; _phiKeyV1 = null;", ctx);
+  await vm.runInContext("phiLoadKeyV1()", ctx);   /* triggers the opportunistic re-wrap */
 
   const stored = ctx.__raw["entopic_cloud_phi_keyhex"];
   assert.ok(stored.charAt(0) === "{", "the stale plaintext key was wrapped once the vault opened");

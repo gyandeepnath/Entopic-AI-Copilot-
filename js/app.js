@@ -954,8 +954,8 @@ function cloudPhiPanel(s) {
 
   /* consent granted */
   h += '<div style="font-size:.56rem;color:#2e7d32;margin-bottom:5px">✓ Consent given — patient sync is ON, encrypted.</div>';
-  if (!keyReady) {
-    h += '<div style="font-size:.56rem;color:var(--md);margin-bottom:4px">Set the <b>clinic passphrase</b> to start syncing. ' +
+  var upg = !keyReady && typeof phiNeedsKeyUpgrade === "function" && phiNeedsKeyUpgrade(); if (!keyReady) {
+    h += '<div style="font-size:.56rem;color:var(--md);margin-bottom:4px">' + (upg ? 'Enter the <b>clinic passphrase</b> once more: patient data now has a stronger key, and older records still open. ' : 'Set the <b>clinic passphrase</b> to start syncing. ') +
       'Every device in your clinic uses the same passphrase; it is never sent to the cloud, so keep it safe — ' +
       'if it is lost, encrypted records cannot be recovered.</div>';
   } else {
@@ -963,7 +963,7 @@ function cloudPhiPanel(s) {
       'Re-enter the passphrase on any new device to sync there.</div>';
   }
   h += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
-      '<input id="cloudPhiPass" type="password" placeholder="clinic passphrase (≥8 chars)" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:200px">' +
+      '<input id="cloudPhiPass" type="password" placeholder="clinic passphrase (12+ chars for a new clinic)" style="font-size:.6rem;padding:3px 5px;border:1px solid var(--fg);border-radius:2px;min-width:200px">' +
       '<button class="btn btn-p" style="font-size:.58rem" onclick="cloudUiSetPassphrase()">' + (keyReady ? "Update key" : "Set key") + '</button>' +
       '<button class="btn btn-s" style="font-size:.58rem" onclick="cloudUiRevokeConsent()">Turn off</button>' +
     '</div>' +

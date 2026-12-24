@@ -44,11 +44,24 @@
 
 var PHI_CONSENT_KEY = "entopic_cloud_phi_consent";
 var PHI_KEY_CACHE   = "entopic_cloud_phi_keyhex";   /* derived key bytes, device-local */
-var PHI_PBKDF2_ITERS = 150000;
-var PHI_ENVELOPE_TAG = "entopic-phi-aesgcm256-v1";
+/* Key version 2 (decision 37, 2026-12-24): 600,000 PBKDF2 rounds, as OWASP
+   recommends and as the device vault and backup files already use. Version 1
+   (150,000) is still derived beside it, only to OPEN what was locked before:
+   records carry `kv: 2`, and a file starts with PHI_BYTES_MAGIC_V2. Nothing is
+   ever written with a version 1 key again. */
+var PHI_PBKDF2_ITERS = 600000;
+var PHI_PBKDF2_ITERS_V1 = 150000;
+var PHI_KEY_VERSION = 2;
+var PHI_KEY_VER_KEY   = "entopic_cloud_phi_keyver";      /* "2" once the cache holds a v2 key */
+var PHI_KEY_CACHE_V1  = "entopic_cloud_phi_keyhex_v1";   /* the v1 key, for reading old rows */
+var PHI_ENVELOPE_TAG = "entopic-phi-aesgcm256-v1";       /* the envelope format; kv says the key */
+var PHI_BYTES_MAGIC_V2 = [0x45, 0x50, 0x4b, 0x32];        /* "EPK2" before the iv of a v2 file */
+var PHI_PASSPHRASE_MIN_NEW = 12;                         /* a NEW clinic's passphrase */
+var PHI_PASSPHRASE_MIN = 8;                              /* joining a clinic made before */
 
-/* in-memory CryptoKey, rebuilt from the cached bytes on demand */
+/* in-memory CryptoKeys, rebuilt from the cached bytes on demand */
 var _phiKey = null;
+var _phiKeyV1 = null;
 
 function phiHasWebCrypto() {
   return !!(typeof crypto !== "undefined" && crypto.subtle && crypto.getRandomValues);
@@ -117,7 +130,7 @@ function phiBytesFromB64(b64) {
    exchange. The clinic id is unique-per-tenant (a server uuid), which is
    exactly what a salt needs to do — stop one clinic's rainbow table helping
    against another. It is not itself secret; the passphrase is. */
-function phiDeriveKey(passphrase, clinicId) {
+function phiDeriveKey(passphrase, clinicId, iters) {
   if (!phiHasWebCrypto()) return Promise.reject(new Error("Web Crypto unavailable"));
   var enc = new TextEncoder();
   var saltStr = "entopic-phi-salt:" + String(clinicId || "no-clinic");
@@ -125,7 +138,7 @@ function phiDeriveKey(passphrase, clinicId) {
     .importKey("raw", enc.encode(String(passphrase)), "PBKDF2", false, ["deriveBits", "deriveKey"])
     .then(function (base) {
       return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: enc.encode(saltStr), iterations: PHI_PBKDF2_ITERS, hash: "SHA-256" },
+        { name: "PBKDF2", salt: enc.encode(saltStr), iterations: iters || PHI_PBKDF2_ITERS, hash: "SHA-256" },
         base,
         { name: "AES-GCM", length: 256 },
         true,               /* extractable — so we can cache the raw bytes on-device */
@@ -151,24 +164,32 @@ function phiVaultReady() {
          typeof vaultEncryptValue === "function";
 }
 
-function phiStoreKeyHex(hex) {
+function phiStoreKeyHex(hex, slot) {
+  slot = slot || PHI_KEY_CACHE;
   if (!phiVaultReady()) {
-    try { localStorage.setItem(PHI_KEY_CACHE, hex); } catch (e) {}
+    try { localStorage.setItem(slot, hex); } catch (e) {}
     return Promise.resolve(true);
   }
   return vaultEncryptValue(hex).then(function (env) {
-    try { localStorage.setItem(PHI_KEY_CACHE, JSON.stringify(env)); } catch (e) {}
+    try { localStorage.setItem(slot, JSON.stringify(env)); } catch (e) {}
     return true;
   }).catch(function () {
-    try { localStorage.setItem(PHI_KEY_CACHE, hex); } catch (e) {}
+    try { localStorage.setItem(slot, hex); } catch (e) {}
     return true;
   });
 }
 
+/* Is the cached key a version 2 key? A key cached before decision 37 is a
+   version 1 key: it can still OPEN old rows, but this device must not write
+   with it, because devices that moved on could not read what it wrote. */
+function phiCachedKeyIsCurrent() {
+  try { return localStorage.getItem(PHI_KEY_VER_KEY) === String(PHI_KEY_VERSION); } catch (e) { return false; }
+}
+
 /* Read the cached key back, transparently handling both shapes. */
-function phiReadKeyHex() {
+function phiReadKeyHex(slot) {
   var raw = "";
-  try { raw = localStorage.getItem(PHI_KEY_CACHE) || ""; } catch (e) {}
+  try { raw = localStorage.getItem(slot || PHI_KEY_CACHE) || ""; } catch (e) {}
   if (!raw) return Promise.resolve("");
   if (raw.charAt(0) !== "{") return Promise.resolve(raw);        /* legacy plain hex */
   var env;
@@ -179,17 +200,27 @@ function phiReadKeyHex() {
 }
 
 /* Set the clinic passphrase: derive, cache on device, hold in memory. */
+/* Both keys are derived and cached: version 2 to write and read, version 1 to
+   read rows and files locked before decision 37. The minimum length is 8 here,
+   so a device can still join a clinic whose passphrase was set before the
+   12-character rule; cloudSetPassphrase asks for 12 for a NEW clinic. */
 function phiSetPassphrase(passphrase, clinicId) {
-  if (!passphrase || String(passphrase).length < 8) {
-    return Promise.reject(new Error("Passphrase must be at least 8 characters."));
+  if (!passphrase || String(passphrase).length < PHI_PASSPHRASE_MIN) {
+    return Promise.reject(new Error("Passphrase must be at least " + PHI_PASSPHRASE_MIN + " characters."));
   }
-  return phiDeriveKey(passphrase, clinicId).then(function (key) {
-    _phiKey = key;
+  return Promise.all([
+    phiDeriveKey(passphrase, clinicId, PHI_PBKDF2_ITERS),
+    phiDeriveKey(passphrase, clinicId, PHI_PBKDF2_ITERS_V1)
+  ]).then(function (keys) {
+    _phiKey = keys[0]; _phiKeyV1 = keys[1];
     if (clinicId) { try { localStorage.setItem(PHI_CLINIC_KEY, clinicId); } catch (e) {} }
     /* Rows that could not be read with the old key are asked for again. */
     if (typeof cloudCursorReset === "function") cloudCursorReset();
-    return crypto.subtle.exportKey("raw", key).then(function (raw) {
-      return phiStoreKeyHex(phiBytesToHex(new Uint8Array(raw))).then(function () {
+    return Promise.all([crypto.subtle.exportKey("raw", keys[0]), crypto.subtle.exportKey("raw", keys[1])]).then(function (raws) {
+      return phiStoreKeyHex(phiBytesToHex(new Uint8Array(raws[0])), PHI_KEY_CACHE).then(function () {
+        return phiStoreKeyHex(phiBytesToHex(new Uint8Array(raws[1])), PHI_KEY_CACHE_V1);
+      }).then(function () {
+        try { localStorage.setItem(PHI_KEY_VER_KEY, String(PHI_KEY_VERSION)); } catch (e) {}
         if (typeof logAudit === "function") logAudit("phi_key_set", "Clinic encryption passphrase set on this device", {});
         return true;
       });
@@ -201,6 +232,7 @@ function phiSetPassphrase(passphrase, clinicId) {
 function phiLoadKey() {
   if (_phiKey) return Promise.resolve(_phiKey);
   if (!phiHasWebCrypto()) return Promise.resolve(null);
+  if (!phiCachedKeyIsCurrent()) return Promise.resolve(null);   /* a v1-only cache writes nothing */
   return phiReadKeyHex().then(function (hex) {
     if (!hex) return null;
     return crypto.subtle
@@ -222,9 +254,39 @@ function phiLoadKey() {
   });
 }
 
+/* The version 1 key, for opening what was locked before decision 37. On a
+   device set up before then, that is the key in the old cache slot. */
+function phiLoadKeyV1() {
+  if (_phiKeyV1) return Promise.resolve(_phiKeyV1);
+  if (!phiHasWebCrypto()) return Promise.resolve(null);
+  var slot = phiCachedKeyIsCurrent() ? PHI_KEY_CACHE_V1 : PHI_KEY_CACHE;
+  return phiReadKeyHex(slot).then(function (hex) {
+    if (!hex) return null;
+    return crypto.subtle.importKey("raw", phiHexToBytes(hex), { name: "AES-GCM" }, false, ["decrypt"])
+      .then(function (key) {
+        _phiKeyV1 = key;
+        /* As for the current key: a copy still in the clear is wrapped once the vault is open. */
+        var raw = "";
+        try { raw = localStorage.getItem(slot) || ""; } catch (e) {}
+        if (raw && raw.charAt(0) !== "{" && phiVaultReady()) return phiStoreKeyHex(hex, slot).then(function () { return key; });
+        return key;
+      })
+      .catch(function () { return null; });
+  });
+}
+
+/* A device set up before decision 37 holds only a version 1 key. It shows as
+   needing the passphrase, and waits, until someone enters it once more. */
+function phiNeedsKeyUpgrade() {
+  var raw = "";
+  try { raw = localStorage.getItem(PHI_KEY_CACHE) || ""; } catch (e) {}
+  return !!raw && !_phiKey && !phiCachedKeyIsCurrent();
+}
+
 function phiKeyReady() {
   if (!phiForThisClinic()) return false;
   if (_phiKey) return true;
+  if (!phiCachedKeyIsCurrent()) return false;
   var raw = "";
   try { raw = localStorage.getItem(PHI_KEY_CACHE) || ""; } catch (e) { return false; }
   if (!raw) return false;
@@ -236,8 +298,8 @@ function phiKeyReady() {
 }
 
 function phiClearKey() {
-  _phiKey = null;
-  try { localStorage.removeItem(PHI_KEY_CACHE); } catch (e) {}
+  _phiKey = null; _phiKeyV1 = null;
+  try { localStorage.removeItem(PHI_KEY_CACHE); localStorage.removeItem(PHI_KEY_CACHE_V1); localStorage.removeItem(PHI_KEY_VER_KEY); } catch (e) {}
 }
 
 /* Is cloud PHI sync fully armed (consent + a usable key)? cloud-sync.js
@@ -259,14 +321,16 @@ function phiEncrypt(obj) {
     var enc = new TextEncoder();
     var plaintext = enc.encode(JSON.stringify(obj));
     return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plaintext).then(function (ct) {
-      return { __phi: PHI_ENVELOPE_TAG, iv: phiBytesToHex(iv), ct: phiB64FromBytes(new Uint8Array(ct)) };
+      return { __phi: PHI_ENVELOPE_TAG, kv: PHI_KEY_VERSION, iv: phiBytesToHex(iv), ct: phiB64FromBytes(new Uint8Array(ct)) };
     });
   });
 }
 
 function phiDecrypt(envelope) {
   if (!phiIsEnvelope(envelope)) return Promise.resolve(envelope); /* already plaintext */
-  return phiLoadKey().then(function (key) {
+  /* No kv: locked before decision 37, with the version 1 key. */
+  var load = (envelope.kv === PHI_KEY_VERSION) ? phiLoadKey : phiLoadKeyV1;
+  return load().then(function (key) {
     if (!key) throw new Error("No decryption key on this device.");
     var iv = phiHexToBytes(envelope.iv);
     var ct = phiBytesFromB64(envelope.ct);
@@ -284,20 +348,32 @@ function phiEncryptBytes(buf) {
     var iv = new Uint8Array(12);
     crypto.getRandomValues(iv);
     return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, buf).then(function (ct) {
-      var out = new Uint8Array(12 + ct.byteLength);
-      out.set(iv, 0); out.set(new Uint8Array(ct), 12);
+      var m = PHI_BYTES_MAGIC_V2.length;
+      var out = new Uint8Array(m + 12 + ct.byteLength);
+      out.set(PHI_BYTES_MAGIC_V2, 0); out.set(iv, m); out.set(new Uint8Array(ct), m + 12);
       return out;
     });
   });
 }
 
 /* …and back. Rejects on a wrong key or altered bytes (AES-GCM checks both). */
+/* A version 2 file starts with "EPK2"; a file made before decision 37 starts
+   with its iv. A v1 iv that happens to begin with those four bytes (one in
+   four billion) still opens: a failed version 2 attempt falls back to v1. */
 function phiDecryptBytes(buf) {
-  return phiLoadKey().then(function (key) {
-    if (!key) throw new Error("No decryption key on this device.");
-    var b = new Uint8Array(buf);
-    if (b.length < 29) throw new Error("This file is too short to be an Entopic file.");
-    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12));
+  var b = new Uint8Array(buf);
+  var m = PHI_BYTES_MAGIC_V2.length;
+  var v2 = b.length >= m && PHI_BYTES_MAGIC_V2.every(function (x, i) { return b[i] === x; });
+  function open(load, off) {
+    return load().then(function (key) {
+      if (!key) throw new Error("No decryption key on this device.");
+      if (b.length < off + 29) throw new Error("This file is too short to be an Entopic file.");
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(off, off + 12) }, key, b.slice(off + 12));
+    });
+  }
+  if (!v2) return open(phiLoadKeyV1, 0);
+  return open(phiLoadKey, m).catch(function (err) {
+    return open(phiLoadKeyV1, 0).catch(function () { throw err; });
   });
 }
 
@@ -307,6 +383,7 @@ if (typeof module !== "undefined" && module.exports) {
     phiConsentGiven: phiConsentGiven, phiSetConsent: phiSetConsent,
     phiSetPassphrase: phiSetPassphrase, phiKeyReady: phiKeyReady,
     phiArmed: phiArmed, phiEncrypt: phiEncrypt, phiDecrypt: phiDecrypt,
-    phiIsEnvelope: phiIsEnvelope, phiClearKey: phiClearKey
+    phiIsEnvelope: phiIsEnvelope, phiClearKey: phiClearKey,
+    phiNeedsKeyUpgrade: phiNeedsKeyUpgrade
   };
 }

@@ -213,3 +213,12 @@ test("every switch says what turning it off does to the copies already made", as
   const d = await device();
   JSON.parse(d.run("JSON.stringify(SYNC_SWITCHES)")).forEach((s) => assert.match(s.off, /already|earlier|received/i, s.key));
 });
+
+test("decision 37: a new clinic's passphrase needs 12 characters; joining an older clinic does not", async () => {
+  const empty = await device((m, p) => /\/rest\/v1\/patients/.test(p) ? { status: 200, json: [] } : null);
+  empty.run("phiSetConsent(true)");
+  await assert.rejects(empty.call('return cloudSetPassphrase("eight-ch", CLOUD.clinicId);'), /at least 12 characters/);
+  assert.strictEqual(empty.run("phiKeyReady()"), false, "the short key is not kept");
+  await empty.call('return cloudSetPassphrase("twelve-chars", CLOUD.clinicId);');
+  assert.strictEqual(empty.run("phiKeyReady()"), true);
+});

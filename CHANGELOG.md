@@ -6,6 +6,31 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Stronger key for the cloud copy (v1.19.59, KB 1.19.40)
+
+**Why:** founder decision 37 ("All five"), fix 1. The cloud copy's key was derived with 150,000
+PBKDF2 rounds from a passphrase as short as 8 characters. OWASP recommends 600,000, which the
+device vault and backup files already use.
+
+**What (`js/cloud-crypto.js`, `js/cloud-backup.js`, `js/app.js`):**
+- New key version 2: 600,000 rounds. Every record now carries `kv: 2`, and every file (backup
+  files, scans) starts with the four bytes "EPK2".
+- Version 1 is still derived beside it, only to open what was locked before: a record with no
+  `kv` or a file without "EPK2" opens with the old key. Nothing is written with it again.
+- A device set up before this release holds only a version 1 key. It still opens old rows, but
+  waits, and asks for the clinic passphrase once more, before it writes; the Cloud panel says so.
+- A NEW clinic's passphrase must be at least 12 characters. Joining a clinic whose passphrase
+  was set earlier still accepts 8, so no clinic is locked out.
+- The live server holds no clinics yet (checked 2026-12-24), so nothing there needs
+  re-encrypting.
+
+**Tests:** an old row and an old file, made with an 8-character passphrase and the old key, open
+after the change; new rows and files carry the version marks; a device with only the old key
+reads but does not write until the passphrase is entered again; a new clinic's 8-character
+passphrase is refused and not kept.
+
+---
+
 ## 2026-12-24 — Warnings for a child's headache (v1.19.58, KB 1.19.40)
 
 **Why:** founder decision 36 ("Add both warnings"). A child's headache with vomiting, or with

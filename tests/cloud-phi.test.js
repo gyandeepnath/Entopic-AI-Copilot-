@@ -186,3 +186,67 @@ test("undecryptable rows (data=null) are skipped, never stored as ciphertext", (
   assert.strictEqual(changed, 0);
   assert.strictEqual(ctx.__saved().length, 0);
 });
+
+
+/* ── Key version 2 (decision 37, 2026-12-24) ─────────────────────── */
+/* Rows and files locked with the 150,000-round key, before decision 37,
+   must still open; nothing is written with that key again. */
+async function legacyDevice(pass, clinic) {
+  /* What a device set up before decision 37 holds: one v1 key, no version mark. */
+  const ctx = makeContext();
+  load(ctx, "js/cloud-crypto.js");
+  run(ctx, "PHI_PBKDF2_ITERS = 150000; PHI_KEY_VERSION = 1;");
+  await run(ctx, `phiSetPassphrase("${pass}", "${clinic}")`);
+  run(ctx, 'localStorage.removeItem(PHI_KEY_VER_KEY); localStorage.removeItem(PHI_KEY_CACHE_V1); _phiKey = null; _phiKeyV1 = null;');
+  return ctx;
+}
+
+test("decision 37: a row and a file locked before the change still open after it", async () => {
+  const old = makeContext();
+  load(old, "js/cloud-crypto.js");
+  run(old, "PHI_PBKDF2_ITERS = 150000;");
+  await run(old, 'phiSetPassphrase("eight-ch", "clinicV")');           /* an 8-character passphrase */
+  old.__p = { name: "Old Row" };
+  const env = await run(old, "phiEncrypt(__p)");
+  delete env.kv;                                                        /* as written before the change */
+  old.__b = new TextEncoder().encode("old backup bytes");
+  const raw = await run(old, "phiEncryptBytes(__b)");
+  const legacyBytes = raw.slice(4);                                     /* no EPK2 mark before the change */
+
+  const now = makeContext();
+  load(now, "js/cloud-crypto.js");
+  await run(now, 'phiSetPassphrase("eight-ch", "clinicV")');
+  now.__env = env; now.__bytes = legacyBytes;
+  assert.deepStrictEqual(await run(now, "phiDecrypt(__env)"), { name: "Old Row" });
+  assert.strictEqual(new TextDecoder().decode(await run(now, "phiDecryptBytes(__bytes)")), "old backup bytes");
+
+  now.__p = { name: "New Row" };
+  const fresh = await run(now, "phiEncrypt(__p)");
+  assert.strictEqual(fresh.kv, 2, "new rows carry the version mark");
+  now.__b = new TextEncoder().encode("new bytes");
+  const sealed = await run(now, "phiEncryptBytes(__b)");
+  assert.deepStrictEqual(Array.from(sealed.slice(0, 4)), [0x45, 0x50, 0x4b, 0x32], "new files start with EPK2");
+  now.__s = sealed;
+  assert.strictEqual(new TextDecoder().decode(await run(now, "phiDecryptBytes(__s)")), "new bytes");
+});
+
+test("decision 37: a device holding only the old key reads old rows but waits to write", async () => {
+  const dev = await legacyDevice("legacy-pass", "clinicL");
+  assert.strictEqual(run(dev, "phiKeyReady()"), false);
+  assert.strictEqual(run(dev, "phiNeedsKeyUpgrade()"), true);
+  await assert.rejects(run(dev, 'phiEncrypt({ a: 1 })'), "no write with a version 1 key");
+
+  const other = await legacyDevice("legacy-pass", "clinicL");
+  run(other, "PHI_KEY_VERSION = 1; PHI_PBKDF2_ITERS = 150000;");
+  await run(other, 'phiSetPassphrase("legacy-pass", "clinicL")');
+  other.__p = { v: 1 };
+  const env = await run(other, "phiEncrypt(__p)");
+  delete env.kv;
+  dev.__env = env;
+  assert.deepStrictEqual(await run(dev, "phiDecrypt(__env)"), { v: 1 }, "the old key still opens old rows");
+
+  await run(dev, 'phiSetPassphrase("legacy-pass", "clinicL")');         /* entered once more */
+  assert.strictEqual(run(dev, "phiKeyReady()"), true);
+  assert.strictEqual(run(dev, "phiNeedsKeyUpgrade()"), false);
+  assert.deepStrictEqual(await run(dev, "phiDecrypt(__env)"), { v: 1 });
+});
