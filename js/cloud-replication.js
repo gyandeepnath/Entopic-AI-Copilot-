@@ -207,7 +207,8 @@ function cloudDrainKind(kind, load, save, meta) {
     ? Object.keys(scope).map(visitRecordLoad).filter(function (r) { return r && r.id; }) : load();
   /* Copies: with the device lock on, the store hands out the very object the
      open exam goes on changing. */
-  var dirty = from.filter(function (r) { return cloudIsDirtyRecord(r) && !cloudRefusedNow(kind, r); })
+  var practice = cloudPracticeIds();
+  var dirty = from.filter(function (r) { return cloudIsDirtyRecord(r) && !cloudRefusedNow(kind, r) && !cloudIsPractice(kind, r, practice); })
     .map(function (r) { return JSON.parse(JSON.stringify(r)); });
   if (!dirty.length) return;
   _cloudDraining[kind] = true;
@@ -229,6 +230,19 @@ function cloudDrainKind(kind, load, save, meta) {
     }).catch(stop);        /* encryption failed → leave dirty, retry later */
   }
   next();
+}
+/* Decision 40/41 (v1.19.64): practice exams stay on this device. They are
+   not people, so they never go to the server, its daily backup or its scans.
+   A practice exam already on a server from an earlier version is left there. */
+function cloudPracticeIds() {
+  var ids = Object.create(null);
+  (typeof loadPatients === "function" ? loadPatients() : []).forEach(function (p) { if (p && p.practice && p.id) ids[p.id] = true; });
+  return ids;
+}
+function cloudIsPractice(kind, r, ids) {
+  if (!r) return false;
+  if (r.practice) return true;
+  return kind === "visits" && !!(ids || cloudPracticeIds())[r.patient_id];
 }
 function cloudVisitsSplit() { return typeof visitStoreSplit === "function" && visitStoreSplit(); }
 

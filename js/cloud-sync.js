@@ -664,10 +664,11 @@ function cloudPendingCount() {
   if (typeof cloudIsDirtyRecord !== "function") return out;
   try {
     if (typeof loadPatients === "function") {
-      out.patients = loadPatients().filter(cloudIsDirtyRecord).length;
+      var pr = typeof cloudPracticeIds === "function" ? cloudPracticeIds() : {}, keep = function (kind) { return function (r) { return cloudIsDirtyRecord(r) && !(typeof cloudIsPractice === "function" && cloudIsPractice(kind, r, pr)); }; };
+      out.patients = loadPatients().filter(keep("patients")).length;
     }
     if (typeof loadVisits === "function") {
-      out.visits = loadVisits().filter(cloudIsDirtyRecord).length;
+      out.visits = loadVisits().filter(keep("visits")).length;
     }
   } catch (e) { return { patients: 0, visits: 0, total: 0, unknown: true }; }
   out.total = out.patients + out.visits;

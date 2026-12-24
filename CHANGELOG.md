@@ -5,6 +5,16 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.64 — Practice exams stay on the device (decision 41)
+
+- Practice exams and their visits are no longer sent to the server, put in the server's daily backup file, or have their scans copied there. They are still in a downloaded backup file and in this device's own automatic copies.
+- They no longer count as "not sent yet" in Backups and sharing.
+- Restoring a backup file from the server keeps this device's practice exams, since the file no longer holds them.
+- A student who moves to another device takes practice exams across only with a downloaded backup file.
+- Practice exams already on a server from an earlier version are left there; nothing is deleted.
+- Test added to tests/cloud-backup.test.js.
+
+---
 ## v1.19.63 — Ask the browser to keep records (decision 40)
 
 - After each sign-in Entopic asks the browser to keep its records when the disk runs low (`navigator.storage.persist`). Chrome, Edge and Safari answer silently, so a no there is asked again at the next sign-in. Firefox shows its own Allow prompt, so after a no it is asked again only from the button in Backups and sharing.

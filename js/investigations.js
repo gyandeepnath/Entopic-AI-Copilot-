@@ -639,7 +639,7 @@ function invAttachHandle(input, orderId, idx) {
           if (typeof logAudit === "function") {
             logAudit("file_attached", "Investigation report: " + rec.name, { patient_id: f.patient.id });
           }
-          if (typeof fsCloudUpload === "function") { try { fsCloudUpload(rec); } catch (e) {} }
+          if (typeof fsCloudUpload === "function" && !f.patient.practice) { try { fsCloudUpload(rec); } catch (e) {} }
           done();
         })
         .catch(function (e) { failures.push(String((e && e.message) || e)); done(); });

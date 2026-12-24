@@ -228,7 +228,9 @@ function cloudBackupBlocked() {
 /* Everything the Export button writes, plus which clinic it belongs to and
    which scans go with it. */
 function cloudBackupPayload() {
-  var p = buildBackupPayload();
+  var p = buildBackupPayload(), practice = cloudPracticeIds();
+  if (Array.isArray(p.patients)) p.patients = p.patients.filter(function (r) { return !cloudIsPractice("patients", r, practice); });
+  if (Array.isArray(p.visits)) p.visits = p.visits.filter(function (r) { return !cloudIsPractice("visits", r, practice); });
   p.cloud_clinic = CLOUD.clinicId;
   p.scans = cloudFileRecords(p.patients, p.visits).map(function (f) { return { id: f.id, type: f.type || "", size: f.size || 0 }; });
   return p;
@@ -386,8 +388,21 @@ function cloudRestoreAllowed() {
   if (typeof isGuest === "function" && isGuest()) return false;
   return (typeof isAdmin === "function" && isAdmin()) || !(typeof clinicModeOn === "function" && clinicModeOn());
 }
+/* The server's file holds no practice exams, and a restore replaces what this
+   device has, so this device's own practice exams are carried over. */
+function cloudKeepPractice(payload) {
+  if (!payload || !Array.isArray(payload.patients) || !Array.isArray(payload.visits)) return payload;
+  var ids = cloudPracticeIds(), have = Object.create(null);
+  payload.patients.forEach(function (r) { if (r && r.id) have[r.id] = true; });
+  payload.patients = payload.patients.concat(loadPatients().filter(function (r) { return r && ids[r.id] && !have[r.id]; }));
+  var seen = Object.create(null);
+  payload.visits.forEach(function (v) { if (v && v.id) seen[v.id] = true; });
+  payload.visits = payload.visits.concat(loadVisits().filter(function (v) { return v && cloudIsPractice("visits", v, ids) && !seen[v.id]; }));
+  return payload;
+}
 function cloudBackupRestore(row) {
   return cloudBackupOpen(row).then(function (payload) {
+    payload = cloudKeepPractice(payload);
     cloudFilesWanted(true);                    /* bring the scans back too, after the reload */
     _importDecoded(payload);
     return payload;
@@ -467,7 +482,10 @@ function cloudFilesListed() {
 /* Send what the server lacks; after a restore, fetch what this device lacks. */
 function cloudFilesSync() {
   if (!cloudFilesReady()) return Promise.resolve({ sent: 0, fetched: 0, failed: 0 });
-  var res = { sent: 0, fetched: 0, failed: 0 }, recs = cloudFileRecords(loadPatients(), loadVisits());
+  var practice = cloudPracticeIds();
+  var res = { sent: 0, fetched: 0, failed: 0 }, recs = cloudFileRecords(
+    loadPatients().filter(function (r) { return !cloudIsPractice("patients", r, practice); }),
+    loadVisits().filter(function (r) { return !cloudIsPractice("visits", r, practice); }));
   if (!recs.length) return Promise.resolve(res);
   var send = syncSwitchOn("scan_copies"), fetchToo = cloudFilesWanted();
   return cloudFilesListed().then(function (there) {

@@ -222,3 +222,20 @@ test("decision 37: a new clinic's passphrase needs 12 characters; joining an old
   await empty.call('return cloudSetPassphrase("twelve-chars", CLOUD.clinicId);');
   assert.strictEqual(empty.run("phiKeyReady()"), true);
 });
+
+test("decision 41: practice exams stay on this device, out of sync, the server's backup file and its scans", async () => {
+  const sent = [];
+  const d = await device((m, p, b) => { if (m === "POST" && /rest\/v1\/(patients|visits)/.test(p)) sent.push(...b.map((r) => r.id)); return null; });
+  await armed(d);
+  d.run('savePatients([{ id: "real", first_name: "A", created: "2026-01-01T00:00:00Z" }, { id: "prac", first_name: "B", practice: true, created: "2026-01-01T00:00:00Z" }]);' +
+    'saveVisits([{ id: "rv", patient_id: "real", date: "2026-01-02T00:00:00Z", data: {} }, { id: "pv", patient_id: "prac", date: "2026-01-02T00:00:00Z", data: {} }]);' +
+    'CLOUD.dirty.patients = true; CLOUD.dirty.visits = true; cloudDrain();');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepStrictEqual(sent.sort(), ["real", "rv"]);
+  assert.strictEqual(d.run("cloudPendingCount().total"), 0, "practice exams are not counted as waiting");
+  const pay = JSON.parse(d.run("JSON.stringify(cloudBackupPayload())"));
+  assert.deepStrictEqual([pay.patients.map((p) => p.id), pay.visits.map((v) => v.id)], [["real"], ["rv"]]);
+  const kept = JSON.parse(d.run('JSON.stringify(cloudKeepPractice({ patients: [{ id: "real" }], visits: [{ id: "rv", patient_id: "real" }] }))'));
+  assert.deepStrictEqual([kept.patients.map((p) => p.id), kept.visits.map((v) => v.id)], [["real", "prac"], ["rv", "pv"]], "a restore from the server keeps this device's practice exams");
+  assert.strictEqual(JSON.parse(d.run("JSON.stringify(buildBackupPayload())")).patients.length, 2, "a downloaded backup file still holds them");
+});

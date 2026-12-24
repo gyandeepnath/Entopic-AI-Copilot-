@@ -82,7 +82,7 @@ function attachHandle(input, scope) {
         }
         /* Best-effort cloud copy; a no-op unless the user connected their own
            project and is signed in. Never blocks documenting the exam. */
-        if (typeof fsCloudUpload === "function") { try { fsCloudUpload(rec); } catch (e) {} }
+        if (typeof fsCloudUpload === "function" && !(typeof P !== "undefined" && P && P.practice)) { try { fsCloudUpload(rec); } catch (e) {} }
         done();
       }).catch(function (e) {
         failures.push(String((e && e.message) || e));
