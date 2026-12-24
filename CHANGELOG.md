@@ -6,6 +6,28 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Toxoplasma and Behcet keep a route through past uveitis (v1.19.38, KB 1.19.21)
+
+**Why:** founder decision 16 ("Add both routes"). Since v1.19.36 the past uveitis tick
+no longer counts as a recurrence, so without the "Recurrent" onset toxoplasma
+retinochoroiditis fell from 1st to 5th (floaters, reduced vision, haze) and Behcet from
+2nd to 6th (hypopyon).
+
+**What:**
+- Toxoplasma Retinochoroiditis: second route floaters + past uveitis. Behcet Disease
+  (Ocular): second route hypopyon + past uveitis. Both still also meet their main
+  route through a recorded recurrence.
+- With a past uveitis tick: toxoplasma 1st (73%) on floaters, reduced vision and haze,
+  4th (30%) on floaters alone (2nd at 60% before v1.19.36); Behcet 2nd (60-75%).
+- Neither joins any other condition's top three. The only other change across all 818
+  conditions' test presentations: Panuveitis drops off the end (8th place) of the
+  Intermediate Uveitis list. No extra sign-offs: both were already unsigned.
+- Sarcoid uveitis is unchanged.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Past amblyopia counts as history, not a suppression result (v1.19.37, KB 1.19.20)
 
 **Why:** founder decision 15 ("Own sign, as support"). The past amblyopia tick added

@@ -72,7 +72,7 @@ var KB_EXPANSION = [
   "req": ["pain", "recurrent_episode"], "sup": ["photophobia", "redness", "floaters", "autoimmune_history", "reduced_vision", "cells_present", "synechiae", "uveitis_history"],
   "con": ["purulent_discharge", "itching_dominant"], "temporal": ["chronic", "recurrent"], "tests": ["cells_present"], "exclusions": [] },
 { "name": "Toxoplasma Retinochoroiditis", "domain": "Anterior / Uveitis", "route": "retina",
-  "req": ["floaters", "recurrent_episode"], "sup": ["reduced_vision", "vision_hazy", "central_scotoma", "photophobia", "young_age", "uveitis_history"],
+  "req": ["floaters", "recurrent_episode"], "alt_req": [["floaters", "uveitis_history"]], "sup": ["reduced_vision", "vision_hazy", "central_scotoma", "photophobia", "young_age", "uveitis_history"],
   "con": ["purulent_discharge", "itching_dominant", "redness"], "temporal": ["acute", "recurrent"], "tests": ["fundal_lesion", "chorioretinal_scar"], "exclusions": [] },
 { "name": "Sympathetic Ophthalmia", "domain": "Anterior / Uveitis", "route": "urgent",
   "req": ["reduced_vision", "trauma_history"], "sup": ["pain", "photophobia", "post_surgery", "floaters", "recent_eye_trauma", "cells_present", "distortion"],
@@ -399,7 +399,7 @@ var KB_EXPANSION = [
   "req": ["subretinal_fluid", "headache"], "sup": ["reduced_vision", "bilateral", "photophobia", "floaters", "redness", "recurrent_episode", "uveitis_history"],
   "con": ["itching_dominant", "purulent_discharge", "gradual_onset"], "temporal": ["acute"], "tests": ["cells_present"], "urgent": true, "exclusions": [] },
 { "name": "Behcet Disease (Ocular)", "domain": "Anterior / Uveitis", "route": "urgent",
-  "req": ["hypopyon", "recurrent_episode"], "sup": ["pain", "redness", "floaters", "reduced_vision", "photophobia", "retinal_ischemia", "uveitis_history"],
+  "req": ["hypopyon", "recurrent_episode"], "alt_req": [["hypopyon", "uveitis_history"]], "sup": ["pain", "redness", "floaters", "reduced_vision", "photophobia", "retinal_ischemia", "uveitis_history"],
   "con": ["itching_dominant", "gradual_onset", "purulent_discharge"], "temporal": ["recurrent", "acute"], "tests": ["cells_present"], "urgent": true, "exclusions": [] },
 
 /* Medical / vascular retina */
