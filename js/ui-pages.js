@@ -548,7 +548,7 @@ function rxPowerRow(eyeLabel, stage, opts) {
     var k = rxKey(stage, e, suffix);
     return '<td><input class="e-in" value="' + esc(V.rx[k] || "") + '"' +
       ' oninput="V.rx[\'' + k + '\']=this.value' +
-      (opts.live ? ';runDiagnosticEngine();renderAdvisory()' : '') + '"' +
+      (opts.live ? ';runDiagnosticEngine();renderAdvisory();if(typeof rxAnalysisRefresh===\'function\')rxAnalysisRefresh()' : '') + '"' +
       ' placeholder="' + ph + '" style="width:' + w + 'px" autocomplete="off"></td>';
   }
   var h = '<tr><td class="e-l">' + eyeLabel + '</td>' +
@@ -753,10 +753,10 @@ function pgRx() {
     '<div style="font-size:.58rem;color:var(--sv);margin-bottom:4px">This is the working refraction the diagnostic engine reads.</div>' +
     rxPowerTable("", { add: true, prism: true, live: true }) +
     '<div class="fg" style="margin-top:6px">' +
-      '<div class="fi"><label>BCVA OD</label><input class="e-in" value="' + esc(V.rx.sub_va_od) + '" oninput="V.rx.sub_va_od=this.value" placeholder="6/6"></div>' +
-      '<div class="fi"><label>BCVA OS</label><input class="e-in" value="' + esc(V.rx.sub_va_os) + '" oninput="V.rx.sub_va_os=this.value" placeholder="6/6"></div>' +
+      '<div class="fi"><label>BCVA OD</label><input class="e-in" value="' + esc(V.rx.sub_va_od) + '" oninput="V.rx.sub_va_od=this.value;if(typeof rxAnalysisRefresh===\'function\')rxAnalysisRefresh()" placeholder="6/6"></div>' +
+      '<div class="fi"><label>BCVA OS</label><input class="e-in" value="' + esc(V.rx.sub_va_os) + '" oninput="V.rx.sub_va_os=this.value;if(typeof rxAnalysisRefresh===\'function\')rxAnalysisRefresh()" placeholder="6/6"></div>' +
       '<div class="fi"><label>Binocular balance</label><input class="e-in" value="' + esc(V.rx.sub_balance) + '" oninput="V.rx.sub_balance=this.value" placeholder="Balanced / prism-dissociated"></div>' +
-    '</div>';
+    '</div><div id="rxAnalysisBox">' + (typeof rxAnalysisHtml === "function" ? rxAnalysisHtml() : "") + '</div>';
 
   /* ── ④ Final prescription ── */
   var finSec =

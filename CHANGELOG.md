@@ -5,6 +5,14 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.73 / KB 1.19.44 — Refraction analysis: the type of refractive error, and whether it corrects to 6/6 (founder ask, part 4)
+
+- Under the subjective refraction, each eye's powers are now named: myopia or hyperopia, or simple, compound or mixed astigmatism by its two principal meridians, with the axis read as with-the-rule (minus-cylinder axis 180 ± 30), against-the-rule (90 ± 30) or oblique, in either cylinder form, and the spherical equivalent (AAO Refractive Errors PPP, Ophthalmology 2023;130(3):P1-P60, doi 10.1016/j.ophtha.2022.10.031).
+- It says whether the eye corrects to 6/6. When it corrects only partly, it says that refraction alone does not explain the vision, and to check pinhole, amblyopia, media and macula.
+- One tap adds the named refractive error, with its eye and ICD-10 code, to the diagnosis for the report.
+- Description only: the engine's refraction findings and every condition's list are unchanged. New test: tests/refraction-analysis.test.js.
+
+---
 ## v1.19.72 / KB 1.19.44 — Search the conditions Entopic knows while adding a diagnosis (founder ask, part 6)
 
 - The box where you add your own diagnosis now offers every condition in Entopic's knowledge base as you type a few letters. A name picked from the list carries its ICD-10 code into the report; anything else typed stays your own words.

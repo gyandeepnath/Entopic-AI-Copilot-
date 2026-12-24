@@ -390,3 +390,95 @@ function rxAgeToRecord() {
   if (typeof updateHdr === "function") updateHdr();
   if (typeof renderMain === "function") renderMain();
 }
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* REFRACTION ANALYSIS (founder ask, 2026-12-25)                    */
+/* Names the refractive error from the subjective powers, eye by    */
+/* eye: myopia / hyperopia, or simple, compound or mixed            */
+/* astigmatism, with the axis read as with-the-rule (minus-cylinder */
+/* axis 180 ± 30), against-the-rule (90 ± 30) or oblique, and the   */
+/* spherical equivalent. It also says whether the refraction        */
+/* corrects the eye to 6/6. Description only: the engine's own      */
+/* refraction findings are unchanged. Definitions: the standard      */
+/* principal-meridian classification of astigmatism (AAO Refractive */
+/* Errors PPP, Ophthalmology 2023;130(3):P1-P60,                     */
+/* doi 10.1016/j.ophtha.2022.10.031).                               */
+/* ═══════════════════════════════════════════════════════════════ */
+function rxClassify(sph, cyl, ax) {
+  var s = parseFloat(sph), c = parseFloat(cyl), a = parseFloat(ax);
+  var sOk = isFinite(s), cOk = isFinite(c);
+  if (!sOk && !cOk) {
+    if (/^\s*pl(ano)?\s*$/i.test(String(sph || ""))) { s = 0; sOk = true; } else return null;
+  }
+  s = sOk ? s : 0; c = cOk ? c : 0;
+  var zero = function (p) { return Math.abs(p) < 0.125; };
+  var p1 = s, p2 = s + c, se = Math.round((s + c / 2) * 100) / 100, out = { se: se, type: "", axis: "", key: "" };
+  if (Math.abs(c) < 0.25) {
+    if (s <= -0.25) { out.type = "Myopia"; out.key = "Myopia"; }
+    else if (s >= 0.25) { out.type = "Hyperopia"; out.key = "Hyperopia"; }
+    else { out.type = "No significant refractive error"; }
+    return out;
+  }
+  out.key = "Astigmatism";
+  if (zero(p1) || zero(p2)) out.type = ((zero(p1) ? p2 : p1) < 0) ? "Simple myopic astigmatism" : "Simple hyperopic astigmatism";
+  else if (p1 < 0 && p2 < 0) out.type = "Compound myopic astigmatism";
+  else if (p1 > 0 && p2 > 0) out.type = "Compound hyperopic astigmatism";
+  else out.type = "Mixed astigmatism";
+  if (isFinite(a) && a >= 0 && a <= 180) {
+    var m = c < 0 ? a : (a + 90) % 180;   /* axis in minus-cylinder form */
+    if (m === 0) m = 180;
+    out.axis = (m <= 30 || m >= 150) ? "with-the-rule" : (m >= 60 && m <= 120) ? "against-the-rule" : "oblique";
+  }
+  return out;
+}
+
+function rxCorrection(eye) {
+  if (typeof V === "undefined" || !V || typeof vaLogMAR !== "function") return "";
+  var chart = V.va ? V.va.chart : "";
+  var best = (V.rx && V.rx["sub_va_" + eye]) || (V.va && V.va[eye + "_bva"]) || "";
+  var lm = best ? vaLogMAR(best, chart) : null;
+  if (lm === null) return "";
+  return lm <= 0.0 + 1e-9 ? "corrects to " + best + " (full)"
+    : "corrects only to " + best + ": refraction alone does not explain the vision; check pinhole, amblyopia, media and macula";
+}
+
+function rxAnalysis() {
+  if (typeof V === "undefined" || !V || !V.rx) return [];
+  var out = [];
+  ["od", "os"].forEach(function (e) {
+    var r = rxClassify(V.rx[e + "_sph"], V.rx[e + "_cyl"], V.rx[e + "_ax"]);
+    if (!r) return;
+    out.push({ eye: e.toUpperCase(), type: r.type, axis: r.axis, se: r.se, key: r.key, correction: rxCorrection(e) });
+  });
+  return out;
+}
+
+function rxAnalysisHtml() {
+  var rows = rxAnalysis();
+  if (!rows.length) return "";
+  var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
+  var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Refraction analysis</b>';
+  rows.forEach(function (r) {
+    var name = r.type + (r.axis ? ", " + r.axis : "");
+    h += '<div>' + r.eye + ': ' + esc2(name) + ' · spherical equivalent ' + (r.se > 0 ? "+" : "") + r.se.toFixed(2) + ' D' +
+      (r.correction ? ' · ' + esc2(r.correction) : '') +
+      (r.key ? ' <button class="btn btn-s" style="font-size:.54rem" onclick="rxAddToDx(\'' + r.eye + '\')">Add to diagnosis</button>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+
+function rxAddToDx(eye) {
+  if (typeof dxPut !== "function" || typeof V === "undefined") return;
+  var r = rxAnalysis().filter(function (x) { return x.eye === eye; })[0];
+  if (!r || !r.key) return;
+  var kb = (typeof dxKbMatch === "function") ? dxKbMatch(r.key) : null;
+  var it = dxPut(V, "dx", r.type + (r.axis ? ", " + r.axis : ""), kb ? { n: kb.n, icd: kb.icd, src: "own" } : null);
+  if (it && typeof dxSet === "function") dxSet(V, it.id, "eye", eye);
+  if (typeof toast === "function") toast("Added to the diagnosis for the report.");
+  if (typeof renderMain === "function") renderMain();
+}
+
+function rxAnalysisRefresh() {
+  var el = (typeof document !== "undefined") ? document.getElementById("rxAnalysisBox") : null;
+  if (el) el.innerHTML = rxAnalysisHtml();
+}
