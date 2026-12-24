@@ -373,3 +373,18 @@ test("decision 21: a row the safety check adds does not push an urgent warning o
   const o = P.eng.runCase(b.V, b.P);
   assert.ok((o.alerts || []).some((a) => /^Endophthalmitis — urgent/.test(a.m)));
 });
+
+/* Founder decision 22 (2026-12-24, "Sign or symptom"): a steroid alone no
+   longer lists Drug-induced Cataract (Steroid). It needs a posterior
+   subcapsular opacity, or glare, near blur or gradual blur. "Prednisolone
+   5mg" with a red eye had put it 1st at 68%. Steroid cataract is a clinical
+   diagnosis resting on the lens examination as well as the drug history
+   (Kacmar 2019, Cesk Slov Oftalmol 74(6):226-232). */
+test("decision 22: steroid cataract needs a lens sign or a visual symptom", () => {
+  const run = (symptoms, slFind) => Array.from(eng.runCase({ symptoms, hxM: { medications: "Prednisolone 5mg" }, sl: { findings: slFind || [] } }, { age: "50" }).dxList);
+  const sc = (dx) => dx.find((d) => d.n === "Drug-induced Cataract (Steroid)");
+  assert.ok(!sc(run([])), "the drug alone lists nothing");
+  assert.ok(!sc(run(["redness"])), "not on a red eye");
+  for (const s of [["glare"], ["near_blur"]]) assert.ok(sc(run(s)) && sc(run(s)).prob >= 0.6, s[0]);
+  assert.ok(sc(run([], ["PSC opacity"])).prob >= 0.75);
+});

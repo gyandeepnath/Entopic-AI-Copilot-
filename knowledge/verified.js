@@ -233,7 +233,6 @@ var KB_VERIFIED = {
   "Drug-Induced Accommodative Paresis": { on: "2026-12-16", by: "Administrator", hash: "c707b9cd" },
   "Drug-Induced Trichomegaly": { on: "2026-12-16", by: "Administrator", hash: "d749ae3f" },
   "Drug-induced Bilateral Angle Closure (Topiramate / Sulfa)": { on: "2026-12-16", by: "Administrator", hash: "1bddb200" },
-  "Drug-induced Cataract (Steroid)": { on: "2026-12-16", by: "Administrator", hash: "44fa5ff8", icd_signed: "H26.30" },
   "Dry Eye Disease - Aqueous Deficient": { on: "2026-12-16", by: "Administrator", hash: "31099c93", icd_signed: "H16.229" },
   "Dry Eye Disease - Evaporative (MGD)": { on: "2026-12-16", by: "Administrator", hash: "ddae8a1b", icd_signed: "H02.889" },
   "Duane Retraction Syndrome": { on: "2026-12-16", by: "Administrator", hash: "4ca5c3ce", icd_signed: "H50.811" },

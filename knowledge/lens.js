@@ -71,7 +71,7 @@ var KB_LENS = [
 {
   "name": "Drug-induced Cataract (Steroid)",
   "route": "lens",
-  "req": ["steroid_history"],
+  "req": ["steroid_history", "psc_opacity"], "alt_req": [["steroid_history", "glare"], ["steroid_history", "near_blur"], ["steroid_history", "gradual_blur"]],
   "sup": ["glare", "near_blur", "gradual_blur", "reduced_vision", "difficulty_reading", "halos", "raised_iop_risk"],
   "con": ["sudden_onset", "sudden_vision_loss", "pain", "distortion", "field_loss"],
   "temporal": ["progressive"],

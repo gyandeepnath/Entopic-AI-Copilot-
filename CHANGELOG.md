@@ -6,6 +6,29 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Steroid cataract needs a lens sign or symptom (v1.19.44, KB 1.19.27)
+
+**Why:** founder decision 22 ("Sign or symptom"). Drug-induced Cataract (Steroid) required
+only a steroid in the medication list, so "Prednisolone 5mg" alone listed it at 34%, and
+with a red eye it came 1st at 68%. Steroid-induced cataract is a clinical diagnosis that
+rests on the lens examination as well as the drug history (Kačmař 2019, Cesk Slov
+Oftalmol 74(6):226-232, doi 10.31348/2018/6/2).
+
+**What:**
+- Required: a steroid with a posterior subcapsular opacity; second routes: a steroid with
+  glare, with near blur or with gradual blur (alt_req).
+- Steroid + glare or near blur: 68%, tied 1st with cortical cataract or presbyopia. Steroid +
+  PSC opacity: 80%, tied with posterior subcapsular cataract.
+- Ranks lower: a steroid alone or with a red eye no longer lists it; with gradual blur and
+  reduced vision it is 2nd (62%) behind nuclear sclerotic cataract (64%).
+- 42 of 2,454 own-condition cases change; no other condition's own rank and no urgent
+  warning change. The 57 common visits and everyday pictures are unchanged.
+- One sign-off removed (Drug-induced Cataract (Steroid)).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — The pain + photophobia check lists microbial keratitis; urgent rows keep their place (v1.19.43, KB 1.19.26)
 
 **Why:** founder decision 21 ("Name it, keep urgent rows"). The check was meant to list a
