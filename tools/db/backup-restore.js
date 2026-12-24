@@ -102,7 +102,9 @@ function fill(n) {
   await call(A, `return cloudSetPassphrase(${JSON.stringify(PASS)}, CLOUD.clinicId);`);
   A.run("cloudStart()");
   await A.quiet(log, 300);
-  const nP = A.run("loadPatients().length"), nV = A.run("loadVisits().length");
+  /* Decision 41 (v1.19.64): the practice exam (pt3) stays on device A. */
+  const nP = A.run("loadPatients().filter(function (p) { return !p.practice; }).length"), nV = A.run("loadVisits().filter(function (v) { return v.patient_id !== 'pt3'; }).length");
+  check("the practice exam and its visit stay on the device", A.run("loadPatients().length") === nP + 1 && sql("select count(*) from public.patients where id = 'pt3'") === "0" && sql("select count(*) from public.visits where patient_id = 'pt3'") === "0");
   check(`records made before signing in are sent: ${nP} patients, ${nV} visits`, sql("select (select count(*) from public.patients) || '/' || (select count(*) from public.visits)") === nP + "/" + nV);
   check("…in small batches", Math.max.apply(null, log.filter((l) => l.method === "POST" && /patients|visits/.test(l.path)).map((l) => l.sent)) < 1700000);
   check("nothing is left waiting", A.run("cloudPendingCount().total") === 0, A.run("JSON.stringify(cloudPendingCount())"));
@@ -137,7 +139,7 @@ function fill(n) {
   await new Promise((x) => setTimeout(x, 400));
   check("the restore finished and said so", B.reloaded && !B.said.some((s) => /NOT restored|could not/i.test(s)), B.said.slice(-2).join(" | "));
   await B.boot();                                      /* the reload the restore asks for */
-  const pA = JSON.parse(A.run("JSON.stringify(buildBackupPayload())")), pB = JSON.parse(B.run("JSON.stringify(buildBackupPayload())"));
+  const pA = JSON.parse(A.run("JSON.stringify((function (p) { p.patients = p.patients.filter(function (r) { return !r.practice; }); p.visits = p.visits.filter(function (v) { return v.patient_id !== 'pt3'; }); return p; })(buildBackupPayload()))")), pB = JSON.parse(B.run("JSON.stringify(buildBackupPayload())"));
   const LOGS = ["exported", "performance", "audit", "autobackup", "archive_auto", "migrations"];
   const parts = Array.from(new Set(Object.keys(pA).concat(Object.keys(pB)))).filter((k) => !LOGS.includes(k));
   const none = (v) => (v == null || (typeof v === "object" && Object.values(v).every((x) => typeof x === "object" && none(x) === null)) ? null : v);   /* never written and written empty are the same thing */
