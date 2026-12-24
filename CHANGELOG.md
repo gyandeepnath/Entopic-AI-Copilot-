@@ -5,6 +5,17 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.80 / KB 1.19.44 — Exam-as-notes back with a stricter reader
+
+- **The exam written as notes is back, with a stricter reader** (js/exam-note.js). It still shows a preview eye by eye and writes nothing until you press Write these in.
+- **Each eye word takes one value.** Clock times, targets, dates and doses are set aside first ("IOP at 10 am RE 18 LE 20", "IOP target 14, RE 22 LE 24"). If any number is left over ("IOP RE 18 20 LE 22"), nothing from that sentence is written and it is listed.
+- **A refraction is written whole or not at all**, so a cylinder is never kept without its axis or dropped silently ("Rx RE -2.00 -1.00 x 90 LE plano"). A pinhole acuity goes to the pinhole box ("VA RE 6/60 PH 6/9 LE 6/6").
+- **Right and left count as eyes only as "right eye", "Right:" or before a value.** "Patient left without…" is not read. A phrase with a question mark is not written.
+- **A normal is checked against the whole note.** "Fundus normal. Drusen LE" now writes a normal fundus for the right eye only and lists the left. Any abnormal, uncertain or unread phrase about the same part of the same eye, or with no eye named, stops the normal there ("Cornea clear, KCS" writes nothing). A grade above 0 does the same ("Lens clear. LE PSC 2").
+- **Tested on generated notes**: 18,000 notes built from known parts in many orders, punctuations and eye words, with broken variants. None writes a value to the wrong eye, keeps a broken sentence, or writes a normal against a finding. About 94% of sound measurement sentences are still written; the rest are listed.
+- The reader moved out of js/smart-intake.js into its own file (149 scripts).
+
+---
 ## v1.19.79 / KB 1.19.44 — Exam-as-notes box taken off again
 
 - **The exam-as-notes box is off again.** A wider set of notes showed it still reads some wrongly: a clock time or target before the eyes can move a pressure to the wrong eye, a cylinder, axis or pinhole value can be dropped without being listed, and a normal written in one sentence is not checked against an abnormal finding in the next ("Fundus normal. Drusen LE"). Nothing else changes. The ranking work in v1.19.78 stands.

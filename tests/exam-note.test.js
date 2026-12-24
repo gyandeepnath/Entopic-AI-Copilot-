@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const { createEngine } = require("../tools/lib/load-engine");
 const eng = createEngine();
 const ctx = eng.context;
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/smart-intake.js"), "utf8"), ctx, { filename: "smart-intake.js" });
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/exam-note.js"), "utf8"), ctx, { filename: "exam-note.js" });
 const run = (c) => vm.runInContext(c, ctx);
 const parse = (t) => JSON.parse(run("JSON.stringify(examNoteParse(" + JSON.stringify(t) + "))"));
 const writes = (t) => Object.fromEntries(parse(t).fills.map((x) => [x.path, x.value]));
@@ -97,4 +97,50 @@ test("the engine reads what was written: myopia leads, open angles and a clear l
   const out = eng.runCase(JSON.parse(run("JSON.stringify(V)")));
   assert.ok(out.dxList.slice(0, 3).some((d) => /Myopi|Astigmat/.test(d.n)), out.dxList.slice(0, 5).map((d) => d.n).join(", "));
   assert.ok(!out.dxList.slice(0, 3).some((d) => /Angle Closure|Cataract/.test(d.n)));
+});
+
+/* ── v1.19.80: the notes that v1.19.78 still read wrongly ── */
+
+test("a time, target or stray number never moves a value to the wrong eye", () => {
+  assert.deepStrictEqual(writes("IOP at 10 am RE 18 LE 20"), { "iop.od": "18", "iop.os": "20" });
+  assert.deepStrictEqual(writes("IOP target 14, RE 22 LE 24"), { "iop.od": "22", "iop.os": "24" });
+  assert.deepStrictEqual(writes("IOP 14:30 RE 22 LE 24"), { "iop.od": "22", "iop.os": "24" });
+  for (const t of ["IOP at 10 RE 18 LE 20", "IOP RE 18 20 LE 22", "IOP RE LE 20", "VA RE 6/9 6/6 LE 6/6", "Rx RE -2.00 -1.00 LE plano"]) {
+    assert.deepStrictEqual(writes(t), {}, t + " has a value it cannot place, so nothing from it is written");
+    assert.strictEqual(unread(t), t);
+  }
+});
+
+test("a refraction is written whole, and a pinhole goes to its own box", () => {
+  assert.deepStrictEqual(writes("Rx RE -1.50 / -0.50 x 180, LE -1.25"), { "rx.od_sph": "-1.50", "rx.od_cyl": "-0.50", "rx.od_ax": "180", "rx.os_sph": "-1.25" });
+  assert.deepStrictEqual(writes("Rx RE -2.00 -1.00 x 90 LE plano"), { "rx.od_sph": "-2.00", "rx.od_cyl": "-1.00", "rx.od_ax": "90", "rx.os_sph": "plano" });
+  assert.deepStrictEqual(writes("VA RE 6/60 PH 6/9 LE 6/6"), { "va.od_un": "6/60", "va.od_ph": "6/9", "va.os_un": "6/6" });
+});
+
+test("right and left that are not eyes, and a question mark, write nothing", () => {
+  assert.deepStrictEqual(writes("Patient left without fundus normal exam"), {});
+  assert.deepStrictEqual(writes("Retina flat? LE"), {});
+  assert.deepStrictEqual(writes("Fundus normal. Patient left without dilating"), {}, "an unread sentence about the fundus stops the normal");
+});
+
+test("a normal is checked against the whole note, not one sentence", () => {
+  assert.deepStrictEqual(writes("Fundus normal. Drusen LE"), { "fun.od.disc": "Normal", "fun.od.mac": "Normal", "fun.od.periph": "Normal" });
+  assert.deepStrictEqual(writes("Fundus normal. LE macular hole"), { "fun.od.disc": "Normal", "fun.od.mac": "Normal", "fun.od.periph": "Normal" });
+  assert.deepStrictEqual(writes("Fundus normal OU. Retinal detachment LE"), { "fun.od.disc": "Normal", "fun.od.mac": "Normal", "fun.od.periph": "Normal" });
+  assert.deepStrictEqual(writes("Cornea clear. Corneal ulcer LE"), { "sl.od.cornea": "Clear" });
+  assert.deepStrictEqual(writes("AC quiet. Hypopyon LE"), { "sl.od.cells": "0", "sl.od.flare": "0" });
+  assert.deepStrictEqual(writes("Cornea clear, KCS"), {});
+  assert.deepStrictEqual(writes("LE: lens clear, PSC 3"), { "sl.os.psc": "3" });
+  assert.deepStrictEqual(writes("Lens clear. LE PSC 2"), { "sl.os.psc": "2", "sl.od.ns": "0", "sl.od.c": "0", "sl.od.psc": "0" });
+  assert.match(unread("Fundus normal. Drusen LE"), /Drusen LE/);
+  assert.match(unread("Fundus normal. Drusen LE"), /Fundus normal/);
+});
+
+test("generated notes: every value goes to the right eye or is listed, and no normal stands against a finding", () => {
+  const { runGenerated } = require("./exam-note-generated");
+  for (const seed of [20261225, 7, 31337]) {
+    const fails = runGenerated(6000, seed);
+    assert.deepStrictEqual(fails.slice(0, 5).map((f) => f.note + " :: " + f.bad.join("; ")), [], "seed " + seed);
+    assert.ok(fails.stat.measWritten / fails.stat.meas > 0.85, "most sound measurements are still written: " + JSON.stringify(fails.stat));
+  }
 });

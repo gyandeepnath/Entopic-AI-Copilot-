@@ -119,8 +119,12 @@ test("the script count and payload stay within a stated budget", () => {
      they answer to different people: the first two hold the rules on what may
      leave a device and to whom, and each must be readable on its own; screens
      change far more often than either. js/cloud-sync.js, js/ui-deployment.js
-     and js/app.js are near their own caps. */
-  assert.ok(scripts.length <= 148,
+     and js/app.js are near their own caps.
+     148 -> 149 (2026-12-25): js/exam-note.js, the reader for an exam written
+     as notes. It moved out of js/smart-intake.js, which was at its 800-line
+     cap, when its rules on eyes, values and normals were made strict; it has
+     its own generated test set (tests/exam-note-generated.js). */
+  assert.ok(scripts.length <= 149,
     scripts.length + " scripts — past ~140 the request count starts to matter " +
     "over anything but file:// or HTTP/2, and ADR-001 should be revisited");
   /* 4 -> 4.25 MB (2026-12-22): 4.05 MB with the three files above, close to
