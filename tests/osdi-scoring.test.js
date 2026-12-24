@@ -176,20 +176,30 @@ test("decision 52: a saved OSDI is shown read only; no form is offered", () => {
 });
 
 test("decision 52: no OSDI or SPEED question text ships in the app", () => {
-  const fs2 = require("fs"), path2 = require("path");
-  const dirs = ["js", "knowledge"];
-  const phrases = ["Eyes that feel gritty", "Problems driving at night", "bank machine",
-    "None of the time", "Half of the time", "low humidity?", "Dryness, Grittiness, or Scratchiness",
-    "Soreness or Irritation", "Bothersome"];
-  const hits = [];
-  for (const d of dirs) for (const f of fs2.readdirSync(path2.join(ROOT, d))) {
-    if (!f.endsWith(".js")) continue;
-    const t = fs2.readFileSync(path2.join(ROOT, d, f), "utf8");
-    for (const p of phrases) if (t.indexOf(p) >= 0) hits.push(d + "/" + f + ": " + p);
+  /* Fingerprints (SHA-256, first 16 hex, of the lower-cased item) of the 12
+     OSDI items, its 5 answer labels and the 4 SPEED items, so this guard does
+     not itself carry the copyrighted wording. Every quoted string in the
+     shipped and test files is checked against them. */
+  const crypto = require("crypto"), fs2 = require("fs"), path2 = require("path");
+  const BANNED = new Set(["ba0a4f5e8cd9bc76","4653c40cdc49dae4","3a78b0e412d66d70","1dfb0e8ea0575f47","be5873acf686d117","f1a86d66069975b6","86685c4efb496651","9276f9e0b569d18e","cfbd4b63dc53a3c6","d6c18aa509a8322f","a9a444e7fd2db61d","e1c0c5cb4bea8dc8","124403597f080deb","0947a5c992a95fd7","6ed33e429db9aa99","379a627297551c2e","7c9175150e66ea8a","3a793842663f2988","132d512a98dd7695","92e2dcb3a3857de1","da72e9d8002e8f7d"]);
+  const fp = (x) => crypto.createHash("sha256").update(x.toLowerCase().replace(/\s+/g, " ").trim()).digest("hex").slice(0, 16);
+  const files = ["index.html"];
+  for (const d of ["js", "knowledge", "tests", "tools", "docs"]) {
+    const walk = (dir) => { for (const e of fs2.readdirSync(path2.join(ROOT, dir), { withFileTypes: true })) {
+      const rel = dir + "/" + e.name;
+      if (e.isDirectory()) { if (e.name !== "node_modules") walk(rel); }
+      else if (/\.(js|html|md|json)$/.test(e.name)) files.push(rel);
+    } };
+    if (fs2.existsSync(path2.join(ROOT, d))) walk(d);
   }
-  const html = fs2.readFileSync(path2.join(ROOT, "index.html"), "utf8");
-  for (const p of phrases) if (html.indexOf(p) >= 0) hits.push("index.html: " + p);
-  assert.deepStrictEqual(hits, []);
+  const hits = [];
+  for (const f of files) {
+    const t = fs2.readFileSync(path2.join(ROOT, f), "utf8");
+    for (const m of t.matchAll(/["'`>]([^"'`<>\n]{4,120})["'`<]/g)) if (BANNED.has(fp(m[1]))) hits.push(f);
+  }
+  assert.deepStrictEqual([...new Set(hits)], []);
+  /* The guard works: an old item, quoted, is caught. */
+  assert.ok(BANNED.has(fp(Buffer.from("RXllcyB0aGF0IGZlZWwgZ3JpdHR5Pw==", "base64").toString())));
 });
 
 test("the dry-eye clinic does not carry in a severity from a half-finished form", () => {
