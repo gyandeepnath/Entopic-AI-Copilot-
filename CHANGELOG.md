@@ -6,6 +6,38 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — The pain + photophobia check lists microbial keratitis; urgent rows keep their place (v1.19.43, KB 1.19.26)
+
+**Why:** founder decision 21 ("Name it, keep urgent rows"). The check was meant to list a
+keratitis but named "Keratitis", which matches none of the 14 keratitis entries.
+Infectious keratitis is the fifth leading cause of blindness and delay can cost the eye
+(Cabrera-Aguas 2022, Clin Exp Ophthalmol 50(5):543-562, doi 10.1111/ceo.14113). Measuring
+it showed a second fault: a row a safety check adds took the place of the lowest row on
+the 8-row list even when that row was urgent, so the live build dropped 7 urgent
+warnings in the conditions' own test cases.
+
+**What:**
+- Pain + photophobia lists Microbial Keratitis, beside acute anterior uveitis and
+  corneal abrasion. It steps aside when a specific infectious keratitis (fungal,
+  acanthamoeba, herpes simplex, corneal ulcer, contact lens related, Pythium, Nocardia,
+  herpes simplex stromal) is listed on its own score (`engineGateStepAside`), and then
+  competes on its own score. After an eye injury fungal keratitis keeps its place and
+  warning: trauma was a risk factor in 76.7% of cases and fungi made up 65.4% of
+  positive smears at a rural Indian centre (Rajagopal 2024, Int Ophthalmol 44(1):205,
+  doi 10.1007/s10792-024-03125-6).
+- When a check-added row needs room, below the top 3 a non-urgent row gives way first;
+  an urgent one only if nothing else can. The 7 lost warnings return (for example
+  acute retinal necrosis on sarcoid uveitis and pars planitis, endophthalmitis on
+  Behcet disease), and 21 other urgent rows return.
+- Ranks lower: 106 lower non-urgent rows leave lists across the 2,454 own-condition
+  cases (mostly herpetic, chronic and HLA-B27 uveitis and traumatic iritis). No
+  condition's own rank or top choice changes and no urgent warning or row is lost.
+  The 57 common visits and everyday pictures are unchanged. No sign-offs reset.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — A microaneurysm no longer counts as diagnosed diabetes (v1.19.42, KB 1.19.25)
 
 **Why:** founder decision 20 ("Record the sign only"). Ticking the fundus finding

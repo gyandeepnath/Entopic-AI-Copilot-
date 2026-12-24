@@ -113,6 +113,28 @@ function engineSparseByCommonSign(tokens, xf) {
   return !pf.every(function (t) { return Object.prototype.hasOwnProperty.call(TEMPORAL_DESCRIPTOR_TOKENS, t); });
 }
 
+/* Decision 21 (2026-12-24): the pain + photophobia safety check lists
+   Microbial Keratitis so an infective cause is never missing. It steps aside
+   when a specific infectious keratitis is already listed on its own score
+   (it then competes on its own score like any other row),
+   so a check-only row never takes the place of, say, Fungal Keratitis after
+   an injury (trauma in 77% and fungi on 65% of positive smears at a rural
+   Indian centre: Rajagopal 2024, Int Ophthalmol 44(1):205). */
+var GATE_STEP_ASIDE = {
+  "Microbial Keratitis": ["Fungal Keratitis", "Acanthamoeba Keratitis", "Herpes Simplex Keratitis",
+    "Corneal Ulcer", "Contact Lens Related Keratitis", "Pythium Keratitis", "Nocardia Keratitis",
+    "Herpes Simplex Stromal Keratitis (Immune / Necrotizing)"]
+};
+function engineGateStepAside(results, floor) {
+  var listed = Object.create(null);
+  for (var i = 0; i < results.length; i++) if (results[i].score >= floor) listed[results[i].name] = true;
+  for (var j = 0; j < results.length; j++) {
+    var r = results[j], others = GATE_STEP_ASIDE[r.name];
+    if (!r._gateReason || !others) continue;
+    if (others.some(function (n) { return listed[n]; })) r._gateReason = null;
+  }
+}
+
 /* A condition's evidence lists with every token in exactly ONE class —
    required, else objective test, else supportive — and no repeats. Cached on
    the condition (keyed to its lists) because scoring runs on every keystroke;
@@ -352,7 +374,7 @@ function engineAttributeContradictions(results, tokens, condOf) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CONTEXT_ONLY_TOKENS: CONTEXT_ONLY_TOKENS, isContextOnlyToken: isContextOnlyToken,
-    engineFactCount: engineFactCount, engineSparseByCommonSign: engineSparseByCommonSign, engineEvidenceClasses: engineEvidenceClasses,
+    engineFactCount: engineFactCount, engineSparseByCommonSign: engineSparseByCommonSign, engineGateStepAside: engineGateStepAside, engineEvidenceClasses: engineEvidenceClasses,
     engineTokenDf: engineTokenDf, isNonDiscriminatingToken: isNonDiscriminatingToken,
     isDistinctiveToken: isDistinctiveToken, isSubstantiveToken: isSubstantiveToken,
     enginePresentationFacts: enginePresentationFacts, engineSetFacts: engineSetFacts,

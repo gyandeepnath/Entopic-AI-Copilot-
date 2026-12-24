@@ -877,10 +877,9 @@ function applyDecisionTree(tokens) {
     gates.push({
       route: "anterior",
       reason: "Pain + photophobia → anterior segment inflammation",
-      /* "Keratitis" was listed here and matched no condition (there are 14
-         keratitis entries). Which, if any, this gate should surface is a
-         clinical call — NEEDS_CLINICAL_REVIEW, see NEEDS_REVIEW.md. */
-      conditions: ["Anterior Uveitis (Acute)", "Corneal Abrasion"]
+      /* Decision 21: Microbial Keratitis, stepping aside for a specific
+         infectious keratitis already listed (engineGateStepAside). */
+      conditions: ["Anterior Uveitis (Acute)", "Corneal Abrasion", "Microbial Keratitis"]
     });
   }
 
@@ -2065,6 +2064,7 @@ function _engineDifferential(tokens) {
      Keep anything that (a) clears a small confidence floor, or (b) was
      surfaced by the decision-tree safety gate (e.g. Retinal Detachment on
      flashes+floaters) — those must always be shown regardless of score. */
+  engineGateStepAside(results, DX_FLOOR);   /* decision 21: js/engine-evidence.js */
   var shownResults = results.filter(function (r) {
     return r.score >= DX_FLOOR || r._gateReason;
   });
@@ -2086,8 +2086,10 @@ function _engineDifferential(tokens) {
      than 8 gated at once — only an every-finding-ticked record — keeps the 8
      best-ranked; every red-flag ALERT fires regardless.) */
   var lostGated = shownResults.slice(8).filter(function (r) { return r._gateReason; });
-  for (var lg = mergedShown.length - 1; lg >= 0 && mergedShown.length + lostGated.length > 8; lg--) {
-    if (!mergedShown[lg]._gateReason) mergedShown.splice(lg, 1);
+  for (var pass = 0; pass < 2; pass++) {   /* below the top 3, urgent entries give way last (decision 21) */
+    for (var lg = mergedShown.length - 1; lg >= 0 && mergedShown.length + lostGated.length > 8; lg--) {
+      if (!mergedShown[lg]._gateReason && (pass || (lg >= 3 && !mergedShown[lg].urgent))) mergedShown.splice(lg, 1);
+    }
   }
   mergedShown = mergedShown.concat(lostGated).slice(0, 8);
   if (overlayResults.length) {

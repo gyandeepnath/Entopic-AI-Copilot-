@@ -325,3 +325,51 @@ test("decision 20: diabetic retinopathy without known diabetes needs a second re
   assert.strictEqual(known.n, "Diabetic Retinopathy");
   assert.ok(known.prob >= 0.7);
 });
+
+/* Founder decision 21 (2026-12-24, "Name it, keep urgent rows"): the pain +
+   photophobia safety check lists Microbial Keratitis (infectious keratitis is
+   the fifth leading cause of blindness: Cabrera-Aguas 2022, Clin Exp
+   Ophthalmol 50(5):543-562). It steps aside when a specific infectious
+   keratitis is already listed, so Fungal Keratitis keeps its place after an
+   injury. And a row the check adds no longer takes the place of an urgent
+   entry below the top 3: in the live build that dropped 7 urgent warnings. */
+test("decision 21: pain and photophobia list microbial keratitis", () => {
+  const o = eng.runCase({ symptoms: ["pain", "photophobia", "redness"] }, { age: "30" });
+  const mk = Array.from(o.dxList).find((d) => d.n === "Microbial Keratitis");
+  assert.ok(mk, "listed by the safety check");
+  assert.ok(mk.gatedBecause);
+});
+
+test("decision 21: microbial keratitis steps aside for a specific infectious keratitis", () => {
+  const vm = require("vm");
+  const rows = [
+    { name: "Microbial Keratitis", score: 0.66, _gateReason: "check" },
+    { name: "Fungal Keratitis", score: 0.69, _gateReason: null }
+  ];
+  vm.runInContext("engineGateStepAside(" + JSON.stringify(rows) + ", 0.15)", eng.context);
+  const stepped = vm.runInContext("(function(r){ engineGateStepAside(r, 0.15); return r[0]._gateReason; })(" + JSON.stringify(rows) + ")", eng.context);
+  assert.strictEqual(stepped, null);
+  const alone = vm.runInContext("(function(r){ engineGateStepAside(r, 0.15); return r[0]._gateReason; })(" + JSON.stringify(rows.slice(0, 1)) + ")", eng.context);
+  assert.strictEqual(alone, "check");
+});
+
+test("decision 21: after an injury fungal keratitis keeps its place and warning", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const P = createUiPresenter();
+  const c = P.ALL.find((x) => x.name === "Open Globe Injury");
+  const b = P.build(c);
+  const o = P.eng.runCase(b.V, b.P);
+  assert.ok(Array.from(o.dxList).some((d) => d.n === "Fungal Keratitis"));
+  assert.ok((o.alerts || []).some((a) => /^Fungal Keratitis — urgent/.test(a.m)));
+  const inj = eng.runCase({ symptoms: ["pain_severe", "pain", "photophobia", "redness", "trauma_history"] }, { age: "35" });
+  assert.strictEqual(inj.dxList[0].n, "Fungal Keratitis");
+});
+
+test("decision 21: a row the safety check adds does not push an urgent warning off the list", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const P = createUiPresenter();
+  const c = P.ALL.find((x) => x.name === "Behcet Disease (Ocular)");
+  const b = P.build(c);
+  const o = P.eng.runCase(b.V, b.P);
+  assert.ok((o.alerts || []).some((a) => /^Endophthalmitis — urgent/.test(a.m)));
+});
