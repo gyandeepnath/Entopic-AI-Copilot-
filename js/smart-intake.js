@@ -549,96 +549,162 @@ function speechConsultHtml(statusText, kind, summary, undoBtn) {
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* THE WHOLE EXAM IN YOUR OWN WORDS (founder ask, 2026-12-25)        */
-/* The clinician writes the exam as they would in notes; this sorts  */
-/* what it recognises into the exam's own boxes, eye by eye, and the */
-/* engine re-runs. Offline and deterministic: nothing leaves the     */
-/* device. It only copies what was written (never a measurement      */
-/* nobody wrote), fills EMPTY boxes only, says what went where, and  */
-/* can be undone. Values need an eye (OD/OS, RE/LE, right/left, OU)  */
-/* except a pair written for pressure or cup:disc ("IOP 18/20"),     */
-/* which is read right then left. Sentences it does not recognise    */
-/* become the complaint when that box is empty.                      */
+/* Reads notes and shows a preview by eye; writes NOTHING until the  */
+/* clinician confirms. Reworked in v1.19.78 after v1.19.76 wrote     */
+/* false normals: each phrase keeps its own eye, a normal is never   */
+/* written beside an abnormal, negated or "view" word, sentences on  */
+/* family, past or not-done tests are not read; unread is shown.   */
 /* ═══════════════════════════════════════════════════════════════ */
 var EN_EYE = "(od|re|right(?: eye)?|os|le|left(?: eye)?|ou|both(?: eyes)?)";
-function _enEye(w) {
+var EN_SKIP = /\b(mother|father|mum|mom|dad|parent|sister|brother|sibling|family|fh|f\/h|history of|h\/o|hx of|previous|previously|last visit|last time|prior|earlier|ago|old notes|not done|not checked|not tested|not assessed|deferred|declined|refused|to be done|will do|planned|pending|unable|could ?not|couldn'?t|can'?t|cannot)\b/i;
+var EN_BLOCK = /\b(except|but|apart from|other than|although|however|not|poor|hazy|limited|difficult|view|dense|cataract|opacit\w*|drusen|haem\w*|hem\w*|exudat\w*|detach\w*|tear|tears|hole|pale|pallor|swell\w*|swollen|edema|oedema|ulcer|scar\w*|infiltrat\w*|kp|keratic|narrow|closed|closure|shallow|occlu\w*|lesion|mass|naevus|nevus|atroph\w*|cupp\w*|notch\w*|thin\w*|glaucoma|suspicious|abnormal|irregular|raised|elevated|cells\s*[0-9.]*\s*\+|flare\s*[0-9.]*\s*\+|[1-4]\s*\+|grade\s*[1-6])\b/i;
+function _enEyes(w) {
   w = String(w || "").toLowerCase();
-  if (/^(od|re|r|right)/.test(w)) return ["od"];
-  if (/^(os|le|l|left)/.test(w)) return ["os"];
+  if (/^(od|re|right)/.test(w)) return ["od"];
+  if (/^(os|le|left)/.test(w)) return ["os"];
   return ["od", "os"];
 }
-/* Value(s) after each eye label in a clause: [{eye, v}] */
+/* Measurement values with their eye, in either order ("RE 18 LE 20", "18 RE, 20 LE"). */
 function _enByEye(cl, valRe) {
   var out = [], m;
   var eyeAt = new RegExp("\\b" + EN_EYE + "\\b", "i").exec(cl);
   var valAt = new RegExp("(" + valRe + ")", "i").exec(cl);
-  /* Which way round it is written: "RE 18 LE 20" or "18 RE, 20 LE". */
   var valueFirst = !!(eyeAt && valAt && valAt.index < eyeAt.index);
   var re = valueFirst
     ? new RegExp("(" + valRe + ")\\s*(?:mm\\s?hg)?\\s*\\b" + EN_EYE + "\\b", "gi")
     : new RegExp("\\b" + EN_EYE + "\\b\\s*[:=-]?\\s*(" + valRe + ")", "gi");
   while ((m = re.exec(cl))) {
     var v = valueFirst ? m[1] : m[m.length - 1], ey = valueFirst ? m[m.length - 1] : m[1];
-    _enEye(ey).forEach(function (e) { out.push({ eye: e, v: v }); });
+    _enEyes(ey).forEach(function (e) { out.push({ eye: e, v: v }); });
   }
   return out;
 }
+var EN_VA = "(?:6|20)\\/\\d{1,3}(?:\\s?[+-]\\d)?|n\\d{1,2}|cf|hm|pl|npl";
+var EN_RX = "(?:[+-]\\d{1,2}(?:\\.\\d{1,2})?|plano|pl)(?:\\s*(?:ds|sph))?(?:\\s*\\/\\s*[+-]\\d{1,2}(?:\\.\\d{1,2})?(?:\\s*(?:dc|cyl))?\\s*[x×@]\\s*\\d{1,3})?";
+
+/* Qualitative findings, read phrase by phrase. `normal` writes only when the
+   phrase has no blocking word; `grade` writes a number the clinician wrote. */
+var EN_QUAL = [
+  { re: /\b(clear lens(es)?|lens(es)? (is |are )?clear)\b/i, normal: true, label: "lens clear (LOCS 0)",
+    put: function (e) { return [["sl." + e + ".ns", "0"], ["sl." + e + ".c", "0"], ["sl." + e + ".psc", "0"]]; } },
+  { re: /\b(?:ns|nuclear sclerosis|nuclear)\s*(?:grade\s*)?([0-6])\b/i, label: "nuclear grade", put: function (e, m) { return [["sl." + e + ".ns", m[1]]]; } },
+  { re: /\bpsc\s*(?:grade\s*)?([0-5])\b/i, label: "PSC grade", put: function (e, m) { return [["sl." + e + ".psc", m[1]]]; } },
+  { re: /\bcortical\s*(?:grade\s*)?([0-5])\b/i, label: "cortical grade", put: function (e, m) { return [["sl." + e + ".c", m[1]]]; } },
+  { re: /\b(ac (is )?quiet|quiet ac|no (ac )?cells( or flare)?|cells\s*0\b)/i, normal: true, label: "no cells or flare",
+    put: function (e) { return [["sl." + e + ".cells", "0"], ["sl." + e + ".flare", "0"]]; } },
+  { re: /\bcells\s*(0\.5\+|[1-4]\+)/i, label: "AC cells", put: function (e, m) { return [["sl." + e + ".cells", m[1]]]; } },
+  { re: /\b(cornea (is )?(clear|normal)|clear cornea)\b/i, normal: true, label: "cornea clear", put: function (e) { return [["sl." + e + ".cornea", "Clear"]]; } },
+  { re: /\b(angles? (are |is )?open|open angles?)\b(?!\s*(angle\s*)?(closure\s*)?glaucoma)/i, normal: true, label: "angles open",
+    put: function (e) { return [["gon." + e + ".s", "Open"]]; } },
+  { re: /\b(angles? (are |is )?(narrow|closed)|(narrow|closed) angles?)\b(?!\s*glaucoma)/i, label: "angles narrow or closed",
+    put: function (e, m) { return [["gon." + e + ".s", /closed/i.test(m[0]) ? "Closed" : "Narrow"]]; }, allowBlock: true },
+  { re: /\b(fundus (is )?(normal|healthy|wnl)|normal fundus)\b/i, normal: true, label: "fundus normal",
+    put: function (e) { return [["fun." + e + ".disc", "Normal"], ["fun." + e + ".mac", "Normal"], ["fun." + e + ".periph", "Normal"]]; } },
+  { re: /\b(macula (is )?(normal|healthy)|normal macula|good foveal reflex)\b/i, normal: true, label: "macula normal", put: function (e) { return [["fun." + e + ".mac", "Normal"]]; } },
+  { re: /\b(retina (is )?flat|flat retina)\b/i, normal: true, label: "retina flat", put: function (e) { return [["fun." + e + ".periph", "Flat"]]; } },
+  { re: /\bno (retinal )?breaks\b/i, normal: true, label: "no retinal breaks", put: function (e) { return [["fun." + e + ".periph", "No breaks"]]; } }
+];
+
 function examNoteParse(text) {
-  var fills = [], rest = [];
-  var put = function (path, v, from) { if (v !== undefined && v !== null && String(v).trim() !== "") fills.push({ path: path, value: String(v).trim(), from: from }); };
+  var fills = [], unread = [];
+  var put = function (path, v, from, label) { fills.push({ path: path, value: String(v).trim(), from: from, label: label }); };
   var clauses = String(text || "").split(/[\n;]+|\.(?=\s|$)/).map(function (c) { return c.trim(); }).filter(Boolean);
   clauses.forEach(function (cl) {
-    var lc = cl.toLowerCase(), used = false, pairs, m;
-    var VA = "(?:6|20)\\/\\d{1,3}(?:\\s?[+-]\\d)?|n\\d{1,2}|cf|hm|pl|npl";
-    if (/\b(va|vision|acuity|ucva|bcva|bcva|pinhole)\b/.test(lc) && (pairs = _enByEye(cl, VA)).length) {
-      var best = /\b(bcva|best[- ]corrected|with (glasses|correction|specs)|corrected|cc)\b/.test(lc);
-      pairs.forEach(function (p) { put("va." + p.eye + (best ? "_bva" : "_un"), p.v.toUpperCase(), cl); });
-      used = true;
+    var lc = cl.toLowerCase(), m, pairs, any = false;
+    if (EN_SKIP.test(lc)) { unread.push({ text: cl, why: "about family, the past or a test not done today" }); return; }
+    /* A sentence whose only eye word is OU / both ("AC quiet, clear lens OU")
+       names both eyes for every part of it. */
+    var _labels = cl.match(new RegExp("\\b" + EN_EYE + "\\b", "gi")) || [];
+    var clauseHasEye = _labels.some(function (w) { return /^(od|re|right|os|le|left)/i.test(w); });
+    /* Measurements: the whole sentence, values tied to an eye. */
+    if (/\b(va|vision|acuity|ucva|bcva|pinhole)\b/.test(lc) && new RegExp(EN_VA, "i").test(lc)) {
+      pairs = _enByEye(cl, EN_VA);
+      if (pairs.length) {
+        var best = /\b(bcva|best[- ]corrected|with (glasses|correction|specs)|corrected|cc)\b/.test(lc);
+        pairs.forEach(function (p) { put("va." + p.eye + (best ? "_bva" : "_un"), p.v.toUpperCase(), cl, best ? "best-corrected acuity" : "unaided acuity"); });
+        any = true;
+      } else unread.push({ text: cl, why: "acuity with no eye named" });
     }
     if (/\b(iop|pressure|tension)\b/.test(lc)) {
       pairs = _enByEye(cl, "\\d{1,2}(?:\\.\\d)?");
       if (!pairs.length && (m = /\b(\d{1,2})\s*(?:\/|and|,|&)\s*(\d{1,2})\b/.exec(lc))) pairs = [{ eye: "od", v: m[1] }, { eye: "os", v: m[2] }];
-      pairs.forEach(function (p) { var n = parseFloat(p.v); if (n >= 3 && n <= 80) put("iop." + p.eye, p.v, cl); });
-      if (pairs.length) used = true;
+      pairs = pairs.filter(function (p) { var n = parseFloat(p.v); return n >= 3 && n <= 80; });
+      pairs.forEach(function (p) { put("iop." + p.eye, p.v, cl, "pressure"); });
+      if (pairs.length) any = true; else unread.push({ text: cl, why: "pressure with no value read" });
     }
     if (/\b(c\/d|cd|cdr|cup[- ]?(?:to[- ])?disc)\b/.test(lc)) {
       pairs = _enByEye(cl, "0?\\.\\d{1,2}");
       if (!pairs.length && (m = /\b(0?\.\d{1,2})\s*(?:\/|and|,|&)\s*(0?\.\d{1,2})\b/.exec(lc))) pairs = [{ eye: "od", v: m[1] }, { eye: "os", v: m[2] }];
-      if (!pairs.length && (m = /\b(0?\.\d{1,2})\b/.exec(lc)) && /\b(ou|both)\b/.test(lc)) pairs = [{ eye: "od", v: m[1] }, { eye: "os", v: m[1] }];
-      pairs.forEach(function (p) { put("fun." + p.eye + ".cd_v", (p.v.charAt(0) === "." ? "0" : "") + p.v, cl); });
-      if (pairs.length) used = true;
+      if (!pairs.length && (m = /(?:^|\s)(0?\.\d{1,2})\b/.exec(lc)) && /\b(ou|both)\b/.test(lc)) pairs = [{ eye: "od", v: m[1] }, { eye: "os", v: m[1] }];
+      pairs.forEach(function (p) { put("fun." + p.eye + ".cd_v", (p.v.charAt(0) === "." ? "0" : "") + p.v, cl, "cup:disc ratio"); });
+      if (pairs.length) any = true; else unread.push({ text: cl, why: "cup:disc with no value or eye read" });
     }
-    var RX = "(?:[+-]\\d{1,2}(?:\\.\\d{1,2})?|plano|pl)(?:\\s*(?:ds|sph))?(?:\\s*\\/\\s*[+-]\\d{1,2}(?:\\.\\d{1,2})?(?:\\s*(?:dc|cyl))?\\s*[x×@]\\s*\\d{1,3})?";
-    if (/\b(rx|refraction|subjective|ds|dc|sph|cyl)\b|[x×]\s*\d{1,3}\b/.test(lc) && (pairs = _enByEye(cl, RX)).length) {
+    if (/\b(rx|refraction|subjective|ds|dc|sph|cyl)\b|[x×]\s*\d{1,3}\b/.test(lc)) {
+      pairs = _enByEye(cl, EN_RX);
       pairs.forEach(function (p) {
         var r = /^([+-]\d{1,2}(?:\.\d{1,2})?|plano|pl)\D*?(?:\/\s*([+-]\d{1,2}(?:\.\d{1,2})?)\D*?[x×@]\s*(\d{1,3}))?/i.exec(p.v.trim());
         if (!r) return;
-        put("rx." + p.eye + "_sph", /^pl/i.test(r[1]) ? "plano" : r[1], cl);
-        if (r[2]) { put("rx." + p.eye + "_cyl", r[2], cl); put("rx." + p.eye + "_ax", r[3], cl); }
+        put("rx." + p.eye + "_sph", /^pl/i.test(r[1]) ? "plano" : r[1], cl, "refraction");
+        if (r[2]) { put("rx." + p.eye + "_cyl", r[2], cl, "refraction"); put("rx." + p.eye + "_ax", r[3], cl, "refraction"); }
       });
-      used = true;
+      if (pairs.length) any = true;
     }
-    var lensEyes = _enByEye(cl, "x").length ? null : ["od", "os"];
-    var eyesOf = function () { var e = /\b(od|re|right)\b/.test(lc) ? ["od"] : /\b(os|le|left)\b/.test(lc) ? ["os"] : ["od", "os"]; return lensEyes ? e : e; };
-    if (/\b(clear lens|lens(es)? (is |are )?clear)\b/.test(lc)) { eyesOf().forEach(function (e) { put("sl." + e + ".ns", "0", cl); put("sl." + e + ".c", "0", cl); put("sl." + e + ".psc", "0", cl); }); used = true; }
-    if ((m = /\b(?:ns|nuclear sclerosis|nuclear)\s*(?:grade\s*)?([0-6])\b/.exec(lc))) { eyesOf().forEach(function (e) { put("sl." + e + ".ns", m[1], cl); }); used = true; }
-    if ((m = /\bpsc\s*(?:grade\s*)?([0-5])\b/.exec(lc))) { eyesOf().forEach(function (e) { put("sl." + e + ".psc", m[1], cl); }); used = true; }
-    if ((m = /\bcortical\s*(?:grade\s*)?([0-5])\b/.exec(lc))) { eyesOf().forEach(function (e) { put("sl." + e + ".c", m[1], cl); }); used = true; }
-    if (/\b(ac (is )?quiet|quiet ac|no (ac )?cells|cells\s*0)\b/.test(lc)) { eyesOf().forEach(function (e) { put("sl." + e + ".cells", "0", cl); put("sl." + e + ".flare", "0", cl); }); used = true; }
-    else if ((m = /\bcells\s*(0\.5\+|[1-4]\+)/.exec(lc))) { eyesOf().forEach(function (e) { put("sl." + e + ".cells", m[1], cl); }); used = true; }
-    if (/\b(cornea (is )?(clear|normal)|clear cornea)\b/.test(lc)) { eyesOf().forEach(function (e) { put("sl." + e + ".cornea", "Clear", cl); }); used = true; }
-    if (/\b(angles? (are |is )?open|open angles?)\b/.test(lc)) { eyesOf().forEach(function (e) { put("gon." + e + ".s", "Open (Grade 4)", cl); }); used = true; }
-    else if (/\b(angles? (are |is )?(narrow|closed)|(narrow|closed) angles?)\b/.test(lc)) { eyesOf().forEach(function (e) { put("gon." + e + ".s", /closed/.test(lc) ? "Closed" : "Narrow", cl); }); used = true; }
-    if (/\b(fundus (is )?(normal|healthy|wnl)|normal fundus)\b/.test(lc)) {
-      eyesOf().forEach(function (e) { put("fun." + e + ".disc", "Pink", cl); put("fun." + e + ".nrr", "ISNT preserved", cl);
-        put("fun." + e + ".mac", "Normal foveal reflex", cl); put("fun." + e + ".periph", "Flat, no breaks", cl); });
-      used = true;
-    } else {
-      if (/\b(macula (is )?(normal|healthy)|normal macula|good foveal reflex)\b/.test(lc)) { eyesOf().forEach(function (e) { put("fun." + e + ".mac", "Normal foveal reflex", cl); }); used = true; }
-      if (/\b(retina (is )?flat|flat retina|no (retinal )?breaks)\b/.test(lc)) { eyesOf().forEach(function (e) { put("fun." + e + ".periph", "Flat, no breaks", cl); }); used = true; }
-    }
-    if (!used) rest.push(cl);
+    /* Qualitative findings: phrase by phrase, each with its own eye. */
+    var phrases = [];
+    cl.split(/,|\band\b|\bbut\b|\bwhile\b|\bwhereas\b|\bexcept\b/i).forEach(function (ph) {
+      /* One part naming two eyes ("OD clear lens OS NS2", "clear lens RE PSC 2 LE")
+         is cut at its eye words, keeping each eye with its own words. */
+      var re = new RegExp("\\b" + EN_EYE + "\\b", "gi"), at = [], mm;
+      while ((mm = re.exec(ph))) at.push({ i: mm.index, end: mm.index + mm[0].length });
+      if (at.length < 2) { phrases.push(ph); return; }
+      var before = !ph.slice(0, at[0].i).trim();
+      var cuts = before ? at.map(function (a) { return a.i; }) : at.map(function (a) { return a.end; });
+      var start = 0;
+      cuts.forEach(function (c, k) { if (before && k === 0) return; phrases.push(ph.slice(start, c)); start = c; });
+      phrases.push(ph.slice(start));
+    });
+    /* "except" splits too, and the phrase before it is marked as excepted. */
+    var hasExcept = /\b(except|but|apart from|other than)\b/i.test(cl);
+    phrases.forEach(function (ph) {
+      ph = ph.trim(); if (!ph) return;
+      var hit = false, eyeM = new RegExp("\\b" + EN_EYE + "\\b", "gi"), eyes = [], em;
+      while ((em = eyeM.exec(ph))) eyes = eyes.concat(_enEyes(em[1]));
+      eyes = eyes.filter(function (x, i) { return eyes.indexOf(x) === i; });
+      if (!eyes.length) eyes = clauseHasEye ? null : ["od", "os"];
+      EN_QUAL.forEach(function (q) {
+        var mm = q.re.exec(ph);
+        if (!mm) return;
+        hit = true;
+        if (!eyes) { unread.push({ text: ph, why: "no eye named in this part" }); return; }
+        if (q.normal && (hasExcept || EN_BLOCK.test(ph.replace(q.re, " ")) || /\bno\b[^,]*\bview\b/i.test(ph))) {
+          unread.push({ text: ph, why: "a normal next to an abnormal or unclear word; not written" }); return;
+        }
+        eyes.forEach(function (e) { q.put(e, mm).forEach(function (pv) { put(pv[0], pv[1], ph, q.label); }); });
+      });
+      if (hit) any = true;
+      else if (any || clauseHasEye || EN_BLOCK.test(ph)) {
+        /* A phrase in an exam sentence that names nothing it can read. */
+        var measured = fills.some(function (f) { return f.from === cl; });
+        var bare = ph.replace(new RegExp("\\b" + EN_EYE + "\\b", "gi"), " ").replace(/\b(va|bcva|ucva|vision|acuity|iop|pressure|rx|refraction|cdr|c\/d|cd)\b/gi, " ").trim();
+        if (measured && !bare) return;
+        if (!measured || !new RegExp(EN_VA + "|\\d", "i").test(ph)) unread.push({ text: ph, why: "not recognised" });
+      }
+    });
+    if (!any && !unread.some(function (u) { return u.text === cl || cl.indexOf(u.text) >= 0; })) unread.push({ text: cl, why: "not recognised" });
   });
-  return { fills: fills, rest: rest.join(". ") };
+  /* Two writes to one box from the same note disagree: write neither. */
+  var byPath = {};
+  fills.forEach(function (f) { (byPath[f.path] = byPath[f.path] || []).push(f); });
+  var clean = [];
+  Object.keys(byPath).forEach(function (p) {
+    var vs = byPath[p].map(function (f) { return f.value; });
+    var words = vs.every(function (v) { return !/\d/.test(v); });
+    if (vs.every(function (v) { return v === vs[0]; })) clean.push(byPath[p][0]);
+    /* Two normal words for one box from the note ("retina flat, no breaks"): both, as written. */
+    else if (words) clean.push({ path: p, value: vs.filter(function (v, i) { return vs.indexOf(v) === i; }).join(", "), from: byPath[p][0].from, label: byPath[p][0].label });
+    else unread.push({ text: byPath[p].map(function (f) { return f.from; }).join(" / "), why: "two different values for one box" });
+  });
+  return { fills: clean, unread: unread };
 }
 
 function _enGet(o, path) { return path.split(".").reduce(function (x, k) { return x && x[k]; }, o); }
@@ -647,21 +713,28 @@ function _enSet(o, path, v) {
   var t = at.reduce(function (x, n) { if (!x[n] || typeof x[n] !== "object") x[n] = {}; return x[n]; }, o);
   t[k] = v;
 }
-/* Sort the words into the visit: empty boxes only. Returns what went where. */
-function examNoteApply(visit, text) {
-  if (!visit) return { put: [], kept: [], rest: "" };
-  var r = examNoteParse(text), put = [], kept = [];
+/* The preview: what would be written, eye by eye, and what was not read. */
+function examNotePreview(visit, text) {
+  var r = examNoteParse(text), will = [], kept = [];
   r.fills.forEach(function (f) {
-    var cur = _enGet(visit, f.path);
+    var cur = visit ? _enGet(visit, f.path) : "";
     if (cur !== undefined && cur !== null && String(cur).trim() !== "") { if (String(cur) !== f.value) kept.push(f); return; }
-    if (put.some(function (p) { return p.path === f.path; })) return;
-    _enSet(visit, f.path, f.value); put.push(f);
+    will.push(f);
   });
+  return { will: will, kept: kept, unread: r.unread };
+}
+/* Write the confirmed preview: empty boxes only. Complaint only on request. */
+function examNoteApply(visit, text, opts) {
+  if (!visit) return { put: [], kept: [], unread: [] };
+  var pv = examNotePreview(visit, text), put = [];
+  pv.will.forEach(function (f) { _enSet(visit, f.path, f.value); put.push(f); });
   var restUsed = false;
-  if (r.rest && !String(visit.cc || "").trim()) { visit.cc = r.rest; restUsed = true; }
+  if (opts && opts.complaint && pv.unread.length && !String(visit.cc || "").trim()) {
+    visit.cc = pv.unread.map(function (u) { return u.text; }).join(". "); restUsed = true;
+  }
   visit.exam_note = String(text || "");
-  visit.exam_note_put = put.map(function (p) { return { path: p.path, value: p.value }; }).concat(restUsed ? [{ path: "cc", value: r.rest }] : []);
-  return { put: put, kept: kept, rest: r.rest, restUsed: restUsed };
+  visit.exam_note_put = put.map(function (p) { return { path: p.path, value: p.value }; }).concat(restUsed ? [{ path: "cc", value: visit.cc }] : []);
+  return { put: put, kept: pv.kept, unread: pv.unread, restUsed: restUsed };
 }
 /* Undo: empty again only what it wrote and nobody has changed since. */
 function examNoteUndo(visit) {
@@ -673,31 +746,47 @@ function examNoteUndo(visit) {
 }
 
 var EN_LABEL = { "va": "Visual acuity", "iop": "Pressure", "fun": "Fundus", "rx": "Refraction", "sl": "Slit lamp", "gon": "Gonioscopy", "cc": "Complaint" };
-var EXAM_NOTE_OPEN = false;
-function examNoteToggle() { EXAM_NOTE_OPEN = !EXAM_NOTE_OPEN; if (typeof renderMain === "function") renderMain(); }
+var EXAM_NOTE_OPEN = false, EXAM_NOTE_PREVIEW = null;
+function examNoteToggle() { EXAM_NOTE_OPEN = !EXAM_NOTE_OPEN; EXAM_NOTE_PREVIEW = null; if (typeof renderMain === "function") renderMain(); }
+function _enPreviewHtml(pv) {
+  var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
+  var line = function (f) { return esc2((EN_LABEL[f.path.split(".")[0]] || "") + " · " + f.path.split(".").pop().replace(/^(od|os)_?/, "").replace(/_/g, " ") + ": " + f.value); };
+  var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Check before anything is written</b>';
+  ["od", "os"].forEach(function (e) {
+    var rows = pv.will.filter(function (f) { return f.path.split(".").indexOf(e) >= 0 || f.path.indexOf("." + e + "_") >= 0 || f.path.indexOf(e + "_") === f.path.indexOf(".") + 1; });
+    h += '<div><b>' + (e === "od" ? "OD (right)" : "OS (left)") + ':</b> ' + (rows.length ? rows.map(line).join("; ") : "nothing") + '</div>';
+  });
+  if (pv.kept.length) h += '<div>Left as already entered: ' + pv.kept.map(line).join("; ") + '</div>';
+  if (pv.unread.length) h += '<div><b>Not read, so not written:</b> ' + pv.unread.map(function (u) { return "“" + esc2(u.text) + "” (" + esc2(u.why) + ")"; }).join("; ") + '</div>';
+  h += '<button class="btn btn-p" style="font-size:.6rem;margin-top:4px" onclick="examNoteConfirm(false)"' + (pv.will.length ? '' : ' disabled') + '>Write these in</button> ';
+  if (pv.unread.length) h += '<button class="btn btn-s" style="font-size:.6rem;margin-top:4px" onclick="examNoteConfirm(true)">Write these in, and the unread words as the complaint</button>';
+  return h + '</div>';
+}
 function examNoteToolHtml() {
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
   var h = '<div class="dv"><span>The whole exam in your own words — optional</span></div>' +
     '<button class="btn btn-s" style="font-size:.62rem" onclick="examNoteToggle()">' + (EXAM_NOTE_OPEN ? '▾ Hide' : '▸ Write the exam as notes') + '</button>';
   if (!EXAM_NOTE_OPEN) return h;
-  h += '<div style="margin-top:6px"><textarea id="examNoteTA" placeholder="e.g. Blurred distance vision 2 months. VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.">' +
-    esc2((typeof V !== "undefined" && V && V.exam_note) || "") + '</textarea>' +
-    '<button class="btn btn-p" style="font-size:.62rem;margin-top:4px" onclick="examNoteRun()">Sort it into the exam</button>' +
+  h += '<div style="margin-top:6px"><textarea id="examNoteTA" placeholder="e.g. VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.">' +
+    esc2(EXAM_NOTE_PREVIEW ? EXAM_NOTE_PREVIEW.text : ((typeof V !== "undefined" && V && V.exam_note) || "")) + '</textarea>' +
+    '<button class="btn btn-s" style="font-size:.62rem;margin-top:4px" onclick="examNoteRun()">Read it</button>' +
     ((typeof V !== "undefined" && V && V.exam_note_put && V.exam_note_put.length) ? ' <button class="btn btn-s" style="font-size:.62rem;margin-top:4px" onclick="examNoteUndoNow()">Undo</button>' : '') +
-    '<div style="font-size:.54rem;color:var(--sv);margin-top:3px">It fills only empty boxes, eye by eye, and says what went where. Check each step before you finish.</div></div>';
-  return h;
+    '<div style="font-size:.54rem;color:var(--sv);margin-top:3px">Nothing is written until you check what it read. It fills only empty boxes, eye by eye, and lists every phrase it could not read.</div>';
+  if (EXAM_NOTE_PREVIEW) h += _enPreviewHtml(EXAM_NOTE_PREVIEW.pv);
+  return h + '</div>';
 }
 function examNoteRun() {
   var el = (typeof document !== "undefined") ? document.getElementById("examNoteTA") : null;
   if (!el || typeof V === "undefined") return;
-  var r = examNoteApply(V, el.value);
+  EXAM_NOTE_PREVIEW = { text: el.value, pv: examNotePreview(V, el.value) };
+  if (typeof renderMain === "function") renderMain();
+}
+function examNoteConfirm(withComplaint) {
+  if (!EXAM_NOTE_PREVIEW || typeof V === "undefined") return;
+  var r = examNoteApply(V, EXAM_NOTE_PREVIEW.text, { complaint: !!withComplaint });
+  EXAM_NOTE_PREVIEW = null;
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
-  var where = {};
-  r.put.forEach(function (p) { var k = EN_LABEL[p.path.split(".")[0]] || p.path; where[k] = (where[k] || 0) + 1; });
-  if (r.restUsed) where.Complaint = 1;
-  var msg = Object.keys(where).length ? "Put into: " + Object.keys(where).join(", ") + "." : "Nothing recognised to put in a box.";
-  if (r.kept.length) msg += " " + r.kept.length + " left as you had already entered them.";
-  if (typeof toast === "function") toast(msg);
+  if (typeof toast === "function") toast(r.put.length ? "Written into " + r.put.length + " boxes. Each step shows them." : "Nothing written.");
   if (typeof renderMain === "function") renderMain();
   if (typeof renderAdvisory === "function") renderAdvisory();
 }

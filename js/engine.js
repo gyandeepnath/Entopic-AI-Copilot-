@@ -1646,7 +1646,7 @@ function computeNudges(results, tokens, visit, patient) {
     /* Route-based nudges */
     if (route === "glaucoma" && !done.has("iop"))        addNudge("Measure IOP", "iop");
     if (route === "glaucoma" && !done.has("gonioscopy")) addNudge("Perform gonioscopy", "gonioscopy");
-    if (route === "glaucoma" && !done.has("fundus"))      addNudge("Assess optic disc", "fundus");
+    if (route === "glaucoma" && !done.has("fundus"))      addNudge("Assess optic disc", "fundus"); else if (route === "glaucoma" && !done.has("investigations")) addNudge("Visual field and OCT RNFL", "investigations");
     if (route === "retina" && !done.has("fundus"))        addNudge("Dilated fundus exam", "fundus");
     if (route === "binocular" && !done.has("bv"))         addNudge("BV assessment", "bv");
     if (route === "anterior" && !done.has("slit_lamp"))   addNudge("Slit lamp exam", "slit_lamp");

@@ -5,6 +5,16 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.78 / KB 1.19.44 — Exam-as-notes reworked and back; normal results from nine more tests; the loop checked over several rounds
+
+- **Exam written as notes, reworked.** It now shows what it read, eye by eye, and writes nothing until you press Write these in. Each part of a sentence keeps its own eye ("Clear lens RE, PSC 2 LE" puts PSC 2 in the left eye). A normal is never written next to an abnormal, negated or unclear word ("Fundus normal except drusen LE", "No clear lens view"), and sentences about family, the past or a test not done ("Mother has open angle glaucoma", "IOP not done, last visit 28/30") are not read. Only your own word is written ("Normal", "Clear"), not details nobody stated. Every phrase it could not read is listed, and the unread words become the complaint only if you choose. A pair of acuities with no eye named ("VA 6/12 6/9") is listed, not guessed.
+- **Nine more normal results now count**, each only when entered for both eyes where it has two: tear break-up time and Schirmer of 10 or more, an RNFL of 80 µm or more, a visual field MD of -3 dB or better, normal colour vision, a normal Amsler grid, full eye movements, orthophoria at distance and near, and no RAPD. The structure and function tests (field, RNFL, colour, Amsler, pupils) lower a condition that rests on them to 0.6 of its score rather than 0.3, because an early defect can be missed.
+- **Open angles need all four quadrants graded 3 or 4**, or one summary word such as "Open". A single quadrant's grade is no longer read as open angles.
+- **The loop over several rounds**: after the disc is examined in a glaucoma picture, Entopic now suggests a visual field and OCT RNFL, and a finished step is not suggested again. Tested over pressure, then angles, then disc, then a field defect in one eye only, which is not read as normal.
+- Measured: with each unrelated part of the exam entered normal, 490 pictures lowered something, no condition's own rank changed, and no urgent row or warning was lost. Retained Lens Fragment after Cataract Surgery is not lowered by a clear lens. With nothing entered normal, all 818 lists and the 57 sparse visits are unchanged.
+- New tests: tests/normal-results-loop.test.js and a rewritten tests/exam-note.test.js.
+
+---
 ## v1.19.77 / KB 1.19.44 — The exam-as-notes box is taken off while it is fixed
 
 - The box added in v1.19.76 wrote wrong findings on harder notes: a normal fundus despite "except drusen" or a detachment in the same sentence, the right eye's lens grade for the left eye, open angles from "Mother has open angle glaucoma", a normal fundus from "No fundus view possible", and last visit's pressures as today's. It is off the Chief Complaint page until it is reworked and tested. Visits it already filled keep their values, which the clinician can see and change in each step.

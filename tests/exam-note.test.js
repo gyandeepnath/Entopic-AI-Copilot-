@@ -1,4 +1,7 @@
-/* The whole exam in your own words (founder ask 2026-12-25). */
+/* The whole exam in your own words (founder ask 2026-12-25), reworked in
+   v1.19.78 after v1.19.76 wrote false normals and wrong eyes. The rule: no
+   wrong eye, no normal beside an abnormal, nothing from the past or the
+   family, and nothing dropped silently. */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");
@@ -8,48 +11,90 @@ const eng = createEngine();
 const ctx = eng.context;
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/smart-intake.js"), "utf8"), ctx, { filename: "smart-intake.js" });
 const run = (c) => vm.runInContext(c, ctx);
-const NOTE = "Blurred distance vision for 2 months. VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. " +
+const parse = (t) => JSON.parse(run("JSON.stringify(examNoteParse(" + JSON.stringify(t) + "))"));
+const writes = (t) => Object.fromEntries(parse(t).fills.map((x) => [x.path, x.value]));
+const unread = (t) => parse(t).unread.map((u) => u.text).join(" | ");
+const NOTE = "VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. " +
   "IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.";
 
-test("each finding goes to its box, eye by eye", () => {
-  const f = JSON.parse(run("JSON.stringify(examNoteParse(" + JSON.stringify(NOTE) + "))"));
-  const at = Object.fromEntries(f.fills.map((x) => [x.path, x.value]));
+test("a full normal note goes to its boxes, eye by eye", () => {
+  const at = writes(NOTE);
   assert.strictEqual(at["va.od_un"], "6/12"); assert.strictEqual(at["va.os_un"], "6/9");
   assert.strictEqual(at["va.od_bva"], "6/6");
   assert.strictEqual(at["rx.od_sph"], "-1.50"); assert.strictEqual(at["rx.od_cyl"], "-0.50"); assert.strictEqual(at["rx.od_ax"], "180");
   assert.strictEqual(at["rx.os_sph"], "-1.25"); assert.strictEqual(at["rx.os_cyl"], undefined);
   assert.strictEqual(at["iop.od"], "16"); assert.strictEqual(at["iop.os"], "18");
-  assert.strictEqual(at["sl.os.ns"], "0"); assert.strictEqual(at["gon.od.s"], "Open (Grade 4)");
-  assert.strictEqual(at["fun.os.cd_v"], "0.3"); assert.strictEqual(at["fun.od.mac"], "Normal foveal reflex");
-  assert.match(f.rest, /Blurred distance vision/);
+  assert.strictEqual(at["sl.os.ns"], "0"); assert.strictEqual(at["sl.os.cells"], "0"); assert.strictEqual(at["gon.od.s"], "Open");
+  assert.strictEqual(at["fun.os.cd_v"], "0.3"); assert.strictEqual(at["fun.od.mac"], "Normal");
+  assert.strictEqual(parse(NOTE).unread.length, 0);
 });
 
-test("either order of eye and value, and a pair read right then left", () => {
-  const p = (t) => Object.fromEntries(JSON.parse(run("JSON.stringify(examNoteParse(" + JSON.stringify(t) + "))")).fills.map((x) => [x.path, x.value]));
-  assert.deepStrictEqual(p("Pressure 21 OD 19 OS"), { "iop.od": "21", "iop.os": "19" });
-  assert.deepStrictEqual(p("IOP should be 18 RE and 20 LE"), { "iop.od": "18", "iop.os": "20" });
-  assert.deepStrictEqual(p("IOP 16 mmHg OU"), { "iop.od": "16", "iop.os": "16" });
-  assert.deepStrictEqual(p("Vision is fine"), {}, "no eye, no value: nothing guessed");
+test("only the clinician's own word is written, never details nobody stated", () => {
+  const all = Object.values(writes("Fundus normal OU")).join(" ");
+  assert.ok(!/ISNT|Pink|foveal reflex|A\/V|Well-defined/.test(all), all);
 });
 
-test("only empty boxes are filled, the rest becomes the complaint, and undo empties only its own", () => {
+test("a normal is never written beside an abnormal word, a negation or a poor view", () => {
+  for (const t of ["Fundus normal except drusen LE", "Fundus normal, retinal detachment LE", "No clear lens view, dense cataract LE",
+    "No fundus normal view possible", "Fundus normal but cup 0.7", "Hazy view of fundus", "Fundus could not be seen"]) {
+    const at = writes(t);
+    assert.ok(!Object.keys(at).some((k) => /^fun\.os|^fun\.od|^sl\.os\.(ns|c|psc)/.test(k) && /^(normal|0|flat|clear)/i.test(at[k])), t + " wrote " + JSON.stringify(at));
+    assert.ok(unread(t).length > 0, t + " must be listed as not read");
+  }
+});
+
+test("each eye keeps its own words; the abnormal eye is never written as the normal one", () => {
+  assert.deepStrictEqual(writes("Clear lens RE, PSC 2 LE"), { "sl.od.ns": "0", "sl.od.c": "0", "sl.od.psc": "0", "sl.os.psc": "2" });
+  assert.deepStrictEqual(writes("Lens clear RE, NS 3 LE"), { "sl.od.ns": "0", "sl.od.c": "0", "sl.od.psc": "0", "sl.os.ns": "3" });
+  assert.deepStrictEqual(writes("OD clear lens OS NS2"), { "sl.od.ns": "0", "sl.od.c": "0", "sl.od.psc": "0", "sl.os.ns": "2" });
+  assert.deepStrictEqual(writes("NS2 RE NS3 LE"), { "sl.od.ns": "2", "sl.os.ns": "3" });
+  assert.deepStrictEqual(writes("Cells 2+ RE, AC quiet LE"), { "sl.od.cells": "2+", "sl.os.cells": "0", "sl.os.flare": "0" });
+  for (const [t, abnormal] of [["Angles open RE, closed LE", "closed LE"], ["Cornea clear RE, ulcer LE", "ulcer LE"],
+    ["Macula normal RE, macular hole LE", "macular hole LE"], ["Fundus normal RE, LE disc pale and swollen", "LE disc pale"],
+    ["RE cornea clear LE cornea edematous", "LE cornea edematous"]]) {
+    const at = writes(t);
+    assert.ok(!Object.keys(at).some((k) => /\.os\.|^\w+\.os_/.test(k)), t + " wrote the left eye: " + JSON.stringify(at));
+    assert.ok(unread(t).indexOf(abnormal) >= 0, t + ": the abnormal eye must be listed, got " + unread(t));
+  }
+});
+
+test("family, past and not-done sentences write nothing and are listed", () => {
+  for (const t of ["Mother has open angle glaucoma", "IOP not done, last visit 28/30", "H/o retinal detachment RE",
+    "Previous IOP 30 OU", "Fundus not examined, patient declined dilation", "Unable to do gonioscopy"]) {
+    assert.deepStrictEqual(writes(t), {}, t);
+    assert.ok(unread(t).length > 0, t);
+  }
+  assert.deepStrictEqual(writes("Open angle glaucoma suspect"), {});
+});
+
+test("values need an eye, or the right-then-left pair for pressure and cup:disc", () => {
+  assert.deepStrictEqual(writes("VA 6/12 6/9"), {});
+  assert.match(unread("VA 6/12 6/9"), /VA 6\/12 6\/9/);
+  assert.deepStrictEqual(writes("Pressure 21 OD 19 OS"), { "iop.od": "21", "iop.os": "19" });
+  assert.deepStrictEqual(writes("IOP 18 RE, 22 LE at 10am"), { "iop.od": "18", "iop.os": "22" });
+  assert.deepStrictEqual(writes("IOP 16 mmHg OU"), { "iop.od": "16", "iop.os": "16" });
+  assert.deepStrictEqual(writes("VA RE 6/9 LE CF"), { "va.od_un": "6/9", "va.os_un": "CF" });
+  assert.strictEqual(parse("VA RE 6/9 LE CF").unread.length, 0);
+});
+
+test("nothing is written before the preview is confirmed; empty boxes only; undo empties only its own", () => {
   run("V = blankVisit(); V.iop.od = '30';");
-  const r = JSON.parse(run("JSON.stringify(examNoteApply(V, " + JSON.stringify(NOTE) + "))"));
-  assert.strictEqual(run("V.iop.od"), "30", "an entered value is kept");
-  assert.strictEqual(r.kept.length, 1);
-  assert.strictEqual(run("V.iop.os"), "18");
-  assert.match(run("V.cc"), /Blurred distance vision/);
-  run("V.va.os_un = '6/18';");
-  run("examNoteUndo(V)");
-  assert.strictEqual(run("V.iop.os"), "");
-  assert.strictEqual(run("V.va.os_un"), "6/18", "a box changed since is kept");
-  assert.strictEqual(run("V.iop.od"), "30");
+  const pv = JSON.parse(run("JSON.stringify(examNotePreview(V, " + JSON.stringify("Blurred vision. " + NOTE) + "))"));
+  assert.strictEqual(run("V.iop.os"), "", "a preview writes nothing");
+  assert.strictEqual(pv.kept.length, 1);
+  assert.match(pv.unread.map((u) => u.text).join(" "), /Blurred vision/);
+  run("examNoteApply(V, " + JSON.stringify("Blurred vision. " + NOTE) + ")");
+  assert.strictEqual(run("V.iop.od"), "30"); assert.strictEqual(run("V.iop.os"), "18");
+  assert.strictEqual(run("V.cc"), "", "unread words become the complaint only when asked");
+  run("V = blankVisit(); examNoteApply(V, " + JSON.stringify("Blurred vision. IOP 16/18") + ", { complaint: true })");
+  assert.strictEqual(run("V.cc"), "Blurred vision");
+  run("V.iop.os = '20'; examNoteUndo(V);");
+  assert.strictEqual(run("V.iop.od"), ""); assert.strictEqual(run("V.iop.os"), "20");
 });
 
-test("the engine reads what was sorted: myopia leads, open angles and a clear lens count", () => {
-  run("V = blankVisit(); examNoteApply(V, " + JSON.stringify(NOTE) + ");");
+test("the engine reads what was written: myopia leads, open angles and a clear lens count", () => {
+  run("V = blankVisit(); V.cc = 'Blurred distance vision'; examNoteApply(V, " + JSON.stringify(NOTE) + ");");
   const out = eng.runCase(JSON.parse(run("JSON.stringify(V)")));
-  const names = out.dxList.map((d) => d.n);
-  assert.ok(names.slice(0, 3).some((n) => /Myopi|Astigmat/.test(n)), names.slice(0, 5).join(", "));
+  assert.ok(out.dxList.slice(0, 3).some((d) => /Myopi|Astigmat/.test(d.n)), out.dxList.slice(0, 5).map((d) => d.n).join(", "));
   assert.ok(!out.dxList.slice(0, 3).some((d) => /Angle Closure|Cataract/.test(d.n)));
 });

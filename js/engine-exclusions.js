@@ -179,7 +179,12 @@ var NORMAL_RESULT_RULES = [
       var seen = 0, ok = true;
       ["s", "n", "i", "t"].forEach(function (q) { var t = _nrTxt(g[q]); if (!t) return; seen++;
         if (!(/\b(open|wide)\b/.test(t) || /^(grade\s*)?[34]$/.test(t)) || /closed|narrow|slit/.test(t)) ok = false; });
-      return seen > 0 && ok; }); },
+      /* All four quadrants graded open, or one summary word for the eye
+         ("Open", "Open (Grade 4)", as the Normal button writes). A single
+         quadrant's number alone says nothing about the other three. */
+      if (seen === 1) { var one = ["s", "n", "i", "t"].map(function (q) { return _nrTxt(g[q]); }).filter(Boolean)[0];
+        return ok && /\b(open|wide)\b/.test(one); }
+      return ok && seen === 4; }); },
     against: ["narrow_angle", "angle_closure_risk"] },
   { id: "ac_quiet", label: "no cells or flare in either eye",
     test: function (V) { return _nrBoth(function (e) { var s = _nrEye(V, "sl", e);
@@ -208,7 +213,42 @@ var NORMAL_RESULT_RULES = [
   { id: "periphery_normal", label: "a flat retina with no breaks in both eyes",
     test: function (V) { return _nrBoth(function (e) { var f = _nrEye(V, "fun", e);
       return !!f && _nrTextNormal(f.periph, ["lattice", "tear", "break", "detach", "hole", "schisis"]); }); },
-    against: ["lattice_degeneration", "retinal_break", "retinal_detachment_partial", "retinoschisis"] }
+    against: ["lattice_degeneration", "retinal_break", "retinal_detachment_partial", "retinoschisis"] },
+  /* v1.19.78: the other tests the app suggests. Structure and function tests
+     (fields, RNFL, colour, Amsler, pupils) only make a disease LESS likely:
+     an early defect can be missed, so they carry a milder factor. */
+  { id: "tear_normal", label: "a normal tear break-up time in both eyes (10 s or more)",
+    test: function (V) { return _nrBoth(function (e) { var s = _nrEye(V, "sl", e); var x = s ? parseFloat(s.but) : NaN;
+      return isFinite(x) && x >= ((typeof clinThreshold === "function") ? clinThreshold("tbut_reduced", 10) : 10); }); },
+    against: ["TBUT_reduced", "tear_film_instability"] },
+  { id: "schirmer_normal", label: "a normal Schirmer test in both eyes (10 mm or more)",
+    test: function (V) { return _nrBoth(function (e) { var s = _nrEye(V, "sl", e); var x = s ? parseFloat(s.schirmer) : NaN;
+      return isFinite(x) && x >= ((typeof clinThreshold === "function") ? clinThreshold("schirmer_low", 10) : 10); }); },
+    against: ["schirmer_low", "reduced_tearing"] },
+  { id: "rnfl_normal", label: "a normal RNFL on OCT in both eyes", factor: 0.6,
+    test: function (V) { if (!V.inv) return false; var t = (typeof clinThreshold === "function") ? clinThreshold("rnfl_thin", 80) : 80;
+      var a = parseFloat(V.inv.oct_rnfl_od), b = parseFloat(V.inv.oct_rnfl_os); return isFinite(a) && isFinite(b) && a >= t && b >= t; },
+    against: ["RNFL_thinning"] },
+  { id: "field_normal", label: "a normal visual field in both eyes (MD -3 dB or better)", factor: 0.6,
+    test: function (V) { if (!V.inv || String(V.inv.vf_md_od || "").trim() === "" || String(V.inv.vf_md_os || "").trim() === "") return false;
+      var t = (typeof clinThreshold === "function") ? clinThreshold("vf_md_defect", -3) : -3;
+      var a = parseFloat(V.inv.vf_md_od), b = parseFloat(V.inv.vf_md_os); return isFinite(a) && isFinite(b) && a >= t && b >= t; },
+    against: ["field_defect", "visual_field_defect"] },
+  { id: "colour_normal", label: "normal colour vision", factor: 0.6,
+    test: function (V) { return !!(V.neuro && V.neuro.cv && V.neuro.cv.status === "Normal"); },
+    against: ["color_vision_loss"] },
+  { id: "amsler_normal", label: "a normal Amsler grid", factor: 0.6,
+    test: function (V) { return !!(V.neuro && V.neuro.amsler === "Normal"); },
+    against: ["distortion", "central_scotoma"] },
+  { id: "motility_full", label: "full eye movements (versions and ductions)",
+    test: function (V) { return !!(V.mot && V.mot.versions === "Full" && V.mot.ductions === "Full"); },
+    against: ["restricted_motility", "limited_abduction", "adduction_deficit"] },
+  { id: "cover_ortho", label: "orthophoria on cover test at distance and near",
+    test: function (V) { return !!(V.bv && /^ortho/i.test(_nrTxt(V.bv.ct_type_d)) && /^ortho/i.test(_nrTxt(V.bv.ct_type_n))); },
+    against: ["exo_near", "eso_near", "exo_distance", "eso_distance", "manifest_squint"] },
+  { id: "no_rapd", label: "no relative afferent pupil defect", factor: 0.6,
+    test: function (V) { var t = _nrTxt(V.pupil && V.pupil.rapd); return /^(none|nil|no|absent|negative)\b/.test(t); },
+    against: ["RAPD_positive"] }
 ];
 
 var NORMAL_RESULT_DEFINING = 0.3, NORMAL_RESULT_SUPPORT = 0.85;
@@ -242,11 +282,11 @@ function applyNormalResults(results, tokens, V, condOf) {
       /* Some lens conditions name no lens finding at all (Posterior Polar
          Cataract rests on blur and glare); a clear lens still bears on them. */
       var inDef = ag.some(function (t) { return defining.indexOf(t) >= 0; }) ||
-        (!!fired[f].alsoLens && /cataract/i.test(c.name) && /lens/i.test(c._domain || c.domain || ""));
+        (!!fired[f].alsoLens && /cataract/i.test(c.name) && !/surgery|after|post|pseudophak|aphak|retained|fragment|iol/i.test(c.name) && /lens/i.test(c._domain || c.domain || ""));
       var inSup = !inDef && ag.some(function (t) { return (c.sup || []).indexOf(t) >= 0; });
       if (!inDef && !inSup) continue;
       factor *= r.urgent ? (inDef ? NORMAL_RESULT_URGENT_DEFINING : NORMAL_RESULT_URGENT_SUPPORT)
-                         : (inDef ? NORMAL_RESULT_DEFINING : NORMAL_RESULT_SUPPORT);
+                         : (inDef ? (fired[f].factor || NORMAL_RESULT_DEFINING) : NORMAL_RESULT_SUPPORT);
       why.push(fired[f].label);
     }
     if (!why.length) continue;
