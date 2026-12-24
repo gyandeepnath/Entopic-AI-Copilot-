@@ -6,6 +6,34 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Typed medicines count like their tick boxes (v1.19.47, KB 1.19.30)
+
+**Why:** founder decision 25 ("Count typed medicines"). A drug typed in the medication list
+raised only risk tokens, never the exposure token its tick box under "Medicines &
+Exposures" raises, so "Ethambutol 800mg" or "Amiodarone" never reached ethambutol or
+amiodarone optic neuropathy, which require that token.
+
+**What:**
+- Nine medication entries carry `use_token`: amiodarone, ethambutol, topiramate, rifabutin,
+  vigabatrin, bisphosphonates, anticholinergics, warfarin and the DOAC / unnamed
+  anticoagulant entry. Typed, they raise the same token as the tick box.
+- Indian names confirmed on pharmacy pages count for ethambutol: AKT-3 and AKT-4 kits,
+  Forecox, Combunex, and the regimen abbreviations HRZE and HRE; rifampicin + isoniazid
+  alone (HR, R-Cinex) does not. Xarelto counts as a DOAC.
+- A relative's medicine ("mother on ethambutol") no longer counts as the patient's, for
+  the engine or the medication alerts. Negated and allergy mentions still don't count;
+  past use still does.
+- Typed amiodarone with disc oedema and reduced vision: amiodarone optic neuropathy 1st
+  (73%). Typed ethambutol with colour vision loss: ethambutol optic neuropathy 1st (76%;
+  the tick box gives 68% because the typed drug also adds the general toxic risk).
+- Ranks lower: nutritional / toxic optic neuropathy's own full case, which uses ethambutol
+  as its toxin, now has ethambutol optic neuropathy 1st (82% vs 80%). No other own case,
+  alert or common visit changes. No sign-offs reset.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Medication alerts read negatives and allergies, list high risk first, and name their sources (v1.19.46, KB 1.19.29)
 
 **Why:** founder decision 24 ("Fix reading and advice"). The Advisory panel's Medication

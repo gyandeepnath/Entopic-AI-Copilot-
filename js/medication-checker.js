@@ -103,6 +103,12 @@ var MED_PAST_CUES = ["stopped", "ceased", "discontinued", "previously", "previou
                      "completed", "finished"];
 var MED_ALLERGY_CUES = ["allergic to", "allergy to", "allergy", "allergic",
                         "intolerance", "intolerant", "reaction to"];
+/* A relative's medicine is not the patient's ("mother on ethambutol"). Decision
+   25 (2026-12-24): once typed drugs raise their exposure tokens, these would
+   otherwise point the differential at the patient's optic nerve. */
+var MED_FAMILY_CUES = ["mother", "father", "mom", "mum", "dad", "parent", "parents", "wife", "husband",
+                       "spouse", "son", "daughter", "brother", "sister", "sibling", "grandmother",
+                       "grandfather", "uncle", "aunt", "family", "relative"];
 /* A positive cue cancels a negation that came earlier in the same clause. */
 var MED_POS_CUES = ["on", "taking", "takes", "started", "commenced", "continues", "using"];
 
@@ -169,6 +175,7 @@ function medMentionStatus(text, alias) {
     var neg     = _medCueAt(before, MED_NEG_CUES);
     var past    = _medCueAt(before, MED_PAST_CUES);
     var pos     = _medCueAt(before, MED_POS_CUES);
+    var family  = _medCueAt(before, MED_FAMILY_CUES);
 
     /* A cue that TRAILS the drug name.
 
@@ -197,12 +204,13 @@ function medMentionStatus(text, alias) {
 
     var status = "current";
     if (allergy) status = "allergy";
+    else if (family) status = "family";
     else if (neg && !posCancels) status = "negated";
     else if (past) status = "past";
 
     /* If the same drug appears more than once, the most clinically
        significant reading wins: an exposure anywhere outranks a denial. */
-    var rank = { current: 3, past: 2, allergy: 1, negated: 0 };
+    var rank = { current: 3, past: 2, allergy: 1, negated: 0, family: 0 };
     if (best === null || rank[status] > rank[best]) best = status;
   }
   return best || "current";
@@ -242,6 +250,7 @@ function checkAllMedications() {
       var status = medMentionStatus(text, matchedAlias);
       results.push({
         drug: med.drug,
+        use_token: med.use_token || "",
         matchedOn: matchedAlias,
         status: status,
         counts: medStatusCountsAsExposure(status),
@@ -303,7 +312,8 @@ function renderMedicationReview() {
     current: { text: "",                       tone: "" },
     past:    { text: "PAST USE — still counts", tone: "var(--md)" },
     negated: { text: "recorded as NOT taking",  tone: "var(--sv)" },
-    allergy: { text: "ALLERGY — not taking",    tone: "var(--sv)" }
+    allergy: { text: "ALLERGY — not taking",    tone: "var(--sv)" },
+    family:  { text: "A RELATIVE'S medicine — not counted", tone: "var(--sv)" }
   };
 
   /* Escaped even though this text comes from the knowledge base: the KB is
@@ -360,6 +370,9 @@ function getMedicationTokens() {
 
   for (var i = 0; i < checks.length; i++) {
     var med = checks[i];
+    /* Decision 25: a drug typed in the list raises the same exposure token as
+       its tick box under "Medicines & Exposures" (data-model.js). */
+    if (med.use_token) tokens.push(med.use_token);
     for (var e = 0; e < med.effects.length; e++) {
       /* The medication list is KB data the admin editor can change, and this
          runs inside the engine: a malformed entry must not stop the differential. */

@@ -409,3 +409,28 @@ test("decision 23: the wider steroid list does not reach the differential", () =
   const dx = Array.from(eng.runCase({ symptoms: ["redness"], hxM: { medications: "Budecort 200 inhaler" } }, { age: "45" }).dxList);
   assert.ok(!dx.some((d) => /Steroid/.test(d.n)));
 });
+
+/* Founder decision 25 (2026-12-24, "Count typed medicines"): a drug typed in
+   the medication list raises the same exposure token as its tick box under
+   "Medicines & Exposures". Ethambutol and amiodarone optic neuropathy require
+   that token, so a typed drug never reached them. Indian TB combinations that
+   contain ethambutol (AKT-3, AKT-4, Forecox, Combunex; HRZE, HRE) count; one
+   without it (rifampicin + isoniazid) does not. A relative's medicine does not. */
+test("decision 25: typed medicines raise their exposure tokens", () => {
+  const toks = (m) => Array.from(eng.runCase({ symptoms: [], hxM: { medications: m } }, { age: "45" }).tokens);
+  for (const m of ["Ethambutol 800mg", "AKT-4 kit", "AKT 3", "Forecox", "Combunex 800", "HRZE", "HRE", "Stopped ethambutol 2 months ago"]) {
+    assert.ok(toks(m).includes("ethambutol_use"), m);
+  }
+  for (const m of ["R-Cinex (rifampicin + isoniazid)", "HR", "No ethambutol", "Allergic to ethambutol", "Mother on ethambutol"]) {
+    assert.ok(!toks(m).includes("ethambutol_use"), m);
+  }
+  assert.ok(toks("Amiodarone 200mg").includes("amiodarone_use"));
+  assert.ok(!toks("Father takes amiodarone").includes("amiodarone_use"));
+  assert.ok(toks("Xarelto 20mg").includes("anticoagulant_use"));
+});
+
+test("decision 25: a typed drug reaches its own optic neuropathy", () => {
+  const top = (m, s) => eng.runCase({ symptoms: s, hxM: { medications: m } }, { age: "60" }).dxList[0].n;
+  assert.strictEqual(top("Ethambutol 800mg", ["color_vision_loss", "reduced_vision"]), "Ethambutol Optic Neuropathy");
+  assert.strictEqual(top("Amiodarone 200mg", ["disc_edema", "reduced_vision"]), "Amiodarone Optic Neuropathy");
+});

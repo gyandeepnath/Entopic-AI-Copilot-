@@ -52,6 +52,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── TOPIRAMATE ── */
   {
     drug: "Topiramate",
+    use_token: "topiramate_use",
     source: "Mechrgui 2022, Cureus 14(8):e28513, doi 10.7759/cureus.28513; withdrawal and stopping: US prescribing information",
     aliases: ["topiramate", "topamax"],
     effects: [
@@ -63,6 +64,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── AMIODARONE ── */
   {
     drug: "Amiodarone",
+    use_token: "amiodarone_use",
     source: "UNSOURCED — awaiting founder review",
     aliases: ["amiodarone", "cordarone"],
     effects: [
@@ -74,6 +76,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── BISPHOSPHONATES ── */
   {
     drug: "Alendronate",
+    use_token: "bisphosphonate_use",
     source: "UNSOURCED — awaiting founder review",
     aliases: ["alendronate", "fosamax", "risedronate", "bisphosphonate"],
     effects: [
@@ -96,8 +99,9 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── ETHAMBUTOL ── */
   {
     drug: "Ethambutol",
+    use_token: "ethambutol_use",
     source: "Chamberlain 2017, Curr Opin Ophthalmol 28(6):545-551, doi 10.1097/ICU.0000000000000416",
-    aliases: ["ethambutol"],
+    aliases: ["ethambutol", "akt-4", "akt 4", "akt4", "akt-3", "akt 3", "akt3", "forecox", "combunex", "hrze", "hre"],
     effects: [
       { condition: "Optic neuritis (toxic)", risk: "moderate", onset: "months", action: "Baseline VA + color vision. Monthly monitoring. Stop if color vision drops." }
     ]
@@ -106,6 +110,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── RIFABUTIN ── */
   {
     drug: "Rifabutin",
+    use_token: "rifabutin_use",
     source: "UNSOURCED — awaiting founder review",
     aliases: ["rifabutin"],
     effects: [
@@ -137,6 +142,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── VIGABATRIN ── */
   {
     drug: "Vigabatrin",
+    use_token: "vigabatrin_use",
     source: "UNSOURCED — awaiting founder review",
     aliases: ["vigabatrin", "sabril"],
     effects: [
@@ -147,6 +153,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── ANTICOAGULANTS ── */
   {
     drug: "Warfarin",
+    use_token: "anticoagulant_use",
     source: "UNSOURCED — awaiting founder review",
     aliases: ["warfarin", "coumadin"],
     effects: [
@@ -157,8 +164,9 @@ var MEDICATION_OCULAR_EFFECTS = [
   {
     /* Decision 24: the INR is not used to monitor these drugs. */
     drug: "Anticoagulant (DOAC or unnamed)",
+    use_token: "anticoagulant_use",
     source: "UNSOURCED — awaiting founder review",
-    aliases: ["anticoagulant", "blood thinner", "apixaban", "rivaroxaban", "dabigatran", "edoxaban"],
+    aliases: ["anticoagulant", "blood thinner", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "xarelto"],
     effects: [
       { condition: "Subconjunctival hemorrhage", risk: "moderate", onset: "any time", action: "Usually benign — if recurrent, review the anticoagulant with the prescriber" },
       { condition: "Retinal/vitreous hemorrhage risk", risk: "low", onset: "any time", action: "Higher bleed risk — relevant for surgical planning" }
@@ -179,6 +187,7 @@ var MEDICATION_OCULAR_EFFECTS = [
   /* ── ANTICHOLINERGICS ── */
   {
     drug: "Anticholinergics",
+    use_token: "anticholinergic_use",
     source: "UNSOURCED — awaiting founder review",
     aliases: ["oxybutynin", "tolterodine", "solifenacin", "anticholinergic", "benztropine", "atropine systemic"],
     effects: [
