@@ -244,7 +244,7 @@ function _enSentence(s, sid) {
   return r;
 }
 
-function examNoteParse(text) {
+function examNoteParse(text, visit) {
   var fills = [], unread = [], cands = [], blocks = [];
   String(text || "").split(/[\n;]+|\.(?=\s|$)/).map(function (c) { return c.trim(); }).filter(Boolean).forEach(function (s, i) {
     var r = _enSentence(s, "s" + i);
@@ -258,7 +258,36 @@ function examNoteParse(text) {
         return b.id !== c.id && (!b.eyes || b.eyes.indexOf(e) >= 0) && b.structs.some(function (x) { return c.q.structs.indexOf(x) >= 0; });
       })[0];
       if (by) { unread.push({ text: c.text, why: "not written for the " + (e === "od" ? "right" : "left") + " eye: the note also says “" + by.text + "”" }); return; }
-      c.q.put(e, c.m).forEach(function (pv) { fills.push({ path: pv[0], value: pv[1], from: c.text, label: c.q.label }); });
+      var grp = c.q.put(e, c.m);
+      /* A normal is written whole or not at all: if a box it fills already
+         holds something else, none of it is written. */
+      var held = visit && grp.filter(function (pv) { var cur = _enGet(visit, pv[0]); return cur != null && String(cur).trim() !== "" && String(cur) !== pv[1]; })[0];
+      if (held) { unread.push({ text: c.text, why: "not written for the " + (e === "od" ? "right" : "left") + " eye: that box already says “" + _enGet(visit, held[0]) + "”" }); return; }
+      grp.forEach(function (pv) { fills.push({ path: pv[0], value: pv[1], from: c.text, label: c.q.label, grp: c.id + ":" + e, eye: e }); });
+    });
+  });
+  /* Values against a normal disc: a cup:disc ratio at or above the engine's
+     "increased" threshold, or the larger of two that differ by more than
+     its asymmetry threshold, whether from this note or already entered.
+     The whole normal for that eye is then not written. */
+  var hi = (typeof clinThreshold === "function") ? clinThreshold("cd_increased", 0.6) : 0.6;
+  var asym = (typeof clinThreshold === "function") ? clinThreshold("cd_asymmetry", 0.2) : 0.2;
+  var cd = {};
+  ["od", "os"].forEach(function (e) {
+    var f = fills.filter(function (x) { return x.path === "fun." + e + ".cd_v"; })[0];
+    var v = parseFloat(f ? f.value : visit ? _enGet(visit, "fun." + e + ".cd_v") : NaN);
+    if (isFinite(v)) cd[e] = v;
+  });
+  ["od", "os"].forEach(function (e) {
+    var o = e === "od" ? "os" : "od", why = null;
+    if (cd[e] >= hi) why = "a cup:disc ratio of " + cd[e];
+    else if (cd[o] != null && cd[e] != null && cd[e] - cd[o] > asym + 1e-9) why = "cup:disc " + cd[e] + " against " + cd[o] + " in the other eye";
+    if (!why) return;
+    var grps = {};
+    fills.forEach(function (f) { if (f.grp && f.eye === e && f.path === "fun." + e + ".disc") grps[f.grp] = f.from; });
+    Object.keys(grps).forEach(function (g) {
+      fills = fills.filter(function (f) { return f.grp !== g; });
+      unread.push({ text: grps[g], why: "not written for the " + (e === "od" ? "right" : "left") + " eye: " + why });
     });
   });
   /* Two writes to one box from the same note disagree: write neither. */
@@ -281,7 +310,7 @@ function _enSet(o, path, v) {
 }
 /* The preview: what would be written, eye by eye, and what was not read. */
 function examNotePreview(visit, text) {
-  var r = examNoteParse(text), will = [], kept = [];
+  var r = examNoteParse(text, visit), will = [], kept = [];
   r.fills.forEach(function (f) {
     var cur = visit ? _enGet(visit, f.path) : "";
     if (cur !== undefined && cur !== null && String(cur).trim() !== "") { if (String(cur) !== f.value) kept.push(f); return; }

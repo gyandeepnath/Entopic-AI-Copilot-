@@ -144,3 +144,40 @@ test("generated notes: every value goes to the right eye or is listed, and no no
     assert.ok(fails.stat.measWritten / fails.stat.meas > 0.85, "most sound measurements are still written: " + JSON.stringify(fails.stat));
   }
 });
+
+/* ── v1.19.81: values in the same note, or already entered, against a normal ── */
+
+test("a large or uneven cup:disc ratio stops a normal disc for that eye", () => {
+  assert.deepStrictEqual(writes("Fundus normal. CDR RE 0.3 LE 0.9"), { "fun.od.cd_v": "0.3", "fun.os.cd_v": "0.9", "fun.od.disc": "Normal", "fun.od.mac": "Normal", "fun.od.periph": "Normal" });
+  assert.deepStrictEqual(writes("CDR 0.9 LE. Fundus normal OU"), { "fun.os.cd_v": "0.9", "fun.od.disc": "Normal", "fun.od.mac": "Normal", "fun.od.periph": "Normal" });
+  assert.match(unread("Fundus normal. CDR RE 0.3 LE 0.9"), /Fundus normal/);
+  assert.strictEqual(writes("Fundus normal. CDR 0.2/0.5")["fun.os.disc"], undefined, "a difference of more than 0.2 stops the larger eye");
+  assert.strictEqual(writes("Fundus normal. CDR 0.2/0.5")["fun.od.disc"], "Normal");
+  assert.strictEqual(writes("Fundus normal. CDR 0.3/0.4")["fun.os.disc"], "Normal");
+});
+
+test("a normal is written whole or not at all against what is already entered", () => {
+  run("V = blankVisit(); V.fun.os.cd_v = '0.9'; V.sl.os.psc = '2';");
+  const pv = JSON.parse(run("JSON.stringify(examNotePreview(V, 'Fundus normal. Lens clear.'))"));
+  const will = Object.fromEntries(pv.will.map((f) => [f.path, f.value]));
+  assert.strictEqual(will["fun.os.disc"], undefined); assert.strictEqual(will["fun.os.mac"], undefined);
+  assert.strictEqual(will["fun.od.disc"], "Normal");
+  assert.strictEqual(will["sl.os.ns"], undefined, "no part of a clear lens beside a PSC already entered");
+  assert.strictEqual(will["sl.od.ns"], "0");
+  assert.ok(pv.unread.some((u) => /left eye/.test(u.why)));
+});
+
+test("a disc entered as normal beside a cup:disc of 0.9 does not lower glaucoma", () => {
+  const { createUiPresenter } = require(path.join(__dirname, "..", "tools/lib/ui-presentation"));
+  const P = createUiPresenter();
+  const fired = vm.runInContext("normalResultsFired", P.eng.context);
+  const top = (disc) => {
+    const b = P.build({ name: "x", req: [], sup: [], con: [], temporal: [] }); b.P.age = "62";
+    Object.assign(b.V, { boxes_start_empty: true, completed: ["iop", "fundus"] });
+    b.V.iop.od = "24"; b.V.iop.os = "26"; b.V.fun.od.cd_v = "0.3"; b.V.fun.os.cd_v = "0.9";
+    b.V.fun.od.disc = disc; b.V.fun.os.disc = disc;
+    assert.ok(!fired(b.V).some((x) => x.id === "disc_normal"));
+    return Array.from(P.eng.runCase(b.V, b.P).dxList).map((d) => d.n + ":" + d.prob.toFixed(4) + ":" + (d.lowerGivenNormal || ""));
+  };
+  assert.deepStrictEqual(top("Normal"), top(""));
+});

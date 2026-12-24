@@ -5,6 +5,13 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.81 / KB 1.19.44 — Exam-as-notes: a cup:disc value stops a normal disc
+
+- **A large or uneven cup:disc ratio now stops a normal disc.** "Fundus normal. CDR RE 0.3 LE 0.9" writes both ratios and a normal fundus for the right eye only, and lists the left. The thresholds are the ones the ranking already uses (0.6, or a difference of more than 0.2, in which case the larger eye is stopped). A ratio entered by hand counts too.
+- **A normal is written whole or not at all.** If any box it would fill already holds something else (a PSC already entered against "Lens clear"), none of it is written for that eye, and the preview says why.
+- Checked: a disc written as normal beside a cup:disc of 0.9, by note or by hand, does not lower glaucoma in the ranking. The normal-disc rule reads the ratio, not the word.
+
+---
 ## v1.19.80 / KB 1.19.44 — Exam-as-notes back with a stricter reader
 
 - **The exam written as notes is back, with a stricter reader** (js/exam-note.js). It still shows a preview eye by eye and writes nothing until you press Write these in.
