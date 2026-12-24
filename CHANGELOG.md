@@ -6,6 +6,24 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Expansion sources moved out of the app's startup code (v1.19.29, KB 1.19.12)
+
+**Why:** the JavaScript the app loads at start was within about 190 bytes of
+its 4.25 MB budget, with 156 older sources still to recheck. The PubMed sources
+of the 424 clinic-expansion entries were part of it, though nothing in an exam
+or on any screen reads them.
+
+**What:**
+- `src` and `src_also` moved from knowledge/expansion.js to the new
+  knowledge/expansion-sources.js, keyed by condition name. The app does not
+  load it; tests and review tools do. Startup code is 68.9 KB smaller, leaving
+  about 67.5 KB under the budget.
+- A script checked that every condition is otherwise unchanged and that all
+  424 sources moved. Clinical content, scoring and sign-offs are unchanged.
+- A test keeps the sources out of expansion.js and out of index.html.
+
+---
+
 ## 2026-12-24 — 431 ICD codes confirmed (v1.19.28, KB 1.19.11)
 
 **Why:** founder decision 6. The founder confirmed the whole list of 431 codes

@@ -52,8 +52,10 @@ for (const src of scriptTags) {
   if (!exists(src)) add("FAIL", "load-order", `index.html loads a file that does not exist: ${src}`);
 }
 const loadedSet = new Set(scriptTags);
+/* Data deliberately kept out of the app's startup code (read by tests and tools). */
+const NOT_LOADED_ON_PURPOSE = new Set(["knowledge/expansion-sources.js"]);
 for (const f of jsFiles.concat(knowledgeFiles)) {
-  if (!loadedSet.has(f)) add("WARN", "load-order", `not loaded by index.html: ${f}`,
+  if (!loadedSet.has(f) && !NOT_LOADED_ON_PURPOSE.has(f)) add("WARN", "load-order", `not loaded by index.html: ${f}`,
     "dead file, or loaded some other way");
 }
 /* Duplicate tags waste a parse and can re-run initialisation. */

@@ -25,7 +25,9 @@ function loadExpansionArray() {
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(src + "\nthis.__x = KB_EXPANSION;", sandbox);
-  return sandbox.__x;
+  /* Sources live in their own file, which the app does not load (2026-12-24). */
+  const srcs = require(path.resolve(__dirname, "..", "knowledge", "expansion-sources.js")).KB_EXPANSION_SOURCES;
+  return Array.from(sandbox.__x).map((c) => Object.assign({}, c, srcs[c.name] || {}));
 }
 /* The clinic expansion is the set of entries that carry a `src` field. */
 const SOURCED = Array.from(loadExpansionArray()).filter((c) => c.src);
@@ -116,4 +118,15 @@ test("founder decision 5 (second batch, 2026-12-24): swap 5 case reports, add 4 
   /* Single-case sources are labelled as such. */
   assert.strictEqual(by["Parinaud Oculoglandular Syndrome"].src_also[0].note, "one case plus a literature review");
   assert.strictEqual(by["Quinine Retinal Toxicity"].src_also[1].note, "one case plus a literature review");
+});
+
+test("sources sit in their own file, outside the app's boot bundle", () => {
+  const srcs = require(path.resolve(__dirname, "..", "knowledge", "expansion-sources.js")).KB_EXPANSION_SOURCES;
+  const exp = fs.readFileSync(path.resolve(__dirname, "..", "knowledge", "expansion.js"), "utf8");
+  assert.ok(!/"src(_also)?":/.test(exp), "expansion.js carries no sources");
+  const names = new Set(Array.from(loadExpansionArray()).map((c) => c.name));
+  assert.deepStrictEqual(Object.keys(srcs).filter((n) => !names.has(n)), [], "every source names a known condition");
+  assert.strictEqual(Object.keys(srcs).length, 424);
+  const html = fs.readFileSync(path.resolve(__dirname, "..", "index.html"), "utf8");
+  assert.ok(!/expansion-sources\.js/.test(html), "the app does not load the sources");
 });
