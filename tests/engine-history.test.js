@@ -474,3 +474,24 @@ test("decision 28: presbyopia is lowered under 35, not from 35 on", () => {
   assert.strictEqual(rank("38", classic), 0);
   assert.strictEqual(rank("", ["near_blur", "difficulty_reading"]), 0);
 });
+
+/* Founder decision 29 (2026-12-24, "Lower all five"): an age-bound condition
+   is marked down at an unlikely age, never removed. Shipped for dry AMD (under
+   50), giant cell arteritis without vision loss (under 50) and primary
+   congenital glaucoma (18 and over). Wet AMD is left alone so its urgent
+   warning stays. Nuclear and cortical cataract were held back: a lens opacity
+   seen on examination at 25 fell below high myopia. */
+test("decision 29: age-bound conditions are lowered, GCA stays urgent", () => {
+  const run = (s, a) => eng.runCase({ symptoms: s }, a ? { age: a } : {});
+  const gca = ["jaw_claudication", "scalp_tenderness", "headache"];
+  for (const a of ["45", "55", ""]) {
+    const o = run(gca, a);
+    assert.ok(o.dxList.some((d) => d.n === "Giant Cell Arteritis (Occult / Systemic)" && d.urgent), "GCA listed and urgent at age " + (a || "none"));
+  }
+  assert.ok(run(gca, "45").dxList.find((d) => d.n.startsWith("Giant Cell Arteritis (Occult")).prob <
+            run(gca, "55").dxList.find((d) => d.n.startsWith("Giant Cell Arteritis (Occult")).prob);
+  const amd = (a) => run(["central_blur", "difficulty_reading", "reduced_contrast"], a).dxList.findIndex((d) => d.n === "Age-related Macular Degeneration (Dry)");
+  assert.ok(amd("30") === -1 || amd("30") > amd("70"));
+  const tokens = (a) => Array.from(run(["near_blur"], a).tokens);
+  assert.ok(tokens("49").includes("under_50_age") && !tokens("50").includes("under_50_age") && !tokens("").includes("under_50_age"));
+});

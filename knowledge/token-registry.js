@@ -315,7 +315,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 0,
       "sup": 17,
-      "con": 1,
+      "con": 2,
       "temporal": 0,
       "tests": 0
     },
@@ -13269,6 +13269,20 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "under_50_age": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 0,
+      "con": 2,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "unequal_refractive_error": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
@@ -14003,7 +14017,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 2,
       "sup": 30,
-      "con": 6,
+      "con": 7,
       "temporal": 0,
       "tests": 0
     },
@@ -14039,8 +14053,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 986,
-  "reachable": 902,
+  "total": 987,
+  "reachable": 903,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

@@ -116,7 +116,7 @@ var CLINICAL_THRESHOLDS = {
   age_gca_min: {
     v: 50, unit: "years", op: ">=",
     what: "Age from which giant cell arteritis is treated as plausible (used ONLY by the two GCA entries)",
-    emits: ["age_over_50"],
+    emits: ["age_over_50", "under_50_age"],
     where: "token derivation — age brackets",
     src: "", status: "UNVERIFIED",
     note: "Added 2026-12-14 on the founder's decision (Oct 27 review, age item): " +

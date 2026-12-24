@@ -354,7 +354,7 @@ var KB_EXPANSION = [
   "con": ["itching_dominant", "redness", "gradual_onset", "pain_severe"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Giant Cell Arteritis (Occult / Systemic)", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["jaw_claudication", "scalp_tenderness"], "sup": ["age_over_50", "headache", "transient_vision_loss", "reduced_vision", "diplopia", "pain"],
-  "con": ["young_age", "itching_dominant", "redness"], "temporal": ["subacute"], "tests": [], "urgent": true, "exclusions": [] },
+  "con": ["young_age", "under_50_age", "itching_dominant", "redness"], "temporal": ["subacute"], "tests": [], "urgent": true, "exclusions": [] },
 
 /* ═══ Optic nerve / retina (batch 3) ═══ */
 { "name": "Optic Pit Maculopathy", "domain": "Retina", "route": "retina",
@@ -548,7 +548,7 @@ var KB_EXPANSION = [
 /* Congenital anterior segment / glaucoma */
 { "name": "Primary Congenital Glaucoma", "domain": "Glaucoma", "route": "glaucoma",
   "req": ["watering", "photophobia"], "sup": ["young_age", "corneal_edema", "high_iop", "spasm", "reduced_vision"],
-  "con": ["older_age", "itching_dominant", "purulent_discharge", "gradual_onset"], "temporal": ["chronic"], "tests": ["very_high_iop"], "exclusions": [] },
+  "con": ["older_age", "young_adult_age", "age_over_40", "itching_dominant", "purulent_discharge", "gradual_onset"], "temporal": ["chronic"], "tests": ["very_high_iop"], "exclusions": [] },
 { "name": "Peters Anomaly", "domain": "Cornea", "route": "anterior",
   "req": ["corneal_opacity_central", "young_age"], "sup": ["reduced_vision", "leukocoria", "glare"],
   "con": ["older_age", "pain_severe", "redness", "itching_dominant"], "temporal": ["chronic"], "tests": [], "exclusions": [] },

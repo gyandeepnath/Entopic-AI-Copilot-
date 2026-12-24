@@ -6,6 +6,42 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Dry AMD, giant cell arteritis and congenital glaucoma are marked down at unlikely ages (v1.19.51, KB 1.19.34)
+
+**Why:** founder decision 29 ("Lower all five"). These conditions came first at ages where
+they are unlikely. Each is now lowered at that age, never removed.
+
+**What:**
+- New age token `under_50_age` (the other side of `age_gca_min`, 50).
+- Dry AMD: contradicted under 50. Its own case at 25 and 45 now leads with macular
+  telangiectasia, Stargardt disease (at 25) and macular hole. The Beckman classification
+  applies to people over 55 (Ferris et al., Ophthalmology 2013;120(4):844-51,
+  doi:10.1016/j.ophtha.2012.10.036).
+- Giant cell arteritis without vision loss: contradicted under 50; still listed and urgent
+  (jaw claudication + scalp tenderness + headache at 45: 38%, urgent). At 50 or over, or
+  with no age, nothing changes. Age 50 or over is an absolute requirement in the 2022
+  ACR/EULAR criteria (Ponte et al., Arthritis Rheumatol 2022;74(12):1881-9,
+  doi:10.1002/art.42325).
+- Primary congenital glaucoma: contradicted from 18 (young adult, and over 40). Its own
+  case at 25 and 45 drops from 1st to 3rd. Median age at first symptoms was 75 days in a
+  Danish national series (Pedersen et al., Acta Ophthalmol 2020;98(2):182-9,
+  doi:10.1111/aos.14207).
+- Wet AMD is left unchanged: an under-50 cut removed its urgent warning in 52 macular cases.
+
+**Held back:** nuclear and cortical cataract. With the change, a nuclear opacity seen on
+examination at 25 with high myopia fell below high myopia, and congenital cataract did not
+lead the age-3 cases. A corrected version comes as its own decision.
+
+**Unchanged:** no condition's own case ranks lower (desferrioxamine retinopathy rises to
+1st); no warning or urgent row is lost; the 57 common sparse visits are unchanged.
+
+**Sign-offs:** giant cell arteritis (occult / systemic) and primary congenital glaucoma
+are removed (92 unsigned). Dry AMD was already unsigned.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Presbyopia is marked down under age 35 (v1.19.50, KB 1.19.33)
 
 **Why:** founder decision 28 ("Under 35"). Presbyopia counted age against itself only under

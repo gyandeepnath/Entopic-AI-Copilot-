@@ -385,7 +385,7 @@ function collectTokens(visit, patient) {
     if (age >= _ageOld) addToken("older_age");
     /* Used only by the two giant cell arteritis entries: GCA is plausible
        from 50, not 60 (founder decision 2026-12-14). */
-    if (age >= _ageGca) addToken("age_over_50");
+    if (age >= _ageGca) addToken("age_over_50"); else addToken("under_50_age");
     if (age >= _age40) addToken("age_related");
   }
   _bg = false;

@@ -44,7 +44,7 @@ var CONTEXT_ONLY_TOKENS = {
      a condition reclassified from young_age to paediatric_age could be put on
      the list by the child's age alone: Ophthalmia Neonatorum showed for a
      five-year-old with red, itchy eyes and no discharge (found 2026-12-15). */
-  paediatric_age: 1, young_adult_age: 1, under_40_age: 1, under_35_age: 1,
+  paediatric_age: 1, young_adult_age: 1, under_40_age: 1, under_50_age: 1, under_35_age: 1,
   /* background / risk history */
   family_history: 1, family_history_glaucoma: 1, family_history_amd: 1,
   family_history_keratoconus: 1, family_history_myopia: 1, uveitis_history: 1, herpes_history: 1, amblyopia_history: 1,

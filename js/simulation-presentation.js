@@ -276,7 +276,7 @@ var SIM_MEASURED = {
    be counted as gaps. */
 var SIM_FROM_DEMOGRAPHICS = {
   young_age: 1, older_age: 1, age_over_40: 1, age_over_50: 1, age_related: 1,
-  paediatric_age: 1, young_adult_age: 1, under_40_age: 1, under_35_age: 1
+  paediatric_age: 1, young_adult_age: 1, under_40_age: 1, under_50_age: 1, under_35_age: 1
 };
 
 

@@ -54,7 +54,7 @@ var KB_RETINA = [
   "route": "retina",
   "req": ["central_blur"],
   "sup": ["difficulty_reading", "older_age", "reduced_contrast", "night_blindness", "central_scotoma", "family_history_amd"],
-  "con": ["sudden_vision_loss", "distortion", "young_age"],
+  "con": ["sudden_vision_loss", "distortion", "young_age", "under_50_age"],
   "temporal": ["chronic"],
   "tests": ["drusen_medium_63_125_m", "rpe_changes"],
   "exclusions": []
