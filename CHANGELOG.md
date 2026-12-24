@@ -6,6 +6,35 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Reminder to check eye pressure and lens for steroid users (v1.19.45, KB 1.19.28)
+
+**Why:** founder decision 23 ("Any steroid route"). Nothing reminded the clinician to check
+the pressure and lens for a patient on a corticosteroid: the medication review panel that
+holds that advice is never shown, and since decision 22 a steroid with no eye symptom lists
+nothing. Steroid-induced glaucoma is a preventable cause of blindness; risk depends on the
+steroid, route, dose and duration (Roberti 2020, Surv Ophthalmol 65(4):458-472,
+doi 10.1016/j.survophthal.2020.01.002).
+
+**What:**
+- A next-step prompt (not an alert): "Corticosteroid use recorded — measure eye pressure and
+  check the lens for posterior subcapsular cataract". Once IOP is recorded it asks for the
+  lens only; with IOP and the slit lamp both recorded it is gone.
+- It reads steroids by any route (`STEROID_PROMPT_ALIASES`, js/medication-checker.js):
+  budesonide, fluticasone, beclometasone, mometasone, hydrocortisone, betamethasone,
+  clobetasol, triamcinolone, loteprednol, fluorometholone, difluprednate, and the Indian
+  brands Budecort, Foracort, Flohale, Seroflo, Lotepred, Omnacortil and Wysolone, beside
+  the names read before. Negation, allergy and past use are read as in the medication review.
+- The wider list feeds only this prompt, not the differential: counted as a steroid
+  history, an inhaler with a red eye had put steroid cataract 1st.
+- It also fires for nasal sprays, which carry little eye risk (Valenzuela 2019, Laryngoscope
+  129(1):6-12).
+- No suggestion, alert or common visit changes across all 2,454 own-condition cases.
+  No sign-offs reset.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Steroid cataract needs a lens sign or symptom (v1.19.44, KB 1.19.27)
 
 **Why:** founder decision 22 ("Sign or symptom"). Drug-induced Cataract (Steroid) required

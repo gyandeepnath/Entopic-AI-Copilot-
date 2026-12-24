@@ -1612,6 +1612,8 @@ function computeNudges(results, tokens, visit, patient) {
     }
   }
 
+  /* Decision 23: steroid by any route, pressure and lens not both recorded (js/medication-checker.js). */
+  if ((tokens.indexOf("steroid_history") >= 0 || (typeof steroidPromptExposure === "function" && steroidPromptExposure())) && !(done.has("iop") && done.has("slit_lamp"))) addNudge(done.has("iop") ? "Corticosteroid use recorded — check the lens for posterior subcapsular cataract" : "Corticosteroid use recorded — measure eye pressure and check the lens for posterior subcapsular cataract", done.has("iop") ? "slit_lamp" : "iop");
   /* ── Age-appropriate DOCUMENTATION prompts ──────────────────────
      Demographics no longer produce a differential (see
      CONTEXT_ONLY_TOKENS). What an age SHOULD do is prompt the right

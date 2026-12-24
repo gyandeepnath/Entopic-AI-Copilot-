@@ -254,6 +254,27 @@ function checkAllMedications() {
 }
 
 
+/* Decision 23 (2026-12-24): steroids by any route, for the eye-pressure and
+   lens reminder ONLY. Inhaled, nasal, skin and eye-drop steroids and common
+   Indian brands are not a steroid_history for the differential (counted, an
+   inhaler and a red eye put steroid cataract 1st), but each is a reason to
+   check the pressure and the lens (Roberti 2020, Surv Ophthalmol 65(4):458-472).
+   Same reading of negation and past use as the review. */
+var STEROID_PROMPT_ALIASES = ["prednisone", "prednisolone", "steroid", "corticosteroid", "methylprednisolone",
+  "dexamethasone", "budesonide", "budecort", "foracort", "fluticasone", "flohale", "seroflo", "beclometasone",
+  "beclomethasone", "mometasone", "hydrocortisone", "betamethasone", "clobetasol", "triamcinolone",
+  "loteprednol", "lotepred", "fluorometholone", "difluprednate", "omnacortil", "wysolone"];
+function steroidPromptExposure() {
+  if (typeof V === "undefined" || !V || !V.hxM || !V.hxM.medications) return false;
+  var text = String(V.hxM.medications).toLowerCase();
+  for (var i = 0; i < STEROID_PROMPT_ALIASES.length; i++) {
+    var a = STEROID_PROMPT_ALIASES[i];
+    if (medAliasMatches(text, a) && medStatusCountsAsExposure(medMentionStatus(text, a))) return true;
+  }
+  return false;
+}
+
+
 /* ═══════════════════════════════════════════════════════════════ */
 /* RENDER MEDICATION REVIEW                                        */
 /* Returns HTML for a detailed medication review panel              */

@@ -388,3 +388,24 @@ test("decision 22: steroid cataract needs a lens sign or a visual symptom", () =
   for (const s of [["glare"], ["near_blur"]]) assert.ok(sc(run(s)) && sc(run(s)).prob >= 0.6, s[0]);
   assert.ok(sc(run([], ["PSC opacity"])).prob >= 0.75);
 });
+
+/* Founder decision 23 (2026-12-24, "Any steroid route"): a corticosteroid by
+   any route raises a quiet next-step prompt to measure eye pressure and check
+   the lens, until both are recorded (Roberti 2020, Surv Ophthalmol
+   65(4):458-472). The wider list (inhaled, skin, eye drops, Indian brands)
+   feeds only this prompt, never the differential. */
+test("decision 23: a steroid by any route asks for eye pressure and the lens", () => {
+  const prompt = (meds, completed) => (eng.runCase({ symptoms: [], hxM: { medications: meds }, completed: completed || [] }, { age: "50" }).nudges || [])
+    .map((n) => n.m).find((m) => /^Corticosteroid use recorded/.test(m)) || null;
+  for (const m of ["Prednisolone 5mg", "Budecort 200 inhaler", "Lotepred eye drops", "clobetasol cream", "Stopped Omnacortil last year"]) {
+    assert.ok(/measure eye pressure/.test(prompt(m) || ""), m);
+  }
+  assert.ok(/check the lens/.test(prompt("Prednisolone 5mg", ["iop"])) && !/measure eye pressure/.test(prompt("Prednisolone 5mg", ["iop"])));
+  assert.strictEqual(prompt("Prednisolone 5mg", ["iop", "slit_lamp"]), null);
+  for (const m of ["No steroids", "Allergic to hydrocortisone", "Metformin 500mg"]) assert.strictEqual(prompt(m), null, m);
+});
+
+test("decision 23: the wider steroid list does not reach the differential", () => {
+  const dx = Array.from(eng.runCase({ symptoms: ["redness"], hxM: { medications: "Budecort 200 inhaler" } }, { age: "45" }).dxList);
+  assert.ok(!dx.some((d) => /Steroid/.test(d.n)));
+});
