@@ -41,7 +41,8 @@ test("decision 13: Best disease and choroideremia definitions", () => {
   assert.deepStrictEqual(plain(get(CHM).req), ["night_blindness", "midperipheral_choroidal_atrophy"]);
   assert.deepStrictEqual(plain(get(CHM).alt_req), [["night_blindness", "family_history"]]);
   const n = eng.context.KNOWLEDGE_ALL.filter((c) => Array.isArray(c.alt_req) && c.alt_req.length).map((c) => c.name).sort();
-  assert.deepStrictEqual(plain(n), [BEST, CHM], "only these two have a second route");
+  assert.deepStrictEqual(plain(n), [BEST, CHM, "Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)"].sort(),
+    "only these three have a second route (Posner-Schlossman: decision 14)");
 });
 
 test("decision 13: each route surfaces its condition first", () => {
@@ -55,6 +56,20 @@ test("decision 13: each route surfaces its condition first", () => {
   assert.strictEqual(rank(["central_blur", "young_age", "family_history", "reduced_vision"], BEST), 1, "later stage with an affected relative");
   assert.strictEqual(rank(["night_blindness", "midperipheral_choroidal_atrophy", "young_age"], CHM), 1, "the atrophy, no tick");
   assert.strictEqual(rank(["night_blindness", "young_age", "family_history", "peripheral_field_loss"], CHM), 1, "early with an affected relative");
+});
+
+test("decision 14: the past uveitis tick keeps Posner-Schlossman and no longer completes a carcinoma", () => {
+  const P = createUiPresenter();
+  const top = (tokens, flags) => {
+    const b = P.build({ name: "probe", req: tokens, sup: [] }, { supN: 0 });
+    assert.deepStrictEqual(b.missing, []);
+    b.V.hxO = Object.assign({}, b.V.hxO || {}, { flags });
+    return Array.from(P.eng.runCase(b.V, b.P).dxList).slice(0, 3).map((d) => d.n);
+  };
+  assert.ok(top(["high_iop"], ["uveitis"]).includes("Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)"));
+  assert.ok(!top(["painless_lid_nodule"], ["uveitis"]).includes("Sebaceous Gland Carcinoma"));
+  assert.ok(!top(["redness"], ["herpes"]).includes("Ligneous Conjunctivitis"));
+  assert.ok(top(["painless_lid_nodule", "recurrent_episode"], []).includes("Sebaceous Gland Carcinoma"), "a recorded recurrence still reaches it");
 });
 
 test("a condition without alt_req scores exactly as it did before", () => {

@@ -187,3 +187,22 @@ test("decision 12: LHON and FEVR are defined by their own signs, family history 
     assert.ok(get(n).sup.indexOf("family_history") >= 0, n + " counts family history as support");
   }
 });
+
+/* Founder decision 14 (2026-12-24): the past uveitis and past herpes ticks
+   are history, not a recurrence. They used to add recurrent_episode, which 8
+   conditions require, so a painless lid lump with past uveitis put Sebaceous
+   Gland Carcinoma first. Each now adds its own context-only token; a true
+   recurrence is recorded as onset "Recurrent". Posner-Schlossman keeps a
+   second route through past uveitis. */
+test("decision 14: past uveitis and past herpes add their own signs, not a recurrence", () => {
+  const withFlag = (f) => tokensFor({ hxO: { flags: [f] } });
+  assert.ok(withFlag("uveitis").includes("uveitis_history"));
+  assert.ok(withFlag("herpes").includes("herpes_history"));
+  assert.ok(!withFlag("uveitis").includes("recurrent_episode"));
+  assert.ok(!withFlag("herpes").includes("recurrent_episode"));
+  const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
+  const get = (n) => K.find((c) => c.name === n);
+  assert.ok(get("Anterior Uveitis (Chronic / Recurrent)").sup.includes("uveitis_history"));
+  assert.ok(get("Herpes Simplex Keratitis").sup.includes("herpes_history"));
+  assert.strictEqual(JSON.stringify(get("Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)").alt_req), JSON.stringify([["high_iop", "uveitis_history"]]));
+});

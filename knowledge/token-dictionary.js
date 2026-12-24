@@ -203,6 +203,8 @@ var TOKEN_DICTIONARY = {
   "recent_viral_history":      ["cold", "flu", "viral", "URTI"],
   "eczema_history":            ["eczema", "atopy", "dermatitis"],
   "blepharitis_history":       ["previous blepharitis", "lid disease history"],
+  "uveitis_history":           ["history of uveitis", "previous uveitis", "past iritis"],
+  "herpes_history":            ["history of ocular herpes", "previous herpes eye", "past cold sore in the eye"],
   "history_trauma_or_infection": ["old injury", "previous infection"],
   "stress_history":            ["stress", "stressful period", "anxiety"],
   "diabetes_history":          ["diabetic", "diabetes", "sugar"],

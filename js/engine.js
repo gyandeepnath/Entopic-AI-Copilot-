@@ -340,8 +340,8 @@ function collectTokens(visit, patient) {
       if (flag === "trauma")      addToken("trauma_history");
       if (flag === "surgery")     addToken("post_surgery");
       if (flag === "blepharitis") addToken("blepharitis_history");
-      if (flag === "uveitis")     addToken("recurrent_episode");
-      if (flag === "herpes")      addToken("recurrent_episode");
+      if (flag === "uveitis")     addToken("uveitis_history"); /* decision 14: own signs, */
+      if (flag === "herpes")      addToken("herpes_history");  /* not a recurrence */
       if (flag === "amblyopia")   addToken("suppression");
     }
   }

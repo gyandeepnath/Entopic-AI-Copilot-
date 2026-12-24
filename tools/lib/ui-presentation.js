@@ -57,7 +57,7 @@ const ONSET = { acute: 1, gradual: 1, progressive: 1, recurrent: 1, intermittent
 const HXM = { diabetes_history: "dm", hypertension_history: "htn", autoimmune_history: "autoimmune", thyroid_history: "thyroid",
   asthma_atopy: "asthma", eczema_history: "eczema", ra_history: "ra", sle_history: "sle", ms_history: "ms", migraine_history: "migraine" };
 const HXO = { contact_lens_use: "cl_soft", contact_lens_history: "cl_soft", trauma_history: "trauma", post_surgery: "surgery",
-  blepharitis_history: "blepharitis" };
+  blepharitis_history: "blepharitis", uveitis_history: "uveitis", herpes_history: "herpes" };
 const AGE = ["paediatric_age", "young_age", "young_adult_age", "under_40_age", "age_over_40", "age_over_50", "older_age", "age_related"];
 
 function recipe(t, V, st) {

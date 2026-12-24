@@ -252,6 +252,16 @@ var SIM_MEASURED = {
     if (!V.hxO.flags) V.hxO.flags = [];
     if (V.hxO.flags.indexOf("surgery") < 0) V.hxO.flags.push("surgery");
     return "Previous intraocular surgery";
+  }},
+  uveitis_history: { rule: "hxO.flags contains uveitis", step: "hx_ocular", apply: function (V) {
+    if (!V.hxO.flags) V.hxO.flags = [];
+    if (V.hxO.flags.indexOf("uveitis") < 0) V.hxO.flags.push("uveitis");
+    return "History of uveitis";
+  }},
+  herpes_history: { rule: "hxO.flags contains herpes", step: "hx_ocular", apply: function (V) {
+    if (!V.hxO.flags) V.hxO.flags = [];
+    if (V.hxO.flags.indexOf("herpes") < 0) V.hxO.flags.push("herpes");
+    return "History of ocular herpes";
   }}
 };
 

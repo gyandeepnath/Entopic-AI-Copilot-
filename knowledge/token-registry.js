@@ -5304,6 +5304,21 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "herpes_history": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 8,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "heterochromia": {
     "type_hint": "sign",
     "sources": [
@@ -13285,6 +13300,21 @@ var TOKEN_REGISTRY = {
     },
     "reachable": true
   },
+  "uveitis_history": {
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "dictionary",
+      "engine_derived"
+    ],
+    "usage": {
+      "req": 0,
+      "sup": 15,
+      "con": 0,
+      "temporal": 0,
+      "tests": 0
+    },
+    "reachable": true
+  },
   "v_pattern": {
     "type_hint": "symptom",
     "sources": [
@@ -13982,8 +14012,8 @@ var TOKEN_REGISTRY = {
 };
 
 var TOKEN_REGISTRY_STATS = {
-  "total": 982,
-  "reachable": 898,
+  "total": 984,
+  "reachable": 900,
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 82,

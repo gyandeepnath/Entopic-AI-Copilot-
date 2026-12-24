@@ -66,13 +66,13 @@ var KB_EXPANSION = [
 
 /* ═══ UVEITIS / INFLAMMATION ═══ */
 { "name": "Fuchs Heterochromic Uveitis", "domain": "Anterior / Uveitis", "route": "anterior",
-  "req": ["cells_present"], "sup": ["heterochromia", "iris_atrophy", "blur", "gradual_blur", "floaters", "young_age", "reduced_vision", "chronic_irritation"],
+  "req": ["cells_present"], "sup": ["heterochromia", "iris_atrophy", "blur", "gradual_blur", "floaters", "young_age", "reduced_vision", "chronic_irritation", "uveitis_history"],
   "con": ["pain_severe", "purulent_discharge", "itching_dominant", "redness"], "temporal": ["chronic"], "tests": ["stellate_KPs"], "exclusions": [] },
 { "name": "Sarcoid Uveitis", "domain": "Anterior / Uveitis", "route": "anterior",
-  "req": ["pain", "recurrent_episode"], "sup": ["photophobia", "redness", "floaters", "autoimmune_history", "reduced_vision", "cells_present", "synechiae"],
+  "req": ["pain", "recurrent_episode"], "sup": ["photophobia", "redness", "floaters", "autoimmune_history", "reduced_vision", "cells_present", "synechiae", "uveitis_history"],
   "con": ["purulent_discharge", "itching_dominant"], "temporal": ["chronic", "recurrent"], "tests": ["cells_present"], "exclusions": [] },
 { "name": "Toxoplasma Retinochoroiditis", "domain": "Anterior / Uveitis", "route": "retina",
-  "req": ["floaters", "recurrent_episode"], "sup": ["reduced_vision", "vision_hazy", "central_scotoma", "photophobia", "young_age"],
+  "req": ["floaters", "recurrent_episode"], "sup": ["reduced_vision", "vision_hazy", "central_scotoma", "photophobia", "young_age", "uveitis_history"],
   "con": ["purulent_discharge", "itching_dominant", "redness"], "temporal": ["acute", "recurrent"], "tests": ["fundal_lesion", "chorioretinal_scar"], "exclusions": [] },
 { "name": "Sympathetic Ophthalmia", "domain": "Anterior / Uveitis", "route": "urgent",
   "req": ["reduced_vision", "trauma_history"], "sup": ["pain", "photophobia", "post_surgery", "floaters", "recent_eye_trauma", "cells_present", "distortion"],
@@ -396,10 +396,10 @@ var KB_EXPANSION = [
 
 /* Uveitis / inflammatory */
 { "name": "Vogt-Koyanagi-Harada Disease", "domain": "Anterior / Uveitis", "route": "urgent",
-  "req": ["subretinal_fluid", "headache"], "sup": ["reduced_vision", "bilateral", "photophobia", "floaters", "redness", "recurrent_episode"],
+  "req": ["subretinal_fluid", "headache"], "sup": ["reduced_vision", "bilateral", "photophobia", "floaters", "redness", "recurrent_episode", "uveitis_history"],
   "con": ["itching_dominant", "purulent_discharge", "gradual_onset"], "temporal": ["acute"], "tests": ["cells_present"], "urgent": true, "exclusions": [] },
 { "name": "Behcet Disease (Ocular)", "domain": "Anterior / Uveitis", "route": "urgent",
-  "req": ["hypopyon", "recurrent_episode"], "sup": ["pain", "redness", "floaters", "reduced_vision", "photophobia", "retinal_ischemia"],
+  "req": ["hypopyon", "recurrent_episode"], "sup": ["pain", "redness", "floaters", "reduced_vision", "photophobia", "retinal_ischemia", "uveitis_history"],
   "con": ["itching_dominant", "gradual_onset", "purulent_discharge"], "temporal": ["recurrent", "acute"], "tests": ["cells_present"], "urgent": true, "exclusions": [] },
 
 /* Medical / vascular retina */
@@ -436,7 +436,7 @@ var KB_EXPANSION = [
 
 /* Glaucoma / anterior-segment */
 { "name": "Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)", "domain": "Glaucoma", "route": "glaucoma",
-  "req": ["high_iop", "recurrent_episode"], "sup": ["halos", "blur", "pain", "corneal_edema", "cells_present", "reduced_vision"],
+  "req": ["high_iop", "recurrent_episode"], "alt_req": [["high_iop", "uveitis_history"]], "sup": ["halos", "blur", "pain", "corneal_edema", "cells_present", "reduced_vision", "uveitis_history"],
   "con": ["synechiae", "itching_dominant", "purulent_discharge"], "temporal": ["recurrent", "acute"], "tests": ["very_high_iop", "cells_present"], "exclusions": [] },
 { "name": "Iridocorneal Endothelial (ICE) Syndrome", "domain": "Glaucoma", "route": "glaucoma",
   "req": ["corneal_edema", "iris_atrophy"], "sup": ["high_iop", "blur", "reduced_vision", "glare", "older_age", "heterochromia"],
@@ -539,7 +539,7 @@ var KB_EXPANSION = [
 
 /* Necrotizing retinitis (urgent, sight-threatening) */
 { "name": "Acute Retinal Necrosis (ARN)", "domain": "Retina", "route": "urgent",
-  "req": ["pain", "floaters"], "sup": ["redness", "reduced_vision", "photophobia", "retinal_ischemia", "vitreous_cells", "field_loss"],
+  "req": ["pain", "floaters"], "sup": ["redness", "reduced_vision", "photophobia", "retinal_ischemia", "vitreous_cells", "field_loss", "herpes_history"],
   "con": ["itching_dominant", "gradual_onset", "purulent_discharge"], "temporal": ["acute"], "tests": ["vitreous_cells"], "urgent": true, "exclusions": [] },
 { "name": "Cytomegalovirus (CMV) Retinitis", "domain": "Retina", "route": "retina",
   "req": ["floaters", "field_loss"], "sup": ["reduced_vision", "retinal_ischemia", "dark_spots", "autoimmune_history"],
@@ -609,7 +609,7 @@ var KB_EXPANSION = [
 
 /* Uveitis */
 { "name": "Juvenile Idiopathic Arthritis (JIA) Uveitis", "domain": "Anterior / Uveitis", "route": "anterior",
-  "req": ["young_age", "synechiae"], "sup": ["cells_present", "recurrent_episode", "corneal_opacity_band", "reduced_vision", "autoimmune_history"],
+  "req": ["young_age", "synechiae"], "sup": ["cells_present", "recurrent_episode", "corneal_opacity_band", "reduced_vision", "autoimmune_history", "uveitis_history"],
   "con": ["pain_severe", "purulent_discharge", "redness", "older_age"], "temporal": ["chronic", "recurrent"], "tests": ["cells_present"], "exclusions": [] },
 { "name": "Tubulointerstitial Nephritis & Uveitis (TINU)", "domain": "Anterior / Uveitis", "route": "anterior",
   "req": ["cells_present", "autoimmune_history"], "sup": ["pain", "photophobia", "redness", "reduced_vision", "recurrent_episode", "young_age"],
@@ -908,7 +908,7 @@ var KB_EXPANSION = [
   "req": ["reduced_vision", "unequal_refractive_error"], "sup": ["suppression", "unequal_vision", "young_age", "family_history"],
   "con": ["manifest_squint", "sudden_onset", "pain", "older_age"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Uveitic Glaucoma", "domain": "Glaucoma", "route": "glaucoma",
-  "req": ["high_iop", "cells_present"], "sup": ["keratic_precipitates", "reduced_vision"],
+  "req": ["high_iop", "cells_present"], "sup": ["keratic_precipitates", "reduced_vision", "uveitis_history"],
   "con": ["itching_dominant", "gradual_onset", "normal_iop"], "temporal": ["acute", "subacute"], "tests": ["high_iop"], "exclusions": [] },
 { "name": "Contact Lens Overwear (Corneal Hypoxia)", "domain": "Cornea", "route": "anterior",
   "req": ["contact_lens_intolerance", "pain"], "sup": ["redness", "photophobia", "foreign_body_sensation", "watering", "reduced_wear_time"],
@@ -996,10 +996,10 @@ var KB_EXPANSION = [
   "req": ["epicanthal_fold"], "sup": ["paediatric_age","eye_inward","bilateral","family_history"],
   "con": ["diplopia","constant_deviation","reduced_vision","pain","redness"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Herpes Simplex Blepharoconjunctivitis (Primary Vesicular)", "domain": "Surface & Lids", "route": "surface",
-  "req": ["lid_vesicles"], "sup": ["follicles","preauricular_node","watery_discharge","paediatric_age","redness","fever"],
+  "req": ["lid_vesicles"], "sup": ["follicles","preauricular_node","watery_discharge","paediatric_age","redness","fever", "herpes_history"],
   "con": ["dermatomal_rash","itching_dominant","purulent_discharge","bilateral"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Herpes Zoster Ophthalmicus (Periocular Skin, No Keratitis)", "domain": "Surface & Lids", "route": "surface",
-  "req": ["dermatomal_rash"], "sup": ["older_age","pain","lid_vesicles","headache","immunosuppression_history"],
+  "req": ["dermatomal_rash"], "sup": ["older_age","pain","lid_vesicles","headache","immunosuppression_history", "herpes_history"],
   "con": ["photophobia","reduced_corneal_sensation","punctate_staining","reduced_vision","bilateral"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 { "name": "Periocular Necrotising Fasciitis", "domain": "Surface & Lids", "route": "urgent", "urgent": true,
   "req": ["lid_skin_necrosis"], "sup": ["pain_severe","fever","redness","recent_eye_trauma","immunosuppression_history","reduced_vision"],
@@ -1138,10 +1138,10 @@ var KB_EXPANSION = [
 
 /* ═══ Batch 20B (2026-12-15) — clinic expansion: cornea ═══ */
 { "name": "Herpes Simplex Stromal Keratitis (Immune / Necrotizing)", "domain": "Cornea", "route": "anterior",
-  "req": ["stromal_inflammation","reduced_corneal_sensation"], "sup": ["recurrent_episode","new_vessels_cornea","reduced_vision","photophobia","redness","pain"],
+  "req": ["stromal_inflammation","reduced_corneal_sensation"], "sup": ["recurrent_episode","new_vessels_cornea","reduced_vision","photophobia","redness","pain", "herpes_history"],
   "con": ["purulent_discharge","itching_dominant","bilateral","contact_lens_use"], "temporal": ["recurrent","subacute"], "tests": [], "exclusions": [] },
 { "name": "Herpes Simplex Endotheliitis (Disciform Keratitis)", "domain": "Cornea", "route": "anterior",
-  "req": ["disciform_edema"], "sup": ["keratic_precipitates","reduced_corneal_sensation","recurrent_episode","reduced_vision","corneal_edema","photophobia_mild","halos"],
+  "req": ["disciform_edema"], "sup": ["keratic_precipitates","reduced_corneal_sensation","recurrent_episode","reduced_vision","corneal_edema","photophobia_mild","halos", "herpes_history"],
   "con": ["purulent_discharge","stromal_infiltrate","guttata","itching_dominant"], "temporal": ["subacute","recurrent"], "tests": [], "exclusions": [] },
 { "name": "Microsporidial Keratoconjunctivitis", "domain": "Cornea", "route": "anterior",
   "req": ["raised_multifocal_epithelial_lesions"], "sup": ["follicles","foreign_body_sensation","redness","watering","photophobia","reduced_vision"],
@@ -1406,7 +1406,7 @@ var KB_EXPANSION = [
   "req": ["cyclodialysis_cleft"], "sup": ["trauma_history","normal_iop","choroidal_folds","shallow_ac","reduced_vision","distortion","post_surgery"],
   "con": ["high_iop","itching_dominant","purulent_discharge"], "temporal": ["subacute","chronic"], "tests": [], "exclusions": [] },
 { "name": "Uveitic Pupillary Block (Iris Bombe)", "domain": "Glaucoma", "route": "urgent", "urgent": true,
-  "req": ["iris_bombe","posterior_synechiae"], "sup": ["high_iop","cells_present","keratic_precipitates","recurrent_episode","pain","redness","reduced_vision"],
+  "req": ["iris_bombe","posterior_synechiae"], "sup": ["high_iop","cells_present","keratic_precipitates","recurrent_episode","pain","redness","reduced_vision", "uveitis_history"],
   "con": ["post_surgery","itching_dominant","purulent_discharge"], "temporal": ["acute","subacute"], "tests": ["very_high_iop"], "exclusions": [] },
 { "name": "Iridociliary Cysts (Pseudoplateau Iris)", "domain": "Glaucoma", "route": "glaucoma",
   "req": ["iridociliary_cyst"], "sup": ["young_adult_age","bilateral","high_iop","halos","shallow_ac"],
@@ -1593,7 +1593,7 @@ var KB_EXPANSION = [
   "req": ["pseudohypopyon"], "sup": ["malignancy_history","paediatric_age","high_iop","hyphema_visible","heterochromia","cells_present","reduced_vision"],
   "con": ["itching_dominant","purulent_discharge","post_surgery"], "temporal": ["subacute"], "tests": [], "exclusions": [] },
 { "name": "Uveitic Macular Oedema", "domain": "Anterior / Uveitis", "route": "retina",
-  "req": ["cystoid_macular_edema_cme"], "sup": ["vitreous_cells","cells_present","recurrent_episode","central_blur","distortion","reduced_vision"],
+  "req": ["cystoid_macular_edema_cme"], "sup": ["vitreous_cells","cells_present","recurrent_episode","central_blur","distortion","reduced_vision", "uveitis_history"],
   "con": ["post_surgery","diabetes_history","pain_severe"], "temporal": ["subacute","chronic"], "tests": [], "exclusions": [] },
 { "name": "Relentless Placoid Chorioretinitis", "domain": "Anterior / Uveitis", "route": "retina",
   "req": ["multiple_placoid_lesions"], "sup": ["central_scotoma","bilateral","young_adult_age","reduced_vision","recurrent_episode","vitreous_cells"],

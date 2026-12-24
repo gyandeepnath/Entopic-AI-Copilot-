@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Past uveitis and past herpes count as history, not a recurrence (v1.19.36, KB 1.19.19)
+
+**Why:** founder decision 14 ("Own sign, as support"). Both ticks added
+`recurrent_episode`, which 8 conditions require, so a painless lid lump with past
+uveitis put Sebaceous Gland Carcinoma first, a red eye with past herpes put Ligneous
+Conjunctivitis first, and a painful red eye with past herpes put Sarcoid Uveitis first.
+
+**What:**
+- The past uveitis tick adds `uveitis_history` and the past herpes tick adds
+  `herpes_history`. Both are background tokens: they support a diagnosis but cannot
+  create one alone.
+- `uveitis_history` supports 15 uveitis conditions and `herpes_history` supports 8
+  herpes conditions (22 conditions, Herpetic Anterior Uveitis in both lists).
+- Posner-Schlossman Syndrome gets a second route (`alt_req`): raised pressure with
+  past uveitis. With it, raised pressure and past uveitis still put it first.
+- A true recurrence is still recorded as onset "Recurrent", which reaches all 8
+  conditions as before.
+- Across all 818 conditions' test presentations, no condition outside the 22
+  changed. The 22 changed conditions' sign-offs were removed and need signing again.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Best disease and choroideremia: a fundus finding each, family history kept as a second route (v1.19.35, KB 1.19.18)
 
 **Why:** founder decision 13 ("Add both, blur optional", then "Build it, reword it").
