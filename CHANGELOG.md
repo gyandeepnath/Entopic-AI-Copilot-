@@ -6,6 +6,18 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Only an administrator sets the AI connection (v1.19.60, KB 1.19.40)
+
+**Why:** founder decision 37, fix 2. Any signed-in user could set the AI key or proxy, which
+decides whether de-identified clinical text leaves the device and bills the practice. Cloud sync
+was already admin-only for the same reason.
+
+**What (`js/app.js`):** the Account card shows "Configure AI connection" only to an
+administrator; others see "Only an administrator can set up the AI connection." Saving from the
+dialog checks the same rule. A key a non-admin saved earlier is not removed.
+
+---
+
 ## 2026-12-24 — Stronger key for the cloud copy (v1.19.59, KB 1.19.40)
 
 **Why:** founder decision 37 ("All five"), fix 1. The cloud copy's key was derived with 150,000

@@ -68,7 +68,7 @@ function closeModal(id) {
 }
 
 function saveApiKeyFromModal() {
-  var inp = document.getElementById("inp_apikey");
+  if (typeof isAdmin !== "function" || !isAdmin()) { alert("Only an administrator can set up the AI connection."); closeModal("modalApiKey"); return; } var inp = document.getElementById("inp_apikey"); /* decision 37: admin only, as for cloud sync; it decides what leaves the device and who is billed */
   var key = inp ? inp.value.trim() : "";
   var proxy = ((document.getElementById("inp_llmproxy") || {}).value || "").trim();
   var ptok = ((document.getElementById("inp_llmproxytok") || {}).value || "").trim();
@@ -595,7 +595,7 @@ function homeSecAccount() {
     '<div class="home-settings" style="margin-top:8px">' +
       '<div class="home-settings-title">AI Interpretive Engine (Claude API)</div>' +
       '<div class="home-settings-desc">Optional. Provides clinical remarks and speech parsing. The diagnostic engine runs fully offline without this.</div>' +
-      '<button class="btn btn-s" onclick="openModal(\'modalApiKey\')" style="font-size:.62rem">' + ((API_KEY || viaProxy) ? "Update AI connection" : "Configure AI connection") + '</button>' +
+      ((typeof isAdmin === "function" && isAdmin()) ? '<button class="btn btn-s" onclick="openModal(\'modalApiKey\')" style="font-size:.62rem">' + ((API_KEY || viaProxy) ? "Update AI connection" : "Configure AI connection") + '</button>' : '<div class="home-settings-status">Only an administrator can set up the AI connection.</div>') +
       apiStatus +
     '</div>' +
     (typeof privacyAccountCard === "function" ? privacyAccountCard() : "") + (typeof displayCardHtml === "function" ? displayCardHtml() : "") + (typeof inviteCardHtml === "function" ? inviteCardHtml() : "") + (typeof usageAccountCardHtml === "function" ? usageAccountCardHtml() : "") +
