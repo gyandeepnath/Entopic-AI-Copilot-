@@ -232,13 +232,72 @@ function dxNoteLines(state) {
   return L;
 }
 
+/* ═══ NOTE FOR THE NEXT CLINICIAN (founder ask, 2026-12-25) ═══════
+   Something the next clinician or department should know (the patient was
+   uncooperative, answers were unreliable, an interpreter is needed). Written
+   on the Plan step; shown at the start of the patient's next visit, printed in
+   the referral letter, or both. */
+var HANDOVER_FOR = ["Next visit", "The referral", "Both"];
+var HANDOVER_CHIPS = ["Uncooperative", "Responses unreliable", "Anxious", "Needs an interpreter",
+  "Needs a carer present", "Limited mobility", "Hard of hearing"];
+function handoverAddChip(word) {
+  if (typeof V === "undefined" || !V || !V.plan) return;
+  var t = _dxStr(V.plan.handover);
+  if (t.toLowerCase().indexOf(word.toLowerCase()) < 0) V.plan.handover = t ? t + "; " + word : word;
+  if (!V.plan.handover_for) V.plan.handover_for = "Next visit";
+  if (typeof renderMain === "function") renderMain();
+}
+function handoverCardHtml() {
+  var p = (typeof V !== "undefined" && V && V.plan) ? V.plan : {};
+  var forNow = p.handover_for || "";
+  return '<div class="dv"><span>Note for the next clinician</span></div>' +
+    '<div style="font-size:.56rem;color:var(--sv);margin-bottom:4px">For what the next clinician or department should know, such as cooperation, ' +
+      'reliability of answers or help the patient needs. Not part of the diagnosis.</div>' +
+    '<div style="margin-bottom:4px">' + HANDOVER_CHIPS.map(function (c) {
+      return '<button type="button" class="btn btn-s" style="font-size:.54rem;margin:0 3px 3px 0" onclick="handoverAddChip(\'' + c + '\')">' + escHtml(c) + '</button>';
+    }).join("") + '</div>' +
+    '<div class="fg"><div class="fi full"><label>Note</label>' +
+      '<textarea oninput="V.plan.handover=this.value" placeholder="e.g. Child uncooperative for dilated fundus; repeat with a parent present">' + escHtml(p.handover || "") + '</textarea></div>' +
+    '<div class="fi"><label>Show it</label><select onchange="V.plan.handover_for=this.value">' +
+      '<option value="">—</option>' + HANDOVER_FOR.map(function (o) {
+        return '<option' + (forNow === o ? ' selected' : '') + '>' + escHtml(o) + '</option>';
+      }).join("") + '</select></div></div>';
+}
+/* The newest note left for the next visit by an earlier, finished visit. */
+function handoverFromLastVisit() {
+  if (typeof getPatientVisits !== "function" || typeof CP === "undefined" || !CP) return null;
+  var vs = getPatientVisits(CP) || [];
+  for (var i = 0; i < vs.length; i++) {
+    var v = vs[i];
+    if (!v || v.id === CV || v.status !== "completed" || !v.data || !v.data.plan) continue;
+    var p = v.data.plan, t = _dxStr(p.handover);
+    if (!t) continue;
+    if (p.handover_for && p.handover_for !== "Next visit" && p.handover_for !== "Both") continue;
+    return { date: v.date || "", text: t, by: _dxStr(v.clinician || (v.data && v.data.clinician)) };
+  }
+  return null;
+}
+function handoverBannerHtml() {
+  var n = handoverFromLastVisit();
+  if (!n) return "";
+  return '<div class="alert-box warn" style="font-size:.62rem;line-height:1.5"><b>Note from the last visit' +
+    (n.date ? ' (' + escHtml(String(n.date).slice(0, 10)) + ')' : '') + ':</b> ' + escHtml(n.text) + '</div>';
+}
+function handoverLetterLine(visit) {
+  var p = visit && visit.plan;
+  if (!p || !_dxStr(p.handover)) return "";
+  if (p.handover_for !== "The referral" && p.handover_for !== "Both") return "";
+  return "Please note: " + _dxStr(p.handover) + "\n\n";
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     dxChosen: dxChosen, dxDiagnoses: dxDiagnoses, dxDifferentials: dxDifferentials, dxSummary: dxSummary,
     dxItemText: dxItemText, dxChoiceFor: dxChoiceFor, dxUrgentLeftOut: dxUrgentLeftOut, dxPut: dxPut,
     dxSet: dxSet, dxTakeOut: dxTakeOut, dxPutBack: dxPutBack, planItems: planItems, planWrite: planWrite,
     dxTyped: dxTyped, dxKeepTyped: dxKeepTyped,
-    dxNoteLines: dxNoteLines, DX_NONE_TEXT: DX_NONE_TEXT
+    dxNoteLines: dxNoteLines, DX_NONE_TEXT: DX_NONE_TEXT,
+    handoverFromLastVisit: handoverFromLastVisit, handoverLetterLine: handoverLetterLine
   };
 }
 

@@ -178,7 +178,8 @@ function pgDemo() {
 function pgCC() {
   var h = '<div class="card">' +
     '<div class="card-t">Chief Complaint</div>' +
-    '<div class="card-s">Presenting complaint with structured history</div>';
+    '<div class="card-s">Presenting complaint with structured history</div>' +
+    (typeof handoverBannerHtml === "function" ? handoverBannerHtml() : "");
 
   /* Free-text with voice button */
   h += '<div class="fi full" style="margin-bottom:12px">' +

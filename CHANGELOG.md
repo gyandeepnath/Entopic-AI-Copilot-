@@ -5,6 +5,14 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.75 / KB 1.19.44 — A note for the next clinician (founder ask, part 3)
+
+- The Plan step has a new Note for the next clinician, for what the next clinician or department should know: the patient was uncooperative, answers were unreliable, an interpreter or a carer is needed, and so on. Quick buttons add the common ones, and you can write anything else.
+- You choose where it goes: the next visit, the referral, or both. A note for the next visit shows at the top of the Chief Complaint page when the patient's next visit starts, with the date of the visit that left it. A note for the referral is printed in the referral letter as "Please note:". Only finished visits hand a note on.
+- The note is kept with the visit's record and shown in the full record. It is not part of the diagnosis and is not sent in the de-identified research or registry data.
+- New test: tests/handover-note.test.js.
+
+---
 ## v1.19.74 / KB 1.19.44 — Lens advice goes into the prescription with one tap, and frame advice (founder ask, part 5)
 
 - The spectacle advisor now has a button that puts its lens type, material and essential coating into the prescription's lens boxes. It fills only the boxes not chosen yet, so a choice already made is kept, and each one can still be changed. For a child under 16 it picks polycarbonate, for impact safety.

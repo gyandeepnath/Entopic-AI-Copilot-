@@ -641,6 +641,8 @@ function generateReferralLetter() {
     ? "Reason for referral and plan so far:\n" + _plan.map(function (t) { return "  - " + t; }).join("\n") + "\n\n"
     : "Reason for referral: Further evaluation and management\n\n";
 
+  letter += (typeof handoverLetterLine === "function") ? handoverLetterLine(V) : "";
+
   /* Sign off */
   letter += "Thank you for seeing this patient.\n\n";
   letter += "Yours sincerely,\n\n\n";

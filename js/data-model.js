@@ -1593,7 +1593,11 @@ function blankVisit() {
     plan: {
       mgmt: "", followup: "", education: "",
       ref_to: "", ref_urgency: "",
-      ref_letter: ""
+      ref_letter: "",
+      /* A note carried to the next clinician (founder ask, 2026-12-25):
+         shown at the start of this patient's next visit, and/or printed in
+         the referral letter, as handover_for says. */
+      handover: "", handover_for: ""
     },
 
     /* Optional modules switched on for this visit */

@@ -458,6 +458,8 @@ function pgPlan() {
         '</select></div>' +
     '</div>' +
 
+    handoverCardHtml() +
+
     /* Results back from the investigation queue, waiting for this clinician
        to verify — shown before ordering anything further. */
     (typeof invReviewBlock === "function" ? invReviewBlock() : "") +

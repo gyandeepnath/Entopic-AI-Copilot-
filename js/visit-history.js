@@ -617,11 +617,12 @@ function visitFields(d) {
   if (!d) return out;
   var row = function (l, v) { return { label: l, value: _vfText(v) }; }, p = d.plan || {};
   var dxText = function (x) { return dxItemText(x) + (x.code ? " [" + x.code + "]" : ""); };
-  var extra = Object.keys(p).filter(function (k) { return ["mgmt", "followup", "education", "ref_to", "ref_urgency", "ref_letter"].indexOf(k) < 0; });
+  var extra = Object.keys(p).filter(function (k) { return ["mgmt", "followup", "education", "ref_to", "ref_urgency", "ref_letter", "handover", "handover_for"].indexOf(k) < 0; });
   sec("Diagnosis and plan", [row("Diagnosis", dxDiagnoses(d).map(dxText).join("; ")), row("Differential", dxDifferentials(d).map(dxText).join("; ")),
     row("Added, then deleted", (Array.isArray(d.dx_removed) ? d.dx_removed : []).map(function (x) { return x && x.text; }).filter(Boolean).join("; "))]
     .concat(planItems(d).map(function (t, i) { return row(i ? "" : "Plan", t); }),
-      [row("Follow-up", p.followup), row("Advice given", p.education), row("Referred to", p.ref_to), row("Referral urgency", p.ref_urgency), row("Referral letter", p.ref_letter)],
+      [row("Follow-up", p.followup), row("Advice given", p.education), row("Referred to", p.ref_to), row("Referral urgency", p.ref_urgency), row("Referral letter", p.ref_letter),
+       row("Note for the next clinician", p.handover), row("Note shown", p.handover_for)],
       extra.map(function (k) { return row(_vfName(k), p[k]); })));
   sec("Complaint", [row("Complaint", d.cc), row("Dictated words", d.cc_dictation && d.cc_dictation !== d.cc ? d.cc_dictation : ""),
     row("Note, as edited", d.cc_doc_edited ? d.cc_doc : ""),
