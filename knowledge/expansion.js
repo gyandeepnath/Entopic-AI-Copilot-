@@ -119,7 +119,7 @@ var KB_EXPANSION = [
   "con": ["itching_dominant", "normal_iop", "bilateral"], "temporal": ["chronic"], "tests": ["increased_cd"], "exclusions": [] },
 { "name": "Juvenile Open Angle Glaucoma", "domain": "Glaucoma", "route": "glaucoma",
   "req": ["high_iop", "young_age"], "sup": ["family_history_glaucoma", "myopia", "increased_cd", "nrr_thinning", "field_defect", "cd_asymmetry"],
-  "con": ["older_age", "pain_severe", "redness", "normal_iop"], "temporal": ["chronic", "progressive"], "tests": ["increased_cd", "nrr_thinning"], "exclusions": [] },
+  "con": ["older_age", "pain_severe", "redness", "normal_iop", "steroid_history", "uveitis_history", "trauma_history", "pigment_dispersion"], "temporal": ["chronic", "progressive"], "tests": ["increased_cd", "nrr_thinning"], "exclusions": [] },
 
 /* ═══ NEURO-OPHTHALMOLOGY ═══ */
 { "name": "Giant Cell Arteritis (Arteritic AION)", "domain": "Neuro-Ophthalmic", "route": "urgent",
@@ -908,7 +908,7 @@ var KB_EXPANSION = [
   "req": ["reduced_vision", "unequal_refractive_error"], "sup": ["suppression", "unequal_vision", "young_age", "family_history", "amblyopia_history"],
   "con": ["manifest_squint", "sudden_onset", "pain", "older_age"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 { "name": "Uveitic Glaucoma", "domain": "Glaucoma", "route": "glaucoma",
-  "req": ["high_iop", "cells_present"], "sup": ["keratic_precipitates", "reduced_vision", "uveitis_history"],
+  "req": ["high_iop", "cells_present"], "alt_req": [["high_iop", "uveitis_history"]], "sup": ["keratic_precipitates", "reduced_vision", "uveitis_history"],
   "con": ["itching_dominant", "gradual_onset", "normal_iop"], "temporal": ["acute", "subacute"], "tests": ["high_iop"], "exclusions": [] },
 { "name": "Contact Lens Overwear (Corneal Hypoxia)", "domain": "Cornea", "route": "anterior",
   "req": ["contact_lens_intolerance", "pain"], "sup": ["redness", "photophobia", "foreign_body_sensation", "watering", "reduced_wear_time"],

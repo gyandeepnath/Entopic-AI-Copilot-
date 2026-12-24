@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Juvenile open-angle glaucoma reaches patients under 40 (v1.19.56, KB 1.19.38)
+
+**Why:** founder decision 34 ("Under 40"). The entry needed an age under 18, so it rarely
+appeared in young adults, although it is defined as glaucoma diagnosed before 40 (Selvan et al.,
+Surv Ophthalmol 2022;67(4):1099–1117, doi:10.1016/j.survophthal.2021.09.001).
+
+**What:**
+- `knowledge/age-classification.js`: the suggested age bracket for Juvenile Open Angle Glaucoma is
+  `under_40_age` (was `paediatric_age`). It stays a suggestion the founder can change on the
+  Age Brackets screen.
+- `knowledge/expansion.js`: Juvenile Open Angle Glaucoma now counts a recorded steroid, past
+  uveitis, trauma or pigment dispersion against itself, so the matching secondary glaucoma ranks
+  above it in a young adult.
+- Uveitic Glaucoma gains a second route, high pressure with past uveitis (`alt_req`). Before,
+  it needed cells in the anterior chamber, so a quiet eye with a uveitis history never listed it.
+
+**Measured:** the typical juvenile case at 25 and 35 rises from 3rd (28%) to 1st (94%); at 45 it
+is unchanged. High pressure with cupping at 25–35 lists it 2nd (68%, was 6th at 17%). With a
+steroid, uveitis, trauma or pigment dispersion at 20, 25 and 35, the secondary glaucoma ranks
+above it in all 18 cases. 818 own cases: 13 lists change, no condition's own case ranks lower;
+no warning or urgent row lost; the 57 sparse visits are unchanged; no sign-offs reset.
+
+---
+
 ## 2026-12-24 — The empty list says what to check for a child's reduced vision (v1.19.55, KB 1.19.37)
 
 **Why:** founder decision 33 ("Add the note"). With only reduced vision recorded, a child's

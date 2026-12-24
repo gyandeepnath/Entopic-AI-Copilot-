@@ -59,7 +59,7 @@ var KB_AGE_BRACKET = {
   "Primary Congenital Glaucoma":                               "paediatric_age",
 
   /* Name states a juvenile form */
-  "Juvenile Open Angle Glaucoma":                              "paediatric_age",
+  "Juvenile Open Angle Glaucoma":                              "under_40_age",
   "Juvenile Idiopathic Arthritis (JIA) Uveitis":               "paediatric_age",
 
   /* Amblyopia is a disorder of visual development, i.e. of childhood */
