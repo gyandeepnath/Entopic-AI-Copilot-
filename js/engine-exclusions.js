@@ -134,6 +134,132 @@ function applyExclusions(results, tokens) {
   return results;
 }
 
+/* ═══════════════════════════════════════════════════════════════ */
+/* STAGE 8a: NORMAL RESULTS ARGUE AGAINST (founder ask, 2026-12-25)  */
+/*                                                                  */
+/* Until v1.19.70 a normal result changed nothing: open angles on   */
+/* gonioscopy left angle-closure glaucoma at 80%, a clear lens left  */
+/* nuclear cataract at 68%. Only normal IOP was ever read.           */
+/*                                                                  */
+/* A rule fires only on what was ENTERED in BOTH eyes and is normal  */
+/* in both. An empty box is never normal, and visits made before     */
+/* boxes started empty (v1.19.19) are skipped, because their normal  */
+/* words were pre-filled, not entered. A condition is lowered only   */
+/* where the rule's finding is one it rests on (required or its own  */
+/* tests: x NORMAL_RESULT_DEFINING) or supports it (x _SUPPORT), and */
+/* only when none of those findings is present anyway. Urgent        */
+/* conditions move less and are never taken off; alerts are         */
+/* computed separately and do not read this.                         */
+/* ═══════════════════════════════════════════════════════════════ */
+
+function _nrTxt(v) { return String(v === null || v === undefined ? "" : v).toLowerCase().trim(); }
+/* Normal wording, with negated mentions ("no drusen") taken out first. */
+function _nrTextNormal(v, keywords) {
+  var t = _nrTxt(v);
+  if (!t) return false;
+  if (/view|not seen|unable|poor|hazy|limited|ungrad|not done|not assessed|n\/a|\?/.test(t)) return false;
+  var stripped = t.replace(/\b(no|nil|without|absent|free of)\s+[a-z\-]+/g, " ");
+  for (var i = 0; i < keywords.length; i++) if (stripped.indexOf(keywords[i]) >= 0) return false;
+  return /\b(normal|clear|wnl|nad|flat|healthy|pink|quiet|white|preserved|well[- ]?defined|no breaks|attached|intact)\b/.test(t);
+}
+function _nrGrade0(v) { var t = _nrTxt(v); return t === "0" || t === "0.0" || t === "clear" || t === "none"; }
+function _nrBoth(fn) { return fn("od") && fn("os"); }
+function _nrEye(V, root, eye) { return V && V[root] && V[root][eye] ? V[root][eye] : null; }
+
+var NORMAL_RESULT_RULES = [
+  { id: "lens_clear", label: "a clear lens in both eyes (LOCS 0)", alsoLens: true,
+    test: function (V) { return _nrBoth(function (e) { var s = _nrEye(V, "sl", e);
+      return !!s && _nrGrade0(s.ns) && _nrGrade0(s.c) && _nrGrade0(s.psc); }); },
+    against: ["nuclear_sclerosis_grade_2", "nuclear_sclerosis_grade_3", "nuclear_sclerosis_grade_4", "cortical_opacity",
+      "psc_opacity", "white_cataract", "lens_opacity", "morgagnian_cataract", "anterior_polar_opacity",
+      "anterior_subcapsular_opacity", "polychromatic_cataract", "snowflake_cataract", "cerulean_opacities",
+      "lamellar_cataract", "sutural_cataract", "oil_droplet_cataract", "sunflower_cataract", "atopic_shield_cataract"] },
+  { id: "angle_open", label: "open angles on gonioscopy in both eyes",
+    test: function (V) { return _nrBoth(function (e) { var g = _nrEye(V, "gon", e); if (!g) return false;
+      var seen = 0, ok = true;
+      ["s", "n", "i", "t"].forEach(function (q) { var t = _nrTxt(g[q]); if (!t) return; seen++;
+        if (!(/\b(open|wide)\b/.test(t) || /^(grade\s*)?[34]$/.test(t)) || /closed|narrow|slit/.test(t)) ok = false; });
+      return seen > 0 && ok; }); },
+    against: ["narrow_angle", "angle_closure_risk"] },
+  { id: "ac_quiet", label: "no cells or flare in either eye",
+    test: function (V) { return _nrBoth(function (e) { var s = _nrEye(V, "sl", e);
+      return !!s && _nrGrade0(s.cells) && _nrGrade0(s.flare); }); },
+    against: ["cells_present", "flare_present", "cells_2", "cells_3", "cells_4", "flare_2", "flare_3", "flare_4"] },
+  { id: "cornea_clear", label: "a clear cornea in both eyes",
+    test: function (V) { return _nrBoth(function (e) { var s = _nrEye(V, "sl", e);
+      return !!s && _nrTextNormal(s.cornea, ["edema", "oedema", "scar", "opacit", "infiltrat", "ulcer", "dendri", "guttat", "neovasc", "thin", "pannus", "keratic", "kp"]); }); },
+    against: ["corneal_edema", "corneal_scar", "corneal_opacity", "stromal_infiltrate", "epithelial_defect",
+      "dendritic_ulcer", "guttata", "corneal_neovascularization", "corneal_thinning", "pannus", "keratic_precipitates"] },
+  { id: "disc_normal", label: "normal discs in both eyes (cup:disc ratio and rim)",
+    test: function (V) {
+      var hi = (typeof clinThreshold === "function") ? clinThreshold("cd_increased", 0.6) : 0.6;
+      var asym = (typeof clinThreshold === "function") ? clinThreshold("cd_asymmetry", 0.2) : 0.2;
+      var cd = { od: null, os: null };
+      var ok = _nrBoth(function (e) { var f = _nrEye(V, "fun", e); if (!f) return false;
+        var x = parseFloat(f.cd_v); if (!(isFinite(x) && x > 0 && x < hi)) return false; cd[e] = x;
+        return _nrTextNormal(f.nrr, ["thin", "notch"]); });
+      return ok && Math.abs(cd.od - cd.os) <= asym; },
+    against: ["increased_cd", "cd_asymmetry", "nrr_thinning"] },
+  { id: "macula_normal", label: "a normal macula in both eyes",
+    test: function (V) { return _nrBoth(function (e) { var f = _nrEye(V, "fun", e);
+      return !!f && _nrTextNormal(f.mac, ["drusen", "edema", "oedema", "hole", "cnv", "cherry", "pucker", "erm", "atrophy", "star", "haem", "hem"]); }); },
+    against: ["drusen_medium_63_125_m", "macular_edema_clinical", "macular_hole", "subretinal_hemorrhage_cnv",
+      "cherry_red_spot", "erm_macular_pucker", "geographic_atrophy", "macular_star"] },
+  { id: "periphery_normal", label: "a flat retina with no breaks in both eyes",
+    test: function (V) { return _nrBoth(function (e) { var f = _nrEye(V, "fun", e);
+      return !!f && _nrTextNormal(f.periph, ["lattice", "tear", "break", "detach", "hole", "schisis"]); }); },
+    against: ["lattice_degeneration", "retinal_break", "retinal_detachment_partial", "retinoschisis"] }
+];
+
+var NORMAL_RESULT_DEFINING = 0.3, NORMAL_RESULT_SUPPORT = 0.85;
+var NORMAL_RESULT_URGENT_DEFINING = 1, NORMAL_RESULT_URGENT_SUPPORT = 1;
+var NORMAL_RESULT_URGENT_KEEP = 0.25;   /* at or above DX_FLOOR and the derived-alert floor */
+
+/* Which rules fire for this visit. Exported for the panel and tests. */
+function normalResultsFired(V) {
+  if (!V || V.boxes_start_empty !== true) return [];
+  var out = [];
+  for (var i = 0; i < NORMAL_RESULT_RULES.length; i++) {
+    var r = NORMAL_RESULT_RULES[i];
+    try { if (r.test(V)) out.push(r); } catch (e) { /* a malformed box is not a normal result */ }
+  }
+  return out;
+}
+
+function applyNormalResults(results, tokens, V, condOf) {
+  var fired = normalResultsFired(V);
+  if (!fired.length) return results;
+  var has = function (t) { return tokens && (typeof tokens.has === "function" ? tokens.has(t) : tokens.indexOf(t) >= 0); };
+  for (var k = 0; k < results.length; k++) {
+    var r = results[k], c = condOf ? condOf(r.name) : null;
+    if (!c) continue;
+    var defining = [].concat(c.req || [], c.tests || []);
+    (c.alt_req || []).forEach(function (a) { defining = defining.concat(a || []); });
+    var factor = 1, why = [];
+    for (var f = 0; f < fired.length; f++) {
+      var ag = fired[f].against;
+      if (ag.some(has)) continue;            /* the finding is present anyway */
+      /* Some lens conditions name no lens finding at all (Posterior Polar
+         Cataract rests on blur and glare); a clear lens still bears on them. */
+      var inDef = ag.some(function (t) { return defining.indexOf(t) >= 0; }) ||
+        (!!fired[f].alsoLens && /cataract/i.test(c.name) && /lens/i.test(c._domain || c.domain || ""));
+      var inSup = !inDef && ag.some(function (t) { return (c.sup || []).indexOf(t) >= 0; });
+      if (!inDef && !inSup) continue;
+      factor *= r.urgent ? (inDef ? NORMAL_RESULT_URGENT_DEFINING : NORMAL_RESULT_URGENT_SUPPORT)
+                         : (inDef ? NORMAL_RESULT_DEFINING : NORMAL_RESULT_SUPPORT);
+      why.push(fired[f].label);
+    }
+    if (!why.length) continue;
+    var next = r.score * Math.max(factor, 0.25);
+    /* An urgent condition moves down but keeps the strength that put it on
+       the list and raised its warning: one normal test rarely rules it out. */
+    if (r.urgent) next = Math.max(next, Math.min(r.score, NORMAL_RESULT_URGENT_KEEP));
+    r.score = next; r._normalAgainst = why.join("; ");
+  }
+  return results;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { applyExclusions: applyExclusions };
+  module.exports = { applyExclusions: applyExclusions, applyNormalResults: applyNormalResults,
+    normalResultsFired: normalResultsFired, NORMAL_RESULT_RULES: NORMAL_RESULT_RULES };
 }

@@ -188,7 +188,8 @@ function buildExamState() {
       contradicted: (ev.contradicted || []).slice(),
       /* findings that WOULD count against it, set aside to a second problem */
       setAside: (ev.setAside || []).slice(),
-      lessLikelyGiven: d.lessLikelyGiven || ""
+      lessLikelyGiven: d.lessLikelyGiven || "",
+      lowerGivenNormal: d.lowerGivenNormal || ""
     });
   }
 

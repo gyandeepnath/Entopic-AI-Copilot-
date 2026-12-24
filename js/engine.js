@@ -1977,7 +1977,7 @@ function _engineDifferential(tokens) {
   }
 
   /* ── STAGE 8: Apply exclusions ── */
-  results = applyExclusions(results, tokens);
+  results = applyExclusions(results, tokens); if (typeof applyNormalResults === "function") results = applyNormalResults(results, tokens, V, function (n) { return condOf[n]; });
 
   /* ── Sort by score descending, with a BOUNDED urgent nudge ──
      Urgent conditions get a small sort-only bonus so that, when two
@@ -2154,7 +2154,7 @@ function _engineDifferential(tokens) {
       safetyOnly: !!r._gateReason && !(r.score >= DX_FLOOR),
       /* A better-supported condition argued against this one (stage 8). It
          stays in the list, demoted and labelled — never silently removed. */
-      lessLikelyGiven: r._excludedBy || null,
+      lessLikelyGiven: r._excludedBy || null, lowerGivenNormal: r._normalAgainst || null,
       /* Present ONLY on clinician-authored conditions. Every consumer uses
          this to render them distinctly — they are never reviewed content. */
       overlay: r._overlay || null

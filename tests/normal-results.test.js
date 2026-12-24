@@ -1,0 +1,74 @@
+/* ═══════════════════════════════════════════════════════════════ */
+/* NORMAL RESULTS LOWER WHAT THEY ARGUE AGAINST (stage 8a, v1.19.71) */
+/* Founder ask 2026-12-25: open angles left angle-closure glaucoma    */
+/* at 80%, a clear lens left nuclear cataract at 68%.                */
+/* ═══════════════════════════════════════════════════════════════ */
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const path = require("path");
+const { createUiPresenter } = require(path.join(__dirname, "..", "tools/lib/ui-presentation"));
+const P = createUiPresenter();
+
+function run(tokens, mut, age) {
+  const b = P.build({ name: "x", req: tokens, sup: [], con: [], temporal: [] });
+  b.P.age = String(age || 55);
+  if (mut) mut(b.V);
+  return Array.from(P.eng.runCase(b.V, b.P).dxList);
+}
+const pct = (dx, n) => { const d = dx.find((x) => x.n === n); return d ? d.prob : 0; };
+const gon = (g) => (V) => { V.gon = { od: { s: g, n: "", i: "", t: "", notes: "", pig: "" }, os: { s: g, n: "", i: "", t: "", notes: "", pig: "" } }; };
+const lens0 = (V) => { ["od", "os"].forEach((e) => Object.assign(V.sl[e], { ns: "0", c: "0", psc: "0" })); };
+const GL = ["high_iop", "increased_cd", "field_defect", "shallow_ac"];
+
+test("open angles on gonioscopy lower angle-closure glaucoma below open-angle glaucoma", () => {
+  const before = run(GL), after = run(GL, gon("Open (Grade 4)"));
+  assert.strictEqual(before[0].n, "Primary Angle Closure Glaucoma (PACG)");
+  assert.strictEqual(after[0].n, "Primary Open Angle Glaucoma (POAG)");
+  assert.ok(pct(after, "Primary Angle Closure Glaucoma (PACG)") < pct(before, "Primary Angle Closure Glaucoma (PACG)") / 2);
+  assert.ok(/open angles/.test(after.find((d) => d.n === "Primary Angle Closure Glaucoma (PACG)").lowerGivenNormal));
+});
+
+test("narrow angles still raise angle closure, and nothing is lowered", () => {
+  const after = run(GL, gon("1"));
+  assert.strictEqual(after[0].n, "Primary Angle Closure Glaucoma (PACG)");
+  assert.ok(!after.some((d) => d.lowerGivenNormal));
+});
+
+test("a clear lens in both eyes lowers cataract; one eye alone does not", () => {
+  const T = ["reduced_vision", "gradual_blur"];
+  const before = pct(run(T, null, 50), "Nuclear Sclerotic Cataract");
+  assert.ok(pct(run(T, lens0, 50), "Nuclear Sclerotic Cataract") < before / 2);
+  const oneEye = run(T, (V) => Object.assign(V.sl.od, { ns: "0", c: "0", psc: "0" }), 50);
+  assert.strictEqual(pct(oneEye, "Nuclear Sclerotic Cataract"), before);
+});
+
+test("an empty box and an older visit's pre-filled words are never normal", () => {
+  const T = ["reduced_vision", "gradual_blur"];
+  const before = pct(run(T, null, 50), "Nuclear Sclerotic Cataract");
+  assert.strictEqual(pct(run(T, (V) => { lens0(V); V.boxes_start_empty = false; }, 50), "Nuclear Sclerotic Cataract"), before);
+});
+
+test("an urgent condition is labelled but never lowered", () => {
+  const T = ["reduced_vision", "gradual_blur"];
+  const kids = (V) => lens0(V);
+  const before = run(T, null, 3), after = run(T, kids, 3);
+  for (const d of before.filter((x) => x.urgent)) assert.strictEqual(pct(after, d.n), d.prob, d.n);
+});
+
+test("a vision complaint with a normal eye suggests the next tests", () => {
+  const ctx = P.eng.context;
+  const b = P.build({ name: "x", req: ["gradual_blur"], sup: [], con: [], temporal: [] });
+  ["od", "os"].forEach((e) => {
+    Object.assign(b.V.sl[e], { cornea: "Clear", ns: "0", c: "0", psc: "0" });
+    b.V.fun = b.V.fun || {}; b.V.fun[e] = Object.assign(b.V.fun[e] || {}, { mac: "Normal foveal reflex", periph: "Flat, no breaks" });
+  });
+  b.V.engine_tokens = ["gradual_blur"];
+  const fs = require("fs"), vm = require("vm");
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/ui-advisory.js"), "utf8"), ctx, { filename: "ui-advisory.js" });
+  const note = ctx.normalExamNote(b.V);
+  assert.match(note, /cycloplegic refraction/);
+  assert.match(note, /macular OCT/);
+  b.V.fun.os.periph = "";
+  assert.strictEqual(ctx.normalExamNote(b.V), "", "only when every part was entered");
+});

@@ -5,6 +5,17 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.71 / KB 1.19.44 — Normal results now lower what they argue against (founder ask, part 1)
+
+- Until now a normal result changed nothing: with high pressure, cupping, a field defect and a shallow chamber, angle-closure glaucoma stayed first at 80% after open angles were entered on gonioscopy; with blur at 50, a clear lens left nuclear cataract at 68%. Only a normal pressure was ever read.
+- Seven normal results are now read, each only when entered in both eyes: a clear lens (LOCS 0), open angles on gonioscopy, no cells or flare, a clear cornea, normal discs (cup:disc ratio under 0.6, no asymmetry, rim preserved), a normal macula, and a flat retina with no breaks. A condition that rests on the finding the result rules out (required, or one of its own tests) drops to 0.3 of its score; one it only supports drops to 0.85. Nothing is lowered when the abnormal finding is present anyway. Each lowered condition says which result lowered it.
+- An empty box is never normal, and visits saved before boxes started empty (v1.19.19) are not read this way.
+- Urgent conditions are never lowered, only labelled, so no warning is lost: lowering them by a fifth took 18 urgent rows and 12 warnings off the 818 conditions' pictures.
+- Measured on every condition's own picture with each unrelated part of the exam entered normal: 328 pictures lowered something, no condition's own rank changed, no urgent row or warning was lost. With nothing entered normal, all 818 lists and the 57 sparse visits are unchanged.
+- A vision complaint with the cornea, lens, macula and retina entered normal now shows what to check next: refraction with pinhole (cycloplegic under 40), near vision and accommodation, tear break-up time, pupils, colour, fields and Amsler, contrast, and macular OCT then electrodiagnostic tests (AAO Comprehensive Adult Medical Eye Evaluation PPP, Ophthalmology 2021;128(1):P1-P29, doi 10.1016/j.ophtha.2020.10.024).
+- No condition's content changed, so no sign-off is reset. New test: tests/normal-results.test.js.
+
+---
 ## v1.19.70 / KB 1.19.44 — OSDI and SPEED forms removed; About-text edits now count for new sign-offs (decisions 48 to 52)
 
 - The OSDI and SPEED dry-eye questionnaires are no longer offered. Both are copyrighted (OSDI by AbbVie, which requires permission and its notice for any use; SPEED by TearScience), and Entopic had no permission. No question text ships in the app any more.

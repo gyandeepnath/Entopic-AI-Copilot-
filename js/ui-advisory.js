@@ -169,6 +169,11 @@ function renderAdvisory() {
     }
   }
 
+  /* A vision complaint with the eye examined and normal: what to check next
+     (founder ask, 2026-12-25). Shown with or without a list. */
+  var _nen = normalExamNote(V);
+  if (_nen) h += '<div class="alert-box info" style="font-size:.58rem;line-height:1.5">' + escH(_nen) + '</div>';
+
   if (!V.dxList || V.dxList.length === 0) {
     /* Something WAS recorded but no condition is supported well enough to
        list. The engine no longer promotes a sub-floor guess to fill the gap,
@@ -322,6 +327,10 @@ function renderAdvisory() {
       /* Demoted, not removed, by a better-supported condition (stage 8). */
       if (d.lessLikelyGiven) {
         h += '<div class="dx-evidence"><span class="missing">Less likely given ' + escH(d.lessLikelyGiven) + '</span></div>';
+      }
+      /* Lowered by a normal result that was entered (stage 8a). */
+      if (d.lowerGivenNormal) {
+        h += '<div class="dx-evidence"><span class="missing">' + (d.urgent ? 'Kept on the list although you recorded ' : 'Lowered: you recorded ') + escH(d.lowerGivenNormal) + '</span></div>';
       }
       if (ev.matched && ev.matched.length > 0) {
         h += '<div class="dx-evidence"><span class="matched">' + _inWords(ev.matched.slice(0, 4)) + '</span>' +
@@ -531,6 +540,28 @@ function emptyDifferentialNote(V) {
       "If vision stays reduced with correction, examine the fundus and look for another cause.";
   }
   return "No condition is supported strongly enough by the findings so far to list. Continue the examination.";
+}
+
+/* A vision complaint, and the lens, cornea, macula and retina were entered
+   normal in both eyes (stage 8a rules, js/engine-exclusions.js). Sources:
+   AAO Comprehensive Adult Medical Eye Evaluation PPP, Ophthalmology
+   2021;128(1):P1-P29, doi 10.1016/j.ophtha.2020.10.024; a normal fundus can
+   hide a maculopathy that OCT or multifocal ERG shows (Retin Cases Brief Rep
+   2019;13(2):158-161, doi 10.1097/ICB.0000000000000548; J Neuroophthalmol
+   2021;41(2):e205-e208, doi 10.1097/WNO.0000000000001041). */
+var NORMAL_EXAM_VISION_TOKENS = ["reduced_vision", "gradual_blur", "distance_blur", "near_blur", "difficulty_reading", "fluctuating_blur"];
+function normalExamNote(V) {
+  var t = (V && V.engine_tokens) || [];
+  if (!NORMAL_EXAM_VISION_TOKENS.some(function (x) { return t.indexOf(x) >= 0; })) return "";
+  if (typeof normalResultsFired !== "function") return "";
+  var fired = normalResultsFired(V).map(function (r) { return r.id; });
+  var need = ["lens_clear", "cornea_clear", "macula_normal", "periphery_normal"];
+  if (!need.every(function (x) { return fired.indexOf(x) >= 0; })) return "";
+  return "The cornea, lens, macula and retina are recorded normal in both eyes, so the blur is not explained yet. Next, consider: " +
+    "refraction with pinhole, and a cycloplegic refraction under 40; near vision, accommodation and convergence if the blur is at near; " +
+    "tear break-up time if it comes and goes; pupils for an afferent defect, colour vision, visual fields and Amsler; contrast sensitivity; " +
+    "and a macular OCT, then electrodiagnostic tests, if it is still unexplained, since a subtle maculopathy or optic nerve problem can look normal. " +
+    "Each result you enter updates the list.";
 }
 
 function checkMedicationAlerts(medicationText) {

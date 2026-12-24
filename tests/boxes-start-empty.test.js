@@ -4,8 +4,8 @@
 /* Slit lamp, pupils, motility, fundus and Amsler used to start with */
 /* their normal words typed in; since v1.19.19 (founder, 2026-12-22) */
 /* they start empty. The engine must not notice: an empty box, a     */
-/* normal word the clinician entered and a normal word an older      */
-/* visit was saved with all argue for nothing.                       */
+/* normal word an older visit was saved with argue for nothing. A    */
+/* normal word entered on a new visit may only lower (v1.19.71).    */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -47,7 +47,17 @@ test("an empty box and its normal word give the same suggestions and alerts", ()
     const empty = says(eng.runCase(c));
     if (empty[2].length) spoke++;
     assert.deepStrictEqual(says(eng.runCase(filled(c, true))), empty, "an older visit: " + JSON.stringify(c));
-    assert.deepStrictEqual(says(eng.runCase(filled(c, false))), empty, "a new one: " + JSON.stringify(c));
+    /* A new visit: normal words the clinician entered may LOWER conditions
+       they argue against (stage 8a, v1.19.71), and nothing else: the same
+       findings, routes, alerts and nudges, no condition raised, no urgent
+       condition lowered or lost. */
+    const now = says(eng.runCase(filled(c, false)));
+    assert.deepStrictEqual([now[0], now[1], now[3], now[4]], [empty[0], empty[1], empty[3], empty[4]], "a new one: " + JSON.stringify(c));
+    const was = Object.fromEntries(empty[2]);
+    for (const [n, p] of now[2]) assert.ok(was[n] !== undefined && p <= was[n] + 1e-9, "raised or added: " + n);
+    const urgent = eng.runCase(c).dxList.filter((d) => d.urgent).map((d) => [d.n, d.prob]);
+    const after = Object.fromEntries(now[2]);
+    for (const [n, p] of urgent) assert.strictEqual(after[n], p, "an urgent condition moved: " + n);
   }
   assert.ok(spoke >= 7, "the cases must be ones the engine has something to say about, " + spoke);
 });

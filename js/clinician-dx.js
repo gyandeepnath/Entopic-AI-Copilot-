@@ -203,6 +203,7 @@ function dxNoteLines(state) {
     if (d.contradicted && d.contradicted.length) L.push("       against: " + d.contradicted.join(", "));
     if (d.setAside && d.setAside.length) L.push("       not counted against (separate problem): " + d.setAside.join(", "));
     if (d.lessLikelyGiven) L.push("       less likely given: " + d.lessLikelyGiven);
+    if (d.lowerGivenNormal) L.push("       lowered by a normal result: " + d.lowerGivenNormal);
     if (d.missing && d.missing.length) L.push("       not yet confirmed: " + d.missing.join(", "));
   };
   L.push("A — ASSESSMENT");
