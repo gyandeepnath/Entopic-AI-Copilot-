@@ -51,3 +51,18 @@ test("decision 24: every drug carries a source or is marked unsourced", () => {
     assert.ok(typeof m.source === "string" && m.source.length > 10, m.drug);
   }
 });
+
+/* Founder decision 33 (2026-12-24, "Add the note"): when a child has only
+   reduced vision and the list is empty, the empty state names refractive
+   error and amblyopia, the first tests, and to look further if correction
+   does not help. It ranks nothing. */
+test("decision 33: the empty differential note for a child's reduced vision", () => {
+  const vm2 = require("node:vm"), fs2 = require("node:fs"), p2 = require("node:path");
+  const ctx2 = {}; vm2.createContext(ctx2);
+  const src = fs2.readFileSync(p2.resolve(__dirname, "..", "js", "ui-advisory.js"), "utf8");
+  const i = src.indexOf("function emptyDifferentialNote"), j = src.indexOf("\n}\n", i) + 3;
+  vm2.runInContext(src.slice(i, j), ctx2);
+  const child = ctx2.emptyDifferentialNote({ engine_tokens: ["reduced_vision", "paediatric_age"] });
+  assert.ok(/refractive error or amblyopia/.test(child) && /cycloplegic refraction/.test(child) && /examine the fundus/.test(child));
+  assert.ok(!/refractive/.test(ctx2.emptyDifferentialNote({ engine_tokens: ["reduced_vision", "age_over_40"] })));
+});

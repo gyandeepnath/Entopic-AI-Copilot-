@@ -175,9 +175,7 @@ function renderAdvisory() {
        so say so rather than asking for data the clinician already entered. */
     var _entered = V.engine_tokens && V.engine_tokens.length > 0;
     h += '<div style="color:var(--sv);font-size:.64rem;margin-top:12px;padding:10px;border:1px dashed var(--ms);border-radius:var(--r);text-align:center;line-height:1.5">' +
-      (_entered
-        ? 'No condition is supported strongly enough by the findings so far to list. Continue the examination.'
-        : 'Enter symptoms and clinical data to generate diagnostic suggestions') + '</div>';
+      (_entered ? emptyDifferentialNote(V) : 'Enter symptoms and clinical data to generate diagnostic suggestions') + '</div>';
     el.innerHTML = h;
     return;
   }
@@ -518,6 +516,22 @@ function dxInfoInPatient(dx) {
 /* is exactly why the matching rule now lives in ONE function that  */
 /* both callers use.                                                */
 /* ═══════════════════════════════════════════════════════════════ */
+
+/* Founder decision 33 (2026-12-24): what the empty differential says once
+   something was recorded. A child with reduced vision and nothing else gets
+   the commonest causes and the first tests, not a blank: refractive error is
+   the main cause of vision impairment in Indian school children (Rangavittal
+   et al., Ophthalmic Epidemiol 2023;30(3):268-75, doi:10.1080/09286586.2022.2090006).
+   No condition is listed, so no urgent row can be pushed off the list. */
+function emptyDifferentialNote(V) {
+  var t = (V && V.engine_tokens) || [];
+  if (t.indexOf("paediatric_age") >= 0 && t.indexOf("reduced_vision") >= 0) {
+    return "No condition fits the findings well enough to list yet. In a child, reduced vision on its own is most often " +
+      "uncorrected refractive error or amblyopia: check pinhole acuity, then do a cycloplegic refraction and a cover test. " +
+      "If vision stays reduced with correction, examine the fundus and look for another cause.";
+  }
+  return "No condition is supported strongly enough by the findings so far to list. Continue the examination.";
+}
 
 function checkMedicationAlerts(medicationText) {
   if (!medicationText || typeof MEDICATION_OCULAR_EFFECTS === "undefined") return [];

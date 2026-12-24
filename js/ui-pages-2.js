@@ -351,7 +351,8 @@ function pgDx() {
 
   if (!V.dxList || V.dxList.length === 0) {
     h += '<div style="padding:16px;text-align:center;color:var(--sv);border:1px dashed var(--ms);border-radius:var(--r);font-size:.76rem">' +
-      'No differential diagnoses yet.<br>Enter symptoms, clinical findings, and examination data to generate evidence-based suggestions.' +
+      ((V.engine_tokens && V.engine_tokens.length && typeof emptyDifferentialNote === "function") ? emptyDifferentialNote(V) :
+      'No differential diagnoses yet.<br>Enter symptoms, clinical findings, and examination data to generate evidence-based suggestions.') +
     '</div>';
   } else {
     for (var di = 0; di < V.dxList.length; di++) {

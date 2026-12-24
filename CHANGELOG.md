@@ -6,6 +6,28 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — The empty list says what to check for a child's reduced vision (v1.19.55, KB 1.19.37)
+
+**Why:** founder decision 33 ("Add the note"). With only reduced vision recorded, a child's
+list was empty. Listing myopia for every such child pushed 14 urgent rows and 3 warnings off
+other children's lists, so no condition is listed.
+
+**What:** `emptyDifferentialNote` (js/ui-advisory.js), used by the Advisory panel and the
+Diagnosis page when findings exist but nothing is listed. For a child with reduced vision:
+"No condition fits the findings well enough to list yet. In a child, reduced vision on its
+own is most often uncorrected refractive error or amblyopia: check pinhole acuity, then do a
+cycloplegic refraction and a cover test. If vision stays reduced with correction, examine
+the fundus and look for another cause." Otherwise the existing text. The Diagnosis page no
+longer asks for findings that were already entered. Clinical alerts are drawn above it and
+are never replaced. Source: Rangavittal et al., Ophthalmic Epidemiol 2023;30(3):268-75,
+doi:10.1080/09286586.2022.2090006.
+
+**Unchanged:** no scoring change; KB version unchanged; no sign-offs.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — A child's blur is no longer led by retinopathy of prematurity; myopia counts reduced vision (v1.19.54, KB 1.19.37)
 
 **Why:** founder decision 32 ("Fix both"). Retinopathy of prematurity (cicatricial) needed
