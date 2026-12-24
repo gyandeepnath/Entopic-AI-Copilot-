@@ -87,6 +87,7 @@ function colorVisionTextDefective(s) {
   return /defect|abnorm|fail|reduced|protan|deutan|tritan|dyschrom|colou?r\s*blind/i.test(s);
 }
 
+/* A possible corneal thickness, or 0 (the hard range of js/clinical-validators.js). */ function engCctOk(x) { var r = (typeof CLIN_RANGES !== "undefined" && CLIN_RANGES.cct) || { hardMin: 200, hardMax: 900 }; x = parseFloat(x); return x >= r.hardMin && x <= r.hardMax ? x : 0; }
 function collectTokens(visit, patient) {
 
   /* Read through the shape-safe view, never the live objects (see
@@ -401,14 +402,12 @@ function collectTokens(visit, patient) {
     if (iopMax > 0 && iopMax <= _iopHigh) addToken("normal_iop");
   }
 
-  /* CCT / Pachymetry */
-  if (V.iop) {
-    var cctOd = parseFloat(V.iop.od_cct) || 0;
-    var cctOs = parseFloat(V.iop.os_cct) || 0;
-    var cctMin = 0;
-    if (cctOd > 0 && cctOs > 0) cctMin = Math.min(cctOd, cctOs);
-    else if (cctOd > 0) cctMin = cctOd;
-    else if (cctOs > 0) cctMin = cctOs;
+  /* CCT / Pachymetry, per eye the value the report shows (decision 43): Pachymetry
+     on the Investigations step first, then CCT on the IOP step; an impossible
+     entry (outside 200–900 µm, js/clinical-validators.js) counts for nothing. */
+  if (V.iop || V.inv) {
+    var cctOd = engCctOk((V.inv || {}).pachymetry_od) || engCctOk((V.iop || {}).od_cct), cctOs = engCctOk((V.inv || {}).pachymetry_os) || engCctOk((V.iop || {}).os_cct);
+    var cctMin = cctOd > 0 && cctOs > 0 ? Math.min(cctOd, cctOs) : (cctOd || cctOs);
     if (cctMin > 0 && cctMin < clinThreshold("cct_thin", 520)) addToken("thin_cornea");
   }
 

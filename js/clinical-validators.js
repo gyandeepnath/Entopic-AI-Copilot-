@@ -70,6 +70,24 @@ function clinCheck(ruleKey, rawValue, whichEye) {
   return null;
 }
 
+/* Decision 43 (v1.19.66): corneal thickness can be typed on the IOP step
+   (CCT) or on the Investigations step (Pachymetry). Per eye, the value used
+   by the diagnosis list and the report: Pachymetry first, then CCT, each
+   only when it is a possible reading. */
+var CCT_DISAGREE_UM = 30;   /* beyond the usual 95% limits of agreement between pachymetry methods in healthy eyes */
+function clinCornealThickness(V, eye) {
+  var r = CLIN_RANGES.cct, ok = function (x) { x = parseFloat(x); return x >= r.hardMin && x <= r.hardMax ? x : 0; };
+  var pach = ok(V && V.inv && V.inv["pachymetry_" + eye]), cct = ok(V && V.iop && V.iop[eye + "_cct"]);
+  return { value: pach || cct, from: pach ? "pachymetry" : cct ? "cct" : "", pachymetry: pach, cct: cct };
+}
+function clinCornealDisagree(V, eye) {
+  var t = clinCornealThickness(V, eye);
+  if (!t.pachymetry || !t.cct || Math.abs(t.pachymetry - t.cct) <= CCT_DISAGREE_UM) return null;
+  return { level: "warn", field: "cct", value: t.pachymetry,
+    message: "Corneal thickness (" + eye.toUpperCase() + "): Pachymetry " + t.pachymetry + " µm and CCT on the IOP step " + t.cct +
+      " µm differ by " + Math.abs(t.pachymetry - t.cct) + " µm, more than two methods usually differ. The Pachymetry value is the one used." };
+}
+
 /* Walk a visit + patient and collect all plausibility issues. Pure — reads
    V/P, never mutates. Deduplicated and ordered errors-first. */
 function clinValidateVisit(V, P) {
@@ -101,6 +119,7 @@ function clinValidateVisit(V, P) {
        page; it went unchecked there (second full audit, 2026-10-27). */
     push(clinCheck("cct", V.inv.pachymetry_od, "od")); push(clinCheck("cct", V.inv.pachymetry_os, "os"));
   }
+  if (V) { push(clinCornealDisagree(V, "od")); push(clinCornealDisagree(V, "os")); }
 
   out.sort(function (a, b) { return (a.level === "error" ? 0 : 1) - (b.level === "error" ? 0 : 1); });
   return out;
@@ -108,5 +127,6 @@ function clinValidateVisit(V, P) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { CLIN_RANGES: CLIN_RANGES, CLIN_VALIDATION_STATUS: CLIN_VALIDATION_STATUS,
-                     clinCheck: clinCheck, clinValidateVisit: clinValidateVisit };
+                     clinCheck: clinCheck, clinValidateVisit: clinValidateVisit,
+                     clinCornealThickness: clinCornealThickness, clinCornealDisagree: clinCornealDisagree, CCT_DISAGREE_UM: CCT_DISAGREE_UM };
 }

@@ -5,6 +5,15 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.66 — Pachymetry counts toward a thin cornea (decision 43)
+
+- Corneal thickness can be typed as CCT on the IOP step or as Pachymetry on the Investigations step. Per eye, the diagnosis list now uses the same value the report shows: Pachymetry first, then CCT. A thin cornea typed only as Pachymetry now counts toward POAG, ocular hypertension and blue sclera.
+- An impossible entry (outside 200–900 µm, for example 55 or 5500) counts for nothing, and the other box is used. It was counted before, so a CCT typed as 55 made the cornea "thin". It is still flagged as an entry error.
+- When the two values for one eye differ by more than 30 µm, the entry checks say so and name the value used. The note changes no score. 30 µm is just past the usual 95% limits of agreement between pachymetry methods in healthy eyes: Huang 2015, J Ophthalmol 2015:328798, doi 10.1155/2015/328798; Biswas 2021, Optom Vis Sci 98(10):1196-1202, doi 10.1097/OPX.0000000000001785; Macias-Rodriguez 2024, Klin Monbl Augenheilkd 241(11):1238-1244, doi 10.1055/a-1938-4491. In keratoconus the methods differ far more (Sorkin 2021, Br J Ophthalmol 105(10):1371-1375, doi 10.1136/bjophthalmol-2020-317111), so the note will show more often there.
+- Nothing else uses corneal thickness for a calculation: there is no pressure adjustment. The refractive-surgery workup form keeps its own CCT, and the patient-level Pachymetry order does not feed the diagnosis list.
+- 818 conditions, warnings, urgent rows and the 57 sparse visits are unchanged. New test: tests/corneal-thickness.test.js.
+
+---
 ## v1.19.65 — Delete a duplicate, or a record made by mistake (decision 42)
 
 - Admin → Privacy and record retention has "Delete a duplicate, or a record made by mistake": an administrator types the record number, picks one of those two reasons, and types the patient's name. It is the only way to delete a record still inside the retention period.

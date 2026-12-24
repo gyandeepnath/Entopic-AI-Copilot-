@@ -171,8 +171,8 @@ function pgRpt() {
     rptEyes("Accommodation", bv.acc_od, bv.acc_os, "D") +
     rptEyes("Confrontation field", neu.cvf_od, neu.cvf_os) +
     /* Entered on the IOP step or with the investigations; the latter wins. */
-    rptEyes("Corneal thickness", rptAny(inv.pachymetry_od) ? inv.pachymetry_od : V.iop.od_cct,
-      rptAny(inv.pachymetry_os) ? inv.pachymetry_os : V.iop.os_cct, "µm") +
+    rptEyes("Corneal thickness", typeof clinCornealThickness === "function" ? (clinCornealThickness(V, "od").value || (rptAny(inv.pachymetry_od) ? inv.pachymetry_od : V.iop.od_cct)) : rptAny(inv.pachymetry_od) ? inv.pachymetry_od : V.iop.od_cct,
+      typeof clinCornealThickness === "function" ? (clinCornealThickness(V, "os").value || (rptAny(inv.pachymetry_os) ? inv.pachymetry_os : V.iop.os_cct)) : rptAny(inv.pachymetry_os) ? inv.pachymetry_os : V.iop.os_cct, "µm") +
     rptEyes("RNFL", inv.oct_rnfl_od, inv.oct_rnfl_os, "µm") +
     rptEyes("Visual field MD", inv.vf_md_od, inv.vf_md_os, "dB");
   var eyeHead = '<tr><th></th><th>Right (OD)</th><th>Left (OS)</th></tr>';
