@@ -103,8 +103,8 @@ test("a sign-off does NOT freeze the condition's clinical content", () => {
   run(ctx, "signoffRecord(findCondition('Dry Eye Disease'), 'Dr Nath')");
 
   const stored = JSON.parse(ctx.__disk.kb_signoffs)["Dry Eye Disease"];
-  assert.deepStrictEqual(Object.keys(stored).sort(), ["by", "hash", "kb_version", "name", "on"],
-    "a sign-off stores an attestation only — no req/sup/con/icd content");
+  assert.deepStrictEqual(Object.keys(stored).sort(), ["about", "by", "hash", "kb_version", "name", "on"],
+    "a sign-off stores an attestation only — no req/sup/con/icd content (about is a fingerprint of the summary, not the text)");
 });
 
 test("a sign-off is only reported when it actually reached the disk", () => {
@@ -361,4 +361,36 @@ test("every sign-off committed in knowledge/verified.js matches its condition's 
     if (signoffStateOf(kbx, c) !== "verified") bad.push(n + " (content changed since sign-off)");
   }
   assert.deepStrictEqual(bad, []);
+});
+
+
+/* ═══ Decision 49: About summary edits, for sign-offs made from now on ═══ */
+
+test("decision 49: a new sign-off goes stale when its About summary changes; an older one does not", () => {
+  const ctx = device();
+  ctx.KNOWLEDGE_ALL = conditions();
+  const info = { "Dry Eye Disease": { summary: "A common condition.", facts: ["Tear film"] } };
+  ctx.getConditionInfo = (n) => (Object.prototype.hasOwnProperty.call(info, n) ? info[n] : null);
+  const rec = run(ctx, "signoffRecord(findCondition('Dry Eye Disease'), 'Dr Nath')");
+  assert.ok(typeof rec.about === "string" && rec.about.length === 8, "the About fingerprint is recorded");
+  assert.strictEqual(run(ctx, "signoffState(findCondition('Dry Eye Disease')).state"), "verified");
+  info["Dry Eye Disease"].summary = "A common condition, reworded.";
+  const st = run(ctx, "signoffState(findCondition('Dry Eye Disease'))");
+  assert.strictEqual(st.state, "stale");
+  assert.match(st.reason, /About summary changed/);
+
+  /* A sign-off recorded before the change carries no "about" and stays verified. */
+  const old = device({ kb_signoffs: JSON.stringify({ "Dry Eye Disease": { name: "Dry Eye Disease", on: "2026-12-16", by: "Dr Nath",
+    hash: run(ctx, "signoffHash(findCondition('Dry Eye Disease'))") } }) });
+  old.KNOWLEDGE_ALL = conditions(); old.getConditionInfo = ctx.getConditionInfo;
+  assert.strictEqual(run(old, "signoffState(findCondition('Dry Eye Disease')).state"), "verified");
+});
+
+test("decision 49: a condition with no hand-written summary signs and stays verified", () => {
+  const ctx = device();
+  ctx.KNOWLEDGE_ALL = conditions();
+  ctx.getConditionInfo = () => null;
+  const rec = run(ctx, "signoffRecord(findCondition('Retinal Detachment'), 'Dr Nath')");
+  assert.strictEqual(rec.about, "");
+  assert.strictEqual(run(ctx, "signoffState(findCondition('Retinal Detachment')).state"), "verified");
 });

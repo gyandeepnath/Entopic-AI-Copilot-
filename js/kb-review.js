@@ -120,7 +120,9 @@ function kbBuildVerifiedExport() {
         entries.push({ name: c.name, on: c.review_verified_on || "", by: c.review_verified_by || "",
                        hash: (typeof signoffHash === "function") ? signoffHash(c) : "",
                        /* the mapped code this sign-off also covers, if any */
-                       icd_signed: (mapped && st && st.state === "verified" && st.codeSigned) ? c.icd : "" });
+                       icd_signed: (mapped && st && st.state === "verified" && st.codeSigned) ? c.icd : "",
+                       /* the About summary fingerprint, when the sign-off recorded one (decision 49) */
+                       about: (st && st.record && typeof st.record.about === "string") ? st.record.about : undefined });
       }
     }
   }
@@ -130,7 +132,8 @@ function kbBuildVerifiedExport() {
     lines.push('  ' + JSON.stringify(entries[j].name) + ': { on: ' +
       JSON.stringify(entries[j].on) + ', by: ' + JSON.stringify(entries[j].by) +
       ', hash: ' + JSON.stringify(entries[j].hash) +
-      (entries[j].icd_signed ? ', icd_signed: ' + JSON.stringify(entries[j].icd_signed) : '') + ' }');
+      (entries[j].icd_signed ? ', icd_signed: ' + JSON.stringify(entries[j].icd_signed) : '') +
+      (typeof entries[j].about === "string" ? ', about: ' + JSON.stringify(entries[j].about) : '') + ' }');
   }
   var body =
     '/* ═══════════════════════════════════════════════════════════════ */\n' +

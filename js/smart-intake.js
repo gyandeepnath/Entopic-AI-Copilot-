@@ -4,49 +4,22 @@
 /* Pre-visit questionnaire system:                                 */
 /*   - Plain-language symptom questions                            */
 /*   - Auto-population of CC, FOLDARS, symptom tokens              */
-/*   - OSDI dry eye questionnaire with scoring                     */
-/*   - SPEED dry eye questionnaire                                 */
+/*   - Reading OSDI scores saved at earlier visits (form removed)  */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 
 /* ═══════════════════════════════════════════════════════════════ */
-/* OSDI — OCULAR SURFACE DISEASE INDEX                             */
-/* 12 questions, 5-point scale (0-4)                               */
-/* Score: 0-12 normal, 13-22 mild, 23-32 moderate, 33-100 severe  */
+/* DRY-EYE QUESTIONNAIRE RECORDS (read only)                       */
 /* ═══════════════════════════════════════════════════════════════ */
 
-var OSDI_QUESTIONS = [
-  /* Section A: Ocular symptoms (past week) */
-  {
-    section: "Ocular Symptoms (past week)",
-    questions: [
-      { id: "osdi_1",  text: "Eyes that are sensitive to light?" }, { id: "osdi_2",  text: "Eyes that feel gritty?" },
-      { id: "osdi_3",  text: "Painful or sore eyes?" }, { id: "osdi_4",  text: "Blurred vision?" },
-      { id: "osdi_5",  text: "Poor vision?" }
-    ]
-  },
-  /* Section B: Vision-related function */
-  {
-    section: "Vision-Related Function",
-    questions: [
-      { id: "osdi_6",  text: "Problems reading?" }, { id: "osdi_7",  text: "Problems driving at night?" },
-      { id: "osdi_8",  text: "Problems working with a computer or bank machine?" }, { id: "osdi_9",  text: "Problems watching TV?" }
-    ]
-  },
-  /* Section C: Environmental triggers */
-  {
-    section: "Environmental Triggers",
-    questions: [
-      { id: "osdi_10", text: "Eyes uncomfortable in windy conditions?" }, { id: "osdi_11", text: "Eyes uncomfortable in places with low humidity?" },
-      { id: "osdi_12", text: "Eyes uncomfortable in air-conditioned areas?" }
-    ]
-  }
-];
-
-var OSDI_SCALE = [
-  { value: 0, label: "None of the time" }, { value: 1, label: "Some of the time" }, { value: 2, label: "Half of the time" },
-  { value: 3, label: "Most of the time" }, { value: 4, label: "All of the time" }
-];
+/* Decision 52 (v1.19.70): the OSDI and SPEED forms were taken out. Both are
+   copyrighted (the OSDI by AbbVie, which requires permission and its notice
+   for any use and bars distribution to third parties; the SPEED by
+   TearScience), and the app had neither permission nor notice. What stays is
+   READING answers saved at earlier visits, so old records, reports, exports
+   and restored backups keep their score. No question text is shipped. A
+   clinic that holds its own licence records the total in the dry-eye clinic's
+   plain score field. */
 
 /* "Not applicable". The published form offers it for the function and
    environment items (6-12) only — a patient who does not drive cannot rate
@@ -57,165 +30,18 @@ var OSDI_SCALE = [
 var OSDI_NA = "na";
 var OSDI_NA_FROM = 5;   /* zero-based: item 6 onwards */
 
-/* ═══════════════════════════════════════════════════════════════ */
-/* SPEED — STANDARD PATIENT EVALUATION OF EYE DRYNESS             */
-/* 8 questions about symptoms + frequency                          */
-/* ═══════════════════════════════════════════════════════════════ */
-
-var SPEED_QUESTIONS = [
-  { id: "speed_1", text: "Dryness, Grittiness, or Scratchiness" }, { id: "speed_2", text: "Soreness or Irritation" },
-  { id: "speed_3", text: "Burning or Watering" }, { id: "speed_4", text: "Eye Fatigue" }
-];
-
-var SPEED_FREQUENCY = [
-  { value: 0, label: "Never" },
-  { value: 1, label: "Sometimes" },
-  { value: 2, label: "Often" },
-  { value: 3, label: "Constant" }
-];
-
-var SPEED_SEVERITY = [
-  { value: 0, label: "No problem" },
-  { value: 1, label: "Tolerable" },
-  { value: 2, label: "Uncomfortable" },
-  { value: 3, label: "Bothersome" },
-  { value: 4, label: "Intolerable" }
-];
-
-/* ═══════════════════════════════════════════════════════════════ */
-/* RENDER OSDI QUESTIONNAIRE                                       */
-/* Returns HTML for the OSDI form                                  */
-/* ═══════════════════════════════════════════════════════════════ */
-
-/* Collapsible-tool state for the chief-complaint page (survives renderMain). */
-var OSDI_OPEN = false;
-function toggleOSDI() { OSDI_OPEN = !OSDI_OPEN; if (typeof renderMain === "function") renderMain(); }
-
-/* A compact, collapsed-by-default OSDI entry point for the chief-complaint
-   page. Shows the running score once answered. OSDI is a validated public
-   dry-eye instrument (Schiffman 2000); scoring is the standard
-   (sum × 25 / answered) with the published severity bands. Screening only —
-   never auto-adds tokens; the clinician decides. */
+/* A saved earlier score, read only. Shown on the chief-complaint page only
+   when this visit already holds OSDI answers (an older visit, or a restored
+   backup); otherwise nothing. */
 function osdiTool() {
   var v = (typeof V !== "undefined" && V.osdi) ? V.osdi : null;
-  var r = v ? calculateOSDI() : null;
-  /* A severity only for a finished questionnaire — the same rule the form
-     itself states. This badge used to show the running figure, so one answer
-     of 4 read "score 100 (Severe Dry Eye)". */
-  var badge = (r && r.complete)
-    ? '<span style="font-size:.58rem;color:var(--sv)"> · score ' + r.score + (r.severity ? " (" + r.severity + ")" : "") + '</span>'
-    : (r && r.answered + r.na > 0)
-      ? '<span style="font-size:.58rem;color:var(--sv)"> · ' + (r.answered + r.na) + '/12 answered, not yet scored</span>'
-      : '';
-  var h = '<div class="dv"><span>Dry-Eye Score (OSDI) — optional</span></div>';
-  h += '<button class="btn btn-s" style="font-size:.62rem" onclick="toggleOSDI()">' +
-       (OSDI_OPEN ? '▾ Hide OSDI questionnaire' : '▸ Score dry-eye symptoms (OSDI)') + '</button>' + badge;
-  if (OSDI_OPEN) h += '<div style="margin-top:8px">' + renderOSDI() + '</div>';
-  return h;
-}
-
-function renderOSDI() {
-  /* Initialize OSDI scores if needed */
-  if (!V.osdi) V.osdi = { scores: [], total: null, severity: "" };
-  if (!V.osdi.scores || V.osdi.scores.length === 0) {
-    V.osdi.scores = [];
-    for (var init = 0; init < 12; init++) {
-      V.osdi.scores.push(null);
-    }
-  }
-
-  var h = '<div class="card">';
-  h += '<div class="card-t">OSDI Questionnaire</div>';
-  h += '<div class="card-s">Ocular Surface Disease Index — dry eye severity assessment</div>';
-
-  var qIndex = 0;
-
-  for (var si = 0; si < OSDI_QUESTIONS.length; si++) {
-    var section = OSDI_QUESTIONS[si];
-
-    h += '<div class="dv"><span>' + section.section + '</span></div>';
-
-    for (var qi = 0; qi < section.questions.length; qi++) {
-      var q = section.questions[qi];
-      var currentVal = V.osdi.scores[qIndex];
-
-      h += '<div class="quest-q">';
-      h += '<div class="quest-text">' + (qIndex + 1) + '. ' + q.text + '</div>';
-      h += '<div class="quest-opts">';
-
-      for (var oi = 0; oi < OSDI_SCALE.length; oi++) {
-        var opt = OSDI_SCALE[oi];
-        var isSel = currentVal === opt.value;
-        h += '<span class="quest-opt' + (isSel ? " sel" : "") + '" ';
-        h += 'onclick="setOSDIScore(' + qIndex + ',' + opt.value + ')">';
-        h += opt.value;
-        h += '</span>';
-      }
-      if (qIndex >= OSDI_NA_FROM) {
-        h += '<span class="quest-opt' + (currentVal === OSDI_NA ? " sel" : "") + '" ' +
-             'title="Not applicable — left out of the score" ' +
-             'onclick="setOSDIScore(' + qIndex + ',\'' + OSDI_NA + '\')">N/A</span>';
-      }
-
-      h += '</div>';
-      h += '<div style="font-size:.5rem;color:var(--sv);margin-top:2px">';
-      for (var li = 0; li < OSDI_SCALE.length; li++) {
-        if (li > 0) h += ' · ';
-        h += OSDI_SCALE[li].value + '=' + OSDI_SCALE[li].label;
-      }
-      h += '</div>';
-      h += '</div>';
-
-      qIndex++;
-    }
-  }
-
-  /* Score display */
-  var osdiResult = calculateOSDI();
-  h += '<div class="quest-score">';
-  if (osdiResult.complete) {
-    h += 'OSDI Score: <b>' + osdiResult.score.toFixed(1) + ' / 100</b>';
-    h += '<br>Severity: <b>' + osdiResult.severity + '</b>';
-  } else {
-    h += 'Answer all 12 questions (N/A where it does not apply) to calculate OSDI score';
-    if (osdiResult.answered + osdiResult.na > 0) {
-      h += '<br><span style="font-size:.62rem;color:var(--sv)">' + (osdiResult.answered + osdiResult.na) + '/12 answered</span>';
-    }
-  }
-  h += '</div>';
-
-  h += '</div>';
-
-  return h;
-}
-
-/* ═══════════════════════════════════════════════════════════════ */
-/* SET OSDI SCORE                                                  */
-/* ═══════════════════════════════════════════════════════════════ */
-
-function setOSDIScore(index, value) {
-  if (!V.osdi) V.osdi = { scores: [], total: null, severity: "" };
-  if (!V.osdi.scores) {
-    V.osdi.scores = [];
-    for (var i = 0; i < 12; i++) V.osdi.scores.push(null);
-  }
-
-  /* Toggle — click same value to deselect */
-  if (V.osdi.scores[index] === value) {
-    V.osdi.scores[index] = null;
-  } else {
-    V.osdi.scores[index] = value;
-  }
-
-  /* Recalculate. The stored total and severity are what the dry-eye clinic
-     shows as "already recorded", so they are set only for a finished
-     questionnaire — never the running figure from a few answers. The score is
-     never turned into an engine token: the clinician decides. */
-  var result = calculateOSDI();
-  V.osdi.total = result.complete ? result.score : null;
-  V.osdi.severity = result.complete ? result.severity : "";
-
-  renderMain();
+  if (!v || !Array.isArray(v.scores) || !v.scores.some(function (x) { return x !== null && x !== undefined; })) return "";
+  var r = calculateOSDI();
+  var txt = r.complete
+    ? "score " + r.score + (r.severity ? " (" + r.severity + ")" : "")
+    : (r.answered + r.na) + "/12 answered, not scored";
+  return '<div class="dv"><span>Dry-eye score (OSDI) saved with this visit</span></div>' +
+         '<div style="font-size:.66rem;color:var(--sv)">' + txt + '. The questionnaire is no longer offered in Entopic.</div>';
 }
 
 /* ═══════════════════════════════════════════════════════════════ */

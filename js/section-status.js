@@ -260,7 +260,6 @@ var EXAM_BLOCKS = {
     _ssBlock("cc", "Complaint", "", "cc", { any: ["cc"] }),
     _ssBlock("pattern", "Onset and pattern", "Onset", "", { any: ["temporal.onset", "temporal.duration", "temporal.course"] }),
     _ssBlock("foldars", "FOLDARS", "FOLDARS", "", { any: ["F", "O", "L", "D", "A", "R", "S"].map(function (k) { return "foldarq." + k; }) }),
-    _ssBlock("osdi", "Dry-eye score", "Dry-Eye", "", { any: ["osdi.scores"] }),
     _ssBlock("sym", "Symptoms", "Select Symptoms", "cc", { any: ["symptoms"] })
   ],
   hx_ocular: [

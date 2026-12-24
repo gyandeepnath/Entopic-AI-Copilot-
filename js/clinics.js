@@ -34,7 +34,7 @@ var CLINIC_PACKS = [
     steps: [{
       id: "cl_dryeye", label: "Dry Eye Workup", groups: [
         { title: "Symptoms & impact", fields: [
-          { k: "osdi", l: "OSDI score (from Chief Complaint)", type: "text" },
+          { k: "osdi", l: "OSDI score (from your own licensed form)", type: "text" },
           { k: "sande", l: "SANDE / other symptom score", type: "text" },
           { k: "triggers", l: "Triggers", type: "text", ph: "Screens, air-con, wind, reading" },
           { k: "impact", l: "Impact on daily life", type: "textarea" }

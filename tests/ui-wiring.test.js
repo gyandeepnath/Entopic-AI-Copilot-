@@ -89,7 +89,7 @@ test("previously-orphaned feature panels stay reachable (referenced in the UI)",
      quarantine/risk-calc.UNVERIFIED.js) and unverified-clinical-content.test.js
      asserts it stays out. renderMedicationReview is still unwired but is
      qualitative only — no invented numbers — so it remains a product decision. */
-  const mustBeWired = ["renderSpectacleAdvisor", "osdiTool", "renderOSDI"];
+  const mustBeWired = ["renderSpectacleAdvisor", "osdiTool"];
   const orphaned = mustBeWired.filter((fn) => {
     const refs = (allText.match(new RegExp("\\b" + fn + "\\b", "g")) || []).length;
     return refs <= 1; /* only its own definition */

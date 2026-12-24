@@ -5,6 +5,14 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.70 / KB 1.19.44 — OSDI and SPEED forms removed; About-text edits now count for new sign-offs (decisions 48 to 52)
+
+- The OSDI and SPEED dry-eye questionnaires are no longer offered. Both are copyrighted (OSDI by AbbVie, which requires permission and its notice for any use; SPEED by TearScience), and Entopic had no permission. No question text ships in the app any more.
+- OSDI answers saved at earlier visits stay readable: the chief-complaint page shows the saved score read only, and reports, the dry-eye clinic's carry-in, exports and restored backups keep it. The dry-eye clinic keeps a plain field for a score from a form the clinic itself is licensed to use. No diagnosis or warning used the score.
+- A sign-off recorded from now on also covers the condition's hand-written About summary: editing that summary afterwards sends the condition back for review. The 671 existing sign-offs are not affected.
+- Confirmed as they stand: transillumination defects no longer record past uveitis; OSDI N/A scoring (now read only); the blue-light filter wording in the spectacle advisor.
+
+---
 ## v1.19.69 / KB 1.19.44 — A warning for outer (temporal) field loss (decision 46)
 
 - Whenever outer (temporal) field loss is entered, a warning shows. In both eyes it points to the optic chiasm (pituitary tumour, craniopharyngioma, meningioma): plot both fields and arrange brain imaging within days. When the eye is not stated, it also says that in one eye only a retinal cause such as a nasal retinal detachment is possible, so dilate and look at the retina.

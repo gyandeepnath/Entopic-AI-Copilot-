@@ -130,6 +130,15 @@ function signoffHash(cond) {
   return signoffFnv(signoffCanonical(cond, false));
 }
 
+/* Decision 49 (v1.19.70): the About summary a sign-off was recorded with.
+   Only hand-written summaries count (a derived one is built from the
+   findings, which the main fingerprint already covers). Sign-offs recorded
+   before this carry no "about" and are not affected. */
+function signoffAboutHash(cond) {
+  var info = (cond && cond.name && typeof getConditionInfo === "function") ? getConditionInfo(cond.name) : null;
+  return info ? signoffFnv(JSON.stringify({ s: info.summary || "", f: info.facts || [] })) : "";
+}
+
 /* The fingerprint used before 2026-12-22: content including the code. A
    sign-off that matches it was recorded with this exact code on screen, so it
    also covers the code. Identical to signoffHash when the code is not mapped. */
@@ -184,6 +193,7 @@ function signoffRecord(cond, by, whenIso) {
     on: (whenIso || new Date().toISOString()).slice(0, 10),
     by: by || "",
     hash: signoffHash(cond),
+    about: signoffAboutHash(cond),
     kb_version: (typeof KB_VERSION !== "undefined") ? KB_VERSION : ""
   };
   map[cond.name] = rec;
@@ -215,6 +225,9 @@ function signoffState(cond, map) {
              reason: "This sign-off carries no content fingerprint, so it cannot show what was reviewed." };
   }
   var mapped = signoffCodeIsMapped(cond);
+  if (typeof rec.about === "string" && rec.about !== signoffAboutHash(cond) && rec.hash === signoffHash(cond)) {
+    return { state: "stale", record: rec, reason: "The About summary changed after this sign-off." };
+  }
   if (rec.hash === signoffHash(cond)) {
     /* Without a mapped code the two fingerprints are the same and the
        sign-off covers the code. With one, it covers the content, and the
@@ -242,6 +255,7 @@ function signoffAllRecords() {
       if (!Object.prototype.hasOwnProperty.call(KB_VERIFIED, n) || !KB_VERIFIED[n]) continue;
       out[n] = { name: n, on: KB_VERIFIED[n].on || "", by: KB_VERIFIED[n].by || "",
                  hash: KB_VERIFIED[n].hash || "", icd_signed: KB_VERIFIED[n].icd_signed || "",
+                 about: typeof KB_VERIFIED[n].about === "string" ? KB_VERIFIED[n].about : undefined,
                  baked: true };
     }
   }
@@ -361,6 +375,7 @@ if (typeof module !== "undefined" && module.exports) {
     KB_SIGNOFF_STORE: KB_SIGNOFF_STORE,
     signoffCanonical: signoffCanonical,
     signoffHash: signoffHash,
+    signoffAboutHash: signoffAboutHash,
     signoffLoad: signoffLoad,
     signoffSave: signoffSave,
     signoffRecord: signoffRecord,

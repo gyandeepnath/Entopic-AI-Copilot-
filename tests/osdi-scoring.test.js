@@ -161,19 +161,35 @@ test("N/A is not an option on the symptom items 1-5", () => {
   assert.strictEqual(r.complete, false);
 });
 
-test("a half-finished questionnaire stores no score or severity on the visit", () => {
+test("decision 52: a saved OSDI is shown read only; no form is offered", () => {
   const ctx = { console: { log() {}, warn() {}, error() {} }, module: { exports: {} }, renderMain: () => {} };
   vm.createContext(ctx);
   vm.runInContext(read("js/smart-intake.js"), ctx, { filename: "smart-intake.js" });
-  vm.runInContext("V = { symptoms: [] }; setOSDIScore(0, 4);", ctx);
-  assert.strictEqual(vm.runInContext("V.osdi.total", ctx), null,
-    "one answer of 4 used to be stored, and shown, as 100 / Severe Dry Eye");
-  assert.strictEqual(vm.runInContext("V.osdi.severity", ctx), "");
-  assert.ok(/1\/12 answered, not yet scored/.test(vm.runInContext("osdiTool()", ctx)));
+  vm.runInContext("V = { symptoms: [] };", ctx);
+  assert.strictEqual(vm.runInContext("osdiTool()", ctx), "", "a new visit shows no questionnaire");
+  vm.runInContext("V = { osdi: { scores: [4,null,null,null,null,null,null,null,null,null,null,null] } };", ctx);
+  assert.ok(/1\/12 answered, not scored/.test(vm.runInContext("osdiTool()", ctx)));
+  vm.runInContext("V = { osdi: { scores: [4,4,4,4,4,4,4,4,4,4,4,4] } };", ctx);
+  const h = vm.runInContext("osdiTool()", ctx);
+  assert.ok(/score 100 \(Severe Dry Eye\)/.test(h), "an earlier finished score stays readable");
+  assert.strictEqual(vm.runInContext("typeof setOSDIScore", ctx), "undefined", "answers can no longer be entered");
+});
 
-  vm.runInContext("for (var i = 1; i < 12; i++) setOSDIScore(i, 4);", ctx);
-  assert.strictEqual(vm.runInContext("V.osdi.total", ctx), 100);
-  assert.strictEqual(vm.runInContext("V.osdi.severity", ctx), "Severe Dry Eye");
+test("decision 52: no OSDI or SPEED question text ships in the app", () => {
+  const fs2 = require("fs"), path2 = require("path");
+  const dirs = ["js", "knowledge"];
+  const phrases = ["Eyes that feel gritty", "Problems driving at night", "bank machine",
+    "None of the time", "Half of the time", "low humidity?", "Dryness, Grittiness, or Scratchiness",
+    "Soreness or Irritation", "Bothersome"];
+  const hits = [];
+  for (const d of dirs) for (const f of fs2.readdirSync(path2.join(ROOT, d))) {
+    if (!f.endsWith(".js")) continue;
+    const t = fs2.readFileSync(path2.join(ROOT, d, f), "utf8");
+    for (const p of phrases) if (t.indexOf(p) >= 0) hits.push(d + "/" + f + ": " + p);
+  }
+  const html = fs2.readFileSync(path2.join(ROOT, "index.html"), "utf8");
+  for (const p of phrases) if (html.indexOf(p) >= 0) hits.push("index.html: " + p);
+  assert.deepStrictEqual(hits, []);
 });
 
 test("the dry-eye clinic does not carry in a severity from a half-finished form", () => {
