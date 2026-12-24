@@ -1452,10 +1452,10 @@ function computeAlerts(tokens, visit) {
   /* Decision 20: microaneurysms with no diabetes recorded: undiagnosed diabetes, or another cause. */
   if (tokens.indexOf("microaneurysms") >= 0 && tokens.indexOf("diabetes_history") < 0) alerts.push({ m: "Microaneurysms with no diabetes recorded — check blood glucose (HbA1c) and blood pressure; also consider vein occlusion, radiation retinopathy and macular telangiectasia", l: "warn" });
 
-  /* Bilateral disc edema */
+  /* Bilateral disc edema; decision 36: a child's headache with reduced vision, vomiting or limited abduction */
   if (tokens.indexOf("bilateral_disc_swelling") >= 0) {
     alerts.push({ m: "Bilateral disc edema — URGENT: rule out raised ICP", l: "urgent" });
-  }
+  } else if (tokens.indexOf("paediatric_age") >= 0 && tokens.indexOf("headache") >= 0) { if (tokens.indexOf("vomiting") >= 0 || tokens.indexOf("limited_abduction") >= 0) alerts.push({ m: "Headache in a child with " + (tokens.indexOf("vomiting") >= 0 ? "vomiting" : "limited abduction") + " — URGENT: same-day referral to rule out raised intracranial pressure or a brain tumour, unless the finding is long-standing and explained (for example Duane syndrome), or this is the child's usual attack of an already diagnosed migraine with normal discs and normal eye movements; examine both discs", l: "urgent" }); else if (tokens.indexOf("reduced_vision") >= 0) alerts.push({ m: "Headache with reduced vision in a child — examine both discs, pupils, colour vision and eye movements; same-day referral if a disc is swollen", l: "warn" }); }
 
   if (tokens.indexOf("hypopyon_visible") >= 0) {
     alerts.push({ m: "Hypopyon present — URGENT referral", l: "urgent" });

@@ -224,6 +224,27 @@ var RED_FLAG_RULES = [
     status: "UNVERIFIED"
   },
   {
+    id: "child_headache_raised_icp",
+    fires_when: "A child (under 18) has a headache with vomiting or limited abduction, and no bilateral disc swelling is recorded",
+    match: "Headache in a child with",
+    level: "urgent", uses: [],
+    why: "Founder decision 36. Vomiting was associated with potentially urgent intracranial conditions in " +
+         "children under 6 with acute headache, though only 2.3% of 1,455 had one (Raucci 2023, Cephalalgia " +
+         "43(6), doi 10.1177/03331024231164361). In acute squint in children, 24% had a neurological emergency " +
+         "and 8.65% a brain tumour (Garone 2021, Eur J Paediatr Neurol 32:80-85, doi 10.1016/j.ejpn.2021.03.016). " +
+         "The wording names the explained exceptions; nothing hides the alert.",
+    status: "UNVERIFIED"
+  },
+  {
+    id: "child_headache_reduced_vision",
+    fires_when: "A child (under 18) has a headache with reduced vision, without vomiting, limited abduction or bilateral disc swelling",
+    match: "Headache with reduced vision in a child",
+    level: "warn", uses: [],
+    why: "Founder decision 36: papilledema was more common in secondary headaches in children " +
+         "(Yayici Koken 2021, Brain Dev 43(3):372-379, doi 10.1016/j.braindev.2020.10.007).",
+    status: "UNVERIFIED"
+  },
+  {
     id: "leukocoria",
     fires_when: "A white red-reflex is recorded in either eye in the paediatric module",
     match: "Leukocoria (white pupil reflex) — URGENT referral",

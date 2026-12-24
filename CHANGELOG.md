@@ -6,6 +6,33 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Warnings for a child's headache (v1.19.58, KB 1.19.40)
+
+**Why:** founder decision 36 ("Add both warnings"). A child's headache with vomiting, or with
+limited abduction, raised no warning; sixth nerve palsy led at 61% without one.
+
+**What (`js/engine.js` alerts; `knowledge/red-flags.js`, both UNVERIFIED):**
+- Under 18, headache with vomiting or limited abduction, and no bilateral disc swelling:
+  "URGENT: same-day referral to rule out raised intracranial pressure or a brain tumour, unless
+  the finding is long-standing and explained (for example Duane syndrome), or this is the child's
+  usual attack of an already diagnosed migraine with normal discs and normal eye movements;
+  examine both discs". The exceptions are wording only; nothing hides the alert.
+- Under 18, headache with reduced vision (no vomiting or limited abduction): "examine both discs,
+  pupils, colour vision and eye movements; same-day referral if a disc is swollen".
+- Bilateral disc swelling keeps its own urgent alert, unchanged.
+
+**Sources:** Raucci 2023, Cephalalgia 43(6), doi 10.1177/03331024231164361 (under 6; 2.3% of
+1,455 had a potentially urgent intracranial condition); Garone 2021, Eur J Paediatr Neurol
+32:80-85, doi 10.1016/j.ejpn.2021.03.016 (acute squint; 24% neurological emergencies, 8.65%
+brain tumours); Yayici Koken 2021, Brain Dev 43(3):372-379, doi 10.1016/j.braindev.2020.10.007.
+
+**Measured:** at 5, 8, 12 and 16, both alerts fire; at 18 neither. No diagnosis list changed
+across the 818 own cases; no alert or urgent row lost; 8 presentations gain an alert; the 57
+sparse visits are unchanged; no sign-offs reset. Nothing was lowered: no source gives Terson,
+PRES, methanol optic neuropathy, VKH or Susac an adult-only age limit.
+
+---
+
 ## 2026-12-24 — Sources for the 11 unsourced drug notes, and four notes corrected (v1.19.57, KB 1.19.39)
 
 **Why:** founder decision 35 ("Sources and fixes"). Eleven entries in `knowledge/medications.js`
