@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.79 / KB 1.19.44 — Exam-as-notes box taken off again
+
+- **The exam-as-notes box is off again.** A wider set of notes showed it still reads some wrongly: a clock time or target before the eyes can move a pressure to the wrong eye, a cylinder, axis or pinhole value can be dropped without being listed, and a normal written in one sentence is not checked against an abnormal finding in the next ("Fundus normal. Drusen LE"). Nothing else changes. The ranking work in v1.19.78 stands.
+
+---
 ## v1.19.78 / KB 1.19.44 — Exam-as-notes reworked and back; normal results from nine more tests; the loop checked over several rounds
 
 - **Exam written as notes, reworked.** It now shows what it read, eye by eye, and writes nothing until you press Write these in. Each part of a sentence keeps its own eye ("Clear lens RE, PSC 2 LE" puts PSC 2 in the left eye). A normal is never written next to an abnormal, negated or unclear word ("Fundus normal except drusen LE", "No clear lens view"), and sentences about family, the past or a test not done ("Mother has open angle glaucoma", "IOP not done, last visit 28/30") are not read. Only your own word is written ("Normal", "Clear"), not details nobody stated. Every phrase it could not read is listed, and the unread words become the complaint only if you choose. A pair of acuities with no eye named ("VA 6/12 6/9") is listed, not guessed.
