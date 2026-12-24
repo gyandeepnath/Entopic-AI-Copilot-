@@ -624,7 +624,7 @@ function visitFields(d) {
       [row("Follow-up", p.followup), row("Advice given", p.education), row("Referred to", p.ref_to), row("Referral urgency", p.ref_urgency), row("Referral letter", p.ref_letter),
        row("Note for the next clinician", p.handover), row("Note shown", p.handover_for)],
       extra.map(function (k) { return row(_vfName(k), p[k]); })));
-  sec("Complaint", [row("Complaint", d.cc), row("Dictated words", d.cc_dictation && d.cc_dictation !== d.cc ? d.cc_dictation : ""),
+  sec("Complaint", [row("Complaint", d.cc), row("Exam written as notes", d.exam_note), row("Dictated words", d.cc_dictation && d.cc_dictation !== d.cc ? d.cc_dictation : ""),
     row("Note, as edited", d.cc_doc_edited ? d.cc_doc : ""),
     row("Symptoms", (d.symptoms || []).map(function (s) { return String(s).replace(/_/g, " "); })),
     row("Denied", (d.sym_denied || []).map(function (s) { return String(s).replace(/_/g, " "); }))]);

@@ -5,6 +5,15 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.76 / KB 1.19.44 — The whole exam written as notes, sorted into the exam (founder ask, part 7)
+
+- The Chief Complaint page has a new box, The whole exam in your own words. Write the exam as you would in notes, for example "VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.", and press Sort it into the exam.
+- It puts what it recognises into the exam's own boxes, eye by eye: unaided and best-corrected acuity, the subjective refraction, pressure, cup:disc ratio, lens grades or a clear lens, cells and flare, a clear cornea, open or narrow angles, and a normal fundus, macula or retina. Values need an eye (OD/OS, RE/LE, right/left, OU), written before or after the value; a pair written for pressure or cup:disc is read right then left. Sentences it does not recognise become the complaint when that box is empty. The diagnosis list then updates, normal results included.
+- It copies only what was written, fills empty boxes only, says what went where, and Undo empties only the boxes it filled that nobody has changed since. It runs on the device; nothing is sent anywhere. The AI version that also reads history still waits for the Anthropic key.
+- The script budget's size limit moves from 4.25 to 4.5 MB uncompressed (4.26 MB now, same 148 files), recorded in tests/boot-performance.test.js.
+- New test: tests/exam-note.test.js.
+
+---
 ## v1.19.75 / KB 1.19.44 — A note for the next clinician (founder ask, part 3)
 
 - The Plan step has a new Note for the next clinician, for what the next clinician or department should know: the patient was uncooperative, answers were unreliable, an interpreter or a carer is needed, and so on. Quick buttons add the common ones, and you can write anything else.

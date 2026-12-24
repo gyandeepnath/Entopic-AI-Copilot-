@@ -255,6 +255,7 @@ function pgCC() {
 
   /* Optional validated dry-eye score (collapsed by default). */
   if (typeof osdiTool === "function") h += osdiTool();
+  if (typeof examNoteToolHtml === "function") h += examNoteToolHtml();
 
   /* Symptom chips — expanded 12-group layout */
   h += '<div class="dv"><span>Select Symptoms</span></div>';

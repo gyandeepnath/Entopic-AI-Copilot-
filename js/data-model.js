@@ -1314,6 +1314,8 @@ function blankVisit() {
 
     /* Chief Complaint */
     cc: "",
+    /* The exam written as notes, and what the sorter put where (Undo). */
+    exam_note: "", exam_note_put: [],
     foldarq: { F: "", O: "", L: "", D: "", A: "", R: "", S: "" },
     symptoms: [],
     temporal: { onset: "", duration: "", course: "" },
