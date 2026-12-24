@@ -2156,8 +2156,8 @@ var TOKEN_REGISTRY = {
       "symptom_chip"
     ],
     "usage": {
-      "req": 5,
-      "sup": 24,
+      "req": 6,
+      "sup": 23,
       "con": 2,
       "temporal": 0,
       "tests": 1
@@ -4279,8 +4279,8 @@ var TOKEN_REGISTRY = {
       "engine_derived"
     ],
     "usage": {
-      "req": 4,
-      "sup": 90,
+      "req": 2,
+      "sup": 92,
       "con": 6,
       "temporal": 0,
       "tests": 0
@@ -9343,7 +9343,7 @@ var TOKEN_REGISTRY = {
       "finding_map"
     ],
     "usage": {
-      "req": 1,
+      "req": 2,
       "sup": 1,
       "con": 0,
       "temporal": 0,

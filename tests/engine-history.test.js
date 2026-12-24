@@ -165,7 +165,23 @@ test("decision 11: family history supports, not requires, the seven chosen condi
     assert.strictEqual(get(n).req.indexOf("family_history"), -1, n + " no longer requires it");
     assert.ok(get(n).sup.indexOf("family_history") >= 0, n + " still counts it as support");
   }
-  for (const n of ["Best Vitelliform Dystrophy", "Choroideremia", "Familial Exudative Vitreoretinopathy (FEVR)", "Leber Hereditary Optic Neuropathy"]) {
+  for (const n of ["Best Vitelliform Dystrophy", "Choroideremia"]) {
     assert.ok(get(n).req.indexOf("family_history") >= 0, n + " still requires it");
+  }
+});
+
+/* Founder decision 12 (2026-12-24): LHON and FEVR get tighter definitions of their
+   own signs, so family history can support rather than gate them. Best disease and
+   choroideremia keep requiring it until each has a fundus finding of its own. */
+test("decision 12: LHON and FEVR are defined by their own signs, family history supports", () => {
+  const K = require("vm").runInContext("KNOWLEDGE_ALL", eng.context);
+  const get = (n) => K.find((c) => c.name === n);
+  const want = {
+    "Leber Hereditary Optic Neuropathy": ["central_scotoma", "color_vision_loss"],
+    "Familial Exudative Vitreoretinopathy (FEVR)": ["peripheral_degeneration", "peripheral_avascular_retina"],
+  };
+  for (const n of Object.keys(want)) {
+    assert.strictEqual(JSON.stringify(Array.from(get(n).req)), JSON.stringify(want[n]), n + " required signs");
+    assert.ok(get(n).sup.indexOf("family_history") >= 0, n + " counts family history as support");
   }
 });

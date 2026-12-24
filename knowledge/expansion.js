@@ -138,7 +138,7 @@ var KB_EXPANSION = [
   "req": ["central_scotoma", "toxic_optic_risk"], "sup": ["color_vision_loss", "reduced_vision", "progressive_vision_loss", "reduced_contrast", "bilateral"],
   "con": ["pain_severe", "redness", "sudden_vision_loss", "field_loss_half"], "temporal": ["progressive"], "tests": ["visual_field_defect"], "exclusions": [] },
 { "name": "Leber Hereditary Optic Neuropathy", "domain": "Neuro-Ophthalmic", "route": "neuro",
-  "req": ["central_scotoma", "family_history"], "sup": ["young_age", "color_vision_loss", "reduced_vision", "progressive_vision_loss", "reduced_contrast"],
+  "req": ["central_scotoma", "color_vision_loss"], "sup": ["young_age", "reduced_vision", "progressive_vision_loss", "reduced_contrast", "family_history"],
   "con": ["older_age", "pain_severe", "redness", "field_loss_half"], "temporal": ["subacute"], "tests": [], "exclusions": [] },
 { "name": "Idiopathic Orbital Inflammation (Pseudotumor)", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["proptosis", "pain_eye_movement"], "sup": ["redness", "diplopia", "restricted_motility", "reduced_vision", "pain", "tenderness"],
@@ -505,7 +505,7 @@ var KB_EXPANSION = [
   "req": ["floaters", "vitreous_opacity"], "sup": ["reduced_vision", "blur", "family_history", "vision_hazy", "gradual_blur"],
   "con": ["pain", "redness", "sudden_vision_loss", "itching_dominant"], "temporal": ["chronic", "progressive"], "tests": ["vitreous_opacity"], "exclusions": [] },
 { "name": "Familial Exudative Vitreoretinopathy (FEVR)", "domain": "Retina", "route": "retina",
-  "req": ["peripheral_degeneration", "family_history"], "sup": ["reduced_vision", "young_age", "retinal_break", "field_loss", "floaters"],
+  "req": ["peripheral_degeneration", "peripheral_avascular_retina"], "sup": ["reduced_vision", "young_age", "retinal_break", "field_loss", "floaters", "family_history"],
   "con": ["older_age", "pain", "redness", "itching_dominant"], "temporal": ["chronic", "progressive"], "tests": [], "exclusions": [] },
 
 /* Glaucoma */

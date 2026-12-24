@@ -6,6 +6,28 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — LHON and FEVR defined by their own signs (v1.19.34, KB 1.19.17)
+
+**Why:** founder decision 12 ("LHON and FEVR only"). Both still required a family
+history tick, so LHON did not show and FEVR came 4th when nobody in the family was
+known to be affected.
+
+**What:**
+- LHON now requires a central scotoma and colour vision loss; FEVR requires a
+  peripheral degeneration and avascular peripheral retina. Family history is a
+  supporting sign for both. Each comes first from its own signs.
+- With no family tick, LHON joins three other top-three lists (optic neuritis,
+  nutritional or toxic optic neuropathy, Kjer DOA) and FEVR joins none. Neither
+  reaches the top three for uncorrected refractive error, amblyopia, dry eye or
+  retinitis pigmentosa.
+- Best disease and choroideremia still require family history until each has a
+  fundus finding of its own.
+- The two changed conditions' sign-offs were removed and need signing again.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Family history no longer required for seven inherited conditions (v1.19.33, KB 1.19.16)
 
 **Why:** founder decision 11 ("Drop it for 7"). Eleven inherited conditions
