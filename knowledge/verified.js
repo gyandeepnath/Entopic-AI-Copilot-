@@ -608,7 +608,6 @@ var KB_VERIFIED = {
   "Retinal Tufts": { on: "2026-12-16", by: "Administrator", hash: "6688f761" },
   "Retinal Vasculitis": { on: "2026-12-16", by: "Administrator", hash: "9c73b37e", icd_signed: "H35.069" },
   "Retinitis Pigmentosa": { on: "2026-12-16", by: "Administrator", hash: "081b1950", icd_signed: "H35.52" },
-  "Retinopathy of Prematurity (Cicatricial)": { on: "2026-12-16", by: "Administrator", hash: "3c9091e7", icd_signed: "H35.179" },
   "Rhino-Orbital-Cerebral Mucormycosis": { on: "2026-12-16", by: "Administrator", hash: "d363ba28" },
   "Rifabutin-associated Uveitis": { on: "2026-12-16", by: "Administrator", hash: "623f9cdf" },
   "Roth Spots": { on: "2026-12-16", by: "Administrator", hash: "9b823962", icd_signed: "H35.60" },

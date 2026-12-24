@@ -6,6 +6,39 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — A child's blur is no longer led by retinopathy of prematurity; myopia counts reduced vision (v1.19.54, KB 1.19.37)
+
+**Why:** founder decision 32 ("Fix both"). Retinopathy of prematurity (cicatricial) needed
+only reduced vision and an age under 18, so it led 157 children's cases in the 818-condition
+sweep, with no premature birth recorded. Myopia counted "reduced vision" against itself, so
+a child with distance blur got myopia at 32%.
+
+**What:**
+- Retinopathy of prematurity (cicatricial): requires reduced vision with a premature birth
+  recorded, or, as a second route, its own retinal signs in a child (tractional detachment;
+  avascular peripheral retina). Added after a check that a seen disease without a birth
+  history would otherwise be missed. Active retinopathy of prematurity (urgent, from a
+  ridge) is unchanged.
+- Myopia: "reduced vision" is no longer a contradiction. Gradual blur with distance blur at
+  5 to 16: myopia 1st at 58% (was retinopathy of prematurity 42%, myopia 32%). At 25: myopia
+  51% ahead of nuclear cataract 42%.
+- Sources: Agarwal et al., PLoS One 2020;15(10):e0240750, doi:10.1371/journal.pone.0240750
+  (myopia in 7.5% of Indian school children aged 5-15; 15% urban 11-15); Chiang et al.,
+  ICROP3, Ophthalmology 2021;128(10):e51-e68, doi:10.1016/j.ophtha.2021.05.031.
+
+**Loss:** "reduced vision" alone at 8 lists nothing (it listed only retinopathy of
+prematurity). FEVR stays listed beside it when the peripheral retina is avascular.
+
+**Unchanged:** no warning or urgent row is lost; no condition's own case ranks lower
+(anisometropic amblyopia rises to 1st).
+
+**Sign-offs:** retinopathy of prematurity (cicatricial) is removed (98 unsigned). Myopia
+was already unsigned.
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Congenital cataract is reached from a child's opacity or red reflex, and is urgent (v1.19.53, KB 1.19.36)
 
 **Why:** founder decision 31 ("Reach it, mark urgent"). Congenital cataract required a

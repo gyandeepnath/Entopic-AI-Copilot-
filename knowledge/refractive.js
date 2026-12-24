@@ -19,7 +19,7 @@ var KB_REFRACTIVE = [
   "route": "refractive",
   "req": ["distance_blur"],
   "sup": ["clear_near", "squinting", "better_near", "young_age", "family_history_myopia", "worse_distance", "improves_with_correction", "headache", "night_blindness"],
-  "con": ["near_blur", "reduced_vision", "distortion", "field_loss", "floaters", "pain", "redness"],
+  "con": ["near_blur", "distortion", "field_loss", "floaters", "pain", "redness"],
   "temporal": ["chronic", "progressive"],
   "tests": ["minus_acceptance", "improves_with_minus"],
   "exclusions": []

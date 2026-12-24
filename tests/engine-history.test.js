@@ -526,3 +526,20 @@ test("decision 31: a child's seen opacity or abnormal red reflex reaches congeni
   assert.strictEqual(top({ symptoms: ["cortical_opacity", "glare", "trauma_history"] }, "8")[0], "Traumatic Cataract");
   assert.strictEqual(top({ symptoms: ["white_cataract", "trauma_history"] }, "8")[0], "Traumatic Cataract");
 });
+
+/* Founder decision 32 (2026-12-24, "Fix both"): retinopathy of prematurity
+   (cicatricial) needs a premature birth recorded, or its own retinal signs in a
+   child (tractional detachment, avascular peripheral retina); myopia no
+   longer counts "reduced vision" against itself. Sources: Agarwal et al.,
+   PLoS One 2020;15(10):e0240750, doi:10.1371/journal.pone.0240750; ICROP3,
+   Ophthalmology 2021;128(10):e51-e68, doi:10.1016/j.ophtha.2021.05.031. */
+test("decision 32: a child's blur is not led by retinopathy of prematurity without its history or signs", () => {
+  const top = (s, a) => eng.runCase({ symptoms: s }, { age: a }).dxList.map((d) => d.n);
+  const rop = "Retinopathy of Prematurity (Cicatricial)";
+  assert.ok(top(["gradual_blur", "reduced_vision"], "8").indexOf(rop) < 0);
+  assert.strictEqual(top(["gradual_blur", "reduced_vision", "distance_blur"], "8")[0], "Myopia");
+  assert.ok(top(["gradual_blur", "reduced_vision", "distance_blur", "premature_birth_history"], "8").indexOf(rop) >= 0);
+  assert.ok(top(["tractional_detachment", "reduced_vision"], "8").indexOf(rop) >= 0);
+  const active = eng.runCase({ symptoms: ["rop_ridge"] }, { age: "0" }).dxList.find((d) => d.n === "Active Retinopathy of Prematurity");
+  assert.ok(active && active.urgent);
+});

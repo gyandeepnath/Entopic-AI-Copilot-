@@ -1,13 +1,10 @@
 {
   "Reduced vision, age 8": {
-    "top3": [
-      "Retinopathy of Prematurity (Cicatricial) 30"
-    ],
+    "top3": [],
     "alerts": []
   },
   "Gradual blur, age 8": {
     "top3": [
-      "Retinopathy of Prematurity (Cicatricial) 23",
       "Nuclear Sclerotic Cataract 17"
     ],
     "alerts": []
@@ -15,8 +12,8 @@
   "Sudden vision loss, age 8": {
     "top3": [
       "Central Retinal Artery Occlusion (CRAO) 63",
-      "Retinopathy of Prematurity (Cicatricial) 36",
-      "Ischemic Optic Neuropathy (AION) 30"
+      "Ischemic Optic Neuropathy (AION) 30",
+      "Ophthalmic Artery Occlusion 21"
     ],
     "alerts": [
       "Sudden vision loss — URGENT referral required",
