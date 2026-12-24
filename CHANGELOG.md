@@ -6,6 +6,30 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Better sources for 9 more case-report entries (v1.19.27, KB 1.19.10)
+
+**Why:** founder decision 5, second batch ("Swap 5, add 4"). Nine entries rested
+on a report of one to four cases. Each proposed source was checked on PubMed
+against the entry's signs.
+
+**What:**
+- Replaced: pressure-induced stromal keratitis (Randleman 2012, J Refract Surg
+  28(8):575-586), Brown-McLean (Suwan 2016, Clin Ophthalmol 10:671-677),
+  anterior capsule contraction (Lan 2025, Med Sci Monit 31:e949046), LASIK flap
+  striae (Sahay 2021, Indian J Ophthalmol 69(7):1658-1669), all read in full;
+  cyclic esotropia (Marler 2026 scoping review, J AAPOS 30(2):104813), abstract.
+- Added beside the old source in `src_also`: quinine retinal toxicity
+  (Somisetty 2023; Bacon 1988), cortical blindness (Aldrich 1987), Parinaud
+  oculoglandular syndrome (Dixon 2020, full text) and Oguchi disease (Zeitz
+  2015). Bacon 1988 and Dixon 2020 are each one case plus a literature review,
+  and say so in a `note` field.
+- No sign-off reopens: sources are outside the sign-off fingerprint. Signs the
+  sources don't support are unchanged and stay for clinical review.
+- Three old batch comments in knowledge/expansion.js were shortened to keep the
+  JavaScript inside its 4.25 MB budget, which now has about 80 bytes left.
+
+---
+
 ## 2026-12-22 — Google sign-in follows the same approval rule (v1.19.26, KB 1.19.9)
 
 **Why:** founder decision 7 covers every new account. Continue with Google made

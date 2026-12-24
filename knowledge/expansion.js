@@ -392,9 +392,7 @@ var KB_EXPANSION = [
   "req": ["contact_lens_use", "redness"], "sup": ["pain", "photophobia", "watering", "reduced_wear_time", "foreign_body_sensation", "sudden_onset"],
   "con": ["itching_dominant", "gradual_onset", "purulent_discharge"], "temporal": ["acute"], "tests": [], "exclusions": [] },
 
-/* ═══ BATCH 4 (2026-07-15) — high-yield gaps, each with a SPECIFIC required
-   token so it can't cross-fire into unrelated presentations. Provisional /
-   NEEDS_CLINICAL_REVIEW; urgency flags in particular need founder sign-off. ═══ */
+/* ═══ BATCH 4 (2026-07-15): high-yield gaps, specific required tokens. Provisional. ═══ */
 
 /* Uveitis / inflammatory */
 { "name": "Vogt-Koyanagi-Harada Disease", "domain": "Anterior / Uveitis", "route": "urgent",
@@ -434,9 +432,7 @@ var KB_EXPANSION = [
   "req": ["proptosis", "dilated_tortuous_veins"], "sup": ["redness", "diplopia", "high_iop", "chronic_redness", "chemosis", "conjunctival_edema"],
   "con": ["itching_dominant", "purulent_discharge", "gradual_blur"], "temporal": ["chronic", "subacute"], "tests": ["restricted_motility"], "urgent": true, "exclusions": [] },
 
-/* ═══ BATCH 5 (2026-07-15) — high-yield gaps, specific required tokens +
-   clinically-meaningful contradictors so they slot in without cross-firing.
-   Provisional / NEEDS_CLINICAL_REVIEW; urgency flags need founder sign-off. ═══ */
+/* ═══ BATCH 5 (2026-07-15): high-yield gaps with contradictors. Provisional. ═══ */
 
 /* Glaucoma / anterior-segment */
 { "name": "Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)", "domain": "Glaucoma", "route": "glaucoma",
@@ -531,9 +527,7 @@ var KB_EXPANSION = [
   "req": ["nystagmus_other_eye", "young_age"], "sup": ["reduced_vision", "head_tilt", "oscillopsia", "family_history"],
   "con": ["pain", "redness", "older_age", "sudden_vision_loss"], "temporal": ["chronic"], "tests": [], "exclusions": [] },
 
-/* ═══ BATCH 7 (2026-07-16) — pediatric / leukocoria / necrotizing-retina and
-   congenital gaps. Specific required tokens + real contradictors. Provisional /
-   NEEDS_CLINICAL_REVIEW; the URGENT flags (retinoblastoma, ARN) especially. ═══ */
+/* ═══ BATCH 7 (2026-07-16): paediatric, leukocoria, necrotising retina. Provisional. ═══ */
 
 /* Vision/life-threatening pediatric */
 { "name": "Retinoblastoma", "domain": "Retina", "route": "urgent",
@@ -1306,11 +1300,11 @@ var KB_EXPANSION = [
 { "name": "LASIK Flap Striae / Dislocation", "domain": "Cornea", "route": "anterior",
   "req": ["flap_striae"], "sup": ["post_surgery","reduced_vision","irregular_astigmatism","glare","recent_eye_trauma","foreign_body_sensation"],
   "con": ["purulent_discharge","itching_dominant","cells_present","family_history"], "temporal": ["sudden_onset","acute"], "tests": [], "exclusions": [],
-  "src": {"pmid":"29752594","cite":"Ting DSJ, et al. Late-onset traumatic dislocation of laser in situ keratomileusis corneal flaps: a case series with many clinical lessons. Int Ophthalmol. 2019."} },
+  "src": {"pmid":"34146007","cite":"Sahay P, et al. Complications of laser-assisted in situ keratomileusis. Indian J Ophthalmol. 2021;69(7):1658-1669.","doi":"10.4103/ijo.IJO_1872_20","read":"full text"} },
 { "name": "Pressure-Induced Stromal Keratitis (after LASIK)", "domain": "Cornea", "route": "anterior",
   "req": ["interface_fluid_cleft"], "sup": ["post_surgery","steroid_history","reduced_vision","halos","glare"],
   "con": ["pain_severe","purulent_discharge","hypopyon_visible","itching_dominant"], "temporal": ["subacute"], "tests": ["high_iop"], "exclusions": [],
-  "src": {"pmid":"25390813","cite":"Wong CW, et al. Pressure-induced interlamellar stromal keratitis after vitreoretinal surgery. Retin Cases Brief Rep. 2013."} },
+  "src": {"pmid":"22869235","cite":"Randleman JB, Shah RD. LASIK interface complications: etiology, management, and outcomes. J Refract Surg. 2012;28(8):575-586.","doi":"10.3928/1081597X-20120722-01","read":"full text"} },
 { "name": "Corneal Neuropathic Pain", "domain": "Cornea", "route": "anterior",
   "req": ["pain_with_normal_looking_eye"], "sup": ["burning","photophobia","dryness","post_surgery","pain"],
   "con": ["punctate_staining","purulent_discharge","reduced_vision","epithelial_defect","redness"], "temporal": ["chronic"], "tests": [], "exclusions": [],
@@ -1354,7 +1348,7 @@ var KB_EXPANSION = [
 { "name": "Brown-McLean Syndrome", "domain": "Cornea", "route": "anterior",
   "req": ["peripheral_corneal_edema"], "sup": ["post_surgery","older_age","glare","bilateral"],
   "con": ["reduced_vision","pain_severe","purulent_discharge","cells_present"], "temporal": ["chronic"], "tests": [], "exclusions": [],
-  "src": {"pmid":"24108775","cite":"Kam KW, et al. Brown-McLean syndrome. BMJ Case Rep. 2013."} },
+  "src": {"pmid":"27143844","cite":"Suwan Y, et al. Brown-McLean syndrome: the role of iridodonesis. Clin Ophthalmol. 2016;10:671-677.","doi":"10.2147/OPTH.S96507","read":"full text"} },
 { "name": "Furrow Degeneration", "domain": "Cornea", "route": "anterior",
   "req": ["furrow_peripheral_thinning"], "sup": ["peripheral_corneal_ring_arcus","older_age","bilateral"],
   "con": ["reduced_vision","pain","redness","new_vessels_cornea","autoimmune_history"], "temporal": ["chronic"], "tests": [], "exclusions": [],
@@ -1384,7 +1378,8 @@ var KB_EXPANSION = [
 { "name": "Parinaud Oculoglandular Syndrome", "domain": "Surface & Lids", "route": "surface",
   "req": ["conjunctival_granuloma","preauricular_node"], "sup": ["fever","animal_contact_history","redness","foreign_body_sensation","watering"],
   "con": ["itching_dominant","bilateral","pain_severe"], "temporal": ["subacute"], "tests": [], "exclusions": [],
-  "src": {"pmid":"39286673","cite":"Abd Rahim NN, et al. Parinaud Oculoglandular Syndrome Among Female Adults in Malaysia: A Case Series. Cureus. 2024."} },
+  "src": {"pmid":"39286673","cite":"Abd Rahim NN, et al. Parinaud Oculoglandular Syndrome Among Female Adults in Malaysia: A Case Series. Cureus. 2024."},
+  "src_also": [{"pmid":"32751142","cite":"Dixon MK, Dayton CL, Anstead GM. Parinaud's oculoglandular syndrome: a case in an adult with flea-borne typhus and a review. Trop Med Infect Dis. 2020;5(3):126.","doi":"10.3390/tropicalmed5030126","read":"full text","note":"one case plus a literature review"}] },
 { "name": "Conjunctival Papilloma", "domain": "Surface & Lids", "route": "surface",
   "req": ["conjunctival_papilloma"], "sup": ["localized_conjunctival_elevation","foreign_body_sensation","irritation","watering","reduced_vision"],
   "con": ["pain_severe","purulent_discharge","pigmented_lesion","itching_dominant"], "temporal": ["chronic","progressive"], "tests": [], "exclusions": [],
@@ -1639,7 +1634,7 @@ var KB_EXPANSION = [
 { "name": "Anterior Capsule Contraction (Phimosis)", "domain": "Lens", "route": "lens",
   "req": ["capsule_phimosis"], "sup": ["iol_in_bag","pxf_material","reduced_vision","glare","iol_decentered","post_surgery"],
   "con": ["pain_severe","hypopyon","itching_dominant","sudden_vision_loss"], "temporal": ["subacute","progressive"], "tests": ["capsule_phimosis"], "exclusions": [],
-  "src": {"pmid":"35146200","cite":"Feng KM, et al. Anterior capsular contraction syndrome with hyperopic shift. Am J Ophthalmol Case Rep. 2022."} },
+  "src": {"pmid":"40936232","cite":"Lan P, Nie L, Zhao L. Anterior capsular contraction syndrome in cataract surgery: a review of challenges and solutions. Med Sci Monit. 2025;31:e949046.","doi":"10.12659/MSM.949046","read":"full text"} },
 { "name": "IOL Opacification (Calcification)", "domain": "Lens", "route": "lens",
   "req": ["iol_opacification"], "sup": ["iol_in_bag","glare","reduced_vision","reduced_contrast","gradual_blur","post_surgery"],
   "con": ["pain","redness","sudden_vision_loss","flashes"], "temporal": ["progressive","chronic"], "tests": ["iol_opacification"], "exclusions": [],
@@ -1997,7 +1992,8 @@ var KB_EXPANSION = [
 { "name": "Oguchi Disease", "domain": "Retina", "route": "retina",
   "req": ["golden_sheen_fundus"], "sup": ["congenital_night_blindness","night_blindness","family_history","bilateral"],
   "con": ["progressive_vision_loss","peripheral_field_loss","reduced_vision","pain"], "temporal": ["chronic"], "tests": [], "exclusions": [],
-  "src": {"pmid":"34057838","cite":"Dai Y, et al. Oguchi's disease: two cases and literature review. J Int Med Res. 2021."} },
+  "src": {"pmid":"34057838","cite":"Dai Y, et al. Oguchi's disease: two cases and literature review. J Int Med Res. 2021."},
+  "src_also": [{"pmid":"25307992","cite":"Zeitz C, Robson AG, Audo I. Congenital stationary night blindness: an analysis and update of genotype-phenotype correlations and pathogenic mechanisms. Prog Retin Eye Res. 2015;45:58-110.","doi":"10.1016/j.preteyeres.2014.09.001","read":"abstract"}] },
 { "name": "Bardet-Biedl Syndrome Retinopathy", "domain": "Retina", "route": "retina",
   "req": ["night_blindness","polydactyly_history"], "sup": ["paediatric_age","developmental_delay_history","kidney_disease_history","reduced_vision","nystagmus_other_eye","peripheral_field_loss"],
   "con": ["older_age","sudden_onset","pain","redness"], "temporal": ["progressive"], "tests": [], "exclusions": [],
@@ -2069,7 +2065,8 @@ var KB_EXPANSION = [
 { "name": "Quinine Retinal Toxicity", "domain": "Retina", "route": "urgent", "urgent": true,
   "req": ["pupil_involvement","quinine_use"], "sup": ["bilateral","sudden_onset","arteriolar_narrowing","peripheral_field_loss","reduced_vision","vomiting","hearing_loss_history","sudden_vision_loss"],
   "con": ["pain_severe","redness","gradual_onset"], "temporal": ["acute"], "tests": [], "exclusions": [],
-  "src": {"pmid":"27662234","cite":"Su D, et al. QUININE TOXICITY: MULTIMODAL RETINAL IMAGING AND ELECTRORETINOGRAPHY FINDINGS. Retin Cases Brief Rep. 2017."} },
+  "src": {"pmid":"27662234","cite":"Su D, et al. QUININE TOXICITY: MULTIMODAL RETINAL IMAGING AND ELECTRORETINOGRAPHY FINDINGS. Retin Cases Brief Rep. 2017."},
+  "src_also": [{"pmid":"36971705","cite":"Somisetty S, et al. The impact of systemic medications on retinal function. Asia Pac J Ophthalmol. 2023;12(2):115-157.","doi":"10.1097/APO.0000000000000605","read":"abstract"},{"pmid":"3281709","cite":"Bacon P, Spalton DJ, Smith SE. Blindness from quinine toxicity. Br J Ophthalmol. 1988;72(3):219-224.","doi":"10.1136/bjo.72.3.219","read":"abstract","note":"one case plus a literature review"}] },
 { "name": "Desferrioxamine Retinopathy", "domain": "Retina", "route": "retina",
   "req": ["rpe_changes","desferrioxamine_use"], "sup": ["night_blindness","color_vision_loss","hearing_loss_history","reduced_vision","central_scotoma","bulls_eye_maculopathy"],
   "con": ["pain","redness","paediatric_age"], "temporal": ["subacute","progressive"], "tests": [], "exclusions": [],
@@ -2358,7 +2355,8 @@ var KB_EXPANSION = [
 { "name": "Cortical Blindness (Bilateral Occipital)", "domain": "Neuro-Ophthalmic", "route": "urgent", "urgent": true,
   "req": ["brisk_pupils_poor_vision"], "sup": ["sudden_onset","reduced_vision","bilateral","older_age","hypertension_history","cardiovascular_history","field_loss_half","headache"],
   "con": ["RAPD_positive","disc_edema","nonorganic_signs","pain_eye_movement"], "temporal": ["acute"], "tests": [], "exclusions": [],
-  "src": {"pmid":"24744933","cite":"Kwong Yew K, et al. Recurrent bilateral occipital infarct with cortical blindness and anton syndrome. Case Rep Ophthalmol Med. 2014."} },
+  "src": {"pmid":"24744933","cite":"Kwong Yew K, et al. Recurrent bilateral occipital infarct with cortical blindness and anton syndrome. Case Rep Ophthalmol Med. 2014."},
+  "src_also": [{"pmid":"3827223","cite":"Aldrich MS, et al. Cortical blindness: etiology, diagnosis, and prognosis. Ann Neurol. 1987;21(2):149-158.","doi":"10.1002/ana.410210207","read":"abstract"}] },
 { "name": "Posterior Reversible Encephalopathy Syndrome (PRES)", "domain": "Neuro-Ophthalmic", "route": "urgent", "urgent": true,
   "req": ["seizure","headache"], "sup": ["hypertension_history","brisk_pupils_poor_vision","reduced_vision","kidney_disease_history","pregnancy_history","immunosuppression_history","field_loss_half"],
   "con": ["pain_eye_movement","redness","gradual_onset","bilateral_disc_swelling"], "temporal": ["acute"], "tests": [], "exclusions": [],
@@ -2558,7 +2556,7 @@ var KB_EXPANSION = [
 { "name": "Cyclic Esotropia", "domain": "Binocular Vision", "route": "binocular",
   "req": ["alternate_day_squint"], "sup": ["eye_inward","manifest_squint","diplopia","paediatric_age"],
   "con": ["high_ACA_ratio","limited_abduction","ptosis"], "temporal": ["intermittent","recurrent"], "tests": [], "exclusions": [],
-  "src": {"pmid":"37908945","cite":"Abdelaal AM, Alhemidan A, Alabdulqader RA, Jeddawi LH. Cyclic Esotropia Managed With Botulinum A Toxin Injections: A Report of Four Cases and Literature Review. Cureus. 2023."} },
+  "src": {"pmid":"41905511","cite":"Marler J, et al. Characteristics and management of cyclic esotropia: a scoping review. J AAPOS. 2026;30(2):104813.","doi":"10.1016/j.jaapos.2026.104813","read":"abstract"} },
 { "name": "Nystagmus Blockage Syndrome", "domain": "Binocular Vision", "route": "binocular",
   "req": ["nystagmus_dampens_convergence","eye_inward"], "sup": ["nystagmus_other_eye","abnormal_head_posture","manifest_squint","constant_deviation","reduced_vision","paediatric_age"],
   "con": ["oscillopsia","older_age","sudden_onset","diplopia"], "temporal": ["chronic"], "tests": [], "exclusions": [],

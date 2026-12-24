@@ -101,3 +101,19 @@ test("founder decision 5: 4 single-case sources replaced, 8 backed by an added s
     "Intraocular Gnathostomiasis (Live Worm in the Eye)", "Bilateral Diffuse Uveal Melanocytic Proliferation (BDUMP)"];
   for (const n of added) assert.ok(Array.isArray(by[n].src_also) && by[n].src_also.length >= 1, n);
 });
+
+test("founder decision 5 (second batch, 2026-12-24): swap 5 case reports, add 4 sources", () => {
+  const by = Object.fromEntries(SOURCED.map((c) => [c.name, c]));
+  const swapped = { "Pressure-Induced Stromal Keratitis (after LASIK)": "22869235", "Brown-McLean Syndrome": "27143844",
+    "Anterior Capsule Contraction (Phimosis)": "40936232", "LASIK Flap Striae / Dislocation": "34146007", "Cyclic Esotropia": "41905511" };
+  for (const [n, pmid] of Object.entries(swapped)) {
+    assert.strictEqual(by[n].src.pmid, pmid, n);
+    assert.ok(/^(full text|abstract)$/.test(by[n].src.read), n);
+  }
+  const added = { "Quinine Retinal Toxicity": 2, "Cortical Blindness (Bilateral Occipital)": 1,
+    "Parinaud Oculoglandular Syndrome": 1, "Oguchi Disease": 1 };
+  for (const [n, k] of Object.entries(added)) assert.strictEqual((by[n].src_also || []).length, k, n);
+  /* Single-case sources are labelled as such. */
+  assert.strictEqual(by["Parinaud Oculoglandular Syndrome"].src_also[0].note, "one case plus a literature review");
+  assert.strictEqual(by["Quinine Retinal Toxicity"].src_also[1].note, "one case plus a literature review");
+});
