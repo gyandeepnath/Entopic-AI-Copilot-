@@ -6,6 +6,41 @@ strong hypothesis, not a contract — the code is the source of truth).
 
 ---
 
+## 2026-12-24 — Suppression results count, after a sparse-score fix (v1.19.41, KB 1.19.24)
+
+**Why:** founder decision 19 ("Fix the scoring first"). Worth 4-dot and Bagolini
+suppression results were recorded but never reached the engine. Counting them alone
+lifted retinopathy of prematurity from 30% to 60% for a child with only reduced
+vision: reduced vision counted as a second fact for the sparse halving, while the
+unexplained-findings weight leaves it out, so suppression lifted the halving with
+nothing weighed against it.
+
+**What:**
+- Sparse score (`engineSparseByCommonSign`): when the only second fact is reduced
+  vision, a condition that leaves the one specific finding unexplained is still
+  halved. A timing word ("sudden") is not such a finding.
+- Worth 4-dot distance or near "Suppression R", "Suppression L" or "Alternating", and
+  Bagolini "Gap in one line (suppression)", add the suppression sign. The free-text
+  suppression box does not.
+- Child with reduced vision, unequal refraction and suppression: anisometropic
+  amblyopia 1st (65%; it tied ROP at 58% before), ROP 55%. Reduced vision and
+  suppression only: ROP stays 30%.
+- Convergence insufficiency with suppression recorded: 68% to 61% (still 1st).
+  Suppression was not added as its supporting sign: no paper found reports it as a
+  feature.
+- Nothing else moved: all 2,454 own-condition cases, their alerts, the everyday
+  pictures and 57 common few-finding visits are unchanged. No sign-offs reset.
+- Replaced before release: a first fix that stopped counting reduced vision as a
+  fact. The test suite caught it halving gradual blur + reduced vision in an older
+  patient (nuclear sclerotic cataract 76% to 38%); it also halved wet AMD on
+  distortion, a retinal detachment on field loss and dropped giant cell arteritis
+  from headache + reduced vision. The 57 visits are now a snapshot test
+  (`tests/engine-sparse-pictures.test.js`).
+
+**Divergence:** none.
+
+---
+
 ## 2026-12-24 — Ligneous conjunctivitis requires its membrane (v1.19.40, KB 1.19.23)
 
 **Why:** founder decision 18 ("Membrane + recurrence"). It required only a red eye and

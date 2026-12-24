@@ -1,0 +1,415 @@
+{
+  "Reduced vision, age 8": {
+    "top3": [
+      "Retinopathy of Prematurity (Cicatricial) 30"
+    ],
+    "alerts": []
+  },
+  "Gradual blur, age 8": {
+    "top3": [
+      "Nuclear Sclerotic Cataract 57",
+      "Retinopathy of Prematurity (Cicatricial) 23"
+    ],
+    "alerts": []
+  },
+  "Sudden vision loss, age 8": {
+    "top3": [
+      "Central Retinal Artery Occlusion (CRAO) 63",
+      "Retinopathy of Prematurity (Cicatricial) 36",
+      "Ischemic Optic Neuropathy (AION) 30"
+    ],
+    "alerts": [
+      "Sudden vision loss — URGENT referral required",
+      "Central Retinal Artery Occlusion (CRAO) — urgent condition in the differential (match 63). Consider referral urgency."
+    ]
+  },
+  "Painless gradual blur (distance), age 8": {
+    "top3": [
+      "Myopia 58"
+    ],
+    "alerts": []
+  },
+  "Near blur, age 8": {
+    "top3": [
+      "Hyperopia 34",
+      "Posterior Subcapsular Cataract (PSC) 34",
+      "Accommodative Insufficiency 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision, age 25": {
+    "top3": [],
+    "alerts": []
+  },
+  "Gradual blur, age 25": {
+    "top3": [
+      "Nuclear Sclerotic Cataract 57"
+    ],
+    "alerts": []
+  },
+  "Sudden vision loss, age 25": {
+    "top3": [
+      "Central Retinal Artery Occlusion (CRAO) 63",
+      "Ischemic Optic Neuropathy (AION) 55",
+      "Ophthalmic Artery Occlusion 21"
+    ],
+    "alerts": [
+      "Sudden vision loss — URGENT referral required",
+      "Central Retinal Artery Occlusion (CRAO) — urgent condition in the differential (match 63). Consider referral urgency.",
+      "Ischemic Optic Neuropathy (AION) — urgent condition in the differential (match 55). Consider referral urgency."
+    ]
+  },
+  "Painless gradual blur (distance), age 25": {
+    "top3": [
+      "Myopia 51"
+    ],
+    "alerts": []
+  },
+  "Near blur, age 25": {
+    "top3": [
+      "Presbyopia 30",
+      "Hyperopia 30",
+      "Posterior Subcapsular Cataract (PSC) 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision, age 45": {
+    "top3": [],
+    "alerts": []
+  },
+  "Gradual blur, age 45": {
+    "top3": [
+      "Nuclear Sclerotic Cataract 57"
+    ],
+    "alerts": []
+  },
+  "Sudden vision loss, age 45": {
+    "top3": [
+      "Central Retinal Artery Occlusion (CRAO) 63",
+      "Ischemic Optic Neuropathy (AION) 55",
+      "Ophthalmic Artery Occlusion 21"
+    ],
+    "alerts": [
+      "Sudden vision loss — URGENT referral required",
+      "Central Retinal Artery Occlusion (CRAO) — urgent condition in the differential (match 63). Consider referral urgency.",
+      "Ischemic Optic Neuropathy (AION) — urgent condition in the differential (match 55). Consider referral urgency."
+    ]
+  },
+  "Painless gradual blur (distance), age 45": {
+    "top3": [
+      "Myopia 51"
+    ],
+    "alerts": []
+  },
+  "Near blur, age 45": {
+    "top3": [
+      "Presbyopia 34",
+      "Hyperopia 30",
+      "Posterior Subcapsular Cataract (PSC) 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision, age 68": {
+    "top3": [],
+    "alerts": []
+  },
+  "Gradual blur, age 68": {
+    "top3": [
+      "Nuclear Sclerotic Cataract 64"
+    ],
+    "alerts": []
+  },
+  "Sudden vision loss, age 68": {
+    "top3": [
+      "Central Retinal Artery Occlusion (CRAO) 67",
+      "Ischemic Optic Neuropathy (AION) 63",
+      "Giant Cell Arteritis (Arteritic AION) 63"
+    ],
+    "alerts": [
+      "Sudden vision loss — URGENT referral required",
+      "Central Retinal Artery Occlusion (CRAO) — urgent condition in the differential (match 67). Consider referral urgency.",
+      "Ischemic Optic Neuropathy (AION) — urgent condition in the differential (match 63). Consider referral urgency.",
+      "Giant Cell Arteritis (Arteritic AION) — urgent condition in the differential (match 63). Consider referral urgency."
+    ]
+  },
+  "Painless gradual blur (distance), age 68": {
+    "top3": [
+      "Myopia 51"
+    ],
+    "alerts": []
+  },
+  "Near blur, age 68": {
+    "top3": [
+      "Presbyopia 36",
+      "Hyperopia 30",
+      "Posterior Subcapsular Cataract (PSC) 30"
+    ],
+    "alerts": []
+  },
+  "headache alone, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Reduced vision + headache, age 60": {
+    "top3": [
+      "Giant Cell Arteritis (Arteritic AION) 19",
+      "Terson Syndrome 17",
+      "Posterior Reversible Encephalopathy Syndrome (PRES) 17"
+    ],
+    "alerts": [
+      "Giant Cell Arteritis (Arteritic AION) — urgent condition in the differential (match 19). Consider referral urgency."
+    ]
+  },
+  "floaters alone, age 60": {
+    "top3": [
+      "Vitreous Floaters (Benign) 34",
+      "Posterior Vitreous Detachment (PVD) 34",
+      "Intermediate Uveitis 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision + floaters, age 60": {
+    "top3": [
+      "Intermediate Uveitis 60",
+      "Vitreous Floaters (Benign) 38",
+      "Posterior Vitreous Detachment (PVD) 38"
+    ],
+    "alerts": []
+  },
+  "flashes alone, age 60": {
+    "top3": [
+      "Retinal Tear 30"
+    ],
+    "alerts": [
+      "Retinal Tear — urgent condition in the differential (match 30). Consider referral urgency."
+    ]
+  },
+  "Reduced vision + flashes, age 60": {
+    "top3": [
+      "Retinal Tear 60"
+    ],
+    "alerts": [
+      "Retinal Tear — urgent condition in the differential (match 60). Consider referral urgency."
+    ]
+  },
+  "redness alone, age 60": {
+    "top3": [
+      "Conjunctival Hyperemia (Non-specific) 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision + redness, age 60": {
+    "top3": [
+      "Conjunctival Hyperemia (Non-specific) 33",
+      "Eyelid Basal Cell Carcinoma 17",
+      "Descemetocele 17"
+    ],
+    "alerts": []
+  },
+  "distortion alone, age 60": {
+    "top3": [
+      "Age-related Macular Degeneration (Wet) 34",
+      "Vitreomacular Traction 30",
+      "Epiretinal Membrane (ERM) 30"
+    ],
+    "alerts": [
+      "Metamorphopsia — OCT macula to rule out wet AMD / ERM",
+      "Age-related Macular Degeneration (Wet) — urgent condition in the differential (match 34). Consider referral urgency."
+    ]
+  },
+  "Reduced vision + distortion, age 60": {
+    "top3": [
+      "Age-related Macular Degeneration (Wet) 73",
+      "Vitreomacular Traction 68",
+      "Epiretinal Membrane (ERM) 68"
+    ],
+    "alerts": [
+      "Metamorphopsia — OCT macula to rule out wet AMD / ERM",
+      "Age-related Macular Degeneration (Wet) — urgent condition in the differential (match 73). Consider referral urgency."
+    ]
+  },
+  "halos alone, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Reduced vision + halos, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "pain alone, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Reduced vision + pain, age 60": {
+    "top3": [
+      "Ocular Ischemic Syndrome 19",
+      "Ophthalmic Artery Occlusion 19",
+      "Giant Cell Arteritis (Arteritic AION) 19"
+    ],
+    "alerts": [
+      "Giant Cell Arteritis (Arteritic AION) — urgent condition in the differential (match 19). Consider referral urgency."
+    ]
+  },
+  "eye strain alone, age 60": {
+    "top3": [
+      "Fusional Vergence Dysfunction 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision + eye strain, age 60": {
+    "top3": [
+      "Fusional Vergence Dysfunction 33"
+    ],
+    "alerts": []
+  },
+  "field loss alone, age 60": {
+    "top3": [
+      "Retinal Detachment 30"
+    ],
+    "alerts": [
+      "Retinal Detachment — urgent condition in the differential (match 30). Consider referral urgency."
+    ]
+  },
+  "Reduced vision + field loss, age 60": {
+    "top3": [
+      "Retinal Detachment 68"
+    ],
+    "alerts": [
+      "Retinal Detachment — urgent condition in the differential (match 68). Consider referral urgency."
+    ]
+  },
+  "curtain alone, age 60": {
+    "top3": [
+      "Retinal Detachment 0"
+    ],
+    "alerts": [
+      "Curtain / shadow in vision — possible retinal detachment"
+    ]
+  },
+  "Reduced vision + curtain, age 60": {
+    "top3": [
+      "Retinal Detachment 0"
+    ],
+    "alerts": [
+      "Curtain / shadow in vision — possible retinal detachment"
+    ]
+  },
+  "dryness alone, age 60": {
+    "top3": [
+      "Dry Eye Disease - Aqueous Deficient 34",
+      "Exposure Keratopathy (Surface Related) 30",
+      "Dry Eye Disease - Evaporative (MGD) 30"
+    ],
+    "alerts": []
+  },
+  "Reduced vision + dryness, age 60": {
+    "top3": [
+      "Dry Eye Disease - Aqueous Deficient 68",
+      "Exposure Keratopathy (Surface Related) 60",
+      "Dry Eye Disease - Evaporative (MGD) 33"
+    ],
+    "alerts": []
+  },
+  "diabetes history alone, age 60": {
+    "top3": [],
+    "alerts": [
+      "Diabetic patient — dilated fundus examination indicated"
+    ]
+  },
+  "Reduced vision + diabetes history, age 60": {
+    "top3": [],
+    "alerts": [
+      "Diabetic patient — dilated fundus examination indicated"
+    ]
+  },
+  "hypertension history alone, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Reduced vision + hypertension history, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "family history of glaucoma alone, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Reduced vision + family history of glaucoma, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "family history of AMD alone, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Reduced vision + family history of AMD, age 60": {
+    "top3": [],
+    "alerts": []
+  },
+  "Floaters + flashes, age 60": {
+    "top3": [
+      "Posterior Vitreous Detachment (PVD) 81",
+      "Retinal Tear 78",
+      "Intermediate Uveitis 41"
+    ],
+    "alerts": [
+      "Flashes + floaters — rule out retinal tear / detachment"
+    ]
+  },
+  "Floaters + flashes + curtain, age 60": {
+    "top3": [
+      "Posterior Vitreous Detachment (PVD) 75",
+      "Retinal Tear 72",
+      "Intermediate Uveitis 40"
+    ],
+    "alerts": [
+      "Flashes + floaters — rule out retinal tear / detachment",
+      "Curtain / shadow in vision — possible retinal detachment"
+    ]
+  },
+  "Sudden painless loss, hypertension, age 70": {
+    "top3": [
+      "Central Retinal Artery Occlusion (CRAO) 69",
+      "Ischemic Optic Neuropathy (AION) 63",
+      "Giant Cell Arteritis (Arteritic AION) 63"
+    ],
+    "alerts": [
+      "Sudden vision loss — URGENT referral required",
+      "Central Retinal Artery Occlusion (CRAO) — urgent condition in the differential (match 69). Consider referral urgency.",
+      "Ischemic Optic Neuropathy (AION) — urgent condition in the differential (match 63). Consider referral urgency.",
+      "Giant Cell Arteritis (Arteritic AION) — urgent condition in the differential (match 63). Consider referral urgency."
+    ]
+  },
+  "Gradual blur, diabetes, age 60": {
+    "top3": [
+      "Nuclear Sclerotic Cataract 64",
+      "Sclerochoroidal Calcification 16",
+      "Diabetic Macular Edema 16"
+    ],
+    "alerts": [
+      "Diabetic patient — dilated fundus examination indicated"
+    ]
+  },
+  "Distortion, age 75": {
+    "top3": [
+      "Vitreomacular Traction 58",
+      "Epiretinal Membrane (ERM) 58",
+      "Central Serous Chorioretinopathy (Chronic) 58"
+    ],
+    "alerts": [
+      "Metamorphopsia — OCT macula to rule out wet AMD / ERM",
+      "Age-related Macular Degeneration (Wet) — urgent condition in the differential (match 29). Consider referral urgency."
+    ]
+  },
+  "Halos + family history of glaucoma, age 55": {
+    "top3": [],
+    "alerts": []
+  },
+  "Distance blur + headache, age 20": {
+    "top3": [
+      "Myopia 68",
+      "Pseudomyopia (Accommodative Spasm) 17"
+    ],
+    "alerts": []
+  }
+}

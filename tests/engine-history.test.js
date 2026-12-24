@@ -246,3 +246,51 @@ test("decision 18: ligneous conjunctivitis requires the membrane and a recurrenc
   assert.ok(c.sup.includes("redness"));
   assert.ok(!c.alt_req, "no first-visit route (founder's choice)");
 });
+
+/* Founder decision 19 (2026-12-24, "Fix the scoring first"): a Worth 4-dot or
+   Bagolini suppression result adds the suppression sign. First the sparse
+   score was fixed: reduced vision (a sign most of the KB lists, which the
+   unexplained-findings weight leaves out) no longer lifts the sparse halving
+   for a condition that leaves the one specific finding unexplained. Without
+   it, reduced vision + suppression lifted ROP from 30 to 60. A first fix that
+   simply stopped counting reduced vision halved everyday pictures (cataract
+   76 -> 38); engine-sparse-pictures.test.js now guards those. */
+test("decision 19: suppression results add the suppression sign", () => {
+  const has = (bv) => tokensFor({ bv }).includes("suppression");
+  assert.ok(has({ w4d: "Suppression L (3 green)" }));
+  assert.ok(has({ w4n: "Suppression R (2 red)" }));
+  assert.ok(has({ w4d: "Alternating" }));
+  assert.ok(has({ bagolini: "Gap in one line (suppression)" }));
+  assert.ok(!has({ w4d: "Fusion (4 dots)", w4n: "Diplopia (5 dots)", bagolini: "Full cross (fusion)" }));
+});
+
+test("decision 19: reduced vision does not lift the halving for an unexplained finding", () => {
+  const vm = require("vm");
+  const sparse = (tokens, xf) => vm.runInContext("engineSparseByCommonSign(" + JSON.stringify(tokens) + ", " + JSON.stringify(xf) + ")", eng.context);
+  assert.ok(vm.runInContext("isNonDiscriminatingToken('reduced_vision')", eng.context));
+  assert.strictEqual(sparse(["reduced_vision", "suppression"], [false]), true, "unexplained specific finding");
+  assert.strictEqual(sparse(["reduced_vision", "suppression"], [true]), false, "the condition explains it");
+  assert.strictEqual(sparse(["reduced_vision", "sudden_onset"], [false]), false, "a timing word is not such a finding");
+  assert.strictEqual(sparse(["suppression", "anisometropia"], [false, true]), false, "two specific findings");
+});
+
+test("decision 19: an ordinary cataract picture keeps its confidence", () => {
+  const out = eng.runCase({ symptoms: ["gradual_blur", "reduced_vision", "older_age"] });
+  assert.strictEqual(out.dxList[0].n, "Nuclear Sclerotic Cataract");
+  assert.ok(out.dxList[0].prob >= 0.75);
+});
+
+test("decision 19: suppression does not lift ROP on reduced vision alone", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const P = createUiPresenter();
+  const run = (bv) => {
+    const b = P.build({ name: "x", req: ["reduced_vision", "young_age"], sup: [] }, { supN: 0 });
+    b.V.bv = Object.assign({}, b.V.bv || {}, bv);
+    return Array.from(P.eng.runCase(b.V, b.P).dxList);
+  };
+  const rop = (dx) => (dx.find((x) => /^Retinopathy of Prematurity/.test(x.n)) || { prob: 0 }).prob;
+  const without = rop(run({}));
+  const withSupp = rop(run({ w4n: "Suppression L (3 green)" }));
+  assert.ok(withSupp <= without + 1e-9, "ROP " + without + " -> " + withSupp);
+  assert.ok(withSupp < 0.4);
+});

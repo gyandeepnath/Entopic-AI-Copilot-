@@ -470,6 +470,8 @@ function collectTokens(visit, patient) {
     addFact(["RAPD_positive", "reduced_vision"]);
   }
 
+  /* Decision 19: a Worth 4-dot or Bagolini suppression result is the sign. */
+  if (V.bv && (/^(Suppression|Alternating)/.test(V.bv.w4d || "") || /^(Suppression|Alternating)/.test(V.bv.w4n || "") || /suppression/i.test(V.bv.bagolini || ""))) addToken("suppression");
   /* NPC auto-derivation */
   if (V.bv && V.bv.npc_b) {
     var npc = parseFloat(V.bv.npc_b) || 0;
@@ -1247,7 +1249,7 @@ function scoreCondition(condition, tokens, tokenSet, setAside) {
      patient's age adds two or three demographic tokens — so entering an age
      alone DOUBLED the confidence of a one-symptom differential ("distortion"
      → Wet AMD 0.30 without an age, 0.60 with one). */
-  if (engineFactCount(tokens) < 2) base *= SCORE_WEIGHTS.sparse_evidence;
+  if (engineFactCount(tokens) < 2 || engineSparseByCommonSign(tokens, xf)) base *= SCORE_WEIGHTS.sparse_evidence;
 
   /* All required tokens missing = zero (hard rule, unchanged) */
   if (reqMatched === 0 && cls.req.length > 0) base = 0;

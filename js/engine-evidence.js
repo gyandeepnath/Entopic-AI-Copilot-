@@ -87,15 +87,30 @@ var TEMPORAL_DESCRIPTOR_TOKENS = {
   intermittent: 1, recurrent: 1, variable: 1, stable: 1, seasonal: 1,
   gradual: 1, constant: 1, episodic: 1
 };
-function engineFactCount(tokens) {
+function engineFactCount(tokens, dropCommon) {
   var n = 0, temporal = false;
   for (var i = 0; i < tokens.length; i++) {
     var t = tokens[i];
     if (isContextOnlyToken(t)) continue;
     if (Object.prototype.hasOwnProperty.call(TEMPORAL_DESCRIPTOR_TOKENS, t)) { temporal = true; continue; }
+    if (dropCommon && isNonDiscriminatingToken(t)) continue;
     n++;
   }
   return n + (temporal ? 1 : 0);
+}
+
+/* Decision 19 (2026-12-24): a sign most of the KB lists (reduced vision)
+   is not weighed as an unexplained finding (enginePresentationFacts), so it
+   must not be the second fact that lifts the sparse halving either. When it
+   is, and the condition leaves the one specific finding unexplained, the
+   encounter is still sparse for that condition: reduced vision + a Worth
+   4-dot suppression result had lifted ROP from 30 to 60. A timing word
+   ("sudden") is not such a finding, and a condition that explains the
+   finding keeps the lift (gradual blur + reduced vision: cataract 76). */
+function engineSparseByCommonSign(tokens, xf) {
+  if (engineFactCount(tokens, true) >= 2 || !xf || xf.length !== 1 || xf[0]) return false;
+  var pf = enginePresentationFacts(tokens)[0] || [];
+  return !pf.every(function (t) { return Object.prototype.hasOwnProperty.call(TEMPORAL_DESCRIPTOR_TOKENS, t); });
 }
 
 /* A condition's evidence lists with every token in exactly ONE class —
@@ -337,7 +352,7 @@ function engineAttributeContradictions(results, tokens, condOf) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CONTEXT_ONLY_TOKENS: CONTEXT_ONLY_TOKENS, isContextOnlyToken: isContextOnlyToken,
-    engineFactCount: engineFactCount, engineEvidenceClasses: engineEvidenceClasses,
+    engineFactCount: engineFactCount, engineSparseByCommonSign: engineSparseByCommonSign, engineEvidenceClasses: engineEvidenceClasses,
     engineTokenDf: engineTokenDf, isNonDiscriminatingToken: isNonDiscriminatingToken,
     isDistinctiveToken: isDistinctiveToken, isSubstantiveToken: isSubstantiveToken,
     enginePresentationFacts: enginePresentationFacts, engineSetFacts: engineSetFacts,
