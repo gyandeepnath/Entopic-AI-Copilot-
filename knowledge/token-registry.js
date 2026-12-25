@@ -1079,7 +1079,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 0,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -1741,7 +1741,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -3357,7 +3357,7 @@ var TOKEN_REGISTRY = {
     "usage": {
       "req": 6,
       "sup": 7,
-      "con": 10,
+      "con": 11,
       "temporal": 0,
       "tests": 8
     },
@@ -11136,7 +11136,7 @@ var TOKEN_REGISTRY = {
     ],
     "usage": {
       "req": 1,
-      "sup": 0,
+      "sup": 1,
       "con": 0,
       "temporal": 0,
       "tests": 0
@@ -14055,5 +14055,5 @@ var TOKEN_REGISTRY_STATS = {
   "unreachable_required": [],
   "unreachable_supportive": [],
   "test_label_only": 81,
-  "produced_never_consumed": 52
+  "produced_never_consumed": 51
 };

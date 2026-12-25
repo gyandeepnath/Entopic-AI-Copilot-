@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.111 / KB 1.19.44 — look-alike batch 1: kept urgent rows, arteritic AION, Acanthamoeba ring infiltrate, sebaceous carcinoma
+
+Up to 2 urgent conditions that the eight-row limit would push off now stay below the eight with their warnings. Arteritic AION is raised by jaw claudication, scalp tenderness and a swollen disc at 50 or over. A ring infiltrate supports Acanthamoeba keratitis; a swollen disc moves occult giant cell arteritis to arteritic AION; a chalazion or posterior blepharitis supports sebaceous carcinoma. Sign-offs reopened: arteritic AION, Acanthamoeba keratitis, sebaceous carcinoma. Approved by the founder.
+
+---
 ## v1.19.110 / KB 1.19.44 — a relative's symptom covers its first phrase only
 
 Typed complaints: a symptom a relative had now covers only its first phrase, so a symptom typed after it is read as today's ("maternal uncle had night blindness suddenly cannot see from left eye" keeps the sudden vision loss). When it is unclear whose a later symptom is, it is kept as today's. No alert, condition or sign-off changed.

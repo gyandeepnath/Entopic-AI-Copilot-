@@ -65,7 +65,6 @@ function engineShape(v, tpl) {
   }
   return v;   /* null-valued template field: type unknown, pass through */
 }
-
 var _ENGINE_VISIT_TPL = null, _ENGINE_PATIENT_TPL = null;
 function engineVisitView(visit) {
   var src = (visit !== undefined) ? visit : ((typeof V !== "undefined") ? V : null);
@@ -80,7 +79,6 @@ function enginePatientView(patient) {
   if (!_ENGINE_PATIENT_TPL && typeof blankPatient === "function") _ENGINE_PATIENT_TPL = blankPatient("", "");
   return _ENGINE_PATIENT_TPL ? engineShape(src, _ENGINE_PATIENT_TPL) : (_engineIsObj(src) ? src : {});
 }
-
 /* Has a diabetic patient's retina been looked at properly at this visit?
 
    Any entry on the Fundus step used to be enough, so an undilated look
@@ -118,7 +116,6 @@ function engineRetinaSeen(v, isOpenVisit) {
   });
   return od && os;
 }
-
 /* A MEASURED number, or null when nothing was recorded.
 
    The engine used to read measurements as `parseFloat(x) || 999`, which
@@ -136,7 +133,6 @@ function engineMeasured(v) {
   var n = parseFloat(s);
   return isFinite(n) ? n : null;
 }
-
 /* Van Herick grade 0–4, or null when not recorded.
 
    The dropdown's options had no value attribute, so the browser stored the
@@ -728,6 +724,8 @@ function readingsDifferential(tokens) {
   READINGS_KEEP = keep; READINGS_PROTECT = keep;
   try { return _engineDifferential(tokens); } finally { READINGS_KEEP = null; }
 }
+/* Up to 2 urgent rows that the eight-row cut pushed off, scoring within 0.05 of the eighth, stay on below it with their warnings. */
+var KEEP_CUT_URGENT = true, KEEP_CUT_MARGIN = 0.05, KEEP_CUT_MAX = 2;
 function readingsKeptRows(results, shown) {
   var have = {}; shown.forEach(function (r) { have[r.name] = true; });
   /* A row from the complaint alone starts low, so it never takes the place
@@ -736,6 +734,8 @@ function readingsKeptRows(results, shown) {
   var fromC = shown.filter(function (r) { return r._scoreDetail && r._scoreDetail.fromComplaint; }).length;
   var floor = typeof DX_FLOOR === "number" ? DX_FLOOR : 0.15;
   var kept = fromC ? results.filter(function (r) { return r.urgent && !have[r.name] && r.score >= floor && !(r._scoreDetail && r._scoreDetail.fromComplaint); }).slice(0, fromC) : [];
+  var last = shown.length >= 8 ? shown[7].score : 9;
+  if (KEEP_CUT_URGENT && shown.length >= 8) kept = kept.concat(results.filter(function (r) { return r.urgent && !have[r.name] && kept.indexOf(r) < 0 && r.score >= Math.max(floor, last - KEEP_CUT_MARGIN) && !(r._scoreDetail && r._scoreDetail.fromComplaint); }).slice(0, KEEP_CUT_MAX));
   kept.forEach(function (r) { have[r.name] = true; });
   var all = READINGS_KEEP ? kept.concat(results.filter(function (r) { return READINGS_KEEP[r.name] && !have[r.name]; })) : kept;
   all.forEach(function (r) { r._keptBelow = true; });   /* shown below the eight */

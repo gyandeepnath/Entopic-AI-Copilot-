@@ -85,8 +85,12 @@ var KB_EXPANSION = [
   "con": ["itching_dominant", "purulent_discharge", "gradual_onset"], "temporal": ["subacute"], "tests": [], "urgent": true, "exclusions": [] },
 
 /* ═══ CORNEA / EXTERNAL ═══ */
+/* Look-alike retry: a ring infiltrate separates it from fungal keratitis. Alreshidi SO, PLoS One
+   2024;19(3):e0299492, doi:10.1371/journal.pone.0299492 (full text: 14 of 15 ring infiltrates were
+   Acanthamoeba, none fungal; 14 of 26 Acanthamoeba eyes). Dart JKG, Am J Ophthalmol
+   2009;148(4):487-499.e2, doi:10.1016/j.ajo.2009.06.009. */
 { "name": "Acanthamoeba Keratitis", "domain": "Cornea", "route": "urgent",
-  "req": ["pain_severe", "contact_lens_use"], "sup": ["photophobia", "redness", "reduced_vision", "watering", "foreign_body_sensation", "stromal_infiltrate"],
+  "req": ["pain_severe", "contact_lens_use"], "sup": ["photophobia", "redness", "reduced_vision", "watering", "foreign_body_sensation", "stromal_infiltrate", "ring_infiltrate"],
   "con": ["itching_dominant", "purulent_discharge", "gradual_onset"], "temporal": ["subacute"], "tests": ["stromal_infiltrate"], "urgent": true, "exclusions": [] },
 { "name": "Fungal Keratitis", "domain": "Cornea", "route": "urgent",
   "req": ["pain_severe", "trauma_history"], "sup": ["photophobia", "redness", "reduced_vision", "stromal_infiltrate", "recent_eye_trauma", "watering"],
@@ -122,8 +126,15 @@ var KB_EXPANSION = [
   "con": ["older_age", "pain_severe", "redness", "normal_iop", "steroid_history", "uveitis_history", "trauma_history", "pigment_dispersion"], "temporal": ["chronic", "progressive"], "tests": ["increased_cd", "nrr_thinning"], "exclusions": [] },
 
 /* ═══ NEURO-OPHTHALMOLOGY ═══ */
+/* Fix B (2026-12-25): jaw claudication, scalp tenderness and a swollen disc at 50 or over
+   are a route of their own, so the row rises before sudden loss is entered. All four are
+   needed: a route with fewer lifted the row on a swollen disc alone. Ponte C, Ann Rheum Dis
+   2022;81(12):1647-1653, doi:10.1136/ard-2022-223480 (ACR/EULAR 2022: age 50 required; jaw
+   claudication and scalp tenderness score beside sudden visual loss; correction Ann Rheum Dis
+   2023;82(2):e52); Hayreh SS, Am J Ophthalmol 1997;123(3):285-96,
+   doi:10.1016/s0002-9394(14)70123-0 (jaw claudication: odds of a positive biopsy 9.0 times). */
 { "name": "Giant Cell Arteritis (Arteritic AION)", "domain": "Neuro-Ophthalmic", "route": "urgent",
-  "req": ["sudden_vision_loss", "age_over_50"], "sup": ["headache", "pain", "transient_vision_loss", "jaw_claudication", "scalp_tenderness", "reduced_vision", "diplopia"],
+  "req": ["sudden_vision_loss", "age_over_50"], "alt_req": [["jaw_claudication", "scalp_tenderness", "disc_edema", "age_over_50"]], "sup": ["headache", "pain", "transient_vision_loss", "jaw_claudication", "scalp_tenderness", "reduced_vision", "diplopia"],
   "con": ["young_age", "itching_dominant", "redness", "gradual_onset"], "temporal": ["acute"], "tests": ["disc_edema"], "urgent": true, "exclusions": [] },
 { "name": "Idiopathic Intracranial Hypertension", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["bilateral_disc_swelling"], "sup": ["headache", "transient_vision_loss", "vomiting", "young_age", "reduced_contrast", "field_defect"],
@@ -165,8 +176,13 @@ var KB_EXPANSION = [
 { "name": "Canaliculitis", "domain": "Surface & Lids", "route": "surface",
   "req": ["medial_canthus_swelling", "recurrent_episode"], "sup": ["discharge", "watering", "redness", "watering", "tenderness", "chronic_irritation"],
   "con": ["proptosis", "restricted_motility", "reduced_vision", "diplopia"], "temporal": ["chronic", "recurrent"], "tests": [], "exclusions": [] },
+/* Look-alike batch 1: first taken for a chalazion (20%) or blepharoconjunctivitis
+   (25%) in Shields JA, Ophthalmology 2004;111(12):2151-7, doi:10.1016/j.ophtha.2004.07.031;
+   first diagnosis right in 42.8%, upper lid in 62.6%: Desiato VM, Dermatol Surg
+   2021;47(1):104-110, doi:10.1097/DSS.0000000000002660. Support is from initial
+   misdiagnosis, not a study of the sign itself. */
 { "name": "Sebaceous Gland Carcinoma", "domain": "Surface & Lids", "route": "urgent",
-  "req": ["painless_lid_nodule", "recurrent_episode"], "sup": ["lash_loss", "older_age", "chronic_irritation", "redness", "lid_margin_irregularity"],
+  "req": ["painless_lid_nodule", "recurrent_episode"], "sup": ["lash_loss", "older_age", "chronic_irritation", "redness", "lid_margin_irregularity", "chalazion", "blepharitis_posterior"],
   "con": ["pain", "itching_dominant", "young_age", "sudden_onset"], "temporal": ["chronic", "progressive"], "tests": [], "urgent": true, "exclusions": [] },
 
 /* ═══ BINOCULAR VISION / STRABISMUS ═══ */
@@ -352,9 +368,12 @@ var KB_EXPANSION = [
 { "name": "Purtscher Retinopathy", "domain": "Retina", "route": "retina",
   "req": ["cotton_wool_spots", "recent_eye_trauma"], "sup": ["reduced_vision", "central_scotoma", "trauma_history", "sudden_onset"],
   "con": ["itching_dominant", "redness", "gradual_onset", "pain_severe"], "temporal": ["acute"], "tests": [], "exclusions": [] },
+/* Look-alike retry: a swollen disc points to arteritic AION instead (fix B gives that row its own
+   route). Hayreh SS, Am J Ophthalmol 1998;125(4):509-20, doi:10.1016/s0002-9394(99)80192-5;
+   Vodopivec I, Rheumatology (Oxford) 2018;57(suppl_2):ii63-ii72, doi:10.1093/rheumatology/kex428. */
 { "name": "Giant Cell Arteritis (Occult / Systemic)", "domain": "Neuro-Ophthalmic", "route": "urgent",
   "req": ["jaw_claudication", "scalp_tenderness"], "sup": ["age_over_50", "headache", "transient_vision_loss", "reduced_vision", "diplopia", "pain"],
-  "con": ["young_age", "under_50_age", "itching_dominant", "redness"], "temporal": ["subacute"], "tests": [], "urgent": true, "exclusions": [] },
+  "con": ["young_age", "under_50_age", "itching_dominant", "redness", "disc_edema"], "temporal": ["subacute"], "tests": [], "urgent": true, "exclusions": [] },
 
 /* ═══ Optic nerve / retina (batch 3) ═══ */
 { "name": "Optic Pit Maculopathy", "domain": "Retina", "route": "retina",

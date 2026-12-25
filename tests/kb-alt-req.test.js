@@ -42,8 +42,9 @@ test("decision 13: Best disease and choroideremia definitions", () => {
   assert.deepStrictEqual(plain(get(CHM).alt_req), [["night_blindness", "family_history"]]);
   const n = eng.context.KNOWLEDGE_ALL.filter((c) => Array.isArray(c.alt_req) && c.alt_req.length).map((c) => c.name).sort();
   assert.deepStrictEqual(plain(n), [BEST, CHM, "Posner-Schlossman Syndrome (Glaucomatocyclitic Crisis)",
-    "Toxoplasma Retinochoroiditis", "Behcet Disease (Ocular)", "Diabetic Retinopathy", "Drug-induced Cataract (Steroid)", "Drug-Induced Accommodative Paresis", "Congenital Cataract", "Retinoblastoma", "Retinopathy of Prematurity (Cicatricial)", "Uveitic Glaucoma"].sort(),
-    "only these have a second route (Posner-Schlossman: decision 14; toxoplasma and Behcet: decision 16; diabetic retinopathy: decision 20; steroid cataract: decision 22)");
+    "Toxoplasma Retinochoroiditis", "Behcet Disease (Ocular)", "Diabetic Retinopathy", "Drug-induced Cataract (Steroid)", "Drug-Induced Accommodative Paresis", "Congenital Cataract", "Retinoblastoma", "Retinopathy of Prematurity (Cicatricial)", "Uveitic Glaucoma",
+    "Giant Cell Arteritis (Arteritic AION)"].sort(),
+    "only these have a second route (Posner-Schlossman: decision 14; toxoplasma and Behcet: decision 16; diabetic retinopathy: decision 20; steroid cataract: decision 22; arteritic AION: fix B)");
 });
 
 test("decision 13: each route surfaces its condition first", () => {
@@ -196,4 +197,33 @@ test("the knowledge editor keeps a two-route condition through open, edit, save 
   c2.kbReplayLocalEdits();
   const reloaded = c2.KNOWLEDGE_ALL.find((x) => x.name === BEST);
   assert.deepStrictEqual(plain(reloaded.alt_req), plain(saved.alt_req));
+});
+
+test("fix B: jaw claudication, scalp tenderness and a swollen disc raise arteritic AION before sudden loss", () => {
+  const P = createUiPresenter();
+  const run = (tokens, age) => {
+    const b = P.build({ name: "probe", req: tokens, sup: [] }, { supN: 0 });
+    b.P.age = String(age);
+    return Array.from(P.eng.runCase(b.V, b.P).dxList).map((x) => x.n);
+  };
+  const g = run(["disc_edema", "jaw_claudication", "scalp_tenderness"], 58);
+  assert.ok(g.indexOf("Giant Cell Arteritis (Arteritic AION)") >= 0 && g.indexOf("Giant Cell Arteritis (Arteritic AION)") <= 1);
+  assert.ok(/^Giant Cell Arteritis/.test(g[0]));
+  /* A swollen disc with headache does not put arteritis first (it stays 2nd, as before fix B). */
+  assert.ok(!/^Giant Cell Arteritis/.test(run(["disc_edema", "headache"], 60)[0]));
+  assert.ok(!/^Giant Cell Arteritis/.test(run(["disc_edema", "bilateral_disc_swelling", "headache"], 60)[0]));
+});
+
+test("look-alike batch 1 (combined): each kept separating finding moves its own condition", () => {
+  const P = createUiPresenter();
+  const run = (tokens, age) => {
+    const b = P.build({ name: "probe", req: tokens, sup: [] }, { supN: 0 });
+    b.P.age = String(age);
+    return Array.from(P.eng.runCase(b.V, b.P).dxList).map((x) => x.n);
+  };
+  assert.strictEqual(run(["painless_lid_nodule", "recurrent_episode", "older_age", "chalazion"], 68)[0], "Sebaceous Gland Carcinoma");
+  assert.strictEqual(run(["pain_severe", "contact_lens_use", "stromal_infiltrate", "ring_infiltrate"], 30)[0], "Acanthamoeba Keratitis");
+  /* A swollen disc with jaw claudication and scalp tenderness: arteritic AION leads. */
+  assert.strictEqual(run(["disc_edema", "jaw_claudication", "scalp_tenderness", "reduced_vision"], 76)[0], "Giant Cell Arteritis (Arteritic AION)");
+  assert.strictEqual(run(["jaw_claudication", "scalp_tenderness", "headache"], 74)[0], "Giant Cell Arteritis (Occult / Systemic)");
 });

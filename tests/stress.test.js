@@ -138,7 +138,9 @@ test("SAFETY: an all-tokens-on 'everything' visit still fires every red flag", (
   for (const rf of RED_FLAGS) {
     assert.ok(rf.re.test(urgent), rf.name + " missing from the everything-visit alerts");
   }
-  assert.ok(out.dxList.length <= 8, "differential still bounded even with every token on");
+  /* Eight rows, plus at most 2 urgent rows kept below the eight when the cut pushed them off. */
+  assert.ok(out.dxList.length <= 10, "differential still bounded even with every token on");
+  assert.ok([...out.dxList].slice(8).every((d) => d.keptBelow), "rows past the eighth are only kept urgent rows");
 });
 
 test("KB-WIDE: every condition can surface from its own evidence (no dead entries)", () => {
@@ -209,4 +211,14 @@ test("PERFORMANCE: engine stays responsive over 1000 realistic runs", () => {
   const perRun = (Date.now() - t0) / cases.length;
   /* generous ceiling; the indexed engine is ~sub-ms at this KB size */
   assert.ok(perRun < 25, "engine too slow: " + perRun.toFixed(2) + " ms/run");
+});
+
+test("an urgent row that the eight-row cut pushes off stays below the eight, with its warning", () => {
+  const P = require("../tools/lib/ui-presentation").createUiPresenter();
+  const b = P.build({ name: "probe", req: ["pain_severe", "trauma_history", "ring_infiltrate", "stromal_infiltrate"], sup: [] }, { supN: 0 });
+  b.P.age = "35";
+  const r = P.eng.runCase(b.V, b.P);
+  const d = [...r.dxList];
+  assert.ok(d.length <= 10);
+  d.slice(8).forEach((x) => { assert.ok(x.keptBelow && x.urgent, x.n + " past the eighth must be a kept urgent row"); });
 });
