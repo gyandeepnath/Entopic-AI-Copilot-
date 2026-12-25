@@ -5,6 +5,13 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.92 / KB 1.19.44 — condition search puts common conditions first; frame hint; examined parts in the visit summary
+
+- Diagnosis search: among equal matches, conditions common in practice come first, in the order of the common-conditions list. A misspelt "glaucma" now lists primary open-angle glaucoma first, not ghost cell glaucoma.
+- Prescription: when the powers need no particular frame, the frame box says that any frame type suits this prescription.
+- Patient chart: the visit summary lists pupils, motility, binocular vision, gonioscopy, neuro and investigations when they were examined. Gonioscopy was missing before.
+
+---
 ## v1.19.91 / KB 1.19.44 — The spectacle and uncooperative-patient examples on the live site
 
 A refraction alone lists no condition in the differential (the refractive conditions are defined by symptoms), so the side panel now also shows the diagnoses from the prescription (for example compound myopic astigmatism H52.13 and H52.223) with an Add button. The test that settles a condition one requirement away is offered only beside a leader strong enough to be listed, and never one the record answers the other way (a myopic prescription offered Hyperopia). In the plain-words notes, a sentence such as "patient uncooperative for dilated fundus", "poor fixation on fields" or "small pupils, poor view" goes to the note for the next clinician and marks that part unreliable (Undo takes both back); a line headed "Note for next clinician:" or "Handover:" goes to the same note. After writing, the notes box lists the conditions the panel shows and the diagnoses from the refraction.

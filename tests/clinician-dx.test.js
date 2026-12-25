@@ -261,6 +261,8 @@ test("the chart, the past visit and the full record name the clinician's diagnos
   assert.match(text(b.run("visitDigest(" + v2 + ")")), /Diagnosis: No diagnosis recorded/);
   assert.match(text(b.run("visitDigest(" + v3 + ")")), /Diagnosis: Acute primary angle closure \(OD\)/);
   assert.match(text(b.run("visitDigest({ archived: true, date: '2020-01-01' })")), /In the archive file/);
+  b.run("var __g = JSON.parse(JSON.stringify(" + v2 + ")); __g.data.gon.od.s = 'Open (SS)'; __g.data.gon.os.s = 'Open (SS)';");
+  assert.match(text(b.run("visitDigest(__g)")), /Recorded: [^\n]*gonioscopy/, "an examined gonioscopy is listed (v1.19.92)");
   const full = b.run("fullVisitHTML(" + v3 + ")");
   assert.ok(full.indexOf("What Entopic suggested (not the diagnosis)") > full.indexOf("Acute primary angle closure"),
     "everything is still there, closed and named for what it is");

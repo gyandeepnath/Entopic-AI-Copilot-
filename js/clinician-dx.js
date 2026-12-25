@@ -426,6 +426,10 @@ function _dxIndexKb() {
   });
   return _DX_INDEX;
 }
+function _dxCommonRank(name) {
+  var l = (typeof KB_COMMON_CONDITIONS !== "undefined" && KB_COMMON_CONDITIONS) ? KB_COMMON_CONDITIONS : [], i = l.indexOf(name);
+  return i < 0 ? 9999 : i;
+}
 function dxKbSearch(text, limit) {
   var q = _dxNorm(text);
   if (q.length < 2) return [];
@@ -447,9 +451,11 @@ function dxKbSearch(text, limit) {
       });
       if (ok) { score = 60 - 5 * total; why = "close spelling"; }
     }
-    if (score) out.push({ n: e.c.name, icd: e.c.icd || "", score: score, why: why });
+    if (score) out.push({ n: e.c.name, icd: e.c.icd || "", score: score, why: why, common: _dxCommonRank(e.c.name) });
   });
-  out.sort(function (a, b) { return b.score - a.score || a.n.length - b.n.length || (a.n < b.n ? -1 : 1); });
+  /* v1.19.92: among equal matches, conditions common in practice come first, in the order of that list
+     ("glaucma" puts primary open-angle glaucoma before ghost cell glaucoma). */
+  out.sort(function (a, b) { return b.score - a.score || a.common - b.common || a.n.length - b.n.length || (a.n < b.n ? -1 : 1); });
   return out.slice(0, limit || 8);
 }
 /* The list under a box, tap to put the name in it. */

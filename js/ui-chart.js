@@ -77,6 +77,11 @@ function _filledSections(v) {
   if (d.sl && d.sl.findings && d.sl.findings.length) out.push("slit-lamp");
   if (d.iop && d.iop.od) out.push("IOP");
   if (d.fun && ((d.fun.od && d.fun.od.cd_v) || (d.fun.findings && d.fun.findings.length))) out.push("fundus");
+  /* v1.19.92: the other examined parts too (gonioscopy was left out). */
+  [["pupil", "pupils"], ["motility", "motility"], ["bv", "binocular vision"], ["gonioscopy", "gonioscopy"], ["neuro", "neuro"], ["investigations", "investigations"]].forEach(function (p) {
+    var st = ""; try { st = (typeof sectionStatus === "function") ? sectionStatus(d, p[0]) : ""; } catch (e) {}
+    if (st === "normal" || st === "abnormal") out.push(p[1]);
+  });
   if (dxChosen(d).length) out.push("diagnosis");
   if (d.plan && (d.plan.mgmt || d.plan.ref_to)) out.push("plan");
   return out;

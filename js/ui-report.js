@@ -307,7 +307,8 @@ function rxSpecSelect(label, field, options) {
         escH(o === "" ? "— not specified —" : o) + '</option>';
     }).join("") + '</select>' +
     (sug && options.indexOf(sug) >= 0 ? '<div style="font-size:.54rem;margin-top:2px">Suggested: ' + escH(sug) +
-      ' <button type="button" class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="rxSetField(\'' + field + '\', \'' + escAttrJs(sug) + '\')">Use</button></div>' : '') + '</div>';
+      ' <button type="button" class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="rxSetField(\'' + field + '\', \'' + escAttrJs(sug) + '\')">Use</button></div>'
+      : (!cur && field === "frame_type" && typeof saHasRx === "function" && saHasRx() ? '<div style="font-size:.54rem;margin-top:2px;color:var(--sv)">Any frame type suits this prescription.</div>' : '')) + '</div>';
 }
 
 /* Persist a dispensing choice onto the visit. */

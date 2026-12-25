@@ -36,3 +36,10 @@ test("the condition builder warns about a near duplicate", () => {
   assert.match(vm.runInContext("cbNameHintText('keratoconous')", ctx), /Keratoconus/);
   assert.strictEqual(vm.runInContext("cbNameHintText('My evening dryness pattern zz')", ctx), "");
 });
+
+test("a misspelt word puts the common conditions first (v1.19.92)", () => {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "knowledge/common-conditions.js"), "utf8"), ctx);
+  const top = names("glaucma", 4);
+  assert.ok(top.includes("Primary Open Angle Glaucoma (POAG)"), top.join(", "));
+  assert.ok(!top.includes("Ghost Cell Glaucoma"), top.join(", "));
+});
