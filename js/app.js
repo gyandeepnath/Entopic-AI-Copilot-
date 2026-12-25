@@ -1303,7 +1303,7 @@ function newPatient() {
      never capped and never count against the real-record limit. Real records
      keep the free-tier SAVE limit (honest message, no paywall; export/delete
      frees space). */
-  var isPractice = (typeof effectiveRole === "function" && effectiveRole() === "student") || (typeof isGuest === "function" && isGuest());
+  if (typeof simLeaving === "function") simLeaving(); var isPractice = (typeof effectiveRole === "function" && effectiveRole() === "student") || (typeof isGuest === "function" && isGuest());
   if (!isPractice && typeof canSave === "function") {
     var realCount = loadPatients().filter(function (p) { return !p.practice; }).length;
     var chk = canSave("patients", realCount);
@@ -1361,7 +1361,7 @@ function newPatient() {
    not straight into a blank exam. The chart's buttons continue an in-progress
    visit or start a follow-up (carrying history forward). See js/ui-chart.js. */
 function openPatient(pid) {
-  if (typeof openChart === "function") { openChart(pid); return; }
+  if (typeof simLeaving === "function") simLeaving(); if (typeof openChart === "function") { openChart(pid); return; }
   /* Fallback (chart module absent): original continue/create behaviour. */
   var patients = loadPatients();
   P = null;

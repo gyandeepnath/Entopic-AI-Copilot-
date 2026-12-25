@@ -513,3 +513,18 @@ test("an assignment is not overdue on its due day, and is the day after", () => 
   })()`);
   assert.deepStrictEqual(r, [false, true]);
 });
+
+/* Live bug, v1.19.87: after a practice case, "+ New Patient" opened a real
+   exam still showing the simulation banner and hiding findings. */
+test("starting or opening another patient ends a simulation", () => {
+  evalIn("globalThis.newPatient = function () { if (typeof simLeaving === 'function') simLeaving(); V = blankVisit(); P = blankPatient(); }; globalThis.nav = function () {};");
+  const name = evalIn("KNOWLEDGE_ALL.filter(function(c){return (c.req||[]).length>0;})[0].name");
+  evalIn("simStart(simBuildCase(" + JSON.stringify(name) + "), 'guided')");
+  assert.strictEqual(evalIn("SIM.active"), true, "simStart's own new patient keeps the simulation");
+  evalIn("newPatient()");
+  assert.strictEqual(evalIn("SIM.active"), false);
+  assert.strictEqual(evalIn("simEngineHidden()"), false);
+  const app = fs.readFileSync(path.resolve(__dirname, "..", "js/app.js"), "utf8");
+  assert.match(app, /function newPatient\(\) \{[\s\S]{0,400}simLeaving\(\)/);
+  assert.match(app, /function openPatient\(pid\) \{\s*if \(typeof simLeaving === "function"\) simLeaving\(\)/);
+});

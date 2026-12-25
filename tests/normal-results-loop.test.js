@@ -103,6 +103,13 @@ test("the panel says what changed with the last entry, and why", () => {
   const lines = ctx.dxChangeLines(P.eng.runCase(b.V, b.P).V).map((l) => l.t + ": " + l.r).join(" | ");
   assert.match(lines, /Now leading: Primary Open Angle Glaucoma/);
   assert.match(lines, /Down: Primary Angle Closure Glaucoma \(PACG\) \(80 to \d+\): you recorded open angles/);
+  /* Live bug found on v1.19.87: "Now leading: undefined" when the leader had not changed or there was no list. */
+  ctx.dxChangeLines({ visit_id: "empty-1", engine_tokens: [], dxList: [] });
+  const none = ctx.dxChangeLines({ visit_id: "empty-1", engine_tokens: ["itching"], dxList: [] }).map((l) => l.t).join(" | ");
+  assert.doesNotMatch(none, /undefined|Now leading/);
+  ctx.dxChangeLines({ visit_id: "same-1", engine_tokens: ["a"], dxList: [{ n: "X", prob: 0.5 }, { n: "Y", prob: 0.3 }] });
+  const same = ctx.dxChangeLines({ visit_id: "same-1", engine_tokens: ["a", "b"], dxList: [{ n: "X", prob: 0.6 }, { n: "Y", prob: 0.2 }] }).map((l) => l.t).join(" | ");
+  assert.doesNotMatch(same, /undefined|Now leading/);
 });
 
 test("accommodation, convergence and macular OCT now count when normal", () => {

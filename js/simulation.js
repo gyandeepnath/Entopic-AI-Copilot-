@@ -234,7 +234,8 @@ function simStart(theCase, tierId, opts) {
   SIM.osce = opts.osce || null;
 
   /* A fresh simulated patient — flagged so it never mixes with real records. */
-  if (typeof newPatient === "function") newPatient();
+  SIM._starting = true;
+  try { if (typeof newPatient === "function") newPatient(); } finally { SIM._starting = false; }
   P.first_name = "Simulated";
   P.last_name = "Patient";
   P.age = theCase.age;
@@ -258,6 +259,13 @@ function simEnd() {
   if (typeof renderMain === "function") renderMain();
   if (typeof renderAdvisory === "function") renderAdvisory();
   if (typeof renderSidebar === "function") renderSidebar();
+}
+
+/* Starting or opening another patient ends a simulation (v1.19.88): the
+   practice case's banner and hidden findings followed a new real exam. */
+function simLeaving() {
+  if (!SIM.active || SIM._starting) return;
+  SIM.active = false; SIM.theCase = null; SIM.revealed = {}; SIM.answered = false; SIM.deadline = null; SIM.osce = null;
 }
 
 /* Has this step been examined yet? */

@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.88 / KB 1.19.44 — Two faults found on the live site
+
+The side panel showed "Now leading: undefined" whenever the list changed without a new leader, or before there was a list; it now names a new leader only when there is one. After a practice case, "+ New Patient" or opening another patient kept the simulation banner and its hidden findings; starting or opening another patient now ends the simulation.
+
+---
 ## v1.19.87 / KB 1.19.44 — The whole exam in plain words reads more of the exam
 
 The plain-words exam box now also reads pupils (no RAPD, or an RAPD with its eye), eye movements, the cover test (orthophoria at distance, near or both), colour vision (a full Ishihara score only), the Amsler grid, lids and conjunctiva, tear break-up time and Schirmer, visual field MD, OCT RNFL and central thickness, each eye on its own and inside sound ranges. Headed lines go where they say: Dx or Impression to the diagnosis list (matched to a known condition and its eye where it can be), Plan to management, F/U or Review to follow-up, and C/O or History to the complaint. A diagnosis line also stops a normal in that part of the same eye. After writing, the box shows what Entopic now lists, any urgent condition and the next thing to check. Undo leaves a diagnosis that was already on the list.

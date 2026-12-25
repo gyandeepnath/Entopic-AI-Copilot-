@@ -638,7 +638,7 @@ function dxChangeLines(V) {
     var r = d && d.low ? "you recorded " + d.low : (w.down && w.down.length ? "you entered " + _advWords(w.down) : "");
     lines.push({ t: (d ? "Down: " + bn + " (" + Math.round(b.prob * 100) + " to " + Math.round(d.prob * 100) + ")" : "Off the list: " + bn), r: r });
   });
-  if (now[0] && _ADV_PREV.list[0] && now[0].n !== _ADV_PREV.list[0].n) var ln = now[0].n; lines.unshift({ t: "Now leading: " + ln, r: "" });
+  if (now[0] && _ADV_PREV.list[0] && now[0].n !== _ADV_PREV.list[0].n) { lines.unshift({ t: "Now leading: " + now[0].n, r: "" }); }
   _ADV_PREV = { vid: vid, key: key, toks: toks, list: now };
   _ADV_DIFF = lines.slice(0, 5);
   return _ADV_DIFF;
