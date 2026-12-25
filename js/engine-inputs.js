@@ -462,7 +462,9 @@ function engineWordTokens(tokens, facts, V) {
   /* Reduced vision that came on suddenly is sudden loss of vision, with the
      same alert as its chip. Plain blur is not: "acute" onset is chosen for
      a red eye that started this week, and its blur is not a loss of sight. */
-  if (has("sudden_onset") && (has("reduced_vision") || has("vision_loss")) && !has("transient_vision_loss") && !has("bilateral_transient_dimming")) derive("sudden_vision_loss");
+  /* After an injury the injury explains it, and its own lines and alerts lead. */
+  if (has("sudden_onset") && (has("reduced_vision") || has("vision_loss")) && !has("transient_vision_loss") && !has("bilateral_transient_dimming") &&
+      !["recent_eye_trauma", "high_speed_particle", "chemical_splash"].some(has)) derive("sudden_vision_loss");
   /* Blur that came on gradually, or a progressive blur, is gradual blur. */
   if (blur.length && WORD_GRADUAL.some(has) && !has("sudden_onset") && !has("sudden_vision_loss")) derive("gradual_blur");
   /* Blur or glare in an eye that has had a cataract operation. */
