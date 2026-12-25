@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.108 / KB 1.19.44 — Step 3: common conditions from the complaint
+
+Typed and chip complaints now reach common conditions found from the story (subconjunctival haemorrhage, zoster, Bell's palsy, gradual blur, blur after cataract surgery); conditions found by looking bring up the test that finds them; typed everyday words raise the same urgent alerts as their chips (sudden loss of vision first); new urgent alert for new facial weakness; dry eye and keratoconus can be reached from the complaint alone, starting low with what would confirm them (dry eye sign-offs reopened).
+
+---
 ## v1.19.107 / KB 1.19.44 — Normal slit-lamp and fundus boxes lower conditions by one general rule
 
 Switched on by the founder. Each slit-lamp and fundus box written as plainly normal in both eyes (lids, conjunctiva, cornea, disc and margin, macula, vessels, periphery, vitreous), with no finding tapped for that structure, lowers the conditions whose own required or supporting findings that structure would show: 692 conditions reached, against 341 before. Urgent conditions are never moved. Only plain normal words count; 'no' counts only in a set phrase (no breaks, no abnormality detected), so 'No clear foveal reflex' or 'Normal, no foveal reflex' is not read as normal. Measured on all 818 conditions: no urgent condition or banner lost, no condition's own picture leaves the top 3.
