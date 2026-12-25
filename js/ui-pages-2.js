@@ -331,6 +331,9 @@ function pgDx() {
     h += '</div>';
   }
 
+  /* Diagnoses the refraction points to, with codes (v1.19.84). */
+  if (typeof rxDxSuggestHtml === "function") h += rxDxSuggestHtml(false);
+
   /* ── WHAT THE CLINICIAN DECIDED ──
      The engine's list further down is decision support. This is the
      decision, and the only thing the report and the letter print

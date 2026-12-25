@@ -538,29 +538,104 @@ function rxAnalysis() {
   return out;
 }
 
+/* Diagnoses the refraction points to, with their ICD-10-CM codes (FY2027
+   set, checked 2026-12-25). Offered automatically; the clinician adds them.
+   ICD-10-CM has no code for "compound" or "mixed": a compound myopic
+   astigmatism is coded as myopia with regular astigmatism. Anisometropia at
+   a spherical equivalent difference of 1.00 D or more, the level most
+   strongly tied to amblyopia in Meng et al., Ophthalmic Res
+   2021;64(2):280-289, doi 10.1159/000511264. NEEDS_CLINICAL_REVIEW. */
+var RX_CODE = { myopia: ["H52.11", "H52.12", "H52.13"], hyperopia: ["H52.01", "H52.02", "H52.03"], astig: ["H52.221", "H52.222", "H52.223"] };
+function _rxFamilies(type) {
+  var f = [];
+  if (/myopi/i.test(type) && !/mixed/i.test(type)) f.push("myopia");
+  if (/hyperop/i.test(type) && !/mixed/i.test(type)) f.push("hyperopia");
+  if (/astigmat/i.test(type)) f.push("astig");
+  return f;
+}
+function rxDxSuggestions() {
+  var rows = rxAnalysis(), out = [];
+  if (!rows.length) return out;
+  var by = {}; rows.forEach(function (r) { by[r.eye] = r; });
+  var name = function (r) { return r.type + (r.axis ? ", " + r.axis : ""); };
+  var codes = function (eyes) {
+    var fam = {};
+    eyes.forEach(function (e) { _rxFamilies(by[e].type).forEach(function (f) { (fam[f] = fam[f] || []).push(e); }); });
+    var c = [];
+    Object.keys(fam).forEach(function (f) { c.push(fam[f].length === 2 ? RX_CODE[f][2] : RX_CODE[f][fam[f][0] === "OD" ? 0 : 1]); });
+    return c;
+  };
+  var both = by.OD && by.OS && by.OD.key && by.OS.key && name(by.OD) === name(by.OS);
+  if (both) out.push({ name: name(by.OD) + " (both eyes)", eye: "OU", codes: codes(["OD", "OS"]) });
+  else ["OD", "OS"].forEach(function (e) { if (by[e] && by[e].key) out.push({ name: name(by[e]) + (e === "OD" ? " (right eye)" : " (left eye)"), eye: e, codes: codes([e]) }); });
+  if (by.OD && by.OS && Math.abs(by.OD.se - by.OS.se) >= 1 - 1e-9)
+    out.push({ name: "Anisometropia (" + Math.abs(by.OD.se - by.OS.se).toFixed(2) + " D between the eyes)", eye: "OU", codes: ["H52.31"] });
+  var add = Math.max(parseFloat(V.rx.od_add) || 0, parseFloat(V.rx.os_add) || 0);
+  var age = (typeof P !== "undefined" && P && parseFloat(P.age)) || 0;
+  if (add >= 0.75 && age >= 35) out.push({ name: "Presbyopia (reading add +" + add.toFixed(2) + ")", eye: "OU", codes: ["H52.4"] });
+  return out;
+}
+/* When the refraction does not bring the eye to 6/6: what to do next. */
+function rxNextSteps() {
+  if (typeof V === "undefined" || !V || typeof vaLogMAR !== "function") return [];
+  var chart = V.va ? V.va.chart : "", out = [], rows = rxAnalysis();
+  var age = (typeof P !== "undefined" && P && parseFloat(P.age)) || 0;
+  var aniso = rows.length === 2 && Math.abs(rows[0].se - rows[1].se) >= 1;
+  ["od", "os"].forEach(function (e) {
+    var best = (V.rx && V.rx["sub_va_" + e]) || (V.va && V.va[e + "_bva"]) || "";
+    var lm = best ? vaLogMAR(best, chart) : null;
+    if (lm === null || lm <= 1e-9) return;
+    var eye = e === "od" ? "Right eye" : "Left eye", ph = V.va && V.va[e + "_ph"], lp = ph ? vaLogMAR(ph, chart) : null;
+    var r = rows.filter(function (x) { return x.eye === e.toUpperCase(); })[0] || {};
+    if (lp === null) out.push({ eye: eye, text: "Corrects only to " + best + ". Check pinhole acuity next.", step: "va" });
+    else if (lp < lm - 0.05) out.push({ eye: eye, text: "Pinhole " + ph + " is better than the refraction (" + best + "). Re-check the refraction, and look for irregular astigmatism with keratometry or topography.", step: "investigations" });
+    else out.push({ eye: eye, text: "Corrects only to " + best + " and pinhole does not help, so look for another cause: slit lamp for the media, a dilated fundus and a macular OCT.", step: "slit_lamp" });
+    if ((age && age < 10) || aniso || Math.abs(r.se || 0) >= 5)
+      out.push({ eye: eye, text: "Consider amblyopia: cycloplegic refraction and a cover test.", step: "bv" });
+  });
+  return out;
+}
 function rxAnalysisHtml() {
   var rows = rxAnalysis();
   if (!rows.length) return "";
-  var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
+  var esc2 = escHtml;
   var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Refraction analysis</b>';
   rows.forEach(function (r) {
     var name = r.type + (r.axis ? ", " + r.axis : "");
     h += '<div>' + r.eye + ': ' + esc2(name) + ' · spherical equivalent ' + (r.se > 0 ? "+" : "") + r.se.toFixed(2) + ' D' +
-      (r.correction ? ' · ' + esc2(r.correction) : '') +
-      (r.key ? ' <button class="btn btn-s" style="font-size:.54rem" onclick="rxAddToDx(\'' + r.eye + '\')">Add to diagnosis</button>' : '') + '</div>';
+      (r.correction ? ' · ' + esc2(r.correction) : '') + '</div>';
+  });
+  h += rxDxSuggestHtml(true);
+  var ns = rxNextSteps();
+  if (ns.length) h += '<div style="margin-top:4px"><b>Next:</b>' + ns.map(function (n) {
+    return '<div>' + esc2(n.eye + ": " + n.text) + ' <button class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="nav(\'' + n.step + '\')">Go</button></div>'; }).join("") + '</div>';
+  return h + '</div>';
+}
+/* The suggestions, on the refraction step and on the Diagnosis step. */
+function rxDxSuggestHtml(inner) {
+  if (typeof V === "undefined" || !V || !V.rx) return "";
+  var list = rxDxSuggestions(), have = (typeof dxChosen === "function") ? dxChosen(V).map(function (x) { return x.text.toLowerCase(); }) : [];
+  if (!list.length) return "";
+  var h = (inner ? '<div style="margin-top:4px">' : '<div class="alert-box info" style="font-size:.6rem;line-height:1.5">') + '<b>Diagnoses from the refraction:</b>';
+  list.forEach(function (d, i) {
+    var added = have.indexOf(d.name.toLowerCase()) >= 0;
+    h += '<div>' + escHtml(d.name) + ' <span style="color:var(--sv)">' + escHtml(d.codes.join(", ")) + '</span> ' +
+      (added ? '<span style="color:var(--sv)">· added</span>' : '<button class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="rxAddSuggestion(' + i + ')">Add</button>') + '</div>';
   });
   return h + '</div>';
 }
-
-function rxAddToDx(eye) {
+function rxAddSuggestion(i) {
   if (typeof dxPut !== "function" || typeof V === "undefined") return;
-  var r = rxAnalysis().filter(function (x) { return x.eye === eye; })[0];
-  if (!r || !r.key) return;
-  var kb = (typeof dxKbMatch === "function") ? dxKbMatch(r.key) : null;
-  var it = dxPut(V, "dx", r.type + (r.axis ? ", " + r.axis : ""), kb ? { n: kb.n, icd: kb.icd, src: "own" } : null);
-  if (it && typeof dxSet === "function") dxSet(V, it.id, "eye", eye);
-  if (typeof toast === "function") toast("Added to the diagnosis for the report.");
+  var d = rxDxSuggestions()[i];
+  if (!d) return;
+  var it = dxPut(V, "dx", d.name, null);
+  if (it && typeof dxSet === "function") { dxSet(V, it.id, "eye", d.eye); dxSet(V, it.id, "code", d.codes.join(", ")); }
+  if (typeof toast === "function") toast("Added to the diagnosis, with its code.");
   if (typeof renderMain === "function") renderMain();
+}
+function rxAddToDx(eye) {
+  var list = rxDxSuggestions();
+  for (var i = 0; i < list.length; i++) if (list[i].eye === eye || list[i].eye === "OU") { rxAddSuggestion(i); return; }
 }
 
 function rxAnalysisRefresh() {

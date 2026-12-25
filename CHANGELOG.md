@@ -5,6 +5,12 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.84 / KB 1.19.44 — Diagnoses from the refraction, with codes, and a next step when it corrects only partly
+
+- **The refraction now offers its diagnoses, with ICD-10-CM codes,** on the refraction step and at the top of the Diagnosis step, each with an Add button. Both eyes alike are one diagnosis ("Compound myopic astigmatism, with-the-rule (both eyes)", H52.13 and H52.223); otherwise one per eye. ICD-10-CM has no code for compound or mixed, so a compound myopic astigmatism is coded as myopia plus regular astigmatism. It also offers anisometropia (H52.31) at a difference of 1.00 D or more in spherical equivalent, and presbyopia (H52.4) with a reading add of +0.75 or more from 35. Codes checked against the FY2027 set. Added diagnoses carry their eye and code.
+- **When the refraction corrects only partly**, it says what to do next, with a Go button: check pinhole first; if pinhole is better, re-check the refraction and look for irregular astigmatism with keratometry or topography; if not, look for another cause with the slit lamp, a dilated fundus and a macular OCT. Under 10, with anisometropia or with a high error, it adds a cycloplegic refraction and cover test for amblyopia.
+
+---
 ## v1.19.83 / KB 1.19.44 — Tests not done or unreliable are handed on; notes addressed to a department and closed when dealt with
 
 - **Mark a step's results unreliable.** Each exam step now has ⚠ Mark unreliable, with a reason (poor cooperation, poor fixation, responses varied, poor view, fixation losses, language). The results stay in the record, but a normal result there is never counted as normal, the step is still suggested as a next test, and the report and chart list it. A step marked ⊘ Not assessed works the same way: it is never read as examined.
