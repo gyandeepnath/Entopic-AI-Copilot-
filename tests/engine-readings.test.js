@@ -1,7 +1,8 @@
 "use strict";
 /* v1.19.103: measured exam boxes become findings through one table
-   (js/engine-inputs.js). Acuity rows wait for the founder's sign-off and
-   run only with READINGS_AWAITING_ON. */
+   (js/engine-inputs.js). v1.19.104: the founder signed off the acuity
+   cut-offs, so READINGS_AWAITING_ON is true in the app; an acuity reading
+   never takes an urgent condition off the list. */
 const test = require("node:test");
 const assert = require("node:assert");
 const vm = require("vm");
@@ -12,7 +13,7 @@ function eng(on) { const e = createEngine(); vm.runInContext("READINGS_AWAITING_
 const toks = (e, o, p) => e.runCase(o, p || P).tokens;
 const nudges = (e, o, p) => e.runCase(o, p || P).nudges.map((n) => n.m).join(" | ");
 
-test("acuity gives nothing until its cut-offs are signed off", () => {
+test("with the switch off, acuity gives nothing", () => {
   const e = eng(false);
   assert.ok(!toks(e, { va: { od_bva: "6/60", os_bva: "6/60" } }).includes("reduced_vision"));
 });
@@ -80,4 +81,28 @@ test("an eye operation in the history counts; none does not", () => {
 
 test("a blurred disc margin asks to look for disc swelling", () => {
   assert.match(nudges(eng(false), { fun: { od: { margin: "Blurred" } } }), /Blurred disc margin OD: look for disc swelling/);
+});
+
+test("the acuity cut-offs are switched on in the app", () => {
+  assert.strictEqual(vm.runInContext("READINGS_AWAITING_ON", createEngine().context), true);
+});
+
+test("entering poor acuity keeps every urgent condition that was listed without it", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const UP = createUiPresenter(), C = UP.eng.context;
+  const c = UP.ALL.find((x) => x.name === "Partially Accommodative Esotropia");
+  const list = (on) => { vm.runInContext("READINGS_AWAITING_ON = " + on, C); const b = UP.build(c); b.V.va.od_bva = "6/60"; b.V.va.os_bva = "6/6";
+    const out = UP.eng.runCase(b.V, b.P); return { dx: Array.from(out.dxList).map((d) => d.n), alerts: Array.from(out.alerts).map((a) => a.l) }; };
+  const off = list(false), on = list(true);
+  assert.ok(off.dx.includes("Retinoblastoma"));
+  assert.ok(on.dx.includes("Retinoblastoma"), "kept as an extra row");
+  assert.deepStrictEqual(on.dx.slice(0, 8).filter((n) => n !== "Retinoblastoma").length >= 7, true);
+  off.alerts.forEach((a) => assert.ok(on.alerts.includes(a), "alert kept: " + a));
+});
+
+test("an urgent condition that reduced vision argues against may still give way", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const UP = createUiPresenter();
+  const c = UP.ALL.find((x) => x.name === "Superior Orbital Fissure Syndrome");
+  assert.ok((c.con || []).map(UP.canon).includes("reduced_vision"));
 });

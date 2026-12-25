@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.104 / KB 1.19.44 — Acuity counts: reduced vision, unequal vision, severe loss
+
+Signed off by the founder: best-corrected (or pinhole) acuity worse than 6/12 (worse than 6/15 at age 3) gives reduced vision; 2 lines or more between the eyes gives unequal vision; worse than 3/60 asks for the severe-loss checks first (when it started, RAPD, dilated fundus) and raises no alert. An acuity reading never takes an urgent condition off the list: urgent conditions listed without it stay, as extra rows, unless reduced vision argues against them (Superior Orbital Fissure Syndrome, transient retinal artery occlusion). Measured on all 818 conditions with one eye 6/60, both eyes 6/60, and one eye CF: urgent rows lost fell from 40 to 6, alerts lost from 2 to 0, and the first eight rows of every list stay as they would be.
+
+---
 ## v1.19.103 / KB 1.19.44 — Measured readings start to count: squint, pupils in the dark, eye surgery
 
 One table in js/engine-inputs.js now turns measured exam boxes into findings. Live now, needing no new cut-off: any tropia written in the cover test counts as a manifest squint (a vertical one also as a vertical drift); pupils measured in the dark count towards anisocoria; an eye operation in the ocular history counts as previous eye surgery. New next tests: unequal pupils ask for dark sizes, lids and eye movements; a blurred disc margin asks to look for swelling; poor unaided acuity with no best-corrected or pinhole acuity asks for one. Acuity rows (reduced vision, unequal vision, severe loss) are built with sourced cut-offs and wait for the founder's sign-off before they run.

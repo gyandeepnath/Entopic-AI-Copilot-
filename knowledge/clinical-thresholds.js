@@ -379,10 +379,10 @@ var CLINICAL_THRESHOLDS = {
     where: "token derivation — acuity",
     src: "", status: "UNVERIFIED",
     note: "Proposed source, checked on PubMed: worse than 6/12 is mild visual impairment in Bourne RRA et al., " +
-          "Lancet Glob Health 2017;5(9):e888-e897, doi:10.1016/S2214-109X(17)30293-0. For children 4 and over the " +
+          "Lancet Glob Health 2017;5(9):e888-e897, doi:10.1016/S2214-109X(17)30293-0 (a population survey of presenting acuity, applied here to one patient's best-corrected acuity). For children 4 and over the " +
           "same line (worse than 20/40) is the referral criterion in Table 1 of Hutchinson AK et al., Pediatric Eye " +
           "Evaluations Preferred Practice Pattern, Ophthalmology 2023;130(3):P222-P270, doi:10.1016/j.ophtha.2022.10.030. " +
-          "Waits for the founder's sign-off before it runs."
+          "Switched on 2026-12-25 on the founder's word (v1.19.104). src stays empty until he reads the source himself."
   },
   va_reduced_age3: {
     v: 0.4, unit: "logMAR", op: "> (worse than)",
@@ -392,7 +392,7 @@ var CLINICAL_THRESHOLDS = {
     src: "", status: "UNVERIFIED",
     note: "Proposed source, checked in the full text: Table 1 of Hutchinson AK et al., Ophthalmology " +
           "2023;130(3):P222-P270, doi:10.1016/j.ophtha.2022.10.030 (ages 3 to 4: worse than 20/50). No letter " +
-          "cut-off is used under 3. Waits for the founder's sign-off."
+          "cut-off is used under 3. Switched on 2026-12-25 on the founder's word. src stays empty until he reads the source himself."
   },
   va_interocular: {
     v: 0.2, unit: "logMAR", op: ">= (difference)",
@@ -402,7 +402,7 @@ var CLINICAL_THRESHOLDS = {
     src: "", status: "UNVERIFIED",
     note: "Proposed source, checked in the full text: '2 lines of difference between the eyes' in Table 1 of " +
           "Hutchinson AK et al., Ophthalmology 2023;130(3):P222-P270, doi:10.1016/j.ophtha.2022.10.030. Used at " +
-          "every age. Waits for the founder's sign-off."
+          "every age. Switched on 2026-12-25 on the founder's word. src stays empty until he reads the source himself."
   },
   va_severe: {
     v: 1.3, unit: "logMAR", op: "> (worse than)",
@@ -411,8 +411,8 @@ var CLINICAL_THRESHOLDS = {
     where: "next tests — acuity",
     src: "", status: "UNVERIFIED",
     note: "Proposed source, checked on PubMed: worse than 3/60 is blindness in Bourne RRA et al., Lancet Glob " +
-          "Health 2017;5(9):e888-e897, doi:10.1016/S2214-109X(17)30293-0. It adds a next test, never an alert. " +
-          "Waits for the founder's sign-off."
+          "Health 2017;5(9):e888-e897, doi:10.1016/S2214-109X(17)30293-0 (presenting acuity in a population survey). It adds a next test, never an alert. " +
+          "Switched on 2026-12-25 on the founder's word (v1.19.104). src stays empty until he reads the source himself."
   },
 
   /* ── PUPILS & ORBIT ──────────────────────────────────────────── */

@@ -2093,7 +2093,7 @@ function _engineDifferential(tokens) {
       if (!mergedShown[lg]._gateReason && (pass || (lg >= 3 && !mergedShown[lg].urgent))) mergedShown.splice(lg, 1);
     }
   }
-  mergedShown = mergedShown.concat(lostGated).slice(0, 8);
+  mergedShown = mergedShown.concat(lostGated).slice(0, 8); if (typeof readingsKeptRows === "function") mergedShown = mergedShown.concat(readingsKeptRows(results, mergedShown));
   if (overlayResults.length) {
     var OVERLAY_FLOOR = scoreThreshold("overlay_floor", 0.15);
     var shownOverlay = overlayResults.filter(function (r) { return r.score >= OVERLAY_FLOOR; });
@@ -2222,7 +2222,7 @@ function _runDiagnosticEngine() {
      still run. A throw here used to end the whole run before STAGE 10. */
   var dx;
   try {
-    dx = _engineDifferential(tokens);
+    dx = (typeof readingsDifferential === "function" ? readingsDifferential : _engineDifferential)(tokens);
   } catch (e) {
     _engineFailSafe(tokens, "building the differential", e);
     return;

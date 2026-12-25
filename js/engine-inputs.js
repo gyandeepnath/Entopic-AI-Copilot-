@@ -390,7 +390,7 @@ function parseComplaintText(text) {
 
 /* Rows that wait for a cut-off sign-off run only on a test copy until
    the founder approves them. */
-var READINGS_AWAITING_ON = false;
+var READINGS_AWAITING_ON = true;
 
 function _rdNotDone(V, step) {
   return !!(V && V.sectionStatus && V.sectionStatus[step] && V.sectionStatus[step].state === "not_done");
@@ -477,13 +477,49 @@ var READING_RULES = [
 ];
 
 /* Called by collectTokens (js/engine.js). */
+var READINGS_ACU = [];     /* tokens this record's acuity rows added   */
+var READINGS_KEEP = null;  /* urgent rows the acuity must not push off */
 function engineReadingTokens(V, P, add) {
+  READINGS_ACU = [];
   if (!V) return;
   READING_RULES.forEach(function (r) {
     if (r.awaits && !READINGS_AWAITING_ON) return;
     if (_rdNotDone(V, r.step)) return;
-    try { r.run(V, P, add); } catch (e) { /* a box it cannot read gives nothing */ }
+    var put = r.awaits ? function (t) { if (READINGS_ACU.indexOf(t) < 0) READINGS_ACU.push(t); add(t); } : add;
+    try { r.run(V, P, put); } catch (e) { /* a box it cannot read gives nothing */ }
   });
+}
+
+/* An acuity reading must never take an urgent condition off the list.
+   The differential is built once without the acuity findings; every urgent
+   core condition shown there stays shown after them (as extra rows below
+   the eight, displacing nothing), unless the acuity finding is in that
+   condition's own contraindications. Called by _runDiagnosticEngine. */
+function readingsDifferential(tokens) {
+  READINGS_KEEP = null;
+  var fx = tokens._facts || null;   /* a finding another box also gave stays in */
+  var acu = READINGS_ACU.filter(function (t) { return tokens.indexOf(t) >= 0 && (!fx || fx.filter(function (x) { return x.indexOf(t) >= 0; }).length <= 1); });
+  if (!acu.length) return _engineDifferential(tokens);
+  var keep = null;
+  try {
+    var t0 = tokens.filter(function (t) { return acu.indexOf(t) < 0; }), f = tokens._facts;
+    if (f) Object.defineProperty(t0, "_facts", { value: f.map(function (x) { return x.filter(function (t) { return acu.indexOf(t) < 0; }); }).filter(function (x) { return x.length; }), enumerable: false });
+    var base = _engineDifferential(t0);
+    keep = {};
+    base.mergedShown.forEach(function (r) {
+      if (!r.urgent || r._overlay || base.results.indexOf(r) < 0) return;
+      var c = (typeof KNOWLEDGE_ALL !== "undefined" ? KNOWLEDGE_ALL : []).filter(function (k) { return k.name === r.name; })[0];
+      var con = ((c && c.con) || []).map(function (t) { return typeof canonicalToken === "function" ? canonicalToken(t) : t; });
+      if (!acu.some(function (t) { return con.indexOf(t) >= 0; })) keep[r.name] = true;
+    });
+  } catch (e) { keep = null; }
+  READINGS_KEEP = keep;
+  try { return _engineDifferential(tokens); } finally { READINGS_KEEP = null; }
+}
+function readingsKeptRows(results, shown) {
+  if (!READINGS_KEEP) return [];
+  var have = {}; shown.forEach(function (r) { have[r.name] = true; });
+  return results.filter(function (r) { return READINGS_KEEP[r.name] && !have[r.name]; });
 }
 
 /* Next tests that only a reading can ask for. Called by computeNudges. */
