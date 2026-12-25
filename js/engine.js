@@ -581,7 +581,7 @@ function collectTokens(visit, patient) {
      scored as improving with correction. */
   if (V.va) {
     if (vaBetter(V.va.od_bva, V.va.od_un, V.va.chart)) addToken("improves_with_correction");
-    if (vaBetter(V.va.os_bva, V.va.os_un, V.va.chart)) addToken("improves_with_correction");
+    if (vaBetter(V.va.os_bva, V.va.os_un, V.va.chart)) addToken("improves_with_correction"); if (typeof engineReadingTokens === "function") engineReadingTokens(V, P, addToken);
   }
 
   /* C/D ratio auto-derivation */
@@ -1672,7 +1672,7 @@ function computeNudges(results, tokens, visit, patient) {
     }
   }
 
-  return (typeof nudgesForNotDone === "function" ? nudgesForNotDone(nudges, V) : nudges).slice(0, 6);   /* a declined step says so (v1.19.97) */
+  return (typeof nudgesForNotDone === "function" ? nudgesForNotDone(typeof readingNudges === "function" ? readingNudges(nudges, V, P) : nudges, V) : nudges).slice(0, 6);   /* a declined step says so (v1.19.97) */
 }
 
 

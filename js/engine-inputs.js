@@ -360,3 +360,172 @@ function parseComplaintText(text) {
 
   return t;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* MEASURED READINGS → FINDINGS (v1.19.103)                        */
+/*                                                                  */
+/* Most measured exam boxes never reached the diagnosis: a best-    */
+/* corrected acuity of 6/60, a hypertropia, pupils compared in the  */
+/* dark, a cataract operation in the history. This file reads them  */
+/* through ONE table. Each row names the boxes it reads, the        */
+/* finding (KB token) it gives and the cut-off it uses, so a new box */
+/* is a new row, not new engine code.                               */
+/*                                                                  */
+/* Rules of the table:                                              */
+/*  - a cut-off is always clinThreshold(id): it is listed in          */
+/*    knowledge/clinical-thresholds.js with its proposed source, and */
+/*    a row whose cut-off still waits for the founder's sign-off      */
+/*    carries `awaits` and runs only when READINGS_AWAITING_ON is     */
+/*    true (a test copy). Rows with no new cut-off run now.           */
+/*  - a part marked not done gives nothing. A part marked unreliable  */
+/*    still gives an ABNORMAL finding (an unreliable 6/60 is still    */
+/*    poor vision), never a normal one.                               */
+/*  - an acuity box says how much vision there is, not how fast it    */
+/*    went: sudden or gradual loss still comes from the history.      */
+/*  - best-corrected acuity (or pinhole, when no best-corrected is    */
+/*    recorded) is what says disease. Poor unaided vision alone gives */
+/*    no finding; it asks for the best-corrected acuity instead.      */
+/* ═══════════════════════════════════════════════════════════════ */
+
+/* Rows that wait for a cut-off sign-off run only on a test copy until
+   the founder approves them. */
+var READINGS_AWAITING_ON = false;
+
+function _rdNotDone(V, step) {
+  return !!(V && V.sectionStatus && V.sectionStatus[step] && V.sectionStatus[step].state === "not_done");
+}
+function _rdTxt(v) { return String(v === null || v === undefined ? "" : v).trim(); }
+/* A free-text box that says something, not "none", "nil", "no", "-". */
+function _rdSays(v) {
+  var t = _rdTxt(v).toLowerCase();
+  if (/^[-—.\s]*$/.test(t)) return false;
+  return !!t && !/^(none|nil|no|nad|n\/a|na|-+|—|not applicable|no history|nothing)\b\.?$/.test(t) && !/^(none|nil|no)\b/.test(t);
+}
+
+/* Best acuity an eye has that says disease: best-corrected, else pinhole.
+   Returns { logmar, rank, low } or null. rank follows _vaRank (0 NPL …
+   3 CF, 4 a letter acuity). */
+function readingBestVA(V, eye) {
+  if (!V || !V.va) return null;
+  var chart = V.va.chart;
+  var cands = [V.va[eye + "_bva"], V.va[eye + "_ph"]];
+  for (var i = 0; i < cands.length; i++) {
+    var s = cands[i];
+    if (!_rdTxt(s)) continue;
+    var r = typeof _vaRank === "function" ? _vaRank(s, chart) : -1;
+    if (r < 0) continue;
+    var lm = r === VA_LOW_ORDER.length ? Math.round(vaLogMAR(s, chart) * 100) / 100 : null;   /* to the chart's 0.01 step: 6/12 is 0.30, not 0.301 */
+    return { logmar: lm, rank: r, low: r < VA_LOW_ORDER.length, from: i === 0 ? "best-corrected" : "pinhole", text: _rdTxt(s) };
+  }
+  return null;
+}
+/* Is this acuity worse than a logMAR cut-off? CF, HM, PL and NPL are worse
+   than any letter cut-off. */
+function _rdWorse(va, cut) { return !!va && (va.low || (va.logmar !== null && va.logmar > cut + 1e-9)); }
+
+/* The acuity cut-off for this patient's age (children have their own). */
+function readingVACutoff(P) {
+  var age = typeof engineAgeYears === "function" ? engineAgeYears(P) : null;
+  if (age !== null && age < 3) return null;              /* no letter norm under 3 */
+  if (age !== null && age < 4) return clinThreshold("va_reduced_age3", 0.4);
+  return clinThreshold("va_reduced", 0.3);
+}
+
+/* Horizontal or vertical manifest deviation written in a cover-test box. */
+var _RD_TROPIA = /\b(eso|exo|hyper|hypo)?tropia\b|\b(x\s?\(t\)|xt|et|e\s?\(t\)|ht|hypo\s?t|r\s?ht|l\s?ht)\b/i;
+var _RD_VERTICAL = /\b(hyper|hypo)(tropia|phoria)?\b|\b(r|l)?\s?h\s?t\b|\bvertical\b/i;
+
+var READING_RULES = [
+  { id: "va_reduced", step: "va", awaits: "va_reduced",
+    what: "Best-corrected (or pinhole) acuity worse than the age cut-off in either eye gives reduced vision",
+    run: function (V, P, add) {
+      var cut = readingVACutoff(P); if (cut === null) return;
+      if (_rdWorse(readingBestVA(V, "od"), cut) || _rdWorse(readingBestVA(V, "os"), cut)) add("reduced_vision");
+    } },
+  { id: "va_unequal", step: "va", awaits: "va_interocular",
+    what: "Best acuities two lines or more apart give unequal vision",
+    run: function (V, P, add) {
+      var a = readingBestVA(V, "od"), b = readingBestVA(V, "os");
+      if (!a || !b) return;
+      if (a.low !== b.low) { add("unequal_vision"); return; }
+      if (a.low) { if (a.rank !== b.rank) add("unequal_vision"); return; }
+      if (Math.abs(a.logmar - b.logmar) >= clinThreshold("va_interocular", 0.2) - 1e-9) add("unequal_vision");
+    } },
+  { id: "tropia", step: "bv",
+    what: "A manifest deviation (tropia) written in the cover test gives a manifest squint; a vertical one also a vertical drift",
+    run: function (V, P, add) {
+      if (!V.bv) return;
+      var boxes = [V.bv.ct_d, V.bv.ct_n, V.bv.ct_type_d, V.bv.ct_type_n].map(_rdTxt);
+      var t = boxes.join(" ");
+      if (!t || /\bortho/i.test(t) && !_RD_TROPIA.test(t.replace(/ortho\w*/gi, ""))) return;
+      if (_RD_TROPIA.test(t)) add("manifest_squint");
+      if (_RD_VERTICAL.test([V.bv.ct_d, V.bv.ct_n].map(_rdTxt).join(" ")) && _RD_TROPIA.test(t)) add("vertical_eye_drift");
+    } },
+  { id: "anisocoria_dark", step: "pupil",
+    what: "Pupils measured in the dark: a difference at the anisocoria cut-off gives anisocoria (the light sizes are read in js/engine.js)",
+    run: function (V, P, add) {
+      if (!V.pupil) return;
+      var l = [engineMeasured(V.pupil.od_l), engineMeasured(V.pupil.os_l)], d = [engineMeasured(V.pupil.od_dk), engineMeasured(V.pupil.os_dk)];
+      if (d[0] === null || d[1] === null) return;
+      var dd = Math.abs(d[0] - d[1]), min = clinThreshold("anisocoria_min", 1);
+      if (dd >= min) add("anisocoria");
+    } },
+  { id: "eye_surgery", step: "hx_ocular",
+    what: "An eye operation written in the ocular history gives previous eye surgery",
+    run: function (V, P, add) { if (V.hxO && _rdSays(V.hxO.surgeries)) add("post_surgery"); } }
+];
+
+/* Called by collectTokens (js/engine.js). */
+function engineReadingTokens(V, P, add) {
+  if (!V) return;
+  READING_RULES.forEach(function (r) {
+    if (r.awaits && !READINGS_AWAITING_ON) return;
+    if (_rdNotDone(V, r.step)) return;
+    try { r.run(V, P, add); } catch (e) { /* a box it cannot read gives nothing */ }
+  });
+}
+
+/* Next tests that only a reading can ask for. Called by computeNudges. */
+function readingNudges(nudges, V, P) {
+  if (!V || !Array.isArray(nudges)) return nudges;
+  var out = nudges.slice(), first = [];
+  var has = function (t) { return out.some(function (n) { return n && n.t === t; }) || first.some(function (n) { return n.t === t; }); };
+  /* Severe loss in an eye: what to do now, whatever else is entered. */
+  if (READINGS_AWAITING_ON && V.va && !_rdNotDone(V, "va")) {
+    var sev = clinThreshold("va_severe", 1.3), eyes = [];
+    ["od", "os"].forEach(function (e) {
+      var b = readingBestVA(V, e);
+      var u = (!b && _rdTxt(V.va[e + "_un"])) ? { low: _vaRank(V.va[e + "_un"], V.va.chart) >= 0 && _vaRank(V.va[e + "_un"], V.va.chart) < VA_LOW_ORDER.length, logmar: Math.round(vaLogMAR(V.va[e + "_un"], V.va.chart) * 100) / 100 } : null;
+      if (_rdWorse(b, sev) || (u && _rdWorse(u, sev))) eyes.push(e.toUpperCase());
+    });
+    if (eyes.length) first.push({ m: "Severe loss of vision (" + eyes.join(", ") + "): ask when it started, check the pupils for an RAPD and examine the dilated fundus", t: "pupil", severe: true });
+    /* Reduced best-corrected vision: look for its cause, even with nothing else entered. */
+    var cut = readingVACutoff(P), low = cut === null ? [] : ["od", "os"].filter(function (e) { return _rdWorse(readingBestVA(V, e), cut); }).map(function (e) { return e.toUpperCase(); });
+    if (low.length && !eyes.length) first.push({ m: "Best-corrected vision reduced (" + low.join(", ") + "): look for the cause, the media at the slit lamp, the pupils for an RAPD and the dilated fundus", t: "slit_lamp" });
+  }
+  /* Poor unaided vision with no best-corrected or pinhole acuity. */
+  if (V.va && !_rdNotDone(V, "va")) {
+    var need = ["od", "os"].filter(function (e) {
+      var u = _rdTxt(V.va[e + "_un"]); if (!u || readingBestVA(V, e)) return false;
+      var r = _vaRank(u, V.va.chart); if (r < 0) return false;
+      return r < VA_LOW_ORDER.length || vaLogMAR(u, V.va.chart) > 1e-9;
+    });
+    if (need.length && !has("va")) first.push({ m: "Unaided acuity below 6/6 (" + need.map(function (e) { return e.toUpperCase(); }).join(", ") + "): record the best-corrected or pinhole acuity, which tells refractive blur from disease", t: "va" });
+  }
+  /* Anisocoria: the next findings that tell its causes apart. */
+  if (V.pupil && !_rdNotDone(V, "pupil")) {
+    var L = [engineMeasured(V.pupil.od_l), engineMeasured(V.pupil.os_l)], D = [engineMeasured(V.pupil.od_dk), engineMeasured(V.pupil.os_dk)];
+    var min = clinThreshold("anisocoria_min", 1);
+    var aniso = (L[0] !== null && L[1] !== null && Math.abs(L[0] - L[1]) >= min) || (D[0] !== null && D[1] !== null && Math.abs(D[0] - D[1]) >= min);
+    if (aniso) first.push({ m: (D[0] === null || D[1] === null ? "Unequal pupils: measure both in the dark too (larger difference in the dark points to Horner syndrome, in the light to a third nerve palsy or a tonic pupil), " : "Unequal pupils: ") + "check both lids for ptosis and the eye movements; a large pupil with ptosis or limited movement needs same-day referral", t: "pupil" });
+  }
+  /* A blurred disc margin: look for swelling before calling it normal. */
+  if (V.fun) ["od", "os"].forEach(function (e) {
+    if (V.fun[e] && /\b(blurr|indistinct|ill[- ]defined|swollen|elevated)/i.test(_rdTxt(V.fun[e].margin)) && !has("fundus"))
+      first.push({ m: "Blurred disc margin " + e.toUpperCase() + ": look for disc swelling (elevation, hidden vessels, haemorrhages) and examine the other disc", t: "fundus" });
+  });
+  if (!first.length) return out;
+  first.forEach(function (n) { out = out.filter(function (o) { return !(o && o.t === n.t && !n.severe); }); });
+  return first.concat(out);
+}

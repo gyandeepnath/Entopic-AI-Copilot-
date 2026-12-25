@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.103 / KB 1.19.44 — Measured readings start to count: squint, pupils in the dark, eye surgery
+
+One table in js/engine-inputs.js now turns measured exam boxes into findings. Live now, needing no new cut-off: any tropia written in the cover test counts as a manifest squint (a vertical one also as a vertical drift); pupils measured in the dark count towards anisocoria; an eye operation in the ocular history counts as previous eye surgery. New next tests: unequal pupils ask for dark sizes, lids and eye movements; a blurred disc margin asks to look for swelling; poor unaided acuity with no best-corrected or pinhole acuity asks for one. Acuity rows (reduced vision, unequal vision, severe loss) are built with sourced cut-offs and wait for the founder's sign-off before they run.
+
+---
 ## v1.19.102 / KB 1.19.44 — Every exam box updates the list as you type
 
 About a hundred exam boxes (pupil size, CCT, OCT, pachymetry, colour vision scores, history and medicines, binocular vision and more) saved their value without asking the engine again, so the list, alerts and next tests changed only when the step was left. One page-wide refresh now runs a moment after typing stops, for every box.

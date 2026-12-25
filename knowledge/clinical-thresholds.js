@@ -370,6 +370,51 @@ var CLINICAL_THRESHOLDS = {
           "four ranges have different normal values — a reviewer may want four."
   },
 
+  /* ── VISUAL ACUITY (v1.19.103, js/engine-inputs.js) ────────── */
+
+  va_reduced: {
+    v: 0.3, unit: "logMAR", op: "> (worse than)",
+    what: "Best-corrected (or pinhole) acuity worse than this in either eye is recorded as reduced vision (age 4 and over)",
+    emits: ["reduced_vision"],
+    where: "token derivation — acuity",
+    src: "", status: "UNVERIFIED",
+    note: "Proposed source, checked on PubMed: worse than 6/12 is mild visual impairment in Bourne RRA et al., " +
+          "Lancet Glob Health 2017;5(9):e888-e897, doi:10.1016/S2214-109X(17)30293-0. For children 4 and over the " +
+          "same line (worse than 20/40) is the referral criterion in Table 1 of Hutchinson AK et al., Pediatric Eye " +
+          "Evaluations Preferred Practice Pattern, Ophthalmology 2023;130(3):P222-P270, doi:10.1016/j.ophtha.2022.10.030. " +
+          "Waits for the founder's sign-off before it runs."
+  },
+  va_reduced_age3: {
+    v: 0.4, unit: "logMAR", op: "> (worse than)",
+    what: "Acuity cut-off for children aged 3 (worse than 20/50, 6/15)",
+    emits: ["reduced_vision"],
+    where: "token derivation — acuity",
+    src: "", status: "UNVERIFIED",
+    note: "Proposed source, checked in the full text: Table 1 of Hutchinson AK et al., Ophthalmology " +
+          "2023;130(3):P222-P270, doi:10.1016/j.ophtha.2022.10.030 (ages 3 to 4: worse than 20/50). No letter " +
+          "cut-off is used under 3. Waits for the founder's sign-off."
+  },
+  va_interocular: {
+    v: 0.2, unit: "logMAR", op: ">= (difference)",
+    what: "Difference between the eyes' best acuities at or above which unequal vision is recorded (two lines)",
+    emits: ["unequal_vision"],
+    where: "token derivation — acuity",
+    src: "", status: "UNVERIFIED",
+    note: "Proposed source, checked in the full text: '2 lines of difference between the eyes' in Table 1 of " +
+          "Hutchinson AK et al., Ophthalmology 2023;130(3):P222-P270, doi:10.1016/j.ophtha.2022.10.030. Used at " +
+          "every age. Waits for the founder's sign-off."
+  },
+  va_severe: {
+    v: 1.3, unit: "logMAR", op: "> (worse than)",
+    what: "Acuity worse than this (3/60, counting fingers or worse) in an eye asks for the severe-loss checks first",
+    emits: [],
+    where: "next tests — acuity",
+    src: "", status: "UNVERIFIED",
+    note: "Proposed source, checked on PubMed: worse than 3/60 is blindness in Bourne RRA et al., Lancet Glob " +
+          "Health 2017;5(9):e888-e897, doi:10.1016/S2214-109X(17)30293-0. It adds a next test, never an alert. " +
+          "Waits for the founder's sign-off."
+  },
+
   /* ── PUPILS & ORBIT ──────────────────────────────────────────── */
 
   anisocoria_min: {
