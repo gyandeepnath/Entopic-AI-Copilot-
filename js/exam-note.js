@@ -23,7 +23,7 @@
    - Only the clinician's own word is written ("Normal", "Clear", "0").
    tests/exam-note.test.js holds the rules and a generated set of notes. */
 
-var EN_ALL = ["lens", "ac", "cornea", "angle", "disc", "mac", "periph", "pupil", "motility", "align", "colour", "amsler", "lids", "conj"];
+var EN_ALL = ["lens", "ac", "cornea", "angle", "disc", "mac", "periph", "pupil", "motility", "align", "colour", "amsler", "lids", "conj", "field"];
 var EN_EYE_SRC = "\\b(?:(od|re(?!-\\w)|os|le|ou)\\b|(right|left|both)\\s+eyes?\\b|(right|left)(?=\\s*[:=]|\\s+-\\s|\\s*(?:[+-]?\\d|\\.\\d|cf\\b|hm\\b|pl\\b|plano\\b|npl\\b|nlp\\b)))";
 function _enEyeOf(m) {
   var w = (m[1] || m[2] || m[3]).toLowerCase();
@@ -52,8 +52,9 @@ var EN_STRUCT = {
   motility: /\b(eoms?|motility|ocular movements?|eye movements?|versions?|ductions?|abduct\w*|adduct\w*|upgaze|downgaze|nystagmus|diplopia|palsy)\b/i,
   align: /\b(cover test|ct|ortho|orthophori\w*|phoria|tropia|xp|ep|xt|et|squint|strabism\w*|exophori\w*|esophori\w*|exotropi\w*|esotropi\w*|deviation|prism)\b/i,
   colour: /\b(colou?r( vision)?|ishihara|d15)\b/i,
-  amsler: /\b(amsler|metamorphopsia|distortion|scotoma)\b/i,
+  amsler: /\b(amsler|metamorphops\w*|distort\w*|scotoma\w*|wavy)\b/i,
   lids: /\b(lids?|eyelids?|adnexa|ptosis|chalaz\w*|stye|hordeol\w*|blephar\w*|ectropion|entropion|trichiasis|lashes|meibom\w*|mgd)\b/i,
+  field: /\b(vf|hvf|visual fields?|perimetry|scotoma\w*|arcuate|nasal step|hemianop\w*|quadrantanop\w*)\b/i,
   conj: /\b(conj\w*|injected|injection|redness|papillae|follicles?|chemosis|pinguecul\w*|pterygium|discharge)\b/i
 };
 function _enStructs(t) { return EN_ALL.filter(function (k) { return EN_STRUCT[k].test(t); }); }
@@ -170,16 +171,26 @@ var EN_QUAL = [
   { re: /\b(retina\s*(?:is |:\s*|-\s*)?flat|flat retina)\b/i, normal: true, structs: ["periph"], label: "retina flat", put: function (e) { return [["fun." + e + ".periph", "Flat"]]; } },
   { re: /\bno (retinal )?breaks\b/i, normal: true, structs: ["periph"], label: "no retinal breaks", put: function (e) { return [["fun." + e + ".periph", "No breaks"]]; } },
   /* v1.19.87: pupils, eye movements, cover test, colour, Amsler, lids and conjunctiva. */
-  { re: /\b(no r?apd|r?apd\s*(?:is |:\s*)?(?:absent|negative|nil|-ve|none)|no afferent (?:pupil(?:lary)? )?defect)\b/i, normal: true, structs: ["pupil"], label: "no RAPD", put: function () { return [["pupil.rapd", "None"]]; } },
+  { re: /\b(no r?apd|r?apd\s*(?:is |:\s*)?(?:absent|negative|nil|-ve|none)|no afferent (?:pupil(?:lary)? )?defect)\b/i, normal: true, structs: ["pupil"], label: "no RAPD", shared: true, put: function () { return [["pupil.rapd", "None"]]; } },
   { re: /\b(?:r?apd\s*(?:\+|\+ve|positive|present|grade\s*[1-4]|[1-4]\+)|(?:positive|\+ve)\s*r?apd)(?![a-z])/i, structs: ["pupil"], label: "RAPD", abnormal: true, oneEye: true, put: function (e) { return [["pupil.rapd", e.toUpperCase()]]; } },
-  { re: /\b((?:eoms?|motility|ocular movements?|eye movements?)\s*(?:are |is |:\s*|-\s*)?(?:full|normal)|full (?:eoms?|motility|ocular movements?|eye movements?))\b/i, normal: true, structs: ["motility"], label: "full eye movements",
+  /* v1.19.96: a bare "RAPD LE" (a "no RAPD" is read and taken out first). */
+  { re: /\b(?:r?apd|marcus gunn(?: pupil)?)\b/i, structs: ["pupil"], label: "RAPD", abnormal: true, oneEye: true,
+    guard: function (ph) { return !/\b(no|not|nil|absent|neg\w*|unable|deferred|check\w*|test\w*|rule out|r\/o|assess\w*|done|\?)/i.test(ph.replace(/\b(?:r?apd|marcus gunn|pupils?)\b/gi, " ")); }, put: function (e) { return [["pupil.rapd", e.toUpperCase()]]; } },
+  { re: /\b(?:vf|hvf|visual fields?|fields?|perimetry)\b[^,;]*?\b(?:arcuate|nasal step|paracentral|altitudinal|bitemporal|homonymous|hemianop\w*|quadrantanop\w*|central scotoma|constrict\w*|generali[sz]ed depression|defect)\b(?:\s*(?:defect|scotoma|loss|hemianop\w*|quadrantanop\w*))*/i,
+    structs: ["field"], label: "field defect", abnormal: true, oneBox: true,
+    guard: function (ph) { return !/\b(no|nil|full|normal|not|unreliable)\b/i.test(ph); },
+    put: function (e, m) {
+      var d = m[0].replace(/^(?:vf|hvf|visual fields?|fields?|perimetry)\b[:\s-]*/i, "").replace(new RegExp(EN_EYE_SRC, "gi"), " ").replace(/\s+/g, " ").trim();
+      return [["inv.vf_pattern", d.charAt(0).toUpperCase() + d.slice(1) + " (" + e.toUpperCase() + ")"]]; } },
+  { re: /\bperrla?\b/i, normal: true, structs: ["pupil"], label: "pupils react to light", put: function (e) { return [["pupil." + e + "_dir", "Brisk"], ["pupil." + e + "_cons", "Brisk"]]; } },
+  { re: /\b((?:eoms?|motility|ocular movements?|eye movements?)\s*(?:are |is |:\s*|-\s*)?(?:full|normal)|full (?:eoms?|motility|ocular movements?|eye movements?))\b/i, normal: true, structs: ["motility"], label: "full eye movements", shared: true,
     put: function () { return [["mot.versions", "Full"], ["mot.ductions", "Full"]]; } },
-  { re: /\b(ortho(?:phori\w*)?)\b(?:\s*(?:at\s*)?(distance|dist|near|d|n)\b)?/i, normal: true, structs: ["align"], label: "orthophoria",
+  { re: /\b(ortho(?:phori\w*)?)\b(?:\s*(?:at\s*)?(distance|dist|near|d|n)\b)?/i, normal: true, structs: ["align"], label: "orthophoria", shared: true,
     put: function (e, m, ph) { var all = /\+/.test(ph), d = all || !/\bnear\b|\bn\b/i.test(ph) || /\bdist|\bd\b|both/i.test(ph), n = all || !/\bdist|\bd\b/i.test(ph) || /\bnear|\bn\b|both/i.test(ph);
       return [].concat(d ? [["bv.ct_type_d", "Orthophoria"]] : [], n ? [["bv.ct_type_n", "Orthophoria"]] : []); } },
-  { re: /\b(ishihara\s*(?:plates?\s*)?(?:full|normal|(\d{1,2})\s*\/\s*(\d{1,2}))|colou?r vision\s*(?:is |:\s*|-\s*)?(?:normal|full))\b/i, normal: true, structs: ["colour"], label: "normal colour vision",
+  { re: /\b(ishihara\s*(?:plates?\s*)?(?:full|normal|(\d{1,2})\s*\/\s*(\d{1,2}))|colou?r vision\s*(?:is |:\s*|-\s*)?(?:normal|full))\b/i, normal: true, structs: ["colour"], label: "normal colour vision", shared: true,
     ok: function (m) { return !m[2] || m[2] === m[3]; }, put: function () { return [["neuro.cv.status", "Normal"]]; } },
-  { re: /\bamsler\s*(?:grid\s*)?(?:is |:\s*|-\s*)?(?:normal|clear|no distortion)\b/i, normal: true, structs: ["amsler"], label: "normal Amsler grid", put: function () { return [["neuro.amsler", "Normal"]]; } },
+  { re: /\bamsler\s*(?:grid\s*)?(?:is |:\s*|-\s*)?(?:normal|clear|no distortion)\b/i, normal: true, structs: ["amsler"], label: "normal Amsler grid", shared: true, put: function () { return [["neuro.amsler", "Normal"]]; } },
   { re: /\b((?:lids?|eyelids?|adnexa)\s*(?:are |is |:\s*|-\s*)?(?:normal|healthy|nad|wnl))\b/i, normal: true, structs: ["lids"], label: "lids normal", put: function (e) { return [["sl." + e + ".lids", "Normal"]]; } },
   { re: /\b((?:conj\w*)\s*(?:are |is |:\s*|-\s*)?(?:white\s*\+*\s*)?(?:quiet|white|normal|clear))\b/i, normal: true, structs: ["conj"], label: "conjunctiva quiet", put: function (e) { return [["sl." + e + ".conj", "Quiet"]]; } }
 ];
@@ -288,8 +299,9 @@ function _enSentence(s, sid) {
         if (q.ok && !q.ok(m)) { r.unread.push({ text: po, why: "not a full normal result" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return; }
         r.cands.push({ eyes: eyes, q: q, m: m, ph: pw, text: po, id: id }); return;
       }
+      if (q.guard && !q.guard(pw)) { r.unread.push({ text: po, why: "not read; please enter it in its box" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return; }
       if (q.oneEye && eyes.length !== 1) { r.unread.push({ text: po, why: "needs one eye named" }); r.blocks.push({ eyes: null, structs: q.structs, text: po, id: id }); return; }
-      eyes.forEach(function (e) { q.put(e, m, pw).forEach(function (pv) { put(pv[0], pv[1], q.label); }); });
+      (q.oneBox && eyes.length === 2 ? ["ou"] : eyes).forEach(function (e) { q.put(e, m, pw).forEach(function (pv) { put(pv[0], pv[1], q.label); }); });
       if (q.abnormal || (m[1] && m[1] !== "0")) r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id });
     });
     var restWords = local.replace(new RegExp(EN_EYE_SRC, "gi"), " ");
@@ -314,6 +326,20 @@ function examNoteParse(text, visit) {
   /* A normal is written for an eye only if nothing in the note speaks
      against that part of that eye. */
   cands.forEach(function (c) {
+    /* v1.19.96: a box with one value for both eyes (RAPD, eye movements,
+       cover test, colour status, Amsler) takes a normal only when the note
+       gives it for both eyes or names no eye, and nothing in the note speaks
+       against that part in either eye. A normal for one eye never fills it. */
+    if (c.q.shared) {
+      if (c.eyes.indexOf("od") < 0 || c.eyes.indexOf("os") < 0) { unread.push({ text: c.text, why: "said for one eye only, and this box is one for both eyes" }); return; }
+      var sb = blocks.filter(function (b) { return b.id !== c.id && b.structs.some(function (x) { return c.q.structs.indexOf(x) >= 0; }); })[0];
+      if (sb) { unread.push({ text: c.text, why: "not written: the note also says “" + sb.text + "”" }); return; }
+      var sg = c.q.put("od", c.m, c.ph || "");
+      var sh = visit && sg.filter(function (pv) { var cur = _enGet(visit, pv[0]); return cur != null && String(cur).trim() !== "" && String(cur) !== pv[1]; })[0];
+      if (sh) { unread.push({ text: c.text, why: "not written: that box already says “" + _enGet(visit, sh[0]) + "”" }); return; }
+      sg.forEach(function (pv) { fills.push({ path: pv[0], value: pv[1], from: c.text, label: c.q.label, grp: c.id + ":ou" }); });
+      return;
+    }
     c.eyes.forEach(function (e) {
       var by = blocks.filter(function (b) {
         return b.id !== c.id && (!b.eyes || b.eyes.indexOf(e) >= 0) && b.structs.some(function (x) { return c.q.structs.indexOf(x) >= 0; });

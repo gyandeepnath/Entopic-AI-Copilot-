@@ -267,3 +267,26 @@ test("an uncooperative patient goes to the note for the next clinician, and the 
   /* A result in the same note keeps it a reliability remark, not "not assessed". */
   assert.ok(parse("Uncooperative for IOP. IOP 18/20").fills.every((f) => !/^nd:/.test(f.path)));
 });
+
+test("a one-eye normal never fills a box kept for both eyes (v1.19.96)", () => {
+  assert.strictEqual(writes("No RAPD RE, RAPD LE")["pupil.rapd"], "OS");
+  for (const t of ["EOM full. Abduction deficit LE", "Cover test ortho. LE esotropia", "Amsler normal RE, distorted LE", "Ishihara normal RE", "No RAPD OD"]) {
+    const at = writes(t);
+    for (const p of ["mot.versions", "mot.ductions", "bv.ct_type_d", "bv.ct_type_n", "neuro.amsler", "neuro.cv.status", "pupil.rapd"]) assert.ok(!(p in at), t + " wrote " + p);
+  }
+  const ok = writes("No RAPD. EOM full. Ortho. Amsler normal OU. Ishihara 17/17");
+  assert.deepStrictEqual([ok["pupil.rapd"], ok["mot.versions"], ok["bv.ct_type_d"], ok["neuro.amsler"], ok["neuro.cv.status"]], ["None", "Full", "Orthophoria", "Normal", "Normal"]);
+});
+
+test("RAPD LE, PERRLA and a field defect are read into their boxes (v1.19.96)", () => {
+  assert.strictEqual(writes("RAPD LE")["pupil.rapd"], "OS");
+  assert.strictEqual(writes("RAPD not checked RE")["pupil.rapd"], undefined);
+  const p = writes("Pupils PERRLA, no RAPD");
+  assert.deepStrictEqual([p["pupil.od_dir"], p["pupil.os_cons"], p["pupil.rapd"]], ["Brisk", "Brisk", "None"]);
+  assert.strictEqual(writes("VF LE arcuate defect")["inv.vf_pattern"], "Arcuate defect (OS)");
+  assert.strictEqual(writes("VF OU bitemporal hemianopia")["inv.vf_pattern"], "Bitemporal hemianopia (OU)");
+  assert.strictEqual(writes("VF: no defect OU")["inv.vf_pattern"], undefined);
+  /* The engine reads the field pattern box. */
+  run("V = blankVisit(); V.inv.vf_pattern = 'Arcuate defect (OS)'; runDiagnosticEngine();");
+  assert.ok(run("V.engine_tokens.indexOf('field_defect') >= 0"));
+});

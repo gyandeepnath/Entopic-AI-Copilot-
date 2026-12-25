@@ -739,7 +739,7 @@ function collectTokens(visit, patient) {
     if (V.neuro.cvf_os && V.neuro.cvf_os.toLowerCase().indexOf("defect") >= 0) {
       addToken("field_defect");
     }
-    if (V.neuro.amsler === "Distortion") addToken("distortion");
+    if (V.inv && /\b(defect|arcuate|nasal step|paracentral|altitudinal|hemianop|quadrantanop|scotoma|constrict|depression)/i.test(V.inv.vf_pattern || "") && !/^\s*(no|nil|none|full|normal)\b/i.test(V.inv.vf_pattern)) addToken("field_defect");   /* v1.19.96: the field pattern box was not read */ if (V.neuro.amsler === "Distortion") addToken("distortion");
     if (V.neuro.amsler === "Scotoma") addToken("central_scotoma");
   }
 

@@ -156,6 +156,7 @@ function nextTestStepDone(target, token, present) {
     var re = NEXT_TEST_INV_FIELD[i][0];
     if (present && Object.keys(present).some(function (p) { return re.test(p); })) return true;
     if (NEXT_TEST_INV_FIELD[i][1].every(function (k) { return v && v.inv && String(v.inv[k] || "").trim() !== ""; })) return true;
+    if (/field|scotoma/.test(token) && v && v.inv && String(v.inv.vf_pattern || "").trim()) return true;   /* a field pattern written answers it too (v1.19.96) */
     if (target === "investigations") return false;
     break;
   }

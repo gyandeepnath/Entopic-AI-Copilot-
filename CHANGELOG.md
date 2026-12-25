@@ -5,6 +5,14 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.96 / KB 1.19.44 — notes box: no one-eye normal in a box kept for both eyes; reads RAPD LE, PERRLA and field defects
+
+- Exam notes: a normal given for one eye no longer fills a box that holds one value for both eyes (RAPD, eye movements, cover test, colour vision, Amsler grid). Such a box takes a normal only when the note gives it for both eyes or names no eye, and nothing in the note speaks against that part in either eye. "No RAPD RE, RAPD LE" now records RAPD in the left eye.
+- Exam notes now read "RAPD LE", "PERRLA" (both pupils react, brisk) and visual field patterns such as "VF LE arcuate defect" into the field pattern box.
+- The engine reads the field pattern box: a defect written there counts as a field defect. It did not before.
+- The generated-notes test covers the shared boxes (20,000 notes, none failing).
+
+---
 ## v1.19.95 / KB 1.19.44 — What changed says the cause once
 
 - Side panel, What changed: when a new alert stands beside the changes, the cause ("Since your last entry (added high IOP, increased cup:disc)") is now said once above its lines, instead of being repeated on each one.

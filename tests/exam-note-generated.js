@@ -45,6 +45,34 @@ const PARTS = {
   retina: { normal: ["retina flat", "flat retina", "no breaks"], abnormal: ["retinal detachment", "retinal tear", "lattice", "horseshoe tear"], boxes: (e) => [["fun." + e + ".periph", "Flat"], ["fun." + e + ".periph", "No breaks"]] }
 };
 
+/* Boxes with one value for both eyes (v1.19.96, coordinator's check): a
+   normal fills them only when given for both eyes or with no eye, and never
+   beside a finding of that part in either eye. */
+const SHARED = {
+  pupil: { normal: ["no RAPD", "RAPD negative", "no APD"], abnormal: ["RAPD", "RAPD +ve", "Marcus Gunn pupil"], boxes: [["pupil.rapd", "None"]] },
+  motility: { normal: ["EOM full", "full eye movements", "motility full"], abnormal: ["abduction deficit", "restricted upgaze", "nystagmus", "sixth nerve palsy"], boxes: [["mot.versions", "Full"], ["mot.ductions", "Full"]] },
+  align: { normal: ["ortho", "cover test ortho", "orthophoria"], abnormal: ["esotropia", "exotropia", "XT 20", "exophoria"], boxes: [["bv.ct_type_d", "Orthophoria"], ["bv.ct_type_n", "Orthophoria"]] },
+  colour: { normal: ["Ishihara 17/17", "colour vision normal"], abnormal: ["Ishihara 9/17", "colour vision defective"], boxes: [["neuro.cv.status", "Normal"]] },
+  amsler: { normal: ["Amsler normal"], abnormal: ["Amsler distortion", "metamorphopsia", "distorted Amsler"], boxes: [["neuro.amsler", "Normal"]] }
+};
+function sharedCase(r) {
+  const s = pick(r, Object.keys(SHARED)), P = SHARED[s], ew = pick(r, EYES.filter((x) => !/:$/.test(x[0])));
+  const nEye = pick(r, ["", "OU", ew[0], ew[1]]), aEye = pick(r, ["", ew[0], ew[1]]), withA = r() < 0.6;
+  const N = withEye(r, pick(r, P.normal), nEye), Atext = pick(r, P.abnormal), A = withEye(r, Atext, aEye);
+  const join = pick(r, [", ", ". ", "; ", "\n", " and "]);
+  const note = withA ? (r() < 0.5 ? N + join + A : A + join + N) : N;
+  return { note, shared: s, nEye, withA, Atext };
+}
+function checkShared(parse, c) {
+  const r = parse(c.note), at = {}, bad = [];
+  r.fills.forEach((f) => { at[f.path] = f.value; });
+  const listed = r.unread.map((u) => u.text).join(" | ");
+  const may = (c.nEye === "" || c.nEye === "OU") && !c.withA;
+  for (const [p, v] of SHARED[c.shared].boxes) if (at[p] === v && !may) bad.push("shared normal " + p + "=" + v + " written for " + JSON.stringify(c.note));
+  if (c.withA && !Object.keys(at).some((p) => /^pupil\.rapd$/.test(p) && at[p] !== "None") && listed.toLowerCase().indexOf(c.Atext.toLowerCase()) < 0) bad.push("the finding " + JSON.stringify(c.Atext) + " was neither written nor listed");
+  return { bad, at, listed };
+}
+
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const withEye = (r, phrase, eye) => (eye ? (r() < 0.5 ? eye + " " + phrase : phrase + " " + eye) : phrase);
 
@@ -129,12 +157,13 @@ function runGenerated(n, seed) {
   const parse = loadReader(), r = rng(seed || 20261225), fails = [];
   const stat = { meas: 0, measWritten: 0, normals: 0, normalsWritten: 0 };
   for (let i = 0; i < n; i++) {
-    const c = r() < 0.5 ? measCase(r) : partCase(r);
-    const res = check(parse, c);
+    const u = r(), c = u < 0.4 ? measCase(r) : u < 0.8 ? partCase(r) : sharedCase(r);
+    const res = c.shared ? checkShared(parse, c) : check(parse, c);
+    if (c.shared) { stat.shared = (stat.shared || 0) + 1; if (!c.withA && (c.nEye === "" || c.nEye === "OU") && SHARED[c.shared].boxes.every(([p, v]) => res.at[p] === v)) stat.sharedWritten = (stat.sharedWritten || 0) + 1; }
     if (res.bad.length) fails.push({ note: c.note, bad: res.bad, wrote: res.at, listed: res.listed });
     /* How much a sound note gets written, so caution is not mistaken for success. */
     if (c.k && !c.broken) { stat.meas++; if (res.at[MEAS[c.k].path("od")] !== undefined && res.at[MEAS[c.k].path("os")] !== undefined) stat.measWritten++; }
-    if (!c.k && !c.unsureN && c.other !== c.s && !/left early/.test(c.note)) {
+    if (!c.k && !c.shared && !c.unsureN && c.other !== c.s && !/left early/.test(c.note)) {
       stat.normals++; if (Object.keys(res.at).some((p) => NORMAL_BOXES(c.s, "od").concat(NORMAL_BOXES(c.s, "os")).some((b) => b[0] === p))) stat.normalsWritten++;
     }
   }
@@ -145,6 +174,6 @@ function runGenerated(n, seed) {
 module.exports = { runGenerated };
 if (require.main === module) {
   const n = +process.argv[2] || 5000, f = runGenerated(n, +process.argv[3] || undefined);
-  console.log(n + " generated notes, " + f.length + " failing; sound measurements written " + f.stat.measWritten + "/" + f.stat.meas + ", normals written beside another part's finding " + f.stat.normalsWritten + "/" + f.stat.normals);
+  console.log(n + " generated notes, " + f.length + " failing; sound measurements written " + f.stat.measWritten + "/" + f.stat.meas + ", normals written beside another part's finding " + f.stat.normalsWritten + "/" + f.stat.normals + ", shared normals given for both eyes written " + (f.stat.sharedWritten || 0));
   f.slice(0, 25).forEach((x) => console.log(JSON.stringify(x.note), "\n   ", x.bad.join("; "), "\n    wrote", JSON.stringify(x.wrote), "\n    listed", x.listed));
 }

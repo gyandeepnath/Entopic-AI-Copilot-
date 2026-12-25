@@ -577,7 +577,7 @@ var BLUR_WORKUP = [
     done: function (v) { return _wf(v, ["sl.od.but", "sl.os.but"]); } },
   { id: "pupils", label: "Pupils for an afferent defect (RAPD)", step: "pupil", done: function (v) { return _wf(v, ["pupil.rapd"]); } },
   { id: "colour", label: "Colour vision and Amsler grid", step: "neuro", done: function (v) { return _wf(v, ["neuro.cv.status", "neuro.amsler"]); } },
-  { id: "field", label: "Visual field", step: "investigations", done: function (v) { return _wf(v, ["inv.vf_md_od", "inv.vf_md_os"]); } },
+  { id: "field", label: "Visual field", step: "investigations", done: function (v) { return _wf(v, ["inv.vf_md_od", "inv.vf_md_os", "inv.vf_pattern"]); } },
   { id: "oct", label: "OCT of the macula and nerve fibre layer", step: "investigations", done: function (v) { return _wf(v, ["inv.oct_cst_od", "inv.oct_cst_os", "inv.oct_rnfl_od", "inv.oct_rnfl_os"]); } }
 ];
 function blurWorkup(V) {
