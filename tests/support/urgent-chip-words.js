@@ -21,5 +21,6 @@ module.exports = {
   painless_lid_nodule: ["painless lump on the eyelid", "painless bump on my lid"],
   chaotic_eye_movements: ["eyes jerking in all directions", "eyes darting about randomly"],
   horizontal_gaze_palsy: ["can't move both eyes to one side", "cannot look to the left with both eyes"],
-  brisk_pupils_poor_vision: ["can't see but pupils react normally"]
+  brisk_pupils_poor_vision: ["can't see but pupils react normally"],
+  facial_weakness: ["face drooping", "one side of my face has dropped", "mouth has gone to one side", "facial paralysis", "bell's palsy", "face is crooked since morning"]
 };

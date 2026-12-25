@@ -84,7 +84,7 @@ var RED_FLAG_RULES = [
   },
   {
     id: "facial_weakness_new",
-    fires_when: "Facial weakness is recorded (chip or typed words such as a drooping face) and nothing says it is gradual or long-standing",
+    fires_when: "Facial weakness is recorded (chip or typed words such as a drooping face) and either it came on suddenly or nothing says it is gradual or long-standing (months, years, since childhood)",
     match: "New facial weakness — URGENT: same-day referral",
     level: "urgent", uses: [],
     why: "A sudden facial palsy can be a stroke (forehead spared, limb or speech affected), which needs emergency referral; " +
@@ -94,7 +94,7 @@ var RED_FLAG_RULES = [
   },
   {
     id: "facial_weakness_longstanding",
-    fires_when: "Facial weakness is recorded with a gradual or long-standing course",
+    fires_when: "Facial weakness is recorded with a gradual or long-standing course and nothing says it came on suddenly, got worse or started today",
     match: "Long-standing facial weakness — check that the eye closes",
     level: "warn", uses: [],
     why: "An old palsy (or a congenital one such as Moebius) still puts the cornea at risk if the eye does not close.",

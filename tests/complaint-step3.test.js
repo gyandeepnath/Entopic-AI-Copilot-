@@ -182,6 +182,8 @@ test("an eye that will not close leads with lid closure, and the age-40 line sta
     const i = lines.findIndex((l) => /^Age 40 or over/.test(l));
     assert.ok(i === lines.length - 1, JSON.stringify(V) + " puts the age line last");
   }
+});
+
 test("a drooping face raises a same-day alert, and a drooping lid still raises the third nerve one", () => {
   const al = (V) => Array.from(run(V, 55).alerts, (a) => a.l + ": " + a.m);
   assert.ok(al({ cc: "face drooping" }).some((a) => /^urgent: New facial weakness/.test(a)));
@@ -189,4 +191,11 @@ test("a drooping face raises a same-day alert, and a drooping lid still raises t
   const both = al({ cc: "eyelid drooping with face drooping" });
   assert.ok(both.some((a) => /New facial weakness/.test(a)) && both.some((a) => /Third Cranial Nerve Palsy/.test(a)));
   assert.ok(al({ cc: "face drooping for years", temporal: { onset: "gradual" } }).some((a) => /^warn: Long-standing facial weakness/.test(a)));
+  for (const x of ["face drooping for 5 years", "long standing face weakness", "facial droop since childhood"]) {
+    const a = al({ cc: x });
+    assert.ok(a.some((m) => /^warn: Long-standing facial weakness/.test(m)) && !a.some((m) => /New facial weakness/.test(m)), x);
+  }
+  for (const x of ["face drooping for 5 years, worse today", "long standing face weakness, sudden worsening", "facial droop since childhood, worse since yesterday"]) {
+    assert.ok(al({ cc: x }).some((m) => /^urgent: New facial weakness/.test(m)), x);
+  }
 });
