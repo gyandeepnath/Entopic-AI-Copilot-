@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.95 / KB 1.19.44 — What changed says the cause once
+
+- Side panel, What changed: when a new alert stands beside the changes, the cause ("Since your last entry (added high IOP, increased cup:disc)") is now said once above its lines, instead of being repeated on each one.
+
+---
 ## v1.19.94 / KB 1.19.44 — a note for the next clinician from the notes box shows at the next visit; slit lamp in the visit summary
 
 - Exam notes: a note for the next clinician written from the notes box is set to show at the next visit, as the quick buttons already did.
