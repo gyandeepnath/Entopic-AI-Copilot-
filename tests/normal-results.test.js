@@ -86,6 +86,12 @@ test("a vision complaint with a normal eye suggests the next tests", () => {
   b.V.fun.os.periph = "";
   assert.strictEqual(ctx.normalExamNote(b.V), "", "only when every part was entered");
   assert.strictEqual(ctx.blurWorkupHtml(b.V), "");
+  /* v1.19.92: a cornea not recorded starts the work-up with recording it; a cornea finding stops it. */
+  b.V.fun.os.periph = "Flat, no breaks"; b.V.sl.od.cornea = ""; b.V.sl.os.cornea = "";
+  assert.match(w().next.label, /^Cornea/);
+  assert.match(ctx.normalExamNote(b.V), /^The lens, macula and retina/);
+  b.V.sl.od.cornea = "Central scar";
+  assert.strictEqual(w(), null, "a corneal scar may explain the blur");
 });
 
 test("the way clinicians in India write reduced vision is read (live check, v1.19.89)", () => {

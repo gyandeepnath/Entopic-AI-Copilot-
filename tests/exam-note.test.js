@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const { createEngine } = require("../tools/lib/load-engine");
 const eng = createEngine();
 const ctx = eng.context;
-["js/clinician-dx.js", "js/exam-note.js"].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f }));
+["js/clinician-dx.js", "js/section-status.js", "js/exam-note.js"].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f }));
 const run = (c) => vm.runInContext(c, ctx);
 const parse = (t) => JSON.parse(run("JSON.stringify(examNoteParse(" + JSON.stringify(t) + "))"));
 const writes = (t) => Object.fromEntries(parse(t).fills.map((x) => [x.path, x.value]));
@@ -248,9 +248,21 @@ test("an uncooperative patient goes to the note for the next clinician, and the 
   assert.strictEqual(writes("Poor fixation on fields. Note for next clinician: repeat fields in 2 weeks")["plan.handover"], "Poor fixation on fields. repeat fields in 2 weeks");
   const v = writes("Fundus normal OU. Small pupils, poor view of periphery LE");
   assert.strictEqual(v["rel:fundus"], "Poor view"); assert.strictEqual(v["fun.os.periph"], undefined);
+  /* v1.19.92: with nothing recorded there, the part is "not assessed", with the reason. */
   run("V = blankVisit(); examNoteApply(V, 'Patient uncooperative for dilated fundus')");
-  assert.strictEqual(run("V.sectionReliability.fundus.reason"), "Poor cooperation");
+  assert.strictEqual(run("V.sectionStatus.fundus.state"), "not_done");
+  assert.strictEqual(run("V.sectionStatus.fundus.reason"), "Unable to cooperate");
   assert.strictEqual(run("V.plan.handover"), "Patient uncooperative for dilated fundus");
   run("examNoteUndo(V)");
+  assert.strictEqual(run("JSON.stringify(V.sectionStatus)"), "{}");
+  run("V = blankVisit(); examNoteApply(V, 'Patient refused gonioscopy')");
+  assert.strictEqual(run("V.sectionStatus.gonioscopy.reason"), "Patient declined");
+  /* With results already there, they stay and are marked unreliable. */
+  run("V = blankVisit(); V.fun.od.cd_v = '0.4'; V.fun.os.cd_v = '0.4'; examNoteApply(V, 'Patient uncooperative for dilated fundus')");
+  assert.strictEqual(run("V.sectionReliability.fundus.reason"), "Poor cooperation");
+  assert.strictEqual(run("!!(V.sectionStatus && V.sectionStatus.fundus)"), false);
+  run("examNoteUndo(V)");
   assert.strictEqual(run("JSON.stringify(V.sectionReliability)"), "{}");
+  /* A result in the same note keeps it a reliability remark, not "not assessed". */
+  assert.ok(parse("Uncooperative for IOP. IOP 18/20").fills.every((f) => !/^nd:/.test(f.path)));
 });

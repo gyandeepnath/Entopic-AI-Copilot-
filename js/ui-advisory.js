@@ -582,25 +582,31 @@ function blurWorkup(V) {
   if (!NORMAL_EXAM_VISION_TOKENS.some(function (x) { return t.indexOf(x) >= 0; })) return null;
   if (typeof normalResultsFired !== "function") return null;
   var fired = normalResultsFired(V).map(function (r) { return r.id; });
-  if (!["lens_clear", "cornea_clear", "macula_normal", "periphery_normal"].every(function (x) { return fired.indexOf(x) >= 0; })) return null;
+  if (!["lens_clear", "macula_normal", "periphery_normal"].every(function (x) { return fired.indexOf(x) >= 0; })) return null;
+  /* v1.19.92: a cornea left blank (a note that says "clear lens" and nothing
+     of the cornea) starts the work-up with recording it; a cornea with a
+     finding may explain the blur, so then there is no work-up. */
+  var corneaOk = fired.indexOf("cornea_clear") >= 0;
+  if (!corneaOk && ["od", "os"].some(function (e) { return V.sl && V.sl[e] && String(V.sl[e].cornea || "").trim(); })) return null;
   var age = (typeof P !== "undefined" && P && parseFloat(P.age)) || 0;
   var steps = BLUR_WORKUP.filter(function (s) { return !s.when || s.when(V, age, t); }).map(function (s) {
     return { label: s.label, step: s.step, done: !!s.done(V), shown: s.shown && s.done(V) ? s.shown(V) : "" };
   });
+  if (!corneaOk) steps.unshift({ label: "Cornea at the slit lamp, both eyes (not recorded yet)", step: "slit_lamp", done: false, shown: "" });
   var next = steps.filter(function (s) { return !s.done; })[0] || null;
-  return { steps: steps, next: next };
+  return { steps: steps, next: next, corneaOk: corneaOk };
 }
 function normalExamNote(V) {
   var w = blurWorkup(V);
   if (!w) return "";
-  return "The cornea, lens, macula and retina are recorded normal in both eyes, so the blur is not explained yet." +
+  return (w.corneaOk ? "The cornea, lens, macula and retina are" : "The lens, macula and retina are") + " recorded normal in both eyes, so the blur is not explained yet." +
     (w.next ? " Next: " + w.next.label.toLowerCase() + "." : " Every step is done.");
 }
 function blurWorkupHtml(V) {
   var e = escHtml;
   var w = blurWorkup(V);
   if (!w) return "";
-  var h = '<div class="alert-box info" style="font-size:.58rem;line-height:1.5"><b>Blur not explained yet:</b> the cornea, lens, macula and retina are recorded normal in both eyes. Work through these; each result you enter updates the list.<ol style="margin:4px 0 0 16px;padding:0">';
+  var h = '<div class="alert-box info" style="font-size:.58rem;line-height:1.5"><b>Blur not explained yet:</b> ' + (w.corneaOk ? 'the cornea, lens, macula and retina are' : 'the lens, macula and retina are') + ' recorded normal in both eyes. Work through these; each result you enter updates the list.<ol style="margin:4px 0 0 16px;padding:0">';
   w.steps.forEach(function (s) {
     var isNext = w.next && s.label === w.next.label;
     h += '<li>' + (s.done ? '✓ ' : '') + (isNext ? '<b>' : '') + e(s.label) + (isNext ? '</b> <button class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="nav(\'' + s.step + '\')">Go</button>' : '') +

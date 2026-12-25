@@ -219,7 +219,8 @@ function _enSentence(s, sid) {
     var reason = /fixation/i.test(coop[1]) ? "Poor fixation" : /unreliable/i.test(coop[1]) ? "Responses varied" : /view|pupil/i.test(coop[1]) ? "Poor view" : /language/i.test(coop[1]) ? "Language or understanding" : "Poor cooperation";
     var where = [[/fund|dilat|retin|disc|macul|periph|view/i, "fundus"], [/field|perimet/i, "investigations"], [/acuity|\bva\b|vision|snellen/i, "va"], [/\biop\b|tonomet|pressure/i, "iop"], [/refract|retinoscop/i, "refraction"], [/slit|lamp/i, "slit_lamp"], [/gonio|angle/i, "gonioscopy"], [/cover test|motility|eom/i, "motility"], [/colou?r|ishihara|amsler/i, "neuro"], [/\bpupils?\b(?!.*\bview)/i, "pupil"]];
     r.fills.push({ path: "plan.handover", value: s, from: s, label: "note for the next clinician" });
-    where.forEach(function (w) { if (w[0].test(s)) r.fills.push({ path: "rel:" + w[1], value: reason, from: s, label: "marked unreliable" }); });
+    var nd = /refused/i.test(coop[1]) ? "Patient declined" : /co-?operat/i.test(coop[1]) ? "Unable to cooperate" : "";
+    where.forEach(function (w) { if (w[0].test(s)) r.fills.push({ path: "rel:" + w[1], value: reason, from: s, label: "marked unreliable", notDone: nd }); });
     var stc = _enStructs(s); if (stc.length) r.blocks.push({ eyes: sentEyes, structs: stc, text: s, id: sid });
     return r;
   }
@@ -372,8 +373,17 @@ function _enSet(o, path, v) {
 /* The preview: what would be written, eye by eye, and what was not read. */
 function examNotePreview(visit, text) {
   var r = examNoteParse(text, visit), will = [], kept = [];
+  /* v1.19.92: a part that holds nothing and that the patient would not let
+     you do is "not assessed", with the reason, not "unreliable". */
+  var ROOT = { va: "va", iop: "iop", fundus: "fun", gonioscopy: "gon", slit_lamp: "sl", investigations: "inv", refraction: "rx", pupil: "pupil", motility: "mot", neuro: "neuro" };
+  r.fills = r.fills.map(function (f) {
+    if (!/^rel:/.test(f.path) || !f.notDone || !visit) return f;
+    var st = f.path.slice(4), root = ROOT[st];
+    var empty = typeof sectionStatus === "function" && !sectionStatus(visit, st) && !r.fills.some(function (g) { return root && g.path.split(".")[0] === root; });
+    return empty ? { path: "nd:" + st, value: f.notDone, from: f.from, label: "not assessed" } : f;
+  });
   r.fills.forEach(function (f) {
-    var cur = !visit ? "" : /^rel:/.test(f.path) ? ((visit.sectionReliability || {})[f.path.slice(4)] || {}).reason : _enGet(visit, f.path);
+    var cur = !visit ? "" : /^rel:/.test(f.path) ? ((visit.sectionReliability || {})[f.path.slice(4)] || {}).reason : /^nd:/.test(f.path) ? ((visit.sectionStatus || {})[f.path.slice(3)] || {}).reason : _enGet(visit, f.path);
     if (cur !== undefined && cur !== null && String(cur).trim() !== "") { if (String(cur) !== f.value) kept.push(f); return; }
     will.push(f);
   });
@@ -393,6 +403,11 @@ function examNoteApply(visit, text, opts) {
       var it = (typeof dxPut === "function") ? dxPut(visit, "dx", kb ? kb.n : f.value, kb ? { n: kb.n, icd: kb.icd, src: "own" } : null) : null;
       if (it && eyeM && typeof dxSet === "function") { var ey = _enEyeOf(eyeM); dxSet(visit, it.id, "eye", ey.length === 2 ? "OU" : ey[0].toUpperCase()); }
       if (it) f = { path: f.path, value: it.text };
+      put.push(f); return;
+    }
+    if (/^nd:/.test(f.path)) {
+      if (!visit.sectionStatus) visit.sectionStatus = {};
+      visit.sectionStatus[f.path.slice(3)] = { state: "not_done", reason: f.value, by: (typeof CU !== "undefined" && CU) ? (CU.name || CU.username || "") : "", at: new Date().toISOString(), from_note: true };
       put.push(f); return;
     }
     if (/^rel:/.test(f.path)) {
@@ -420,6 +435,7 @@ function examNoteUndo(visit) {
       if (it && typeof dxTakeOut === "function") { dxTakeOut(visit, it.id); n++; }
       return;
     }
+    if (/^nd:/.test(p.path)) { var ss = visit.sectionStatus || {}, q = p.path.slice(3); if (ss[q] && ss[q].from_note && ss[q].reason === p.value) { delete ss[q]; n++; } return; }
     if (/^rel:/.test(p.path)) { var sr = visit.sectionReliability || {}, k = p.path.slice(4); if (sr[k] && sr[k].from_note && sr[k].reason === p.value) { delete sr[k]; n++; } return; }
     if (String(_enGet(visit, p.path)) === String(p.value)) { _enSet(visit, p.path, ""); n++; }
   });
@@ -443,11 +459,12 @@ function _enPreviewHtml(pv) {
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
   var line = function (f) {
     if (/^dx:/.test(f.path)) return esc2("Diagnosis: " + f.value);
+    if (/^nd:/.test(f.path)) return esc2("Not assessed: " + ((typeof sectionLabel === "function") ? sectionLabel(f.path.slice(3)) : f.path.slice(3)) + " (" + f.value + ")");
     if (/^rel:/.test(f.path)) return esc2("Marked unreliable: " + ((typeof sectionLabel === "function") ? sectionLabel(f.path.slice(4)) : f.path.slice(4)) + " (" + f.value + ")");
     var k = f.path.split(".").pop().replace(/^(od|os)_?|_(od|os)$/g, "");
     return esc2((EN_FIELD[f.path.split(".")[0] + "." + k] || EN_FIELD[k] || ((EN_LABEL[f.path.split(".")[0]] || "") + " " + k.replace(/_/g, " "))) + ": " + f.value);
   };
-  var eyeOf = function (f) { return /(^|\.)(od|os)(\.|_|$)/.exec(f.path.replace(/^(dx|rel):.*/, "")); };
+  var eyeOf = function (f) { return /(^|\.)(od|os)(\.|_|$)/.exec(f.path.replace(/^(dx|rel|nd):.*/, "")); };
   var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Check before anything is written</b>';
   ["od", "os"].forEach(function (e) {
     var rows = pv.will.filter(function (f) { var m = eyeOf(f); return m && m[2] === e; });

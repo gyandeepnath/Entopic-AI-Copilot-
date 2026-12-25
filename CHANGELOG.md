@@ -5,6 +5,12 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.93 / KB 1.19.44 — blur work-up when the cornea is not recorded; a part the patient would not allow is recorded as not assessed
+
+- Blur not explained: the step-by-step work-up now also starts when the lens, macula and retina are normal but the cornea was not written down. Recording the cornea is then its first step. A cornea with a finding still stops the work-up, because that finding may explain the blur.
+- Exam notes: "uncooperative for gonioscopy" or "refused gonioscopy" on a part with nothing recorded now marks that part not assessed, with the reason Unable to cooperate or Patient declined. A part that already holds results keeps them and is marked unreliable, as before. Undo takes either back.
+
+---
 ## v1.19.92 / KB 1.19.44 — condition search puts common conditions first; frame hint; examined parts in the visit summary
 
 - Diagnosis search: among equal matches, conditions common in practice come first, in the order of the common-conditions list. A misspelt "glaucma" now lists primary open-angle glaucoma first, not ghost cell glaucoma.
