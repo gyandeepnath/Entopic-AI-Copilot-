@@ -298,7 +298,7 @@ function parseComplaintText(text) {
   if (/\bfluctuat|\bcomes and goes\b|\bvariable\b/i.test(text))              t.push("fluctuating_blur");
   /* Reduced vision in plain words (v1.14.1): "reduced vision" and "can't see
      properly" emitted nothing, so a typed complaint lost its main symptom. */
-  if (/\b(?:reduced|decreased|diminished|poor|low|weak|dim|dimness of|loss of)\s+(?:vision|sight|eyesight|eye\s?sight)\b|\b(?:vision|sight|eyesight)\s+(?:is\s+|has\s+|got\s+)?(?:reduced|decreased|diminished|poor|low|weak|dim|gone down|going down|getting worse)\b|\bnot seeing (?:well|clearly|properly)\b|\bcan'?t see (?:well|clearly|properly)\b/i.test(text)) t.push("reduced_vision");
+  if (/\b(?:reduced|decreased|diminished|poor|low|weak|dim|dimness of|loss of|diminution of|diminishion of|decrease in|reduction (?:in|of)|drop in|fall in)\s+(?:vision|sight|eyesight|eye\s?sight)\b|\b(?:cannot|can ?not|unable to|not able to) see (?:well|clearly|properly)\b|\b(?:vision|sight|eyesight)\s+(?:is\s+|has\s+|got\s+)?(?:reduced|decreased|diminished|poor|low|weak|dim|gone down|going down|getting worse)\b|\bnot seeing (?:well|clearly|properly)\b|\bcan'?t see (?:well|clearly|properly)\b/i.test(text)) t.push("reduced_vision");
 
   /* Pain */
   /* (?!less) keeps "painless" from emitting pain; a HEADache is not eye pain */

@@ -87,3 +87,11 @@ test("a vision complaint with a normal eye suggests the next tests", () => {
   assert.strictEqual(ctx.normalExamNote(b.V), "", "only when every part was entered");
   assert.strictEqual(ctx.blurWorkupHtml(b.V), "");
 });
+
+test("the way clinicians in India write reduced vision is read (live check, v1.19.89)", () => {
+  const vm = require("vm"), c = P.eng.context;
+  for (const s of ["diminution of vision", "diminishion of vision both eyes", "cannot see clearly", "decrease in vision"]) {
+    const t = vm.runInContext("(function(){V=blankVisit();V.cc=" + JSON.stringify(s) + ";runDiagnosticEngine();return V.engine_tokens.join(',')})()", c);
+    assert.match(t, /reduced_vision/, s);
+  }
+});

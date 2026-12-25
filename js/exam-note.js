@@ -453,7 +453,8 @@ function examNoteToolHtml() {
   else if (EXAM_NOTE_RESULT) h += '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Written into ' + EXAM_NOTE_RESULT.n + ' boxes.</b> ' +
     (EXAM_NOTE_RESULT.alerts.length ? '<div><b>Urgent:</b> ' + EXAM_NOTE_RESULT.alerts.map(esc2).join("; ") + '</div>' : '') +
     '<div>Entopic now lists: ' + (EXAM_NOTE_RESULT.top.length ? EXAM_NOTE_RESULT.top.map(esc2).join("; ") : "nothing yet") + '.</div>' +
-    (EXAM_NOTE_RESULT.next ? '<div>Next to check: ' + esc2(EXAM_NOTE_RESULT.next) + '</div>' : '') + '</div>';
+    (EXAM_NOTE_RESULT.next ? '<div>Next to check: ' + esc2(EXAM_NOTE_RESULT.next) + '</div>' : '') +
+    (EXAM_NOTE_RESULT.blur ? '<div>' + esc2(EXAM_NOTE_RESULT.blur) + '</div>' : '') + '</div>';
   return h + '</div>';
 }
 function examNoteRun() {
@@ -472,6 +473,7 @@ function examNoteConfirm(withComplaint) {
   var res = (typeof ENGINE_STATE !== "undefined" && ENGINE_STATE.results) ? ENGINE_STATE.results.filter(function (x) { return x && x.score > 0; }) : [];
   EXAM_NOTE_RESULT = { n: r.put.length, top: res.slice(0, 3).map(function (d) { return d.name + " (match " + Math.round(d.score * 100) + "%)"; }),
     next: (V.nextTests && V.nextTests[0]) ? V.nextTests[0].label : "",
+    blur: (typeof normalExamNote === "function") ? normalExamNote(V) : "",
     /* The urgent alerts the panel shows, not every urgent condition with any match (live check, v1.19.87). */
     alerts: (V.alerts || []).filter(function (a) { return a && a.l === "urgent"; }).map(function (a) { return a.m; }) };
   if (typeof toast === "function") toast(r.put.length ? "Written into " + r.put.length + " boxes. Each step shows them." : "Nothing written.");

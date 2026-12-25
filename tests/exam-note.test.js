@@ -232,3 +232,11 @@ test("the check before writing names each box in clinical words", () => {
   for (const w of ["Unaided VA: 6/9", "IOP (mmHg): 30", "Cup:disc (vertical): 0.7", "AC cells: 0", "Lens nuclear grade: 0"]) assert.ok(h.includes(w), w);
   assert.doesNotMatch(h, /Pressure · :|· un:/);
 });
+test("blurred vision with a normal exam written as notes leads to the work-up (live check, v1.19.89)", () => {
+  const fs2 = require("fs");
+  for (const f of ["js/dom-escape.js", "js/ui-advisory.js"]) vm.runInContext(fs2.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f });
+  const note = "C/O blurred vision both eyes for 2 months. VA RE 6/6 LE 6/6. Lids normal, conj white and quiet OU, cornea clear OU, AC deep and quiet OU, clear lens OU. IOP 14/15. Fundus normal OU.";
+  run("renderAdvisory = function () {}; P = blankPatient(); P.age = '32'; V = blankVisit(); V.boxes_start_empty = true; EXAM_NOTE_PREVIEW = { text: " + JSON.stringify(note) + ", pv: examNotePreview(V, " + JSON.stringify(note) + ") }; examNoteConfirm(false)");
+  assert.match(JSON.parse(run("JSON.stringify(EXAM_NOTE_RESULT)")).blur, /not explained yet/);
+  assert.ok(run("!!blurWorkup(V)"));
+});

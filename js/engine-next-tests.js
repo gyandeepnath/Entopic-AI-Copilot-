@@ -35,7 +35,9 @@ var NEXT_TEST_TOKEN_STEP = {
   pigment_dispersion: "gonioscopy", pxf_material: "gonioscopy", transillumination_defects: "gonioscopy",
   RAPD_positive: "pupil", anisocoria: "pupil", pupil_involvement: "pupil", heterochromia: "pupil",
   macular_screening_needed: "investigations", RNFL_thinning: "investigations",
-  cd_asymmetry: "fundus", increased_cd: "fundus", nrr_thinning: "fundus", disc_hemorrhage: "fundus"
+  cd_asymmetry: "fundus", increased_cd: "fundus", nrr_thinning: "fundus", disc_hemorrhage: "fundus",
+  /* v1.19.90: a field defect is one fundus finding, but the test is a field: done fundus must not answer it. */
+  field_defect: "investigations", visual_field_defect: "investigations", baseline_fields: "investigations"
 };
 
 /* Reverse the finding→token map once: token → human-readable finding name.

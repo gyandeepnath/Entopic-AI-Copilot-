@@ -549,7 +549,8 @@ function emptyDifferentialNote(V) {
    hide a maculopathy that OCT or multifocal ERG shows (Retin Cases Brief Rep
    2019;13(2):158-161, doi 10.1097/ICB.0000000000000548; J Neuroophthalmol
    2021;41(2):e205-e208, doi 10.1097/WNO.0000000000001041). */
-var NORMAL_EXAM_VISION_TOKENS = ["reduced_vision", "gradual_blur", "distance_blur", "near_blur", "difficulty_reading", "fluctuating_blur"];
+/* "blur" is what a typed "blurred vision" records (live check, v1.19.89: the work-up never showed for it). */
+var NORMAL_EXAM_VISION_TOKENS = ["blur", "reduced_vision", "gradual_blur", "distance_blur", "near_blur", "difficulty_reading", "fluctuating_blur"];
 /* v1.19.82: a step-by-step work-up in place of one paragraph. Each step
    shows whether it was done and what was entered; the first one not done is
    the next step, with a button to it. Every result entered re-runs the

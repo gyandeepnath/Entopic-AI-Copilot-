@@ -83,6 +83,8 @@ test("high pressure, then open angles, then a field: the loop the founder descri
   const open = "['s','n','i','t'].forEach(function(q){V.gon.od[q]='4';V.gon.os[q]='4';});V.completed.push('gonioscopy');";
   const b = run(open);
   assert.ok(!b.next.includes("Shallow AC"), "open angles answer the angle question"); assert.deepStrictEqual(b.next, ["Visual field"]);
+  const bf = run(open + "V.completed.push('fundus','slit_lamp');");
+  assert.deepStrictEqual(bf.next, ["Visual field"], "a finished fundus step does not answer the field (live check, v1.19.89)");
   const f = run(open + "V.inv.vf_md_od='-6.5';V.inv.vf_md_os='-0.8';");
   assert.match(f.dx[0], /Primary Open Angle Glaucoma/); assert.ok(!f.next.includes("Visual field"));
   const n = run(open + "V.inv.vf_md_od='-0.5';V.inv.vf_md_os='-0.8';");
