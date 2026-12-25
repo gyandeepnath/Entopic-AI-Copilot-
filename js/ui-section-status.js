@@ -415,6 +415,25 @@ function sectionUiAfterRender(el) {
   sectionUiRefresh();
 }
 
+/* v1.19.101: every box in the exam updates the list, the alerts and the next
+   tests as it is typed in, not only when the step is left. About a hundred
+   boxes (pupil size, CCT, OCT, colour vision, history, binocular vision and
+   more) wrote their value without asking the engine again. One refresh here,
+   a moment after typing stops, covers every box at once. The page itself is
+   not redrawn, so the box being typed in keeps its place. */
+var _ssEngineTimer = null;
+function sectionUiEngineSoon() {
+  if (_ssEngineTimer) clearTimeout(_ssEngineTimer);
+  _ssEngineTimer = setTimeout(function () {
+    _ssEngineTimer = null;
+    try {
+      if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
+      if (typeof renderAdvisory === "function") renderAdvisory();
+      if (typeof renderSidebar === "function") renderSidebar();
+    } catch (e) {}
+  }, 350);
+}
+
 if (typeof document !== "undefined" && document.addEventListener) {
   /* After the box's own handler has written the value (that runs first). */
   document.addEventListener("input", function (ev) {
@@ -423,5 +442,10 @@ if (typeof document !== "undefined" && document.addEventListener) {
     var path = ssPathOf(el).slice(2).split(".");
     if (path.length === 2 && typeof confirmCarried === "function") confirmCarried(path[0], path[1]);
     sectionUiRefresh();
+    sectionUiEngineSoon();
+  });
+  document.addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (el && el.closest && el.closest("#mainEl")) sectionUiEngineSoon();
   });
 }

@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.102 / KB 1.19.44 — Every exam box updates the list as you type
+
+About a hundred exam boxes (pupil size, CCT, OCT, pachymetry, colour vision scores, history and medicines, binocular vision and more) saved their value without asking the engine again, so the list, alerts and next tests changed only when the step was left. One page-wide refresh now runs a moment after typing stops, for every box.
+
+---
 ## v1.19.101 / KB 1.19.44 — Notes box keeps readings beside an unreliable remark
 
 A pressure, cup:disc or acuity in the same sentence as 'unreliable', 'poor cooperation' or similar is now written, and the part stays marked unreliable, so a high pressure raises its alert and a normal reading never counts as normal. Hypertropia keeps its prism size, 'declined' reads like 'refused', and 'Left abduction deficit' names the eye.
