@@ -219,8 +219,6 @@ var KB_VERIFIED = {
   "Doyne Honeycomb Retinal Dystrophy": { on: "2026-12-16", by: "Administrator", hash: "3985c0b0" },
   "Drug-Induced Trichomegaly": { on: "2026-12-16", by: "Administrator", hash: "d749ae3f" },
   "Drug-induced Bilateral Angle Closure (Topiramate / Sulfa)": { on: "2026-12-16", by: "Administrator", hash: "1bddb200" },
-  "Dry Eye Disease - Aqueous Deficient": { on: "2026-12-16", by: "Administrator", hash: "31099c93", icd_signed: "H16.229" },
-  "Dry Eye Disease - Evaporative (MGD)": { on: "2026-12-16", by: "Administrator", hash: "ddae8a1b", icd_signed: "H02.889" },
   "Eales Disease": { on: "2026-12-16", by: "Administrator", hash: "4fb1bac0", icd_signed: "H35.069" },
   "Early Post-operative Corneal Oedema (Striate Keratopathy)": { on: "2026-12-16", by: "Administrator", hash: "506bcdb5" },
   "Early Post-operative IOP Rise (Retained Viscoelastic)": { on: "2026-12-16", by: "Administrator", hash: "7e743ecd" },
