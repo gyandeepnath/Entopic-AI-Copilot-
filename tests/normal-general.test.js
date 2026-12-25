@@ -11,14 +11,15 @@ const UP = createUiPresenter(), C = UP.eng.context;
 vm.runInContext("_nrBuildGeneral()", C);
 const RULES = vm.runInContext("NORMAL_RESULT_RULES", C);
 
-test("the general rule is off in the app until it is approved", () => {
-  assert.strictEqual(vm.runInContext("NORMAL_GENERAL_ON", C), false);
+test("the general rule is switched on in the app (founder, 2026-12-25)", () => {
+  assert.strictEqual(vm.runInContext("NORMAL_GENERAL_ON", C), true);
 });
 
 test("only plain normal words count as a normal box", () => {
   const n = (t) => vm.runInContext("_nrPlainNormal(" + JSON.stringify(t) + ")", C);
-  for (const t of ["WNL", "White and quiet", "Clear", "Normal A/V ratio", "Flat, no breaks", "Well-defined", "Pink"]) assert.ok(n(t), t);
-  for (const t of ["no drusen", "mild ptosis", "", "Clear?", "pale", "not seen", "0.3"]) assert.ok(!n(t), t);
+  for (const t of ["WNL", "White and quiet", "Clear", "Normal A/V ratio", "Flat, no breaks", "Well-defined", "Pink", "No abnormality detected", "NAD", "Attached, no retinal breaks"]) assert.ok(n(t), t);
+  for (const t of ["no drusen", "mild ptosis", "", "Clear?", "pale", "not seen", "0.3", "No normal reflex", "No clear foveal reflex",
+    "Normal, no foveal reflex", "Well defined no", "no", "Flat no", "Clear, not seen", "breaks"]) assert.ok(!n(t), t);
 });
 
 test("a structure's rule names only findings no other structure gives, and no normal finding", () => {
@@ -39,7 +40,7 @@ test("a clear vitreous in both eyes lowers conditions that need a vitreous findi
     const r = vm.runInContext("ENGINE_STATE.results", C).find((x) => x.name === c.name); return r ? r.score : 0; };
   let lowered = 0;
   for (const c of cands) { const off = score(c, false), on = score(c, true); assert.ok(on <= off, c.name); if (on < off) lowered++; }
-  vm.runInContext("NORMAL_GENERAL_ON = false", C);
+  vm.runInContext("NORMAL_GENERAL_ON = true", C);
   assert.ok(lowered > 0);
 });
 
@@ -51,5 +52,4 @@ test("one eye normal, or a finding tapped for that structure, gives no normal re
   V.fun.os.vit = "Clear"; assert.ok(vit.test(V));
   const lab = vm.runInContext("FUN_FINDINGS", C)["Vitreous"][0];
   V.fun.findings = [{ label: lab, eye: "OS" }]; assert.ok(!vit.test(V));
-  vm.runInContext("NORMAL_GENERAL_ON = false", C);
 });

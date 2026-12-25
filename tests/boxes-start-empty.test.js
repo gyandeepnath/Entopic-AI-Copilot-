@@ -45,6 +45,9 @@ test("an empty box and its normal word give the same suggestions and alerts", ()
   let spoke = 0;
   for (const c of CASES) {
     const empty = says(eng.runCase(c));
+    /* Every score the empty case gave, listed or not: a condition below the
+       eight can move up into a place another one was lowered out of (v1.19.107). */
+    const all = Object.fromEntries(Array.from(eng.context.ENGINE_STATE.results || []).map((r) => [r.name, r.score]));
     if (empty[2].length) spoke++;
     assert.deepStrictEqual(says(eng.runCase(filled(c, true))), empty, "an older visit: " + JSON.stringify(c));
     /* A new visit: normal words the clinician entered may LOWER conditions
@@ -54,7 +57,7 @@ test("an empty box and its normal word give the same suggestions and alerts", ()
     const now = says(eng.runCase(filled(c, false)));
     assert.deepStrictEqual([now[0], now[1], now[3], now[4]], [empty[0], empty[1], empty[3], empty[4]], "a new one: " + JSON.stringify(c));
     const was = Object.fromEntries(empty[2]);
-    for (const [n, p] of now[2]) assert.ok(was[n] !== undefined && p <= was[n] + 1e-9, "raised or added: " + n);
+    for (const [n, p] of now[2]) assert.ok((was[n] !== undefined && p <= was[n] + 1e-9) || (was[n] === undefined && all[n] !== undefined && p <= all[n] + 1e-9), "raised or added: " + n);
     const urgent = eng.runCase(c).dxList.filter((d) => d.urgent).map((d) => [d.n, d.prob]);
     const after = Object.fromEntries(now[2]);
     for (const [n, p] of urgent) assert.strictEqual(after[n], p, "an urgent condition moved: " + n);

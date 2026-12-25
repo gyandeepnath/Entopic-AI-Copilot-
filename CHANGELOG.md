@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.107 / KB 1.19.44 — Normal slit-lamp and fundus boxes lower conditions by one general rule
+
+Switched on by the founder. Each slit-lamp and fundus box written as plainly normal in both eyes (lids, conjunctiva, cornea, disc and margin, macula, vessels, periphery, vitreous), with no finding tapped for that structure, lowers the conditions whose own required or supporting findings that structure would show: 692 conditions reached, against 341 before. Urgent conditions are never moved. Only plain normal words count; 'no' counts only in a set phrase (no breaks, no abnormality detected), so 'No clear foveal reflex' or 'Normal, no foveal reflex' is not read as normal. Measured on all 818 conditions: no urgent condition or banner lost, no condition's own picture leaves the top 3.
+
+---
 ## v1.19.106 / KB 1.19.44 — Step 2 built, switched off: one general rule for normal slit-lamp and fundus boxes
 
 Each slit-lamp and fundus box written as plainly normal in both eyes (lids, conjunctiva, cornea, disc and margin, macula, vessels, periphery, vitreous), with no finding tapped for that structure, argues against every finding that structure's own list can produce. The findings are built from the finding lists, so no condition is listed by hand; it reaches 692 conditions, against 341 for the hand-written rules. It goes by each condition's required and supporting findings only, never moves an urgent condition, and reads nothing from a part marked not done or unreliable. Switched off (NORMAL_GENERAL_ON) until the founder approves.

@@ -283,7 +283,7 @@ var NORMAL_RESULT_RULES = [
    box derives (engine_derived) and a token another rule above already
    covers are left out. The usual factors, urgent rules and "not done /
    unreliable gives no normal" apply unchanged. */
-var NORMAL_GENERAL_ON = false;
+var NORMAL_GENERAL_ON = true;   /* switched on 2026-12-25 on the founder's word (v1.19.107) */
 var NORMAL_GENERAL_PARTS = [
   { id: "lids_normal", list: "sl", group: "Lids & Adnexa", fields: ["lids"], label: "normal lids in both eyes" },
   { id: "conj_normal", list: "sl", group: "Conjunctiva", fields: ["conj"], label: "a white, quiet conjunctiva in both eyes" },
@@ -296,10 +296,16 @@ var NORMAL_GENERAL_PARTS = [
 ];
 /* Only plain normal words: anything else ("no drusen", "mild", a number)
    is not read as a normal box. */
-var _NR_PLAIN = /^(normal|wnl|nad|clear|quiet|white|and|healthy|pink|flat|no|breaks?|attached|intact|a\/v|av|ratio|foveal|reflex|present|preserved|isnt|well|defined|well-defined|deep|formed|round|regular|smooth|sharp|ou|both|eyes|abnormality|abnormalities|detected|seen|with|of|the|a|normal-looking)$/;
+var _NR_PLAIN = /^(normal|wnl|nad|clear|quiet|white|and|healthy|pink|flat|attached|intact|a\/v|av|ratio|foveal|reflex|present|preserved|isnt|well|defined|well-defined|deep|formed|round|regular|smooth|sharp|ou|both|eyes|abnormality|abnormalities|detected|seen|with|of|the|a|normal-looking)$/;
 function _nrPlainNormal(v) {
   var t = _nrTxt(v); if (!t || /[?!;:()]/.test(t)) return false;
-  var w = t.replace(/[^a-z0/\- ]+/g, " ").split(/\s+/).filter(Boolean);
+  /* "no" only in a set phrase; anywhere else ("no foveal reflex",
+     "normal, no reflex") it is not a normal box. */
+  var u = t.replace(/[^a-z0/\- ]+/g, " ").replace(/\s+/g, " ").trim()
+    .replace(/\bno (retinal )?(breaks?|tears?|holes?)\b/g, " ").replace(/\bno (abnormalit(y|ies))( detected| seen)?\b/g, " ").trim();
+  if (/\b(no|not|non|absent|without|nil)\b/.test(u)) return false;
+  if (!u && /\bno abnormalit/.test(t)) return true;
+  var w = u.split(/\s+/).filter(Boolean);
   if (!w.length || !w.every(function (x) { return _NR_PLAIN.test(x); })) return false;
   return /\b(normal|wnl|nad|clear|quiet|white|healthy|pink|flat|attached|intact|well[- ]?defined)\b/.test(t);
 }
