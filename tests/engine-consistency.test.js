@@ -269,7 +269,8 @@ test("a safety-gated condition stays on the list however many others outscore it
     const gated = vm.runInContext("ENGINE_STATE.results.filter(function(x){return x._gateReason}).map(function(x){return x.name})", eng.context);
     const shown = names(r);
     if (Array.from(gated).some((g) => !shown.includes(g))) cut++;
-    assert.ok(r.dxList.length <= 8, "the list stays at most 8 long");
+    /* urgent rows kept below the eight (readings, step 3) are extra */
+    assert.ok(Array.from(r.dxList).filter((d) => !d.keptBelow).length <= 8, "the list stays at most 8 long");
   }
   assert.strictEqual(cut, 0, cut + " presentations lost a safety-gated condition");
 });

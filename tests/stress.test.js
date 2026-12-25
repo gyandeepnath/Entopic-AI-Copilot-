@@ -65,6 +65,7 @@ function assertWellFormed(out, label) {
   assert.ok(dx.filter((d) => !d.keptBelow).length <= 8, label + ": ≤8 shown (" + dx.length + ")");
   let prevKey = Infinity;
   for (const d of dx) {
+    if (d.keptBelow) continue;   /* the kept block below the eight is not part of the ranked eight */
     assert.ok(d.prob >= 0 && d.prob <= 1, label + ": score in [0,1] (" + d.n + "=" + d.prob + ")");
     assert.ok(COND_NAMES.has(d.n), label + ": '" + d.n + "' is a real condition");
     /* sorted by the engine's bounded-urgent sort key: score plus a small

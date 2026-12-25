@@ -104,3 +104,82 @@ test("a route from the complaint alone starts low, and says what would confirm i
     assert.ok(!C.signoffCanonical(plain, false).includes("complaint_req"), "conditions without one keep their fingerprint");
   } finally { dry.complaint_req = had; C.rebuildKbIndexes(); }
 });
+
+const URGENT_WORDS = require("./support/urgent-chip-words");
+const STEP3_WORDS = require("./support/step3-words");
+const urgentOf = (V, age) => new Set(Array.from(run(V, age).alerts).filter((a) => a.l === "urgent").map((a) => String(a.m).split(" — ")[0]));
+
+test("every urgent chip's everyday typed forms raise the chip's own urgent alerts", () => {
+  /* A chip the patient cannot describe (the clinician sees it) is listed here. */
+  const clinicianOnly = ["brisk_pupils_poor_vision"];
+  const all = {}; for (const g in C.SYM_CATS) Object.assign(all, C.SYM_CATS[g]);
+  const missing = [];
+  for (const k of Object.keys(all)) {
+    for (const age of [8, 45, 70]) {
+      if (!urgentOf({ symptoms: [k] }, age).size) continue;
+      if (!URGENT_WORDS[k]) missing.push(k + " has no everyday forms listed");
+      break;
+    }
+  }
+  assert.deepStrictEqual(missing, [], "an urgent chip has no typed forms to hold it to");
+  const bad = [];
+  for (const k in URGENT_WORDS) {
+    if (clinicianOnly.includes(k)) continue;
+    const age = k === "proptosis" ? 8 : k === "painless_lid_nodule" ? 70 : 60;
+    const want = urgentOf({ symptoms: [k] }, age);
+    for (const w of URGENT_WORDS[k]) {
+      const got = urgentOf({ cc: w }, age);
+      const miss = [...want].filter((x) => !got.has(x));
+      if (miss.length) bad.push(k + ": \"" + w + "\" misses " + miss.join(", "));
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+test("reduced vision with a sudden onset is sudden loss of vision; plain blur is not", () => {
+  assert.ok(urgentOf({ symptoms: ["reduced_vision"], temporal: { onset: "acute" } }, 55).has("Sudden vision loss"));
+  assert.ok(!urgentOf({ symptoms: ["distance_blur"], temporal: { onset: "acute" } }, 55).has("Sudden vision loss"));
+  assert.match(next(run({ cc: "suddenly lost vision in right eye" }, 55)).split(" || ")[0], /^Sudden loss of vision: check the pupils/);
+});
+
+test("each step-3 phrase group reads its everyday forms and not its look-alikes", () => {
+  const bad = [];
+  for (const k in STEP3_WORDS) {
+    if (k === "nudges") continue;
+    for (const y of STEP3_WORDS[k].yes) if (!Array.from(C.parseComplaintText(y)).includes(k)) bad.push("misses " + k + ": " + y);
+    for (const y of STEP3_WORDS[k].not) if (Array.from(C.parseComplaintText(y)).includes(k)) bad.push("wrongly " + k + ": " + y);
+  }
+  const N = STEP3_WORDS.nudges;
+  for (const k in N) {
+    for (const y of N[k].yes) if (!C.NUDGE_WORDS[k].test(C.normaliseComplaintText(y).toLowerCase())) bad.push("misses test line " + k + ": " + y);
+    for (const y of N[k].not) if (C.NUDGE_WORDS[k].test(y)) bad.push("wrongly test line " + k + ": " + y);
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+test("curly quotes read like straight ones, in phrases and in denials", () => {
+  assert.deepStrictEqual(Array.from(C.parseComplaintText("can’t close my eye")), Array.from(C.parseComplaintText("can't close my eye")));
+  assert.deepStrictEqual(Array.from(C.parseComplaintText("doesn’t have flashes")), Array.from(C.parseComplaintText("doesn't have flashes")));
+  assert.ok(Array.from(C.parseComplaintText("“sudden” loss of vision")).includes("sudden_vision_loss"));
+});
+
+test("not being able to close or see is a symptom, not a denial", () => {
+  assert.ok(Array.from(C.parseComplaintText("eye does not close")).includes("lagophthalmos"));
+  assert.ok(Array.from(C.parseComplaintText("can not see clearly")).includes("reduced_vision"));
+  assert.ok(!Array.from(C.parseComplaintText("I do not see flashes")).includes("flashes"));
+});
+
+test("long-standing in plain words is read, unless the text also says it is new", () => {
+  for (const x of ["face drooping for 5 years", "long standing face weakness", "facial droop since childhood"]) assert.ok(Array.from(C.parseComplaintText(x)).includes("chronic"), x);
+  for (const x of ["face drooping for 5 years, worse since yesterday", "long standing squint, sudden double vision today"]) assert.ok(!Array.from(C.parseComplaintText(x)).includes("chronic"), x);
+});
+
+test("an eye that will not close leads with lid closure, and the age-40 line stays last", () => {
+  const n = next(run({ cc: "can’t close my eye" }, 50)).split(" || ");
+  assert.match(n[0], /^Eye does not close fully: check lid closure/);
+  for (const V of [{ cc: "reading difficulty" }, { cc: "growth on my eye" }, { symptoms: ["foreign_body_sensation"] }]) {
+    const lines = next(run(V, 50)).split(" || ");
+    const i = lines.findIndex((l) => /^Age 40 or over/.test(l));
+    assert.ok(i === lines.length - 1, JSON.stringify(V) + " puts the age line last");
+  }
+});

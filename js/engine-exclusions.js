@@ -438,3 +438,91 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = { applyExclusions: applyExclusions, applyNormalResults: applyNormalResults, normalReadingTrusted: normalReadingTrusted, applyMeasuredRuleOuts: applyMeasuredRuleOuts,
     normalResultsFired: normalResultsFired, NORMAL_RESULT_RULES: NORMAL_RESULT_RULES };
 }
+
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* THE NEXT TEST FROM THE COMPLAINT (step 3, v1.19.108)             */
+/*                                                                  */
+/* Many common conditions are found by looking, not from the story: */
+/* a pterygium, an entropion, open-angle glaucoma, a vein occlusion. */
+/* No complaint should list them, but the complaint and the age      */
+/* should send the clinician to the test that finds them. Each row   */
+/* fires only while that step is not yet recorded. Ages come from    */
+/* the existing age tokens; no new cut-off is used.                  */
+/* ═══════════════════════════════════════════════════════════════ */
+/* What the patient sees but only the exam can name (typed words only). */
+var NUDGE_WORDS = {
+  lashes: /\b(?:eye)?lash(?:es)?\b[^.,;]{0,20}\b(?:pok|rub|touch|prick|scratch|grow\w*\s+(?:in|inwards?|into)|turn\w*\s+in|going in|curl\w*\s+in)|\bin-?grow\w*\s+(?:eye)?lash|\btrichiasis\b/,
+  growth: /\b(?:growth|flesh|fleshy|extra skin|skin|membrane|layer|lump|swelling|film)\b[^.,;]{0,20}\b(?:on|over|in|across|towards)\b[^.,;]{0,15}\b(?:eye|white|cornea|black part)\b|\bsomething\s+(?:is\s+)?growing\b[^.,;]{0,20}\beye|\b(?:flesh|skin|membrane|film)\b[^.,;]{0,10}\bgrowing\b|\bpterygium\b|\bpinguecula\b/,
+  yellow: /\byellow\w*\b[^.,;]{0,20}\b(?:patch|plaque|spot|lump|mark|bump|deposit)\w*\b[^.,;]{0,30}\b(?:eye)?lids?\b|\bxanthelasma/
+};
+
+function complaintNudges(V, tokens) {
+  if (!V || !Array.isArray(tokens)) return [];
+  var has = function (t) { return tokens.indexOf(t) >= 0; };
+  var any = function (l) { return l.some(has); };
+  var done = {};
+  (V.completed || []).forEach(function (st) { if (typeof normalReadingTrusted !== "function" || normalReadingTrusted(V, st)) done[st] = true; });
+  var out = [];
+  function add(when, step, m, t, urgent) { if (when && !done[step]) out.push({ m: m, t: t || step, urgent: urgent === true, lead: urgent === "lead" }); }
+  var older = has("age_over_40"), young = has("under_40_age") || has("paediatric_age");
+  /* Same-day matters first. */
+  add(has("sudden_vision_loss"), "pupil",
+    "Sudden loss of vision: check the pupils for an RAPD and examine the dilated fundus now, and refer the same day" + (has("age_over_50") ? "; ask about headache, jaw pain and scalp tenderness (giant cell arteritis)" : ""), "pupil", true);
+  add(has("headache") && any(["vomiting", "transient_vision_loss", "diplopia", "bilateral_transient_dimming"]), "fundus",
+    "Headache with vomiting, double vision or brief blackouts of vision: look at both optic discs today; swollen discs need same-day referral", "fundus", true);
+  add(has("facial_weakness"), "neuro",
+    "Facial weakness: check whether the forehead moves (a spared forehead points to a stroke, which needs emergency referral), whether the eye closes fully, and stain the cornea", "neuro", true);
+  add(any(["recent_eye_trauma", "high_speed_particle"]), "slit_lamp",
+    "After an injury: look for an open wound before pressing on the eye, then at the slit lamp look for blood in the front chamber (hyphema) and measure the pressure", "slit_lamp", true);
+  /* The test that finds the condition. */
+  add(has("lagophthalmos"), "slit_lamp",
+    "Eye does not close fully: check lid closure and blinking, stain the cornea for exposure, and test the facial nerve (forehead, eye closure, smile)", "slit_lamp", "lead");
+  add(has("dermatomal_rash"), "slit_lamp",
+    "Rash on the forehead or scalp: stain the cornea with fluorescein, test corneal sensation and look at the tip of the nose (Hutchinson sign)");
+  add(has("post_cataract_surgery_blur"), "slit_lamp",
+    "Blur after cataract surgery: look at the lens implant and the posterior capsule through a dilated pupil");
+  add(has("gradual_blur") && !done.slit_lamp, "refraction",
+    "Gradual blur: check the pinhole acuity and refract first (refractive blur improves with a pinhole), then look at the lens through a dilated pupil", "refraction", "lead");
+  add(older && has("glare") && !has("gradual_blur"), "slit_lamp",
+    "Glare: look at the lens through a dilated pupil (nuclear, cortical and posterior subcapsular opacity)");
+  add(any(["foreign_body_sensation", "grittiness", "irritation", "chronic_irritation", "watering", "burning", "dryness", "chronic_redness"]), "slit_lamp",
+    "Irritation, watering or a gritty feeling: at the slit lamp check the lash direction, whether a lid turns in or out, the lid margins and meibomian glands, and evert the upper lid; look at the conjunctiva for a pinguecula or pterygium");
+  add(any(["ptosis", "excess_lid_skin"]), "pupil",
+    "Drooping lid: measure the lid height, look for excess upper-lid skin, and check the pupils and eye movements (with a large pupil or limited movement, refer the same day)");
+  add(has("halos"), "gonioscopy",
+    "Haloes around lights: check how deep the angle is (van Herick, then gonioscopy), measure the pressure, and look at the cornea and lens");
+  add(any(["peripheral_field_loss", "tunnel_vision", "field_loss"]), "investigations",
+    "Loss of side vision: visual field test, eye pressure and both optic discs");
+  add(any(["reduced_vision", "blur", "distortion", "central_blur", "sudden_vision_loss", "vision_hazy"]) && (has("age_over_50") || has("hypertension_history") || has("diabetes_history")), "fundus",
+    "Reduced vision or distortion " + (has("diabetes_history") ? "with diabetes" : has("hypertension_history") ? "with high blood pressure" : "at this age") + ": examine the dilated fundus, the macula and the retinal veins and arteries");
+  add(has("hypertension_history") && !any(["reduced_vision", "blur", "distortion"]), "fundus",
+    "High blood pressure recorded: look at the retinal vessels (narrowed arteries, crossing changes, haemorrhages)");
+  add(young && any(["progressive_blur", "ghosting", "rapid_change"]), "refraction",
+    "Changing glasses or ghosting in a young patient: retinoscopy (look for a scissors reflex) and keratometry or corneal topography");
+  add(any(["unequal_vision", "suppression"]), "refraction",
+    "Vision unequal between the eyes: measure each eye, refract both (cycloplegic in a child) and compare them");
+  add(any(["near_strain", "headache_near", "eye_strain", "difficulty_reading", "double_vision_near", "intermittent_diplopia"]) || (has("near_blur") && !older), "bv",
+    "Strain or double vision at near: cover test at distance and near, near point of convergence and accommodation");
+  /* What the patient sees but only the exam can name (typed words only). */
+  var cc = (typeof normaliseComplaintText === "function" ? normaliseComplaintText(V.cc) : String(V.cc || "")).toLowerCase();
+  add(NUDGE_WORDS.lashes.test(cc), "slit_lamp",
+    "Lashes touching the eye: check the lash direction and whether the lid turns in (entropion), and stain the cornea");
+  add(NUDGE_WORDS.growth.test(cc), "slit_lamp",
+    "A growth on the eye: at the slit lamp look at the conjunctiva and the edge of the cornea (pinguecula, pterygium, or a raised or pigmented lesion that needs referral)");
+  add(NUDGE_WORDS.yellow.test(cc), "slit_lamp",
+    "Yellow patches on the lids: look at the lids for xanthelasma and suggest a blood cholesterol test");
+  /* Last: what the age or the family history asks for anyway. It stays
+     last in the shown list too (readingNudges), so it never crowds out a
+     line that bears on the complaint. */
+  add(older || has("family_history_glaucoma"), "iop",
+    (has("family_history_glaucoma") ? "Family history of glaucoma" : "Age 40 or over") + ": measure the eye pressure and look at both optic discs (cup-to-disc ratio and rim), even with no symptoms");
+  /* One row per step, in the order above. */
+  var seen = {};
+  return out.filter(function (n) { if (seen[n.t]) return false; seen[n.t] = true; return true; });
+}
+
+/* The general lines a specific next test may replace. */
+var GENERAL_NUDGES = ["Slit lamp exam", "Slit lamp / tear film assessment", "Lens assessment (slit lamp)", "Measure IOP", "Perform gonioscopy",
+  "Assess optic disc", "Dilated fundus exam", "Visual field and OCT RNFL", "BV assessment", "Cover test", "Assess binocular status (cover test, stereo)",
+  "Neuro-ophthalmic assessment", "Check pupils / RAPD", "Complete refraction", "Consider cycloplegic refraction at this age"];

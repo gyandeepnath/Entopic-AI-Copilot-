@@ -1980,6 +1980,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived",
+      "free_text",
       "temporal"
     ],
     "usage": {
@@ -13273,6 +13274,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
