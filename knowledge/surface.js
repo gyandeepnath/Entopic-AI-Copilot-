@@ -21,6 +21,8 @@ var KB_SURFACE = [
   "con": ["itching_dominant", "pain_severe", "purulent_discharge", "sudden_vision_loss", "reduced_vision"],
   "temporal": ["chronic", "progressive"],
   "tests": ["TBUT_reduced", "meibomian_gland_dropout", "meibum_quality_poor_thick_paste", "tear_film_instability"],
+  /* Step 3 (awaits sign-off): two of the three classic symptoms. Craig JP et al., Ocul Surf 2017;15(3):276-283, doi:10.1016/j.jtos.2017.05.008; Wolffsohn JS et al., Ocul Surf 2017;15(3):539-574, doi:10.1016/j.jtos.2017.05.001 */
+  "complaint_req": [["burning", "grittiness"], ["burning", "foreign_body_sensation"]],
   "exclusions": ["allergic_conjunctivitis", "bacterial_conjunctivitis"]
 },
 
@@ -32,6 +34,8 @@ var KB_SURFACE = [
   "con": ["itching_dominant", "purulent_discharge", "pain_severe", "sudden_vision_loss"],
   "temporal": ["chronic"],
   "tests": ["schirmer_low", "tear_meniscus_low"],
+  /* Step 3 (awaits sign-off): two of the three classic symptoms. Craig JP et al., Ocul Surf 2017;15(3):276-283, doi:10.1016/j.jtos.2017.05.008; Wolffsohn JS et al., Ocul Surf 2017;15(3):539-574, doi:10.1016/j.jtos.2017.05.001 */
+  "complaint_req": [["burning", "grittiness"], ["burning", "foreign_body_sensation"]],
   "exclusions": ["allergic_conjunctivitis"]
 },
 

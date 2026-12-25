@@ -99,6 +99,8 @@ var KB_CORNEAL = [
   "con": ["pain_severe", "redness"],
   "temporal": ["progressive"],
   "tests": ["topography_abnormal", "corneal_thinning"],
+  /* Step 3 (awaits sign-off): Gomes JA et al., Cornea 2015;34(4):359-369, doi:10.1097/ICO.0000000000000408; Santodomingo-Rubido J et al., Cont Lens Anterior Eye 2022;45(3):101559, doi:10.1016/j.clae.2021.101559 */
+  "complaint_req": [["progressive_blur", "ghosting"]],
   "exclusions": []
 },
 
