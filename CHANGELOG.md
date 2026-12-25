@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.100 / KB 1.19.44 — What changed starts fresh for a new patient
+
+- Found on the live site: the What changed box on a new patient listed the previous patient's conditions as 'Off the list'. It now starts empty for each patient and visit.
+
+---
 ## v1.19.99 / KB 1.19.44 — normal tension glaucoma drops off above 21 mmHg
 
 - Founder decision (2026-12-25, "Drop it above 21"): normal tension glaucoma comes off the list when the pressure is above 21 mmHg in either eye. 21 itself still lists it. A pressure marked unreliable or not done removes nothing. The glaucoma entry itself is unchanged, so no sign-off is reset; open-angle glaucoma, glaucoma suspect and every warning score exactly as before.

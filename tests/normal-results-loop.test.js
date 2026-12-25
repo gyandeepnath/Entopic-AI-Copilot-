@@ -110,6 +110,11 @@ test("the panel says what changed with the last entry, and why", () => {
   ctx.dxChangeLines({ visit_id: "same-1", engine_tokens: ["a"], dxList: [{ n: "X", prob: 0.5 }, { n: "Y", prob: 0.3 }] });
   const same = ctx.dxChangeLines({ visit_id: "same-1", engine_tokens: ["a", "b"], dxList: [{ n: "X", prob: 0.6 }, { n: "Y", prob: 0.2 }] }).map((l) => l.t).join(" | ");
   assert.doesNotMatch(same, /undefined|Now leading/);
+  /* v1.19.100, found live: a new patient's visit has no id of its own, and was compared with the last patient's. */
+  ctx.CP = "p-1"; ctx.CV = "v-1";
+  ctx.dxChangeLines({ engine_tokens: ["a"], dxList: [{ n: "X", prob: 0.5 }] });
+  ctx.CP = "p-2"; ctx.CV = "v-2";
+  assert.deepStrictEqual(Array.from(ctx.dxChangeLines({ engine_tokens: [], dxList: [] })), [], "a new patient starts with nothing changed");
 });
 
 test("accommodation, convergence and macular OCT now count when normal", () => {

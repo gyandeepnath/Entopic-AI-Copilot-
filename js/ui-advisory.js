@@ -632,7 +632,10 @@ var _ADV_PREV = null, _ADV_DIFF = [];
 var _advWords = function (list) { return list.map(function (t) { return (typeof engineTokenLabel === "function") ? engineTokenLabel(t) : t; }).join(", "); };
 function dxChangeLines(V) {
   var toks = (V.engine_tokens || []).slice().sort();
-  var vid = (V && (V.visit_id || V.id || V.created)) || "";
+  /* v1.19.100, found on the live site: visits carry no id of their own, so a
+     new patient was compared with the last one ("Off the list: …"). The open
+     visit's id (CV) and the patient (CP) say which visit this is. */
+  var vid = [typeof CP !== "undefined" ? CP : "", typeof CV !== "undefined" ? CV : "", (V && (V.visit_id || V.id || V.created)) || ""].join("|");
   var now = (V.dxList || []).map(function (d, i) { return { n: d.n, pos: i, prob: d.prob, low: d.lowerGivenNormal || "", urgent: !!d.urgent }; });
   /* A normal result changes the list without adding a token, so the list itself is the key. */
   var key = toks.join(",") + "|" + now.slice(0, 8).map(function (d) { return d.n + ":" + Math.round(d.prob * 100) + ":" + d.low; }).join(";");
