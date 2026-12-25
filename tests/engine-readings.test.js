@@ -106,3 +106,13 @@ test("an urgent condition that reduced vision argues against may still give way"
   const c = UP.ALL.find((x) => x.name === "Superior Orbital Fissure Syndrome");
   assert.ok((c.con || []).map(UP.canon).includes("reduced_vision"));
 });
+
+test("an urgent condition's banner shown before acuity is entered stays after it", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const UP = createUiPresenter(), C = UP.eng.context;
+  const c = UP.ALL.find((x) => x.name === "Subconjunctival Hemorrhage");
+  const names = (on) => { vm.runInContext("READINGS_AWAITING_ON = " + on, C); const b = UP.build(c); b.V.va.od_bva = "6/60"; b.V.va.os_bva = "6/6";
+    return Array.from(UP.eng.runCase(b.V, b.P).alerts).map((a) => String(a.m || "").split(" — ")[0]); };
+  assert.ok(names(false).includes("Eyelid Basal Cell Carcinoma"));
+  assert.ok(names(true).includes("Eyelid Basal Cell Carcinoma"));
+});

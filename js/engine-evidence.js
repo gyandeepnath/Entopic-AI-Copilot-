@@ -245,6 +245,8 @@ function isNonDiscriminatingToken(t) {
    2026-12-14 (Oct 27 review follow-up). */
 function derivedBannerRedundant(r, bannersSoFar) {
   if (!bannersSoFar || !bannersSoFar.length) return false;
+  /* An urgent condition that had its banner before an acuity reading keeps it (js/engine-inputs.js). */
+  if (typeof READINGS_PROTECT !== "undefined" && READINGS_PROTECT && r && READINGS_PROTECT[r.name]) return false;
   var against = (r && r._evidence && r._evidence.contradicted) || [];
   return against.length > 0 && r.score < bannersSoFar[0].score;
 }

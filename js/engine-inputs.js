@@ -479,6 +479,7 @@ var READING_RULES = [
 /* Called by collectTokens (js/engine.js). */
 var READINGS_ACU = [];     /* tokens this record's acuity rows added   */
 var READINGS_KEEP = null;  /* urgent rows the acuity must not push off */
+var READINGS_PROTECT = null; /* their banners too, until the next run   */
 function engineReadingTokens(V, P, add) {
   READINGS_ACU = [];
   if (!V) return;
@@ -496,7 +497,7 @@ function engineReadingTokens(V, P, add) {
    the eight, displacing nothing), unless the acuity finding is in that
    condition's own contraindications. Called by _runDiagnosticEngine. */
 function readingsDifferential(tokens) {
-  READINGS_KEEP = null;
+  READINGS_KEEP = null; READINGS_PROTECT = null;
   var fx = tokens._facts || null;   /* a finding another box also gave stays in */
   var acu = READINGS_ACU.filter(function (t) { return tokens.indexOf(t) >= 0 && (!fx || fx.filter(function (x) { return x.indexOf(t) >= 0; }).length <= 1); });
   if (!acu.length) return _engineDifferential(tokens);
@@ -513,7 +514,7 @@ function readingsDifferential(tokens) {
       if (!acu.some(function (t) { return con.indexOf(t) >= 0; })) keep[r.name] = true;
     });
   } catch (e) { keep = null; }
-  READINGS_KEEP = keep;
+  READINGS_KEEP = keep; READINGS_PROTECT = keep;
   try { return _engineDifferential(tokens); } finally { READINGS_KEEP = null; }
 }
 function readingsKeptRows(results, shown) {

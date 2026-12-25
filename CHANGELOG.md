@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.105 / KB 1.19.44 — No urgent banner is lost when acuity is entered
+
+An urgent condition that had its banner before an acuity reading keeps it, even when acuity brings stronger urgent conditions onto the list (it was dropped as redundant: Eyelid Basal Cell Carcinoma in a subconjunctival haemorrhage picture). Measured on 818 pictures with one eye 6/60, both 6/60, one eye CF and one eye 6/18, comparing banners by condition name: the only banners that go are Superior Orbital Fissure Syndrome and transient retinal artery occlusion, which reduced vision argues against.
+
+---
 ## v1.19.104 / KB 1.19.44 — Acuity counts: reduced vision, unequal vision, severe loss
 
 Signed off by the founder: best-corrected (or pinhole) acuity worse than 6/12 (worse than 6/15 at age 3) gives reduced vision; 2 lines or more between the eyes gives unequal vision; worse than 3/60 asks for the severe-loss checks first (when it started, RAPD, dilated fundus) and raises no alert. An acuity reading never takes an urgent condition off the list: urgent conditions listed without it stay, as extra rows, unless reduced vision argues against them (Superior Orbital Fissure Syndrome, transient retinal artery occlusion). Measured on all 818 conditions with one eye 6/60, both eyes 6/60, and one eye CF: urgent rows lost fell from 40 to 6, alerts lost from 2 to 0, and the first eight rows of every list stay as they would be.
