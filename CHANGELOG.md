@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.109 / KB 1.19.44 — Typed complaints: denials, past and family history, recent eye surgery and contact lenses
+
+Contracted denials and list denials read correctly; a past time or a relative's illness reaches only its own event, so today's symptom stays; lost or reduced sight within days counts as sudden; white pupil in a child; an eye that won't open; two new same-day alerts (red, painful or blurred eye within six weeks of eye surgery; painful red eye in a contact lens wearer), approved by the founder, register rows unsigned.
+
+---
 ## v1.19.108 / KB 1.19.44 — Step 3: common conditions from the complaint
 
 Typed and chip complaints now reach common conditions found from the story (subconjunctival haemorrhage, zoster, Bell's palsy, gradual blur, blur after cataract surgery); conditions found by looking bring up the test that finds them; typed everyday words raise the same urgent alerts as their chips (sudden loss of vision first); new urgent alert for new facial weakness; dry eye and keratoconus can be reached from the complaint alone, starting low with what would confirm them (dry eye sign-offs reopened).

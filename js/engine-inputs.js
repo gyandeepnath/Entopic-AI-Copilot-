@@ -237,7 +237,6 @@ function vaBetter(a, b, chart) {
   return vaLogMAR(a, chart) < vaLogMAR(b, chart) - 1e-9;
 }
 
-
 /* ── STAGE 2: CHIEF-COMPLAINT FREE TEXT → TOKENS ───────────────── */
 
 /* Remove negated phrases before token extraction, so "denies pain" or
@@ -249,10 +248,19 @@ function vaBetter(a, b, chart) {
    (over-alerting is safer than under-alerting for red flags). */
 /* Phones type curly quotes: "can’t close" must read like "can't close".
    Run once before any pattern (step 3, v1.19.108). */
+/* Contractions are written out too, so "doesn't have pain" meets the same
+   denial as "does not have pain" (v1.19.109). "can't" becomes "cannot". */
+var CONTRACTIONS = [[/\bcan'?t\b/gi, "cannot"], [/\bwon'?t\b/gi, "will not"], [/\b(do|does|did|is|are|was|were|has|have|had|would|could|should|must|need)n'?t\b/gi, "$1 not"], [/\bain'?t\b/gi, "is not"]];
 function normaliseComplaintText(text) {
-  return String(text === null || text === undefined ? "" : text).replace(/[\u2018\u2019\u201B\u02BC\u2032\u00B4\u0060]/g, "'").replace(/[\u201C\u201D\u201F\u2033]/g, '"').replace(/\u00A0/g, " ");
+  var t = String(text === null || text === undefined ? "" : text).replace(/[\u2018\u2019\u201B\u02BC\u2032\u00B4\u0060]/g, "'").replace(/[\u201C\u201D\u201F\u2033]/g, '"').replace(/\u00A0/g, " ");
+  for (var i = 0; i < CONTRACTIONS.length; i++) t = t.replace(CONTRACTIONS[i][0], CONTRACTIONS[i][1]);
+  return t;
 }
 
+var NEG_HEDGE = "\\s+(?:quite\\s+)?(?:sure|certain|only|just|idea)\\b";
+var NEG_CANNOT_DO = "(?:fully\\s+|completely\\s+|properly\\s+)?(?:close|shut|open|move|look|read|focus|bear|tolerate|stand|drive|blink|lift)\\b";
+/* "see" followed by nothing, an eye, a distance or how well: loss of sight. */
+var NEG_SEE_OK = "(?:\\s*$|\\s+(?:clearly|properly|well|anything|at all|far|near|distance|at a distance|from|with|out|in|through|the board|small|print|to|things|faces|people|much|very|too|since|after|for|today|now|suddenly|anymore|any more|in the dark|at night|on|of|my|the|right|left|one|both)\\b)";
 function stripNegatedPhrases(text) {
   text = normaliseComplaintText(text);
   var clauses = String(text).split(/[,;.!?]|\bbut\b|\bexcept\b|\bhowever\b/i);
@@ -260,16 +268,36 @@ function stripNegatedPhrases(text) {
      why I see flashes and floaters" and "not only floaters" dropped the very
      symptoms they mention, and with them the flashes + floaters red flag
      (measured, second full audit 2026-10-27). Doubt keeps the mention. */
-  /* "can not see", "not able to open", "does not close" say what the eye
-     cannot do: a symptom, not a denial (step 3). */
-  var NEG = /\b(no|(?<!\bcan\s)not|denies|denied|denying|deny|without|never|nil)\b(?!\s+(?:quite\s+)?(?:sure|certain|only|just|idea|able)\b)(?!\s+(?:fully\s+|completely\s+|properly\s+)?(?:close|shut|open)\b)/i;
+  /* What the eye cannot do is a symptom, not a denial: "does not close",
+     "not able to open", "cannot see clearly", "cannot see from the right
+     eye". But "cannot see flashes" denies flashes (v1.19.109). */
+  var NEG = new RegExp("\\b(?:no|denies|denied|denying|deny|without|never|nil)\\b(?!" + NEG_HEDGE + ")" +
+    "|\\bnot\\b(?!" + NEG_HEDGE + ")(?!\\s+(?:able\\s+to\\s+)?" + NEG_CANNOT_DO + ")(?!\\s+(?:able\\s+to\\s+)?see(?:ing)?\\b" + NEG_SEE_OK + ")" +
+    "|\\b(?:cannot|unable\\s+to)\\b(?=\\s+(?:see|notice|feel|have|get)\\b)(?!\\s+see\\b" + NEG_SEE_OK + ")", "i");
   var kept = [];
   for (var i = 0; i < clauses.length; i++) {
     var clause = clauses[i];
     var m = clause.match(NEG);
     if (m) {
-      /* keep any text before the negation marker, drop the rest */
-      kept.push(clause.slice(0, m.index));
+      /* Keep any text before the negation marker. A denial ends after the
+         first thing it denies when that is history and a symptom follows with
+         no "or" ("no h/o trauma sudden loss of vision", "never had surgery and
+         severe eye pain"); a list of symptoms stays denied whole. */
+      var after = clause.slice(m.index + m[0].length), keepAfter = "";
+      var hx = after.match(/^\s*(?:any\s+)?(?:h\/o|history\s+of|had|known\s+case\s+of)?\s*(?:any\s+)?(?:\w+\s+)?/i);
+      var ev = typeof EVENT_NOUN !== "undefined" && after.match(EVENT_NOUN);
+      if (ev && ev.index <= (hx ? hx[0].length : 0) + 1 && /^\s*(?:any\s+)?(?:h\/o|history\s+of|had|known\s+case\s+of)\b|^\s*(?:any\s+)?(?:surgery|operation|trauma|injury|diabet\w*|hypertension)\b/i.test(after)) {
+        var tail = after.slice(ev.index + ev[0].length);
+        if (!/^\s*(?:or|nor)\b/i.test(tail) && _symTok(tail).length) keepAfter = tail.replace(/^\s*(?:and|with|but)\b/i, " ");
+      } else if (_symTok(after).length) { var lead = after.match(/^\s*(?:(?:h\/o|hx\s+of|(?:past\s+|family\s+)?history\s+of|known\s+case\s+of|have|has|had|having|been|got|get|gets|any|complain(?:s|ing|ed)?\s+of|experienc\w*|notic\w*|feel\w*|see|seeing|suffer\w*(?:\s+from)?|a|an|the)\s+)*/i)[0].length;
+        var cut = complaintReachForward(after.slice(lead), lead), head = after.slice(lead, cut);
+        if (cut > lead && cut < after.length && head.trim() && !_symTok(head).length && !/\b(?:or|nor)\s*$/i.test(head)) keepAfter = after.slice(cut);
+      }
+      kept.push(clause.slice(0, m.index) + keepAfter);
+      /* A comma list is one denial only if it ends in "or"/"nor" after a symptom ("no pain, redness or discharge"). */
+      var j = i + 1, items = [];
+      while (j < clauses.length && /^\s*(?:(?:or|nor|and|any)\s+)*[a-z']+(?:\s+[a-z']+)?\s*(?:(?:or|nor|and)\s+(?:any\s+)?[a-z']+(?:\s+[a-z']+)?\s*)?$/i.test(clauses[j]) && !/\b(?:today|now|since|yesterday|morning|days?|weeks?|hours?|sudden\w*|severe)\b/i.test(clauses[j])) { items.push(clauses[j]); j++; }
+      if (items.length && /\b(?:or|nor)\b/i.test(items[items.length - 1]) && _symTok(after).length) { for (var q = 0; q < items.length; q++) kept.push(""); i = j - 1; }
     } else {
       kept.push(clause);
     }
@@ -277,12 +305,43 @@ function stripNegatedPhrases(text) {
   return kept.join(", ");
 }
 
-function parseComplaintText(text) {
-  var t = [];
-  text = normaliseComplaintText(text).toLowerCase();
+/* WHOSE AND WHEN (v1.19.109). A relative's illness ("mother had facial
+   droop") is not the patient's symptom, and an event years ago ("sudden
+   vision loss 10 years ago") is history, not today's emergency, unless the
+   same sentence says it is new, worse or today. Family clauses are left out;
+   a past sentence keeps only what is not an emergency now. */
+var COMPLAINT_FAMILY = /\b(?:mother|father|mom|mum|dad|brother|sister|son|daughter|grandmother|grandfather|grandma|grandpa|aunt|uncle|wife|husband|cousin|parents?|siblings?|family)\b/i;
+var COMPLAINT_PAST = /\b(?:(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|few|a few|several|many|some)\s+)?(?:years?|months?|decades?)\s+(?:ago|back|before)\b|\bin\s+(?:19|20)\d\d\b|\blong\s+(?:ago|back)\b|\bas\s+a\s+(?:child|kid|baby|teenager)\b|\bin\s+(?:my\s+)?childhood\b|\bhistory\s+of\b|\bh\/o\b|\bin\s+the\s+past\b|\blast\s+year\b|\bpreviously\b/i;
+var COMPLAINT_NOW = /\b(?:now|again|new|today|currently|presently|tonight|this\s+(?:morning|week|evening)|yesterday|last\s+night|since\s+(?:yesterday|morning|last\s+night)|worse\w*|worsen\w*|recurr\w*|back\s+again)\b/i;
+var URGENT_NOW_TOKENS = ["sudden_vision_loss", "sudden_onset", "curtain_vision", "flashes", "transient_vision_loss", "bilateral_transient_dimming",
+  "sudden_severe_headache", "facial_weakness", "chemical_splash", "recent_eye_trauma", "hyperpurulent_discharge", "pain_severe", "recent_eye_surgery", "acute"];
+/* Past events, relatives, eye surgery and lost sight: js/engine-exclusions.js. */
+function parseComplaintText(text, age, ref) {
+  var current = [], past = [];
+  _COMPLAINT_REF = ref;
+  /* Sentences first (denials are stripped within each); then each past time
+     keeps only its own event (js/engine-exclusions.js). A full stop in a
+     number (6.5, 0.3) is kept. */
+  /* A new line, and " - ", end a clause: complaints are often typed line by line. */
+  normaliseComplaintText(text).toLowerCase().split(/[;!?\n\r]|\.(?!\d)|\bbut\b|\s[-\u2013\u2014]+\s/i).forEach(function (raw) {
+    var sentence = stripNegatedPhrases(raw);
+    if (!sentence.trim()) return;
+    var split = complaintSplitPast(sentence, age);
+    current.push(split.current); past = past.concat(split.past);
+  });
+  var t = parseComplaintClauses(current.join(". "));
+  /* A past event gives history only: a symptom then is not a symptom now. */
+  if (past.length) parseComplaintClauses(past.join(". ")).forEach(function (k) {
+    if (/_history$|^post_surgery$|^contact_lens_use$/.test(k) && URGENT_NOW_TOKENS.indexOf(k) < 0 && t.indexOf(k) < 0) t.push(k === "contact_lens_use" ? "contact_lens_history" : k);
+  });
+  /* An injury in a past event is past trauma. */
+  if (past.length && /\binjur|\btrauma\b|\bhit\b|\bstruck\b/i.test(past.join(" ")) && t.indexOf("trauma_history") < 0 && t.indexOf("recent_eye_trauma") < 0) t.push("trauma_history");
+  return t;
+}
+var _COMPLAINT_REF;
 
-  /* Negation handling: strip "no X" / "denies X" phrases up front */
-  text = stripNegatedPhrases(text);
+function parseComplaintClauses(text) {
+  var t = [];
 
   /* WHEN it started is not WHAT it is. "red eye since this morning" dates
      the onset; it is not morning blur, and "since last night" is not
@@ -302,7 +361,7 @@ function parseComplaintText(text) {
   /* Vision */
   if (/\bblur|\bfuzzy|\bhaz[ey]/i.test(text))                                 t.push("blur");
   if (/\bdistance\b|\bfar away\b|\b(?:black|white)?board\b|\bdriving\b/i.test(text)) t.push("distance_blur");
-  if (/\bnear\b(?![-\s]?sight)(?!\s+(?:my|the|his|her|their)\s+(?:\w+\s+)?(?:eyes?|face|head|nose))|\breading\b|(?<!(?:can'?t|cannot|can not|unable to|not able to|won'?t|doesn'?t|does not|don'?t|not)\s+(?:fully\s+)?)\bclose\b(?!\s+(?:(?:my|his|her|their|both|one|the)\s+)?(?:(?:right|left|other|affected|bad)\s+)?(?:eyes?|eyelids?|lids?|them)\b)|\b(?:smart|cell|i)?phones?\b|\bbooks?\b/i.test(text)) t.push("near_blur");
+  if (/\bnear\b(?![-\s]?sight)(?!\s+(?:my|the|his|her|their)\s+(?:\w+\s+)?(?:eyes?|face|head|nose))|\breading\b|(?<!(?:can'?t|cannot|can not|unable to|not able to|won'?t|doesn'?t|does not|don'?t|not)\s+(?:fully\s+)?)(?<!\b(?:eyes?|eyelids?|lids?)\s+)\bclose\b(?!\s+(?:normally|properly|fully|completely|well|ok|fine)\b)(?!\s+(?:(?:my|his|her|their|both|one|the)\s+)?(?:(?:right|left|other|affected|bad)\s+)?(?:eyes?|eyelids?|lids?|them)\b)|\b(?:smart|cell|i)?phones?\b|\bbooks?\b/i.test(text)) t.push("near_blur");
   if (/\bdouble\b(?![-\s]?check)|\btwo of\b/i.test(text))                    t.push("diplopia");
   if (/\bstrain|\bfatigue|\btired\s+eyes?\b|\beyes?\s+(?:feel\s+|are\s+|get\s+|getting\s+)?tired\b/i.test(text)) t.push("asthenopia");
   if (/\bfluctuat|\bcomes and goes\b|\bvariable\b/i.test(text))              t.push("fluctuating_blur");
@@ -389,6 +448,19 @@ function parseComplaintText(text) {
   if (new RegExp("\\b" + CHEM + "\\b[^.,;]{0,30}\\b(?:eyes?|splash\\w*|fell|went|gone|got|thrown|sprayed|squirted)\\b|\\b(?:splash\\w*|fell|went|got|thrown|sprayed)\\b[^.,;]{0,20}\\b" + CHEM + "\\b", "i").test(text))   t.push("chemical_splash");
   if (/\b(?:clos|shut|screw)\w*\s+(?:up\s+)?one\s+eye\b|\bkeeps?\s+one\s+eye\s+(?:closed|shut)\b/i.test(text))   t.push("closing_one_eye");
   urgentPhraseTokens(text, t);
+  /* An eye operation, and a contact lens wearer, in plain words (v1.19.109). */
+  var op = eyeSurgeryInText(text, _COMPLAINT_REF);
+  if (op.eye && t.indexOf("post_surgery") < 0) t.push("post_surgery");
+  if (op.recent && t.indexOf("recent_eye_surgery") < 0) t.push("recent_eye_surgery");
+  /* Lenses worn in the past are history, unless they came out in the last few days. */
+  if (/\bcontact\s+lens(?:es)?\b|\bcontacts\b|\bwear(?:s|ing)?\s+lens(?:es)?\b|\blens\s+wearer\b|\b(?:slept|sleep\w*|nap\w*)\s+(?:with|in)\s+(?:my\s+|the\s+|his\s+|her\s+)?(?:contact\s+)?lens(?:es)?\b|\blens(?:es)?\s+(?:on|in)\b[^.,;]{0,12}\b(?:overnight|all night|sleep\w*)\b/i.test(text)) {
+    var lensPast = /\b(?:used\s+to|previously|formerly|earlier|once)\s+(?:wear|use)\w*|\b(?:stopped|gave\s+up|quit|no\s+longer)\s+(?:wearing|using|wear|use)?\b|\bex-?\s*(?:lens|contact)/i.test(text) &&
+      !/\b(?:stopped|gave\s+up|quit|removed|took\s+(?:them\s+)?out)\b[^.,;]{0,40}\b(?:yesterday|today|this\s+morning|last\s+night|(?:\d|an?|one|two|three|four|five|six|seven|few|couple of)\s+(?:days?|hours?)\s+(?:ago|back))\b/i.test(text);
+    var lensTok = lensPast ? "contact_lens_history" : "contact_lens_use";
+    if (t.indexOf(lensTok) < 0) t.push(lensTok);
+  }
+  if (/\b(?:cannot|unable to|not able to)\s+(?:bear|tolerate|stand)\s+(?:the\s+)?(?:light|sunlight|sun|brightness)|\blight\s+hurts\b/i.test(text) && t.indexOf("photophobia") < 0) t.push("photophobia");
+  if (/\b(?:cannot|unable to|not able to)\s+read\b|\bdifficulty\s+(?:in\s+)?reading\b/i.test(text) && t.indexOf("near_blur") < 0) t.push("near_blur");
   /* "My glasses / power / number keeps changing": vision getting worse. */
   if (/\b(?:glasses|specs|spectacles|power|prescription|number)\b[^.,;]{0,20}\bkeeps?\s+(?:on\s+)?chang|\bfrequent(?:ly)?\s+chang\w*\s+(?:of\s+)?(?:my\s+)?(?:glasses|specs|power|prescription|number)|\b(?:glasses|specs|power|prescription|number)\b[^.,;]{0,15}\bchang\w*\s+(?:often|frequently|every)|\b(?:power|number|prescription|minus)\b[^.,;]{0,20}\b(?:keeps?\s+)?(?:increas|going up|goes up|go up|rising|rises)\w*|\bneed(?:s|ing)?\s+new\s+(?:glasses|specs|spectacles)\s+every\b/i.test(text)) t.push("progressive_blur");
   /* Long-standing in plain words; "worse", "sudden" or "today" says it is new again. */
@@ -399,18 +471,25 @@ function parseComplaintText(text) {
   return t;
 }
 
-
 /* Everyday words for every chip that raises an urgent alert on its own, so
    the typed complaint raises the same alert as the chip (step 3, v1.19.108;
    the forms are in tests/support/urgent-chip-words.js). */
 function urgentPhraseTokens(text, t) {
   var push = function (k) { if (t.indexOf(k) < 0) t.push(k); };
-  var sudden = /\bsudden|\babrupt|\ball at once\b|\bout of (?:the )?blue\b/i.test(text);
+  /* A recent time word with lost or gone sight is a sudden loss too:
+     "lost sight in one eye this morning", "woke up and cannot see". */
+  var sudden = /\bsudden|\babrupt|\ball at once\b|\bout of (?:the )?blue\b|\bthis morning\b|\btoday\b|\btonight\b|\blast night\b|\byesterday\b|\bwoke up\b|\bon waking\b|\bsince morning\b|\b(?:an?|few|\d+)\s+(?:hours?|minutes?)\s+ago\b/i.test(text);
   var loss = /\b(?:los[st]|losing|lose)\s+(?:of\s+)?(?:all\s+)?(?:my\s+|the\s+)?(?:vision|sight|eyesight)|\b(?:vision|sight|eyesight)\s+(?:loss|lost|gone|went|disappeared|vanished|blacked out)|\b(?:can'?t|cannot|can not|unable to|not able to|could not|couldn'?t)\s+see\b(?!\s+(?:well|clearly|properly|far|near|small))|(?<!(?:night|colou?r)[\s-])\bblind(?:ness)?\b(?!\s*spot)|\b(?:vision|sight|everything)\s+(?:went|goes|going|turned|turns)\s+(?:black|dark|blank|grey|gray|dim)/i.test(text);
   var brief = /\bfor\s+(?:a\s+)?(?:few\s+|couple of\s+)?(?:seconds?|minutes?|a minute|a moment|moments)\b|\btemporar\w*|\btransient\b|\bbrief(?:ly)?\b|\b(?:came|comes|coming)\s+back\b|\breturned\b/i.test(text);
   var dim = /\b(?:vision|sight|eyes?|everything)\b[^.,;]{0,20}\b(?:dim|dark|black|blank|gr[ae]y)\w*/i.test(text);
+  if (loss && !brief) push("reduced_vision");   /* a brief loss that came back is not reduced sight now */
+  /* Sight that dropped today or on waking is sudden too ("cannot see clearly
+     since this morning"); since yesterday, or plain blur, is not. */
+  var hoursOld = /\btoday\b|\bthis\s+morning\b|\btonight\b|\bwoke\s+up\b|\bon\s+waking\b|\bsince\s+morning\b|\byesterday\b|\blast\s+night\b|\b(?:an?|few|\d+)\s+(?:hours?|minutes?)\s+(?:ago|back)\b|\bsince\s+(?:an?|few|\d+)\s+hours?\b/i.test(text);
+  if (hoursOld && !brief && t.indexOf("reduced_vision") >= 0 && !/\b(?:years?|months?)\b/i.test(text)) push("sudden_vision_loss");
+  if (/\b(?:cannot|unable to|not able to|could not)\s+see\s+(?:far|at a distance|at distance|distant|the board)/i.test(text)) push("distance_blur");
   if ((loss || dim) && brief) push(/\bboth eyes\b/i.test(text) ? "bilateral_transient_dimming" : "transient_vision_loss");
-  else if (loss && sudden) push("sudden_vision_loss");
+  else if (loss && (sudden || _lostWithinWeeks(text))) push("sudden_vision_loss");
   if (/\bcurtain|\bveil\b|\bshadow\b[^.,;]{0,30}\b(?:coming|came|moving|spreading|across|over|down|up|creeping)\b/i.test(text)) push("curtain_vision");
   if (/\b(?:part|half|side|corner|portion|bit)\s+of\s+(?:my\s+|the\s+)?(?:vision|sight)\b[^.,;]{0,20}\b(?:missing|gone|black|dark|blank|cut|blocked)|\b(?:can'?t|cannot)\s+see\s+(?:one|the\s+(?:left|right|other))\s+(?:side|half)/i.test(text)) push("field_loss");
   if (/\blines?\s+(?:look|looks|appear|seem|are)\s+(?:bent|wavy|crooked|curved|broken)|\bcrooked lines\b/i.test(text)) push("distortion");
@@ -419,7 +498,14 @@ function urgentPhraseTokens(text, t) {
   if (/\bboring\s+(?:pain|ache)|\bdeep\s+(?:boring|aching|ache)\b|\bpain\b[^.,;]{0,30}\bwakes?\s+(?:me|him|her)\b|\bwakes?\s+(?:me|him|her)\s+(?:up\s+)?(?:at night\s+)?with\s+(?:eye\s+)?pain/i.test(text)) push("deep_boring_pain");
   if (/\b(?:cleaning|cleaner|detergent|phenyl|harpic|solvent|thinner|kerosene|petrol|ammonia|caustic|battery)\b[^.,;]{0,30}\b(?:eye|splash)/i.test(text)) push("chemical_splash");
   if (/\b(?:lots of|heavy|profuse|copious|pouring|streaming|gushing)\b[^.,;]{0,25}\b(?:pus|discharge)\b|\b(?:pus|discharge)\b[^.,;]{0,25}\b(?:pouring|streaming|gushing|keeps? coming|comes back|after wiping|profuse)/i.test(text)) push("hyperpurulent_discharge");
-  if (/\b(?:upper\s+)?(?:eye)?lid\b[^.,;]{0,15}\b(?:come down|came down|dropped|fallen|hanging|sagging)|\b(?:can'?t|cannot|can not|unable to|not able to)\s+open\s+(?:my\s+)?(?:\w+\s+)?eye\s+(?:fully|completely|properly)/i.test(text)) push("ptosis");
+  /* An eye that will not open: a drooping lid, unless light is what stops it. */
+  var noOpen = /\b(?:cannot|unable to|not able to|does not|do not|will not)\s+(?:fully\s+|completely\s+|properly\s+)?open\s+(?:my\s+|his\s+|her\s+|the\s+)?(?:\w+\s+)?eye(?:lid)?s?\b|\beye(?:lid)?s?\s+(?:does|do|will|is|are)\s+not\s+open/i.test(text);
+  if (noOpen && /\blight|\bsun|\bbright/i.test(text)) push("photophobia");
+  else if (noOpen && /\beyes\b|\bboth\b/i.test(text) && !/\b(?:one|right|left)\s+eye\b/i.test(text)) push("cannot_open_eyes");
+  else if (noOpen) push("ptosis");
+  if (/\b(?:upper\s+)?(?:eye)?lid\b[^.,;]{0,15}\b(?:come down|came down|dropped|fallen|hanging|sagging)/i.test(text)) push("ptosis");
+  /* A white pupil (leukocoria) in what a parent says. */
+  if (/\bwhite\s+(?:pupil|reflex|reflection|glow|shine|spot in (?:the |his |her |my )?pupil)|\b(?:pupil|eye)\b[^.,;]{0,20}\b(?:looks?|appears?|is|turns?|turned|shines?|glows?)\s+white\b|\bcat'?s eye\b|\bleu[kc]o\w*/i.test(text)) push("leukocoria");
   if (/\blightning\b|\bsparks?\b|\bstreaks? of light|\bflicker\w*\s+(?:of\s+)?lights?|\bflashing lights?\b/i.test(text)) push("flashes");
   if (/\beyes?\b[^.,;]{0,20}\b(?:bulg\w*|protrud\w*|popping out|pushed (?:forward|out)|sticking out|coming out)|\b(?:bulg\w*|protrud\w*)\s+eyes?\b/i.test(text)) push("proptosis");
   if (/\bpainless\b[^.,;]{0,15}\b(?:lump|bump|nodule|swelling|growth)\b[^.,;]{0,20}\b(?:eye)?lids?\b/i.test(text)) push("painless_lid_nodule");
@@ -444,6 +530,16 @@ function urgentPhraseTokens(text, t) {
 var WORD_FROM_BLUR = [];
 var WORD_BLUR = ["blur", "reduced_vision", "distance_blur", "vision_hazy", "progressive_blur", "progressive_vision_loss", "reduced_contrast"];
 var WORD_GRADUAL = ["gradual_onset", "progressive", "progressive_blur", "progressive_vision_loss"];
+/* Two same-day risks read from the history (v1.19.109 proposal): an eye
+   that is red, painful or blurred after recent eye surgery (endophthalmitis),
+   and a painful red eye in a contact lens wearer (microbial keratitis). */
+function engineSameDayRisks(tokens) {
+  var has = function (t) { return tokens.indexOf(t) >= 0; }, out = [];
+  if (has("recent_eye_surgery") && ["pain", "pain_severe", "redness", "reduced_vision", "blur", "vision_hazy"].some(has)) out.push("post_op");
+  if (has("contact_lens_use") && (has("pain") || has("pain_severe")) && ["redness", "photophobia", "reduced_vision", "blur"].some(has)) out.push("lens");
+  return out;
+}
+
 function engineWordTokens(tokens, facts, V) {
   /* engineReadingTokens (which clears the list) runs only with an acuity
      block; without one nothing this run came from a reading. */
@@ -470,6 +566,8 @@ function engineWordTokens(tokens, facts, V) {
   /* Blur or glare in an eye that has had a cataract operation. */
   var hx = V && V.hxO ? String(V.hxO.surgeries || "") + " " + String(V.hxO.notes || "") : "";
   var cc = V && V.cc ? String(V.cc) : "";
+  /* An operation the history says was recent (the last six weeks). */
+  if (eyeSurgeryInText(hx).recent) derive("recent_eye_surgery");
   var opBlur = blur.concat(has("glare") ? ["glare"] : []);
   if (opBlur.length && (/\b(?:cataract|phaco\w*|sics|ecce|iol|lens implant|pseudophak\w*)\b/i.test(hx) ||
       /\b(?:after|since|following)\s+(?:my\s+|the\s+)?(?:cataract|lens)\s+(?:operation|surgery|op)\b/i.test(cc))) derive("post_cataract_surgery_blur");

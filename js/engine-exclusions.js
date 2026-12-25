@@ -526,3 +526,247 @@ function complaintNudges(V, tokens) {
 var GENERAL_NUDGES = ["Slit lamp exam", "Slit lamp / tear film assessment", "Lens assessment (slit lamp)", "Measure IOP", "Perform gonioscopy",
   "Assess optic disc", "Dilated fundus exam", "Visual field and OCT RNFL", "BV assessment", "Cover test", "Assess binocular status (cover test, stereo)",
   "Neuro-ophthalmic assessment", "Check pupils / RAPD", "Complete refraction", "Consider cycloplegic refraction at this age"];
+
+/* WHICH EVENT A PAST TIME BELONGS TO (v1.19.109). A past time reaches only
+   its own event: the words from the nearest "had / diagnosed / underwent /
+   operated" up to "ago", the words after "history of / h/o" up to the next
+   comma or the disease named, or, with neither, the words just before "ago"
+   back to the last comma, "and" or "with". Everything else in the sentence
+   is today's, with or without a time word of its own, so "severe eye pain
+   with vomiting, had migraine 2 years ago" keeps the pain. When the reader
+   cannot tell, the symptom stays. */
+var PAST_SUFFIX = /\b(?:(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|few|a few|several|many|some)\s+)?(?:years?|months?|decades?)\s+(?:ago|back|before)\b|\bin\s+(?:19|20)\d\d\b|\blong\s+(?:ago|back)\b|\bas\s+a\s+(?:child|kid|baby|teenager)\b|\bin\s+(?:my\s+)?childhood\b|\bin\s+the\s+past\b|\blast\s+year\b/gi;
+var PAST_PREFIX = /\b(?:history\s+of|h\/o|k\/c\/o|known\s+case\s+of|previously)\b/gi;
+var HX_VERB = /\b(?:had|has\s+had|have\s+had|was\s+diagnosed(?:\s+with)?|diagnosed(?:\s+with)?|underwent|was\s+operated|operated|suffered(?:\s+from)?|got|stopped|quit|started|began|took|gave\s+up|moved|shifted|retired|joined|married|changed|switched|lost(?!\s+(?:\w+\s+)?(?:vision|sight|eyesight)))\b/gi;
+var PAST_SEP = /,|;|\band\b|\bwith\b|\bbut\b|\bsince\b/gi;
+var FWD_SEP = /,|;|\bbut\b|\bsince\b/i;   /* a history read forward may run over "and" or "with": the symptom words decide */
+var EVENT_NOUN = /\b(?:stroke|migraine|diabet\w*|dm|sugar|hypertension|htn|bp|blood\s+pressure|glaucoma|cataracts?|surgery|surgeries|operation|lasik|prk|injury|trauma|accident|tb|tuberculosis|asthma|thyroid|uveitis|iritis|retinal\s+detachment|detachment|squint|cancer|tumou?r|heart\s+attack|bypass|covid|jaundice|typhoid|malaria|dengue|chickenpox|shingles|herpes|fracture|vitrectomy|laser|injection|infection|conjunctivitis|stye|chalazion|keratoconus|macular\s+degeneration|amd|arthritis|epilepsy|fits|kidney\s+disease|myopia|retinoblastoma|smoking|alcohol)(?:\s+(?:surgery|operation|repair|treatment|attack))?\b/i;
+var PAST_FILLER = /^(?:\s|it|was|this|that|about|around|nearly|almost|approx\w*|some|the|a)*$/i;
+function _lastMatch(re, str) { var m, last = null; re.lastIndex = 0; while ((m = re.exec(str))) { last = m; if (!m[0].length) re.lastIndex++; } return last; }
+/* Symptom phrases are the boundaries (v1.19.109). The reader knows the
+   symptom phrases, so a past time reaches a symptom only when nothing but an
+   eye, a side, "in", "on" or an article stands between them: "curtain over
+   vision blorped 3 years ago" keeps the curtain, whatever "blorped" is. Going
+   forward from "history of", "had" or a relative, the reach ends where the
+   first symptom phrase starts, or after the first symptom phrase if that is
+   what it names, and never takes a second one. In doubt the symptom stays. */
+var GAP_OK = /^(?:\s|eyes?|right|left|side|both|one|other|in|on|from|of|at|my|the|a|an|his|her|its|this|that|it|was|about|around|nearly|almost|approx\w*)*$/i;
+var SYM_SKIP = /_history$|^post_surgery$|^recent_eye_surgery$|^chronic\w*$|^contact_lens\w*$|^acute(?:_bias)?$|_age$|^age_|^older_age$/;
+function _symTok(str) { return String(str).trim() ? parseComplaintClauses(str).filter(function (k) { return !SYM_SKIP.test(k); }) : []; }
+function _sameSet(x, y) { return x.length === y.length && x.every(function (k) { return y.indexOf(k) >= 0; }); }
+function _union(x, y) { return x.concat(y.filter(function (k) { return x.indexOf(k) < 0; })); }
+function _words(str, base) { var out = [], m, re = /\S+/g; while ((m = re.exec(str))) out.push([base + m.index, base + m.index + m[0].length]); return out; }
+/* The words symptom phrases are made of: every chip label's words and the
+   everyday words of typed symptoms, less the names of illnesses and
+   operations. A word outside it, made up or not, is part of some other event. */
+var _SYM_VOCAB = null;
+var SYM_EXTRA = "haloes halos halo rainbow rainbows coloured colored rings headache heavy discharge upper lid seeing lots wiping after pouring out eyelid drooping has come right left my me can't cannot can not unable able see seeing coming came come going went gone go goes black dark dim dimmer grey gray blank minute minutes seconds second moment blacks out is are was it its straight wavy bent crooked distorted slowly gradually suddenly sudden worst life thunderclap terrible unbearable severe behind front deep boring aching ache wakes wake woke night at acid lime chemical chuna cleaning liquid splashed splash lots pouring keeps keep coming thick yellow pus wiping comes corner pushed forward bulging protruding bump lump jerking darting directions about randomly dropped drooping droop face facial mouth side one paralysis bell's palsy then back for few a an the of over across like into in on from with veil curtain shadow part missing things lines look looks all once two double see half vision sight eyesight eye eyes lid eyelid";
+var SYM_NOT = /^(?:any|medicines?|medications?|tablets|drugs|glasses|spectacles|specs|complaints?|wore|wear|worn|had|has|have|did|got|fell|last|check|up|surgery|operation|operated|trauma|injury|injured|history|diabetes|diabetic|migraine|glaucoma|cataract|stroke|hypertension|treatment|disease|problem|same|family|mother|father)$/;
+function _symVocab() {
+  if (_SYM_VOCAB) return _SYM_VOCAB;
+  var v = {}, add = function (txt) { String(txt).toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).forEach(function (w) { if (w && !SYM_NOT.test(w)) if (!EVENT_NOUN.test(w)) v[w] = 1; }); };
+  add(SYM_EXTRA);
+  if (typeof SYM_CATS !== "undefined" && SYM_CATS) for (var g in SYM_CATS) for (var k in SYM_CATS[g]) add(SYM_CATS[g][k]);
+  _SYM_VOCAB = v; return v;
+}
+var SYM_START = /^(?:severe|sudden\w*|red\w*|pain\w*|blur\w*|double|flash\w*|floater\w*|curtain|watering|watery|itch\w*|swell\w*|swollen|discharge|pus|can't|cannot|unable|lost|loss|losing|decreased|reduced|dim|white|droop\w*|bulg\w*|chemical|acid|lime|headache|worst|thunderclap|vomit\w*|nausea|photophobia|glare|halos?|distorted|straight|lines|eye|eyes|face|facial|mouth|deep|boring|terrible|unbearable|shadow|veil|temporary|vision|sight)$/i;
+var PHRASE_END = /^(?:pain\w*|vision|sight|eyesight|eyes?|loss|lights?|flash\w*|floaters?|redness|red|headache|discharge|pus|watering|watery|swelling|swollen|blur\w*|itch\w*|vomiting|nausea|droop\w*|bulging|protruding|out|face|lid|eyelid|wavy|bent|distorted|dim|black|dark|double|glare|halos?)$/i;
+/* Where a later phrase starts: the smallest cut after which both sides keep
+   their own tokens, share none, and together keep them all, at a word that
+   starts a symptom and not just after a joining word. */
+function _firstCut(str, w, A, from) {
+  var base = w.length ? w[0][0] : 0;
+  for (var j = Math.max(1, from || 1); j < w.length; j++) {
+    var first = str.slice(w[j][0] - base, w[j][1] - base), prev = str.slice(w[j - 1][0] - base, w[j - 1][1] - base);
+    if (!SYM_START.test(first) || !PHRASE_END.test(prev)) continue;
+    var L = _symTok(str.slice(0, w[j][0] - base)), R = _symTok(str.slice(w[j][0] - base));
+    if (L.length && R.length && !L.some(function (k) { return R.indexOf(k) >= 0; }) && _sameSet(_union(L, R), A)) return j;
+  }
+  return -1;
+}
+/* The reach of a history marker forward over `str` (absolute offset `base`):
+   returns the end offset. */
+function complaintReachForward(str, base) {
+  var lead = str.match(/^\s*/)[0].length; str = str.slice(lead); base += lead;
+  var w = _words(str, base), end = base + str.length; if (!w.length) return base;
+  var A = _symTok(str); if (!A.length) return end;
+  /* The first symptom word ends an illness or event the reader may not know
+     ("retinitis pigmentosa", "same problem", "tb"). */
+  var V = _symVocab(), f = -1;
+  for (var j = 0; j < w.length; j++) { var x = str.slice(w[j][0] - base, w[j][1] - base).replace(/[^a-z']/g, ""); if (x && V[x] && !GAP_OK.test(x)) { f = j; break; } }
+  /* "diabetes both eyes go dim": the eye or side words just before belong to the symptom. */
+  while (f > 0 && GAP_OK.test(str.slice(w[f - 1][0] - base, w[f - 1][1] - base))) f--;
+  if (f > 0) return w[f][0];
+  if (f < 0) return end;
+  var cut = _firstCut(str, w, A, 1);
+  return cut > 0 ? w[cut][0] : end;   /* the first symptom phrase only */
+}
+/* The reach of a time backward over `str` (absolute offset `base`, ending at
+   the time): returns the start offset. */
+/* A cut splits a phrase when the whole reads a token that neither side reads alone. */
+function _splitsPhrase(str, at) {
+  var right = str.slice(at);
+  /* A right side that is plainly an event (a history verb or an illness) splits nothing. */
+  HX_VERB.lastIndex = 0;
+  if (HX_VERB.test(right) || EVENT_NOUN.test(right)) { HX_VERB.lastIndex = 0; return false; }
+  var L = _symTok(str.slice(0, at)), R = _symTok(right);
+  return _symTok(str).some(function (k) { return L.indexOf(k) < 0 && R.indexOf(k) < 0; });
+}
+function complaintReachBack(str, base) {
+  var lead = str.match(/^\s*/)[0].length; str = str.slice(lead); base += lead;
+  var w = _words(str, base); if (!w.length) return base + str.length;
+  var A = _symTok(str); if (!A.length) return base;
+  var j0 = 0, cut, from = 1;
+  while ((cut = _firstCut(str.slice(w[j0][0] - base), w.slice(j0), _symTok(str.slice(w[j0][0] - base)), from)) > 0) { j0 += cut; from = 1; }
+  /* After the last symptom phrase, the first word that is not a symptom word
+     (nor an eye, a side or an article) starts the event: "double vision fell
+     down 3 years ago", "curtain over vision blorped 3 years ago". */
+  var V = _symVocab(), i = -1, k;
+  for (k = w.length - 1; k >= j0; k--) { var wd = str.slice(w[k][0] - base, w[k][1] - base).replace(/[^a-z']/g, ""); if (wd && !V[wd] && !GAP_OK.test(wd)) { i = k; break; } }
+  /* A history verb with nothing of a symptom after it starts the event: "sudden
+     loss of vision lost weight long ago". */
+  var hv = _lastMatch(HX_VERB, str);
+  if (hv && hv.index >= w[j0][0] - base && !_splitsPhrase(str, hv.index)) return base + hv.index;
+  if (i < 0) return w[j0][0];   /* the symptom itself is the past event */
+  for (k = i; k > j0; k--) { var wp = str.slice(w[k - 1][0] - base, w[k - 1][1] - base).replace(/[^a-z']/g, ""); if (V[wp] || GAP_OK.test(wp)) break; }
+  if (k === j0) return w[j0][0];   /* nothing of a symptom before the strange word: all past */
+  /* A strange word the symptom needs is part of it ("chemical fell in my eye
+     10 years ago"): then the symptom is the past event. */
+  /* If the symptom still reads on its own it stays today's; if it reads only
+     with the strange word, the symptom is the past event. */
+  if (_splitsPhrase(str, w[k][0] - base) && !_symTok(str.slice(w[j0][0] - base, w[k][0] - base)).length) return w[j0][0];
+  return w[k][0];
+}
+function complaintPastSpans(sentence) {
+  var spans = [], m;
+  PAST_SUFFIX.lastIndex = 0;
+  while ((m = PAST_SUFFIX.exec(sentence))) {
+    var ms = m.index, me = ms + m[0].length, pre = sentence.slice(0, ms), start;
+    var sep = _lastMatch(PAST_SEP, pre);
+    start = sep ? sep.index + sep[0].length : 0;
+    if (sep && /^since$/i.test(sep[0])) { var q2 = pre.slice(start).match(/^\s*(?:(?:\d+|an?|one|two|three|four|five|six|seven|few|a few|couple of|several)\s+(?:hours?|days?|weeks?|months?|years?)|yesterday|(?:this\s+)?morning|(?:this\s+)?evening|last\s+(?:night|week)|today)\b/i); if (q2) start += q2[0].length; }
+    if (PAST_FILLER.test(pre.slice(start)) && sep) { var sep2 = _lastMatch(PAST_SEP, pre.slice(0, sep.index)); start = sep2 ? sep2.index + sep2[0].length : 0; }
+    /* "cannot look to the left with both eyes fell down 3 years ago": the part
+       after "with" completes the symptom, so the whole is read. */
+    else if (sep && /^(?:with|and)$/i.test(sep[0]) && !_symTok(pre.slice(start)).length) {
+      var whole = pre.slice(0, start), sep3 = _lastMatch(PAST_SEP, pre.slice(0, sep.index)), st3 = sep3 ? sep3.index + sep3[0].length : 0;
+      if (!_sameSet(_symTok(pre.slice(st3)), _symTok(pre.slice(st3, sep.index)))) start = st3;
+    }
+    spans.push([complaintReachBack(sentence.slice(start, ms), start), me]);
+  }
+  PAST_PREFIX.lastIndex = 0;
+  while ((m = PAST_PREFIX.exec(sentence))) {
+    var e0 = m.index + m[0].length, rest = sentence.slice(e0);
+    var sp = rest.match(FWD_SEP), lim = sp ? sp.index : rest.length;
+    spans.push([m.index, complaintReachForward(rest.slice(0, lim), e0)]);
+  }
+  spans.sort(function (x, y) { return x[0] - y[0]; });
+  var merged = [];
+  spans.forEach(function (q) { var l = merged[merged.length - 1]; if (l && q[0] <= l[1]) l[1] = Math.max(l[1], q[1]); else merged.push(q.slice()); });
+  /* A span that says it is new or back again is today's; so is one followed
+     only by "worse again today". */
+  return merged.filter(function (q, i) {
+    if (/\b(?:new|again|now|today|currently)\b/i.test(sentence.slice(q[0], q[1]))) return false;
+    var after = sentence.slice(q[1], i + 1 < merged.length ? merged[i + 1][0] : sentence.length);
+    if (COMPLAINT_NOW.test(after) && /\b(?:worse\w*|again|back|recurr\w*|worsen\w*|returned|new)\b/i.test(after) &&
+        parseComplaintClauses(after).every(function (k) { return /^(?:acute|sudden_onset|recurrent|worsening|progressive_blur)$/.test(k); })) return false;
+    return true;
+  });
+}
+/* A relative's illness reaches only the illness named after it: "severe eye
+   pain with vomiting and mother had glaucoma" keeps the pain. "Mother had" or
+   "father died of" with no illness named reaches the end of its clause. A
+   relative with a symptom today ("my mother has sudden loss of vision") is a
+   relative typing for the patient and stays; so does a child's parent. */
+var REL_WORD = /\b(?:my\s+|our\s+|his\s+|her\s+)?(?:mother|father|mom|mum|dad|brother|sister|son|daughter|grandmother|grandfather|grandma|grandpa|granny|aunt|uncle|wife|husband|cousin|nephew|niece|parents?|siblings?|family)\b/gi;
+var REL_PAST = /^\s*(?:'s\s+)?(?:also\s+)?(?:had|has\s+had|was\s+diagnosed(?:\s+with)?|diagnosed(?:\s+with)?|died(?:\s+(?:of|from|with))?|passed\s+away(?:\s+(?:of|from|with))?|suffered(?:\s+from)?|history\s+of|h\/o|hx\s+of)\b/i;
+var REL_NOW = /^\s*(?:'s\s+)?(?:also\s+)?(?:has|have|with|suffers\s+from|suffering\s+from|is\s+on|got|gets|is\s+a\s+known\s+case\s+of)\b/i;
+function complaintFamilySpans(sentence, age) {
+  var spans = [], m, childPatient = typeof age === "number" && isFinite(age) && age < 18;
+  REL_WORD.lastIndex = 0;
+  while ((m = REL_WORD.exec(sentence))) {
+    var after = sentence.slice(m.index + m[0].length), v = after.match(REL_PAST), now = !v && after.match(REL_NOW);
+    if (!v && !now) continue;
+    if (childPatient && /\b(?:son|daughter|child|kid|boy|girl|baby)\b/i.test(m[0])) continue;
+    var vEnd = m.index + m[0].length + (v || now)[0].length, rest = sentence.slice(vEnd);
+    var sep = rest.match(FWD_SEP), lim = sep ? sep.index : rest.length, seg = rest.slice(0, lim);
+    var A = _symTok(seg);
+    /* A relative with a symptom today ("my mother has sudden loss of vision") is kept. */
+    if (now && A.length && !_sameSet(_symTok(seg.replace(/^\s*\S+/, "")), A)) continue;
+    var end = complaintReachForward(seg, vEnd);
+    spans.push([m.index, end]);
+  }
+  return spans;
+}
+function complaintSplitPast(sentence, age) {
+  var fam = complaintFamilySpans(sentence, age);
+  var spans = complaintPastSpans(sentence).concat(fam).sort(function (x, y) { return x[0] - y[0]; }).reduce(function (acc, q) {
+    var l = acc[acc.length - 1]; if (l && q[0] <= l[1]) l[1] = Math.max(l[1], q[1]); else acc.push(q.slice()); return acc; }, []);
+  var cur = "", last = 0, past = [];
+  spans.forEach(function (q) { cur += sentence.slice(last, q[0]) + " , "; var txt = sentence.slice(q[0], q[1]); if (!fam.some(function (f) { return f[0] >= q[0] && f[1] <= q[1]; })) past.push(txt); last = q[1]; });
+  return { current: cur + sentence.slice(last), past: past };
+}
+/* A relative's disease is family history ("mother had glaucoma", "father has
+   diabetes"), but a relative may be typing for the patient: "my mother has
+   sudden loss of vision", "mother says child has white pupil" keep the
+   symptom. A child's parent speaks for the child. */
+var COMPLAINT_CHILD = /\b(?:son|daughter|baby|child|kid|boy|girl|infant|toddler)\b/i;
+function complaintPartIsFamily(part, age) {
+  if (!COMPLAINT_FAMILY.test(part)) return false;
+  if (/\bfamily\s+history\b|\bhistory\s+of\b|\bh\/o\b|\b(?:had|was|were|died|passed\s+away|suffered|diagnosed|operated|underwent|got\s+operated)\b/i.test(part)) {
+    return !(COMPLAINT_CHILD.test(part) && typeof age === "number" && isFinite(age) && age < 18 && !/\b(?:mother|father|mom|mum|dad|grand\w*|aunt|uncle)\s+(?:had|was|died)\b/i.test(part));
+  }
+  if (/\b(?:has|have|is|are|got|gets)\s+(?:a\s+|an\s+)?(?:\w+\s+)?/i.test(part) && EVENT_NOUN.test(part) && !(COMPLAINT_CHILD.test(part) && typeof age === "number" && age < 18)) return true;
+  return false;
+}
+
+/* EYE SURGERY AND HOW RECENT (v1.19.109). The time must be the operation's:
+   in "cataract surgery 5 years ago, red painful eye since yesterday" the
+   yesterday is the red eye's. "Recent" is the last six weeks, the window of
+   the Endophthalmitis Vitrectomy Study (cataract surgery or secondary IOL),
+   an undated "recently", "post-op day 3" or a date within six weeks of the
+   visit. A disease name alone ("mother has glaucoma") is not an operation;
+   surgery elsewhere on the body, or planned surgery, is not an eye operation. */
+var EYE_OP_WORD = /\b(?:phaco\w*|sics|ecce|iol|lens\s+implant\w*|vitrectomy|lasik|prk|icl|keratoplasty|trabeculectomy|trab|intravitreal|avastin|lucentis|eylea|anti-?vegf)\b|\b(?:cataract|eye|lens|retina\w*|glaucoma|squint|strabismus|cornea\w*|ptosis|laser|refractive)\s+(?:\w+\s+)?(?:surgery|operation|op|procedure|repair|injection)\b|\binjection\s+(?:in|into)\s+(?:my\s+|the\s+)?eye\b|\boperated\s+(?:for|on)\s+(?:my\s+|the\s+)?(?:\w+\s+)?(?:eye|cataract|glaucoma|squint|retina)\b/i;
+var ANY_OP_WORD = /\b(?:surgery|surgeries|operation|operated|procedure|post[-\s]?op\w*|pod\s*\d)\b/i;
+var NON_EYE_OP = /\b(?:abdom\w*|delivery|lscs|laparoscop\w*|tubectomy|vasectomy|sterili[sz]\w*|cholecyst\w*|angioplasty|stents?|caesar\w*|knee|hip|heart|cardiac|bypass|back|spine|spinal|gall\w*|appendi\w*|hernia|c-?section|caesarean|cesarean|dental|tooth|teeth|leg|arm|hand|shoulder|abdominal|stomach|kidney|liver|uterus|hysterectomy|breast|thyroid|nose|nasal|sinus|ear|throat|tonsil\w*|brain|bowel|piles|fracture|foot|ankle|wrist|neck|bariatric|prostate)\b/i;
+var OP_PLANNED = /\b(?:next|coming|upcoming|planned|scheduled|due|tomorrow|will\s+(?:have|be|undergo))\b/i;
+var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function _opDaysAgo(c, ref) {
+  var m, w = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, few: 3, "a few": 3, "couple of": 2 };
+  if ((m = c.match(/\b(\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|few|a few|couple of)\s+(days?|weeks?|months?|years?)\s+(?:ago|back|before)\b/)))
+    return (/^\d+$/.test(m[1]) ? +m[1] : w[m[1]]) * (/^day/.test(m[2]) ? 1 : /^week/.test(m[2]) ? 7 : /^month/.test(m[2]) ? 30 : 365);
+  if ((m = c.match(/\b(?:post[-\s]?op(?:erative)?\s+day|pod)\s*(\d+)\b/))) return +m[1];
+  var d = null, ref0 = ref instanceof Date && !isNaN(ref) ? ref : new Date();
+  if ((m = c.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*(?:\s+(\d{4}))?\b/)) || (m = c.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/))) {
+    var day = /^\d/.test(m[1]) ? +m[1] : +m[2], mon = MONTHS[/^\d/.test(m[1]) ? m[2] : m[1]], yr = m[3] ? +m[3] : ref0.getFullYear();
+    d = new Date(yr, mon, day); if (!m[3] && d > ref0) d = new Date(yr - 1, mon, day);
+  } else if ((m = c.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/))) d = new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]);
+  if (d && !isNaN(d)) return Math.floor((ref0 - d) / 864e5);
+  if (/\b(?:today|yesterday|this\s+week|last\s+week|past\s+week|this\s+month|last\s+month)\b/.test(c)) return /month/.test(c) ? 30 : 7;
+  if (/\brecent(?:ly)?\b|\bjust\s+(?:had|operated)\b|\bpost[-\s]?op\w*\b|\bsince\s+(?:my\s+|the\s+)?(?:\w+\s+)?(?:operation|surgery)\b/.test(c)) return 0;
+  return null;
+}
+function eyeSurgeryInText(text, ref) {
+  var out = { eye: false, recent: false };
+  String(text || "").toLowerCase().split(/[;!?]|\.(?!\d)|,|\band\b|\bbut\b|(?<=\b(?:ago|back|before)\b)/).forEach(function (c) {
+    var eye = EYE_OP_WORD.test(c), any = ANY_OP_WORD.test(c) || eye;
+    if (!any || OP_PLANNED.test(c) || (!eye && NON_EYE_OP.test(c))) return;
+    /* In an eye clinic an operation named without a body part is taken as the eye's. */
+    out.eye = true;
+    var days = _opDaysAgo(c, ref);
+    if (days !== null && days >= 0 && days <= 42) out.recent = true;
+  });
+  return out;
+}
+
+/* Sight lost or gone within the last four weeks ("lost vision 2 days ago",
+   "lost vision last week") is a sudden loss that still needs a same-day look. */
+function _lostWithinWeeks(text) {
+  var m = text.match(/\b(\d+|an?|one|two|three|four|few|a few|couple of)\s+(days?|weeks?)\s+(?:ago|back)\b|\bsince\s+(\d+|an?|one|two|three|four|few|a few|couple of)\s+(days?|weeks?)\b/);
+  if (/\b(?:slowly|gradual\w*|steadily|progressive\w*|over\s+(?:the\s+)?(?:years|months))\b/.test(text)) return false;
+  if (/\b(?:last|this|past)\s+week\b|\bfew\s+days\b/.test(text)) return true;
+  if (!m) return false;
+  var w = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, few: 3, "a few": 3, "couple of": 2 }, n = m[1] || m[3], u = m[2] || m[4];
+  return (/^\d+$/.test(n) ? +n : w[n]) * (/^day/.test(u) ? 1 : 7) <= 28;
+}

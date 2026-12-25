@@ -223,7 +223,7 @@ function collectTokens(visit, patient) {
 
   /* ── SOURCE 2: Free-text CC (parsed via regex) ── */
   if (V.cc && V.cc.length > 3) {
-    var ccTokens = parseComplaintText(V.cc.toLowerCase());
+    var ccTokens = parseComplaintText(V.cc.toLowerCase(), engineAgeYears(P));
     addTokens(ccTokens);
   }
 
@@ -1403,7 +1403,7 @@ function computeAlerts(tokens, visit) {
   if (s.has("curtain_vision") || tokens.indexOf("curtain_vision") >= 0) {
     alerts.push({ m: "Curtain / shadow in vision — possible retinal detachment", l: "urgent" });
   }
-  if (tokens.indexOf("facial_weakness") >= 0) { if (tokens.indexOf("sudden_onset") >= 0 || ["gradual_onset", "chronic", "chronic_bias"].every(function (t) { return tokens.indexOf(t) < 0; })) alerts.push({ m: "New facial weakness — URGENT: same-day referral. If the forehead still moves, or an arm, a leg or speech is affected, it may be a stroke: send to emergency now. If the eye does not close, protect the cornea (lubricant, and taping at night)", l: "urgent" }); else alerts.push({ m: "Long-standing facial weakness — check that the eye closes and stain the cornea; refer if the weakness is getting worse", l: "warn" }); } if (tokens.indexOf("pain_eye_movement") >= 0) {
+  if (tokens.indexOf("facial_weakness") >= 0) { if (tokens.indexOf("sudden_onset") >= 0 || ["gradual_onset", "chronic", "chronic_bias"].every(function (t) { return tokens.indexOf(t) < 0; })) alerts.push({ m: "New facial weakness — URGENT: same-day referral. If the forehead still moves, or an arm, a leg or speech is affected, it may be a stroke: send to emergency now. If the eye does not close, protect the cornea (lubricant, and taping at night)", l: "urgent" }); else alerts.push({ m: "Long-standing facial weakness — check that the eye closes and stain the cornea; refer if the weakness is getting worse", l: "warn" }); } if (typeof engineSameDayRisks === "function") engineSameDayRisks(tokens).forEach(function (k) { if (k === "post_op") alerts.push({ m: "Red, painful or blurred eye after recent eye surgery — URGENT: same-day check for infection inside the eye (vision, hypopyon, vitreous haze) and tell the surgeon today", l: "urgent" }); if (k === "lens") alerts.push({ m: "Painful red eye in a contact lens wearer — URGENT: same day. Stop the lenses, stain the cornea and look for an infiltrate (bacterial, fungal or amoebic keratitis); do not patch the eye", l: "urgent" }); }); if (tokens.indexOf("pain_eye_movement") >= 0) {
     alerts.push({ m: "Pain on eye movement — consider optic neuritis workup", l: "warn" });
   }
   if (tokens.indexOf("distortion") >= 0) {

@@ -101,6 +101,33 @@ var RED_FLAG_RULES = [
     status: "UNVERIFIED"
   },
   {
+    id: "post_op_red_eye",
+    fires_when: "Eye surgery in the last six weeks (days or weeks ago up to 42 days, last week, last month, recently), typed or in the surgery history, with pain, redness or blur; the time has to be the operation's own",
+    match: "Red, painful or blurred eye after recent eye surgery — URGENT",
+    level: "urgent", uses: [],
+    why: "Acute endophthalmitis after surgery or an injection can lose the eye within a day; " +
+         "the KB's Endophthalmitis entry needs severe pain and reduced vision, so milder early pictures raised nothing (v1.19.109). " +
+         "The six-week window is the Endophthalmitis Vitrectomy Study's, which took cataract surgery or a secondary IOL only: " +
+         "Han DP et al., Am J Ophthalmol 1996;122(1):1-17, doi:10.1016/s0002-9394(14)71959-2. " +
+         "Acute-onset cases within 30 days of cataract surgery, 0.04% of 8.5 million eyes: Pershing S et al., Ophthalmology 2020;127(2):151-158, doi:10.1016/j.ophtha.2019.08.026. " +
+         "Asia-Pacific consensus on diagnosing and managing acute bacterial endophthalmitis after cataract surgery: Sharma N et al., Am J Ophthalmol 2025;280:436-457, doi:10.1016/j.ajo.2025.08.031. " +
+         "Abstracts read, not full texts. Approved by the founder for v1.19.109 (\"Add both\", 2026-12-25); not signed.",
+    status: "UNVERIFIED"
+  },
+  {
+    id: "contact_lens_painful_red_eye",
+    fires_when: "A contact lens wearer (typed; not one who used to wear them) with eye pain and redness, light sensitivity or blur",
+    match: "Painful red eye in a contact lens wearer — URGENT",
+    level: "urgent", uses: [],
+    why: "Microbial and Acanthamoeba keratitis in lens wearers progress over hours to days; " +
+         "the KB's keratitis entries need severe pain, so an ordinary painful red eye in a wearer raised nothing (v1.19.109). " +
+         "Longer time to presentation gave worse 90-day vision in 479 patients in the US and India: Woodward MA et al., Ophthalmology 2025;132(7):830-841, doi:10.1016/j.ophtha.2025.02.004. " +
+         "Treatment delayed 49-72 hours carried 4.5 times the risk of visual loss (95% CI 1.4-14.9): Edwards K et al., Eye 2009;23(1):153-160, doi:10.1038/sj.eye.6702953. " +
+         "Past lens wear does not raise it unless the lenses came out in the last few days. Abstracts read, not full texts. " +
+         "Approved by the founder for v1.19.109 (\"Add both\", 2026-12-25); not signed.",
+    status: "UNVERIFIED"
+  },
+  {
     id: "pain_eye_movement",
     fires_when: "Pain on eye movement is recorded",
     match: "Pain on eye movement — consider optic neuritis workup",

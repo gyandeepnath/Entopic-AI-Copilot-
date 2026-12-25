@@ -777,7 +777,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -1173,8 +1172,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "sign",
     "sources": [
       "dictionary",
-      "finding_map",
-      "free_text"
+      "finding_map"
     ],
     "usage": {
       "req": 1,
@@ -1398,7 +1396,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -1768,7 +1765,6 @@ var TOKEN_REGISTRY = {
   "chemical_splash": {
     "type_hint": "symptom",
     "sources": [
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -1980,7 +1976,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived",
-      "free_text",
       "temporal"
     ],
     "usage": {
@@ -2111,7 +2106,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -2184,7 +2178,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "engine_derived",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -3026,7 +3019,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "sign",
     "sources": [
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -3289,7 +3281,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -3502,7 +3493,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -3564,7 +3554,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -3683,7 +3672,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4294,7 +4282,6 @@ var TOKEN_REGISTRY = {
   "facial_weakness": {
     "type_hint": "symptom",
     "sources": [
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4473,7 +4460,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4633,7 +4619,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4664,7 +4649,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4694,7 +4678,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4776,7 +4759,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -4962,7 +4944,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -5009,7 +4990,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -5119,8 +5099,7 @@ var TOKEN_REGISTRY = {
   "gradual_onset": {
     "type_hint": "derived_measurement_or_history",
     "sources": [
-      "engine_derived",
-      "free_text"
+      "engine_derived"
     ],
     "usage": {
       "req": 0,
@@ -5149,7 +5128,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -5195,7 +5173,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -5283,7 +5260,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -6389,7 +6365,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -6655,7 +6630,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "sign",
     "sources": [
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -7074,7 +7048,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "exam_text",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -8138,7 +8111,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -8409,7 +8381,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -8509,7 +8480,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -9010,7 +8980,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -9042,7 +9011,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -9090,7 +9058,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -9521,7 +9488,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -9659,7 +9625,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10042,7 +10007,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10190,7 +10154,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "exam_text",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10305,7 +10268,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10621,7 +10583,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "exam_text",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10639,7 +10600,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "exam_text",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10791,7 +10751,6 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -11596,7 +11555,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -12227,7 +12185,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -12514,8 +12471,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "derived_measurement_or_history",
     "sources": [
       "engine_derived",
-      "finding_map",
-      "free_text"
+      "finding_map"
     ],
     "usage": {
       "req": 2,
@@ -13171,7 +13127,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -13217,7 +13172,8 @@ var TOKEN_REGISTRY = {
       "dictionary",
       "engine_derived",
       "exam_text",
-      "finding_map"
+      "finding_map",
+      "free_text"
     ],
     "usage": {
       "req": 6,
@@ -13274,7 +13230,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -13909,7 +13864,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -13926,7 +13880,6 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -14000,7 +13953,6 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
-      "free_text",
       "symptom_chip"
     ],
     "usage": {
