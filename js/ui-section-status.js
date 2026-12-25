@@ -71,6 +71,19 @@ function sectionUiAskNotDone() {
   sectionUiAfterChange();
 }
 
+function sectionUiAskUnreliable() {
+  if (typeof V === "undefined" || !V || typeof sectionUnreliableSet !== "function") return;
+  var step = V.step;
+  if (sectionUnreliable(V, step)) { sectionUnreliableSet(step, null); sectionUiAfterChange(); return; }
+  var list = UNRELIABLE_REASONS.map(function (r, i) { return (i + 1) + ". " + r; }).join("\n");
+  var ans = window.prompt("Mark the " + sectionLabel(step) + " results as UNRELIABLE.\n\nThey stay in the record, are not counted as normal, and the next visit is told.\n\nWhy?\n" + list + "\n\nEnter a number, or type your own reason:", "");
+  if (ans === null) return;
+  var reason = String(ans).trim(), n = parseInt(reason, 10);
+  if (n >= 1 && n <= UNRELIABLE_REASONS.length && String(n) === reason) reason = UNRELIABLE_REASONS[n - 1];
+  sectionUnreliableSet(step, reason);
+  sectionUiAfterChange();
+}
+
 function sectionUiAfterChange() {
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
   if (typeof renderSidebar === "function") renderSidebar();
@@ -112,6 +125,12 @@ function sectionStatusReportBlock(visit) {
       h += '<li>' + escHtml(x.label) + (x.reason ? ' — ' + escHtml(x.reason) : '') + '</li>';
     });
     h += '</ul></div>';
+  }
+
+  var unrel = typeof sectionUnreliableList === "function" ? sectionUnreliableList(v) : [];
+  if (unrel.length) {
+    h += '<div class="rpt-line"><b>Results marked unreliable:</b><ul>' + unrel.map(function (x) {
+      return '<li>' + escHtml(x.label) + ' — ' + escHtml(x.reason) + '</li>'; }).join("") + '</ul></div>';
   }
 
   if (untouched.length) {
@@ -196,6 +215,13 @@ function ssBarHtml(step) {
       h += '<button type="button" class="ss-btn" onclick="sectionUiMark(\'\',' + (st.cover === "full") + ')">' +
         (st.cover === "full" ? "Undo" : "Asked, nothing to report") + '</button>';
     }
+  }
+
+  /* Results the clinician does not trust (v1.19.83). */
+  if (ssIsExam(step) && st.sim === null) {
+    var unr = typeof sectionUnreliable === "function" ? sectionUnreliable(V, step) : "";
+    if (unr) h += '<span class="ss-say"><b>Marked unreliable:</b> ' + escHtml(unr) + '. Its results are kept but not counted as normal, and the next visit is told.</span>';
+    if (st.entered || unr) h += '<button type="button" class="ss-btn" onclick="sectionUiAskUnreliable()">' + (unr ? "Unreliable: undo" : "⚠ Mark unreliable") + '</button>';
   }
 
   /* The parts of the step, each a jump to its place on the page. */

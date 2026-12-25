@@ -148,6 +148,37 @@ function sectionStatusSet(step, state, reason) {
   return true;
 }
 
+/* RESULTS MARKED UNRELIABLE (v1.19.83, founder ask 2026-12-25). A section
+   can hold results that the clinician does not trust: a child who would not
+   fixate, a field with many fixation losses. The results stay in the record,
+   but a normal result there is never counted as normal (js/engine-exclusions.js),
+   the step is still suggested, and the next visit is told. */
+var UNRELIABLE_REASONS = ["Poor cooperation", "Poor fixation", "Responses varied", "Poor view", "Fixation losses or false responses", "Language or understanding"];
+function sectionUnreliable(visit, step) {
+  var v = visit || (typeof V !== "undefined" ? V : null);
+  var r = v && v.sectionReliability && v.sectionReliability[step];
+  return r ? (r.reason || "Marked unreliable") : "";
+}
+function sectionUnreliableSet(step, reason) {
+  if (typeof V === "undefined" || !V) return false;
+  if (!V.sectionReliability) V.sectionReliability = {};
+  if (reason === null || reason === undefined || reason === false) { delete V.sectionReliability[step]; return true; }
+  V.sectionReliability[step] = { reason: String(reason || "").trim() || "Marked unreliable", by: (typeof CU !== "undefined" && CU) ? (CU.name || CU.username || "") : "", at: new Date().toISOString() };
+  if (typeof logAudit === "function") { try { logAudit("section_unreliable", step + " marked unreliable (" + V.sectionReliability[step].reason + ")", { visit_id: V.id || null }); } catch (e) {} }
+  return true;
+}
+function sectionUnreliableList(visit) {
+  var v = visit || (typeof V !== "undefined" ? V : null), out = [];
+  if (!v || !v.sectionReliability) return out;
+  STATUS_SECTIONS.forEach(function (step) { var r = sectionUnreliable(v, step); if (r) out.push({ step: step, label: sectionLabel(step), reason: r }); });
+  return out;
+}
+/* Not counted as examined: deliberately not done, or results not trusted. */
+function sectionNotTrusted(visit, step) {
+  var v = visit || (typeof V !== "undefined" ? V : null);
+  return !!v && (sectionStatusRaw(v, step) === "not_done" || !!sectionUnreliable(v, step));
+}
+
 /* Everything the clinician has explicitly declined to assess this visit.
    Surfaced on the report so it travels with the record rather than being
    discoverable only by clicking through every step. */

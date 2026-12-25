@@ -154,6 +154,7 @@ function nextVisitBody(s) {
     open.push((o.status === "completed" ? "Results ready to review: " : "Tests ordered, no result yet: ") + (names || "investigation"));
   });
   s.not_done.forEach(function (x) { open.push("Not assessed: " + x.label + (x.reason ? " (" + x.reason.toLowerCase() + ")" : "")); });
+  (s.unreliable || []).forEach(function (x) { open.push("Results marked unreliable: " + x.label + " (" + x.reason.toLowerCase() + ")"); });
   h += '<div' + (open.length ? ' class="nv-open"' : '') + '><div class="rpt-h">Still open</div>' + (open.length ? _nvList(open) : '<div>Nothing left open</div>') + '</div>';
 
   var know = [];

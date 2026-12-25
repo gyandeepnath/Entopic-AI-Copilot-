@@ -238,6 +238,9 @@ function dxNoteLines(state) {
    on the Plan step; shown at the start of the patient's next visit, printed in
    the referral letter, or both. */
 var HANDOVER_FOR = ["Next visit", "The referral", "Both"];
+/* Who the note is for (v1.19.83). The next visit shows it until someone marks it dealt with. */
+var HANDOVER_TO = ["Any clinician", "Optometry", "Contact lens", "Orthoptics / binocular vision", "Low vision", "Glaucoma",
+  "Retina", "Cornea", "Paediatrics", "Neuro-ophthalmology", "Oculoplastics", "Front desk"];
 var HANDOVER_CHIPS = ["Uncooperative", "Responses unreliable", "Anxious", "Needs an interpreter",
   "Needs a carer present", "Limited mobility", "Hard of hearing"];
 function handoverAddChip(word) {
@@ -258,36 +261,70 @@ function handoverCardHtml() {
     }).join("") + '</div>' +
     '<div class="fg"><div class="fi full"><label>Note</label>' +
       '<textarea oninput="V.plan.handover=this.value" placeholder="e.g. Child uncooperative for dilated fundus; repeat with a parent present">' + escHtml(p.handover || "") + '</textarea></div>' +
+    '<div class="fi"><label>For</label><select onchange="V.plan.handover_to=this.value">' +
+      '<option value="">—</option>' + HANDOVER_TO.map(function (o) {
+        return '<option' + ((p.handover_to || "") === o ? ' selected' : '') + '>' + escHtml(o) + '</option>';
+      }).join("") + '</select></div>' +
     '<div class="fi"><label>Show it</label><select onchange="V.plan.handover_for=this.value">' +
       '<option value="">—</option>' + HANDOVER_FOR.map(function (o) {
         return '<option' + (forNow === o ? ' selected' : '') + '>' + escHtml(o) + '</option>';
       }).join("") + '</select></div></div>';
 }
-/* The newest note left for the next visit by an earlier, finished visit. */
+/* The newest note left for the next visit by an earlier, finished visit,
+   with what that visit could not do or did not trust (v1.19.83). It stays
+   until a later visit marks it dealt with. */
 function handoverFromLastVisit() {
   if (typeof getPatientVisits !== "function" || typeof CP === "undefined" || !CP) return null;
-  var vs = getPatientVisits(CP) || [];
+  var vs = getPatientVisits(CP) || [], closed = {};
+  vs.forEach(function (v) { var r = v && v.data && v.data.plan && v.data.plan.handover_done_ref; if (r) closed[r] = true; });
+  if (typeof V !== "undefined" && V && V.plan && V.plan.handover_done_ref) closed[V.plan.handover_done_ref] = "now";
   for (var i = 0; i < vs.length; i++) {
     var v = vs[i];
     if (!v || v.id === CV || v.status !== "completed" || !v.data || !v.data.plan) continue;
     var p = v.data.plan, t = _dxStr(p.handover);
-    if (!t) continue;
-    if (p.handover_for && p.handover_for !== "Next visit" && p.handover_for !== "Both") continue;
-    return { date: v.date || "", text: t, by: _dxStr(v.clinician || (v.data && v.data.clinician)) };
+    if (t && p.handover_for && p.handover_for !== "Next visit" && p.handover_for !== "Both") t = "";
+    var nd = (typeof sectionStatusNotDone === "function") ? sectionStatusNotDone(v.data) : [];
+    var un = (typeof sectionUnreliableList === "function") ? sectionUnreliableList(v.data) : [];
+    if (!t && !nd.length && !un.length) continue;
+    return { id: v.id, date: v.date || "", text: t, to: _dxStr(p.handover_to), notDone: nd, unreliable: un,
+      by: _dxStr(v.clinician || (v.data && v.data.clinician)), closed: closed[v.id] || false };
   }
   return null;
 }
 function handoverBannerHtml() {
   var n = handoverFromLastVisit();
   if (!n) return "";
-  return '<div class="alert-box warn" style="font-size:.62rem;line-height:1.5"><b>Note from the last visit' +
-    (n.date ? ' (' + escHtml(String(n.date).slice(0, 10)) + ')' : '') + ':</b> ' + escHtml(n.text) + '</div>';
+  if (n.closed === true) return "";
+  var parts = [];
+  if (n.text) parts.push(escHtml(n.text));
+  if (n.notDone.length) parts.push("<b>Not done then:</b> " + n.notDone.map(function (x) { return escHtml(x.label + (x.reason ? " (" + x.reason + ")" : "")); }).join("; "));
+  if (n.unreliable.length) parts.push("<b>Results not trusted then:</b> " + n.unreliable.map(function (x) { return escHtml(x.label + " (" + x.reason + ")"); }).join("; "));
+  var done = n.closed === "now";
+  return '<div class="alert-box ' + (done ? 'info' : 'warn') + '" style="font-size:.62rem;line-height:1.5"><b>Note from the last visit' +
+    (n.date ? ' (' + escHtml(String(n.date).slice(0, 10)) + ')' : '') + (n.to ? ', for ' + escHtml(n.to) : '') + ':</b> ' + parts.join(". ") +
+    (done ? '<div><b>Dealt with:</b> ' + escHtml(_dxStr(V.plan.handover_done)) + ' <button type="button" class="btn btn-s" style="font-size:.54rem" onclick="handoverReopen()">Undo</button></div>'
+      : '<div><button type="button" class="btn btn-s" style="font-size:.56rem;margin-top:3px" onclick="handoverClose()">Mark as dealt with</button></div>') + '</div>';
+}
+function handoverClose() {
+  var n = handoverFromLastVisit();
+  if (!n || typeof V === "undefined" || !V || !V.plan) return;
+  var how = (typeof window !== "undefined" && window.prompt) ? window.prompt("What was done about it? (optional)", "") : "";
+  if (how === null) return;
+  var day = new Date().toISOString().slice(0, 10);
+  V.plan.handover_done_ref = n.id;
+  V.plan.handover_done = "Note of " + String(n.date || "").slice(0, 10) + " dealt with on " + day + (_dxStr(how) ? ": " + _dxStr(how) : "");
+  if (typeof renderMain === "function") renderMain();
+}
+function handoverReopen() {
+  if (typeof V === "undefined" || !V || !V.plan) return;
+  V.plan.handover_done_ref = ""; V.plan.handover_done = "";
+  if (typeof renderMain === "function") renderMain();
 }
 function handoverLetterLine(visit) {
   var p = visit && visit.plan;
   if (!p || !_dxStr(p.handover)) return "";
   if (p.handover_for !== "The referral" && p.handover_for !== "Both") return "";
-  return "Please note: " + _dxStr(p.handover) + "\n\n";
+  return "Please note" + (_dxStr(p.handover_to) ? " (for " + _dxStr(p.handover_to) + ")" : "") + ": " + _dxStr(p.handover) + "\n\n";
 }
 
 if (typeof module !== "undefined" && module.exports) {

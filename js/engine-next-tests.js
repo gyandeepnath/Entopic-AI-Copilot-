@@ -143,6 +143,7 @@ function nextTestStepDone(target, token, present) {
   var v = (typeof V !== "undefined") ? V : null;
   var done = (v && Array.isArray(v.completed)) ? v.completed : [];
   if (target === "chief_complaint" || /^hx_/.test(target)) return false;
+  if (v && ((v.sectionReliability && v.sectionReliability[target]) || (v.sectionStatus && v.sectionStatus[target] && v.sectionStatus[target].state === "not_done"))) return false;
   if (target !== "investigations") return done.indexOf(target) >= 0;
   for (var i = 0; i < NEXT_TEST_INV_FIELD.length; i++) {
     if (!NEXT_TEST_INV_FIELD[i][0].test(token)) continue;

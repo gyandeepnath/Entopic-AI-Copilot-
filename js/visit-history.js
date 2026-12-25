@@ -368,6 +368,7 @@ function nextVisitSummary(visits, patient, opts) {
     findings: texts(d.sl && d.sl.findings).concat(texts(d.fun && d.fun.findings))
       .concat(d.pupil && t(d.pupil.rapd) && d.pupil.rapd !== "None" ? ["RAPD " + d.pupil.rapd] : []),
     not_done: typeof sectionStatusNotDone === "function" ? sectionStatusNotDone(d) : [],
+    unreliable: typeof sectionUnreliableList === "function" ? sectionUnreliableList(d) : [],
     tests: ((patient && Array.isArray(patient.orders)) ? patient.orders : []).filter(function (o) {
       return o && (o.status === "ordered" || o.status === "in_progress" || o.status === "completed");
     }),
@@ -512,7 +513,7 @@ var VF_SETTINGS = {
 var VF_RX = [["hab_", "Current correction"], ["ar_", "Autorefraction"], ["ret_", "Retinoscopy"], ["cyclo_", "Cycloplegic refraction"], ["", "Subjective refraction"], ["fin_", "Final prescription"]];
 /* Not the clinician's record of the patient: the screen's position, the
    engine's working (shown apart, as suggestions), and copies of the above. */
-var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|boxes_start_empty$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|carried(_at|_from)?$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
+var VF_NOT_SHOWN = /^(_(?!legacy_values)|step$|boxes_start_empty$|completed$|dxList$|problemFoci$|alerts$|nudges$|sugTests$|nextTests$|engine|kb_provenance$|encounter$|modules$|clinics$|sectionStatus$|sectionReliability$|carried(_at|_from)?$|cc_ai$|cc_doc|speech_placed$|sym_yes$|sim$|id$|date$|final_dx$|dx_items$|dx_removed$|plan$|cc$|symptoms$|sym_denied$|hx[OMFS]$|clinic$)/;
 
 function _vfText(x) {
   if (x === null || x === undefined) return "";
@@ -617,12 +618,14 @@ function visitFields(d) {
   if (!d) return out;
   var row = function (l, v) { return { label: l, value: _vfText(v) }; }, p = d.plan || {};
   var dxText = function (x) { return dxItemText(x) + (x.code ? " [" + x.code + "]" : ""); };
-  var extra = Object.keys(p).filter(function (k) { return ["mgmt", "followup", "education", "ref_to", "ref_urgency", "ref_letter", "handover", "handover_for"].indexOf(k) < 0; });
+  var extra = Object.keys(p).filter(function (k) { return ["mgmt", "followup", "education", "ref_to", "ref_urgency", "ref_letter", "handover", "handover_for", "handover_to", "handover_done", "handover_done_ref"].indexOf(k) < 0; });
   sec("Diagnosis and plan", [row("Diagnosis", dxDiagnoses(d).map(dxText).join("; ")), row("Differential", dxDifferentials(d).map(dxText).join("; ")),
     row("Added, then deleted", (Array.isArray(d.dx_removed) ? d.dx_removed : []).map(function (x) { return x && x.text; }).filter(Boolean).join("; "))]
     .concat(planItems(d).map(function (t, i) { return row(i ? "" : "Plan", t); }),
       [row("Follow-up", p.followup), row("Advice given", p.education), row("Referred to", p.ref_to), row("Referral urgency", p.ref_urgency), row("Referral letter", p.ref_letter),
-       row("Note for the next clinician", p.handover), row("Note shown", p.handover_for)],
+       row("Note for the next clinician", p.handover), row("Note for", p.handover_to), row("Note shown", p.handover_for),
+       row("Earlier note dealt with", p.handover_done),
+       row("Results marked unreliable", (typeof sectionUnreliableList === "function" ? sectionUnreliableList(d) : []).map(function (x) { return x.label + " (" + x.reason + ")"; }).join("; "))],
       extra.map(function (k) { return row(_vfName(k), p[k]); })));
   sec("Complaint", [row("Complaint", d.cc), row("Exam written as notes", d.exam_note), row("Dictated words", d.cc_dictation && d.cc_dictation !== d.cc ? d.cc_dictation : ""),
     row("Note, as edited", d.cc_doc_edited ? d.cc_doc : ""),

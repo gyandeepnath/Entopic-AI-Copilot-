@@ -1599,8 +1599,15 @@ function blankVisit() {
       /* A note carried to the next clinician (founder ask, 2026-12-25):
          shown at the start of this patient's next visit, and/or printed in
          the referral letter, as handover_for says. */
-      handover: "", handover_for: ""
+      handover: "", handover_for: "",
+      /* v1.19.83: the department or clinician the note is for, and, on the
+         visit that dealt with an earlier note, what was done about it. */
+      handover_to: "", handover_done: "", handover_done_ref: ""
     },
+
+    /* Sections whose results the clinician marked unreliable (v1.19.83):
+       { step: { reason, by, at } }. Never read as normal. */
+    sectionReliability: {},
 
     /* Optional modules switched on for this visit */
     modules: { paediatric: false, low_vision: false, contact_lens: false },

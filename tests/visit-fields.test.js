@@ -48,7 +48,8 @@ test("a visit nobody has touched shows nothing: a prefilled normal is not a find
 test("every field of a visit comes out in the full record", () => {
   /* Written out, so adding to it is a decision: the screen's position, the
      engine's own working, and switches that hold no answer. */
-  const apart = /^(step|boxes_start_empty|completed|dxList|problemFoci|alerts|nudges|sugTests|engineLog|encounter|modules|clinics|clinic|scales|dx_items|dx_removed|final_dx|exam_note_put)(\.|$)/;
+  const apart = /^(step|boxes_start_empty|completed|dxList|problemFoci|alerts|nudges|sugTests|engineLog|encounter|modules|clinics|clinic|scales|dx_items|dx_removed|final_dx|exam_note_put|plan\.handover_done_ref|sectionReliability)(\.|$)/;
+  /* sectionReliability is shown as its own row, read by step (tests/handover-note.test.js). */
   const lost = [];
   let n = 0;
   leaves(blank(), []).forEach((p) => {

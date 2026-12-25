@@ -5,6 +5,13 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.83 / KB 1.19.44 — Tests not done or unreliable are handed on; notes addressed to a department and closed when dealt with
+
+- **Mark a step's results unreliable.** Each exam step now has ⚠ Mark unreliable, with a reason (poor cooperation, poor fixation, responses varied, poor view, fixation losses, language). The results stay in the record, but a normal result there is never counted as normal, the step is still suggested as a next test, and the report and chart list it. A step marked ⊘ Not assessed works the same way: it is never read as examined.
+- **The next visit is told.** The banner at the start of the next visit now lists what the last visit could not do and what it did not trust, with the reasons, even when no note was written.
+- **A note can be addressed** to a department or clinician (optometry, contact lens, orthoptics, low vision, glaucoma, retina, cornea, paediatrics, neuro-ophthalmology, oculoplastics, front desk). It stays at each later visit until someone presses Mark as dealt with and says what was done, which is saved in that visit's record. The referral letter names whom the note is for.
+
+---
 ## v1.19.82 / KB 1.19.44 — Next tests that fit, a work-up path for unexplained blur, and what changed with each entry
 
 - **Check next now goes to the right step.** A finding is offered at the step that records it, so "Giant papillae" is no longer offered under Pressure. A step you have finished is not suggested again, and age, sex and already-normal results are never offered. Each condition counts by how close it is to the leader, so a weak rival can no longer fill the list. With high pressure it now suggests cup:disc ratio, corneal thickness, family history and diabetes.

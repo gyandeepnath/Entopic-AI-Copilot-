@@ -278,11 +278,18 @@ var NORMAL_RESULT_URGENT_DEFINING = 1, NORMAL_RESULT_URGENT_SUPPORT = 1;
 var NORMAL_RESULT_URGENT_KEEP = 0.25;   /* at or above DX_FLOOR and the derived-alert floor */
 
 /* Which rules fire for this visit. Exported for the panel and tests. */
+/* The exam step each rule reads. A step marked not done, or its results
+   marked unreliable, gives no normal result (v1.19.83). */
+var NORMAL_RESULT_STEP = { lens_clear: "slit_lamp", angle_open: "gonioscopy", ac_quiet: "slit_lamp", cornea_clear: "slit_lamp",
+  disc_normal: "fundus", macula_normal: "fundus", periphery_normal: "fundus", tear_normal: "slit_lamp", schirmer_normal: "slit_lamp",
+  rnfl_normal: "investigations", field_normal: "investigations", cst_normal: "investigations", colour_normal: "neuro", amsler_normal: "neuro",
+  motility_full: "motility", cover_ortho: "bv", accommodation_normal: "bv", npc_normal: "bv", no_rapd: "pupil", iop_normal: "iop" };
 function normalResultsFired(V) {
   if (!V || V.boxes_start_empty !== true) return [];
   var out = [];
   for (var i = 0; i < NORMAL_RESULT_RULES.length; i++) {
-    var r = NORMAL_RESULT_RULES[i];
+    var r = NORMAL_RESULT_RULES[i], st = NORMAL_RESULT_STEP[r.id];
+    if (st && ((V.sectionReliability && V.sectionReliability[st]) || (V.sectionStatus && V.sectionStatus[st] && V.sectionStatus[st].state === "not_done"))) continue;
     try { if (r.test(V)) out.push(r); } catch (e) { /* a malformed box is not a normal result */ }
   }
   return out;
