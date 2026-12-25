@@ -37,6 +37,8 @@ function _enMarks(s) {
 function _enBlank(w, a, b) { return w.slice(0, a) + w.slice(a, b).replace(/[\s\S]/g, " ") + w.slice(b); }
 var EN_FAMILY = /\b(mother|father|mum|mom|dad|parents?|sister|brother|siblings?|son|daughter|grand\w*|uncle|aunt|cousin|family|fh|f\/h)\b/i;
 var EN_PAST = /\b(history of|h\/o|hx of|previous|previously|last visit|last time|prior|earlier|ago|old notes|not done|not checked|not tested|not assessed|not examined|deferred|declined|refused|to be done|will do|planned|pending|unable|could ?not|couldn'?t|can'?t|cannot)\b/i;
+/* v1.19.97: a finding said to be gone ("arcuate defect resolved") is a past one. */
+var EN_GONE = /\b(resolved|recovered|healed|cleared|no longer|disappeared|gone)\b/i;
 var EN_UNSURE = /\?|\b(possible|possibly|probable|probably|suspect\w*|query|r\/o|rule out|likely|maybe|ques)\b/i;
 var EN_BLOCK = /\b(except|but|apart from|other than|although|however|not|poor|hazy|limited|difficult|view|dense|cataract\w*|opacit\w*|drusen|haem\w*|hem\w*|exudat\w*|detach\w*|rd|tears?|hole|pale|pallor|swell\w*|swollen|edema\w*|oedema\w*|ulcer\w*|scar\w*|infiltrat\w*|kp|keratic|narrow|closed|closure|shallow|occlu\w*|lesion|mass|naevus|nevus|atroph\w*|cupp\w*|notch\w*|thin\w*|glaucoma|abnormal|irregular|raised|elevated|hypopyon|hyph\w*|kcs|sicca|cnv|erm|cme|cmo|pvd|lattice|dendrit\w*|abrasion|stain\w*|spk|pee|pek|papill\w*|fibrin|synech\w*|pas|iol|pciol|pseudophak\w*|aphak\w*|pco|rubeosis|nvi|nvd|nve|cws|dot|blot|bleed\w*|red|inflam\w*|injected|discharge|keratitis|uveitis|iritis|ns\d|psc|cortical|ptosis|chalaz\w*|ectropion|entropion|trichiasis|injection|papillae|follicl\w*|chemosis|pinguecul\w*|pterygium|restrict\w*|palsy|nystagmus|anisocoria|sluggish|fixed|metamorphopsia|scotoma|distortion|defective|deficien\w*|phoria|tropia|xp|ep|xt|et|blephar\w*|mgd|stye)\b|[0-9.]+\s*\+/i;
 var EN_STRUCT = {
@@ -181,7 +183,7 @@ var EN_QUAL = [
     guard: function (ph) { return !/\b(no|nil|full|normal|not|unreliable)\b/i.test(ph); },
     put: function (e, m) {
       var d = m[0].replace(/^(?:vf|hvf|visual fields?|fields?|perimetry)\b[:\s-]*/i, "").replace(new RegExp(EN_EYE_SRC, "gi"), " ").replace(/\s+/g, " ").trim();
-      return [["inv.vf_pattern", d.charAt(0).toUpperCase() + d.slice(1) + " (" + e.toUpperCase() + ")"]]; } },
+      return [["inv.vf_pattern", d.charAt(0).toUpperCase() + d.slice(1) + (e ? " (" + e.toUpperCase() + ")" : "")]]; } },
   { re: /\bperrla?\b/i, normal: true, structs: ["pupil"], label: "pupils react to light", put: function (e) { return [["pupil." + e + "_dir", "Brisk"], ["pupil." + e + "_cons", "Brisk"]]; } },
   { re: /\b((?:eoms?|motility|ocular movements?|eye movements?)\s*(?:are |is |:\s*|-\s*)?(?:full|normal)|full (?:eoms?|motility|ocular movements?|eye movements?))\b/i, normal: true, structs: ["motility"], label: "full eye movements", shared: true,
     put: function () { return [["mot.versions", "Full"], ["mot.ductions", "Full"]]; } },
@@ -191,12 +193,38 @@ var EN_QUAL = [
   { re: /\b(ishihara\s*(?:plates?\s*)?(?:full|normal|(\d{1,2})\s*\/\s*(\d{1,2}))|colou?r vision\s*(?:is |:\s*|-\s*)?(?:normal|full))\b/i, normal: true, structs: ["colour"], label: "normal colour vision", shared: true,
     ok: function (m) { return !m[2] || m[2] === m[3]; }, put: function () { return [["neuro.cv.status", "Normal"]]; } },
   { re: /\bamsler\s*(?:grid\s*)?(?:is |:\s*|-\s*)?(?:normal|clear|no distortion)\b/i, normal: true, structs: ["amsler"], label: "normal Amsler grid", shared: true, put: function () { return [["neuro.amsler", "Normal"]]; } },
+  /* v1.19.97: a one-eye eye-movement deficit, a squint and an abnormal Amsler grid. */
+  { re: /\b(?:(abduction|adduction|elevation|depression|upgaze|downgaze|abd|add)\s*(deficit|deficiency|limitation|limited|restricted|restriction|weak(?:ness)?|underaction|reduced|-\s*[1-4])|(limited|restricted|reduced|deficient|weak)\s*(abduction|adduction|elevation|depression|upgaze|downgaze))\b/i,
+    structs: ["motility"], label: "eye movement deficit", abnormal: true, oneBox: true,
+    guard: function (ph) { return !/\b(no|nil|not|full|normal|without)\b/i.test(ph); },
+    put: function (e, m) {
+      var w = { abd: "abduction", add: "adduction" }, mv = (m[1] || m[4]).toLowerCase(); mv = w[mv] || mv;
+      var how = /^-/.test(m[2] || "") ? "limited " + m[2].replace(/\s+/g, "") : "deficit";
+      return [["mot.ductions", "Limited"], ["mot.notes", mv.charAt(0).toUpperCase() + mv.slice(1) + " " + how + (e ? " (" + e.toUpperCase() + ")" : "")]]; } },
+  { re: /\b(?:(constant|intermittent|alternating|manifest)\s+)?(?:(?:right|left)\s+)?(eso|exo|hyper|hypo)tropia\b(?:\s*(?:re|le|od|os|ou)\b)?(?:\s*(?:of\s*)?(\d{1,2})\s*(?:pd|Δ|prism dioptres?|prism diopters?|\^)?)?(?:\s*(?:at\s*)?(distance|dist|near))?/i,
+    structs: ["align"], label: "squint", abnormal: true, oneEye: function (ph) { return !/alternat/i.test(ph); }, oneBox: true,
+    guard: function (ph) { return !/\b(no|nil|not|without)\b/i.test(ph.replace(/\bno\s+(?:diplopia|double vision)\b/gi, " ")); },
+    put: function (e, m) {
+      var dir = m[2].toLowerCase(), near = /near/i.test(m[4] || ""), k = near ? "n" : "d";
+      var val = m[3] && (dir === "eso" || dir === "exo") ? m[3] + " " + dir : dir.charAt(0).toUpperCase() + dir.slice(1) + "tropia";
+      var out = [["bv.ct_" + k, val], ["bv.ct_lat", e === "od" ? "Right eye" : e === "os" ? "Left eye" : "Alternating"]];
+      if (/constant|manifest/i.test(m[1] || "")) out.push(["bv.ct_type_" + k, "Constant tropia"]);
+      if (/intermittent/i.test(m[1] || "")) out.push(["bv.ct_type_" + k, "Intermittent tropia"]);
+      return out; } },
+  { re: /\b(?:amsler\s*(?:grid\s*)?(?:is |:\s*|-\s*)?[^,;]*?)?(distort\w*|metamorphops\w*|wavy(?: lines?)?|scotoma\w*|abnormal)\b/i,
+    structs: ["amsler"], label: "abnormal Amsler grid", abnormal: true, oneBox: true,
+    guard: function (ph, sent) { return /amsler/i.test(sent || ph) && !/\b(no|nil|not|without|normal)\b/i.test(ph); },
+    put: function (e, m) {
+      var sc = /scotoma/i.test(m[1]);
+      return [["neuro.amsler", sc ? "Scotoma" : "Distortion"], ["neuro.notes", "Amsler grid: " + (sc ? "scotoma" : "distortion") + (e ? " (" + e.toUpperCase() + ")" : "")]]; } },
   { re: /\b((?:lids?|eyelids?|adnexa)\s*(?:are |is |:\s*|-\s*)?(?:normal|healthy|nad|wnl))\b/i, normal: true, structs: ["lids"], label: "lids normal", put: function (e) { return [["sl." + e + ".lids", "Normal"]]; } },
   { re: /\b((?:conj\w*)\s*(?:are |is |:\s*|-\s*)?(?:white\s*\+*\s*)?(?:quiet|white|normal|clear))\b/i, normal: true, structs: ["conj"], label: "conjunctiva quiet", put: function (e) { return [["sl." + e + ".conj", "Quiet"]]; } }
 ];
 var EN_CUT = /,|;|\b(?:and|but|while|whereas|except|however|although)\b/gi;
 
 function _enSentence(s, sid) {
+  /* v1.19.97: "left esotropia" names the eye the way "LE esotropia" does. */
+  s = s.replace(/\b(right|left)\s+((?:eso|exo|hyper|hypo)tropia)\b/gi, function (x, a, b) { return b + " " + (/^r/i.test(a) ? "RE" : "LE"); });
   var r = { fills: [], cands: [], unread: [], blocks: [] }, w = s;
   var put = function (path, v, label) { r.fills.push({ path: path, value: String(v).trim(), from: s, label: label }); };
   var marks0 = _enMarks(s);
@@ -236,7 +264,7 @@ function _enSentence(s, sid) {
     return r;
   }
   if (EN_FAMILY.test(s)) return fail("about family history, not this patient", false);
-  if (EN_PAST.test(s)) return fail("about the past or a test not done today");
+  if (EN_PAST.test(s) || EN_GONE.test(s) || (/\bold\b/i.test(s) && !/\b(?:years?|yrs?|yr|y|months?|mo|weeks?|wks?|days?)[\s-]*old\b/i.test(s))) return fail("about the past or a test not done today");
   var amb = /\b(right|left)\b/gi, am;
   while ((am = amb.exec(s))) { var ai = am.index; if (!marks0.some(function (k) { return ai >= k.i && ai < k.end; })) return fail("uses right or left in a way that may not mean an eye"); }
   EN_IGNORE.forEach(function (re) { re.lastIndex = 0; w = w.replace(re, function (x) { return x.replace(/[\s\S]/g, " "); }); });
@@ -299,9 +327,11 @@ function _enSentence(s, sid) {
         if (q.ok && !q.ok(m)) { r.unread.push({ text: po, why: "not a full normal result" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return; }
         r.cands.push({ eyes: eyes, q: q, m: m, ph: pw, text: po, id: id }); return;
       }
-      if (q.guard && !q.guard(pw)) { r.unread.push({ text: po, why: "not read; please enter it in its box" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return; }
-      if (q.oneEye && eyes.length !== 1) { r.unread.push({ text: po, why: "needs one eye named" }); r.blocks.push({ eyes: null, structs: q.structs, text: po, id: id }); return; }
-      (q.oneBox && eyes.length === 2 ? ["ou"] : eyes).forEach(function (e) { q.put(e, m, pw).forEach(function (pv) { put(pv[0], pv[1], q.label); }); });
+      if (q.guard && !q.guard(pw, s)) { r.unread.push({ text: po, why: "not read; please enter it in its box" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return; }
+      if ((typeof q.oneEye === "function" ? q.oneEye(pw) : q.oneEye) && eyes.length !== 1) { r.unread.push({ text: po, why: "needs one eye named" }); r.blocks.push({ eyes: null, structs: q.structs, text: po, id: id }); return; }
+      /* v1.19.97: a one-box finding with no eye named anywhere says no eye, not OU. */
+      var noEye = !own.length && !dflt;   /* an eye named elsewhere in the sentence is not this part's */
+      (q.oneBox ? [noEye ? "" : eyes.length === 2 ? "ou" : eyes[0]] : eyes).forEach(function (e) { q.put(e, m, pw).forEach(function (pv) { put(pv[0], pv[1], q.label); }); });
       if (q.abnormal || (m[1] && m[1] !== "0")) r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id });
     });
     var restWords = local.replace(new RegExp(EN_EYE_SRC, "gi"), " ");

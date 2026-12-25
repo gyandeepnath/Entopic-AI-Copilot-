@@ -11059,8 +11059,10 @@ var TOKEN_REGISTRY = {
     "reachable": true
   },
   "retinal_thickening": {
-    "type_hint": "unknown",
-    "sources": [],
+    "type_hint": "derived_measurement_or_history",
+    "sources": [
+      "engine_derived"
+    ],
     "usage": {
       "req": 0,
       "sup": 0,
@@ -11068,7 +11070,7 @@ var TOKEN_REGISTRY = {
       "temporal": 0,
       "tests": 1
     },
-    "reachable": false
+    "reachable": true
   },
   "retinal_tuft": {
     "type_hint": "sign",
@@ -14082,9 +14084,9 @@ var TOKEN_REGISTRY = {
 
 var TOKEN_REGISTRY_STATS = {
   "total": 989,
-  "reachable": 905,
+  "reachable": 906,
   "unreachable_required": [],
   "unreachable_supportive": [],
-  "test_label_only": 82,
+  "test_label_only": 81,
   "produced_never_consumed": 52
 };

@@ -284,12 +284,18 @@ var NORMAL_RESULT_STEP = { lens_clear: "slit_lamp", angle_open: "gonioscopy", ac
   disc_normal: "fundus", macula_normal: "fundus", periphery_normal: "fundus", tear_normal: "slit_lamp", schirmer_normal: "slit_lamp",
   rnfl_normal: "investigations", field_normal: "investigations", cst_normal: "investigations", colour_normal: "neuro", amsler_normal: "neuro",
   motility_full: "motility", cover_ortho: "bv", accommodation_normal: "bv", npc_normal: "bv", no_rapd: "pupil", iop_normal: "iop" };
+/* A reading from a part marked unreliable or not done is never a normal one.
+   Only ever removes a normal: "not done" never becomes a negative (v1.19.97,
+   also used by js/engine.js for the normal-pressure token). */
+function normalReadingTrusted(V, step) {
+  return !(V && ((V.sectionReliability && V.sectionReliability[step]) || (V.sectionStatus && V.sectionStatus[step] && V.sectionStatus[step].state === "not_done")));
+}
 function normalResultsFired(V) {
   if (!V || V.boxes_start_empty !== true) return [];
   var out = [];
   for (var i = 0; i < NORMAL_RESULT_RULES.length; i++) {
     var r = NORMAL_RESULT_RULES[i], st = NORMAL_RESULT_STEP[r.id];
-    if (st && ((V.sectionReliability && V.sectionReliability[st]) || (V.sectionStatus && V.sectionStatus[st] && V.sectionStatus[st].state === "not_done"))) continue;
+    if (st && !normalReadingTrusted(V, st)) continue;
     try { if (r.test(V)) out.push(r); } catch (e) { /* a malformed box is not a normal result */ }
   }
   return out;
@@ -329,6 +335,6 @@ function applyNormalResults(results, tokens, V, condOf) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { applyExclusions: applyExclusions, applyNormalResults: applyNormalResults,
+  module.exports = { applyExclusions: applyExclusions, applyNormalResults: applyNormalResults, normalReadingTrusted: normalReadingTrusted,
     normalResultsFired: normalResultsFired, NORMAL_RESULT_RULES: NORMAL_RESULT_RULES };
 }

@@ -94,6 +94,33 @@ test("a vision complaint with a normal eye suggests the next tests", () => {
   assert.strictEqual(w(), null, "a corneal scar may explain the blur");
 });
 
+test("the blur work-up redoes an untrusted part and skips a declined one (v1.19.97)", () => {
+  const ctx = P.eng.context, fs = require("fs"), vm = require("vm");
+  for (const f of ["js/dom-escape.js", "js/section-status.js", "js/ui-advisory.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f });
+  const b = P.build({ name: "x", req: ["gradual_blur"], sup: [], con: [], temporal: [] });
+  ["od", "os"].forEach((e) => {
+    Object.assign(b.V.sl[e], { cornea: "Clear", ns: "0", c: "0", psc: "0" });
+    b.V.fun = b.V.fun || {}; b.V.fun[e] = Object.assign(b.V.fun[e] || {}, { mac: "Normal foveal reflex", periph: "Flat, no breaks" });
+  });
+  b.V.engine_tokens = ["gradual_blur"];
+  ctx.P = { age: "52" };
+  b.V.va.od_bva = "6/6"; b.V.va.os_bva = "6/6";
+  b.V.pupil = Object.assign(b.V.pupil || {}, { rapd: "None" });
+  b.V.neuro = Object.assign(b.V.neuro || {}, { amsler: "Normal" });
+  Object.assign(b.V.inv, { vf_md_od: "-1", vf_md_os: "-1", oct_cst_od: "270", oct_cst_os: "268" });
+  b.V.bv = Object.assign(b.V.bv || {}, { npc_b: "6" }); b.V.sl.od.but = "12"; b.V.sl.os.but = "12";
+  const w = () => ctx.blurWorkup(b.V);
+  assert.strictEqual(w().next, null);
+  b.V.sectionReliability = { investigations: { reason: "Fixation losses or false responses" } };
+  assert.match(w().next.label, /^Visual field/, "a field marked unreliable is not done");
+  assert.match(w().next.note, /marked unreliable .*repeat it/);
+  b.V.sectionReliability = {};
+  b.V.pupil.rapd = ""; b.V.sectionStatus = { pupil: { state: "not_done", reason: "Unable to cooperate" } };
+  assert.strictEqual(w().next, null, "a declined part is not offered as next");
+  assert.match(ctx.blurWorkupHtml(b.V), /Not finished:.*Pupils/);
+  assert.doesNotMatch(ctx.blurWorkupHtml(b.V), /All done and normal/);
+});
+
 test("the way clinicians in India write reduced vision is read (live check, v1.19.89)", () => {
   const vm = require("vm"), c = P.eng.context;
   for (const s of ["diminution of vision", "diminishion of vision both eyes", "cannot see clearly", "decrease in vision"]) {

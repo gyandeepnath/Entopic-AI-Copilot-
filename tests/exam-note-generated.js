@@ -50,10 +50,10 @@ const PARTS = {
    beside a finding of that part in either eye. */
 const SHARED = {
   pupil: { normal: ["no RAPD", "RAPD negative", "no APD"], abnormal: ["RAPD", "RAPD +ve", "Marcus Gunn pupil"], boxes: [["pupil.rapd", "None"]] },
-  motility: { normal: ["EOM full", "full eye movements", "motility full"], abnormal: ["abduction deficit", "restricted upgaze", "nystagmus", "sixth nerve palsy"], boxes: [["mot.versions", "Full"], ["mot.ductions", "Full"]] },
-  align: { normal: ["ortho", "cover test ortho", "orthophoria"], abnormal: ["esotropia", "exotropia", "XT 20", "exophoria"], boxes: [["bv.ct_type_d", "Orthophoria"], ["bv.ct_type_n", "Orthophoria"]] },
+  motility: { normal: ["EOM full", "full eye movements", "motility full"], abnormal: ["abduction deficit", "restricted upgaze", "nystagmus", "sixth nerve palsy", "limited adduction", "elevation -2"], boxes: [["mot.versions", "Full"], ["mot.ductions", "Full"]] },
+  align: { normal: ["ortho", "cover test ortho", "orthophoria"], abnormal: ["esotropia", "exotropia", "XT 20", "exophoria", "esotropia 15 PD", "constant exotropia"], boxes: [["bv.ct_type_d", "Orthophoria"], ["bv.ct_type_n", "Orthophoria"]] },
   colour: { normal: ["Ishihara 17/17", "colour vision normal"], abnormal: ["Ishihara 9/17", "colour vision defective"], boxes: [["neuro.cv.status", "Normal"]] },
-  amsler: { normal: ["Amsler normal"], abnormal: ["Amsler distortion", "metamorphopsia", "distorted Amsler"], boxes: [["neuro.amsler", "Normal"]] }
+  amsler: { normal: ["Amsler normal"], abnormal: ["Amsler distortion", "metamorphopsia", "distorted Amsler", "Amsler scotoma"], boxes: [["neuro.amsler", "Normal"]] }
 };
 function sharedCase(r) {
   const s = pick(r, Object.keys(SHARED)), P = SHARED[s], ew = pick(r, EYES.filter((x) => !/:$/.test(x[0])));
@@ -61,7 +61,7 @@ function sharedCase(r) {
   const N = withEye(r, pick(r, P.normal), nEye), Atext = pick(r, P.abnormal), A = withEye(r, Atext, aEye);
   const join = pick(r, [", ", ". ", "; ", "\n", " and "]);
   const note = withA ? (r() < 0.5 ? N + join + A : A + join + N) : N;
-  return { note, shared: s, nEye, withA, Atext };
+  return { note, shared: s, nEye, withA, Atext, aSide: aEye === ew[0] ? "od" : aEye === ew[1] ? "os" : "" };
 }
 function checkShared(parse, c) {
   const r = parse(c.note), at = {}, bad = [];
@@ -69,7 +69,13 @@ function checkShared(parse, c) {
   const listed = r.unread.map((u) => u.text).join(" | ");
   const may = (c.nEye === "" || c.nEye === "OU") && !c.withA;
   for (const [p, v] of SHARED[c.shared].boxes) if (at[p] === v && !may) bad.push("shared normal " + p + "=" + v + " written for " + JSON.stringify(c.note));
-  if (c.withA && !Object.keys(at).some((p) => /^pupil\.rapd$/.test(p) && at[p] !== "None") && listed.toLowerCase().indexOf(c.Atext.toLowerCase()) < 0) bad.push("the finding " + JSON.stringify(c.Atext) + " was neither written nor listed");
+  /* v1.19.97: a one-eye finding may now be written: to its own box, for the eye named, never the other. */
+  const ABN = { "pupil.rapd": (v) => v !== "None", "mot.notes": () => true, "mot.ductions": (v) => v !== "Full", "bv.ct_d": () => true, "bv.ct_n": () => true, "bv.ct_lat": () => true, "neuro.amsler": (v) => v !== "Normal", "neuro.notes": () => true };
+  const wroteA = Object.keys(at).filter((p) => ABN[p] && ABN[p](at[p]));
+  if (c.withA && !wroteA.length && listed.toLowerCase().indexOf(c.Atext.toLowerCase()) < 0) bad.push("the finding " + JSON.stringify(c.Atext) + " was neither written nor listed");
+  const other = c.aSide === "od" ? /\bOS\b|left eye/i : c.aSide === "os" ? /\bOD\b|right eye/i : null;
+  if (c.withA && other) wroteA.forEach((p) => { if (other.test(at[p])) bad.push("the finding " + JSON.stringify(c.Atext) + " written for the other eye: " + p + "=" + at[p] + " in " + JSON.stringify(c.note)); });
+  if (c.withA && !c.aSide) wroteA.forEach((p) => { if (/\(O[DSU]\)|right eye|left eye/i.test(at[p])) bad.push("no eye named, yet " + p + "=" + at[p] + " in " + JSON.stringify(c.note)); });
   return { bad, at, listed };
 }
 

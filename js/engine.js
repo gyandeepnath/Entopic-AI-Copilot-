@@ -399,7 +399,7 @@ function collectTokens(visit, patient) {
     var _iopHigh = clinThreshold("iop_high", 21);
     addFact((iopMax > _iopHigh ? ["high_iop"] : [])
       .concat(iopMax > clinThreshold("iop_very_high", 30) ? ["very_high_iop"] : []));
-    if (iopMax > 0 && iopMax <= _iopHigh) addToken("normal_iop");
+    if (iopMax > 0 && iopMax <= _iopHigh && (typeof normalReadingTrusted !== "function" || normalReadingTrusted(V, "iop"))) addToken("normal_iop");   /* an untrusted or not-done IOP is never a normal one (v1.19.97) */
   }
 
   /* CCT / Pachymetry, per eye the value the report shows (decision 43): Pachymetry
@@ -762,7 +762,7 @@ function collectTokens(visit, patient) {
   if (V.inv) {
     /* OCT RNFL */
     var rnflOd = parseFloat(V.inv.oct_rnfl_od) || 0;
-    var rnflOs = parseFloat(V.inv.oct_rnfl_os) || 0;
+    var rnflOs = parseFloat(V.inv.oct_rnfl_os) || 0;   if (Math.max(parseFloat(V.inv.oct_cst_od) || 0, parseFloat(V.inv.oct_cst_os) || 0) >= clinThreshold("cst_thickened", 320)) addToken("retinal_thickening");   /* a thickened central macula (v1.19.97) */
     var _rnflT = clinThreshold("rnfl_thin", 80);
     if ((rnflOd > 0 && rnflOd < _rnflT) || (rnflOs > 0 && rnflOs < _rnflT)) {
       addFact(["RNFL_thinning", "field_defect"]);
@@ -1602,7 +1602,7 @@ function computeNudges(results, tokens, visit, patient) {
   var V = engineVisitView(visit);
   var P = enginePatientView(patient);
   var nudges = [];
-  var done = new Set(V.completed);
+  var done = new Set((V.completed || []).filter(function (st) { return typeof normalReadingTrusted !== "function" || normalReadingTrusted(V, st); }));   /* untrusted or declined: said so below (v1.19.97) */
   var added = Object.create(null);
 
   function addNudge(msg, target) {
@@ -1672,7 +1672,7 @@ function computeNudges(results, tokens, visit, patient) {
     }
   }
 
-  return nudges.slice(0, 6);
+  return (typeof nudgesForNotDone === "function" ? nudgesForNotDone(nudges, V) : nudges).slice(0, 6);   /* a declined step says so (v1.19.97) */
 }
 
 

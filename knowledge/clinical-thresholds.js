@@ -426,6 +426,18 @@ var CLINICAL_THRESHOLDS = {
           "asserting a FUNCTIONAL finding that was never tested. A reviewer " +
           "should decide whether that second token belongs here."
   },
+  cst_thickened: {
+    v: 320, unit: "µm", op: ">=",
+    what: "OCT central subfield thickness (either eye) at or above which a thickened macula is recorded",
+    emits: ["retinal_thickening"],
+    where: "token derivation — investigations",
+    src: "", status: "UNVERIFIED",
+    note: "Proposed source, for a reviewer to read and sign: Baker CW et al. (DRCR Retina Network, Protocol V), " +
+          "JAMA 2019;321(19):1880-1894, doi:10.1001/jama.2019.5790. Device norms differ. 320 µm is the highest of the trial's centre-involved oedema cut-offs (Spectralis, men), " +
+          "so it is at or above the cut-off on every device it used; a lower reading can still be oedema on another device. " +
+          "It only raises macular oedema (a test result there); no condition lists it against itself, and nothing urgent is lowered. " +
+          "The cut-offs by device are as recalled from the trial's methods and need a reviewer to confirm against the paper."
+  },
   vf_md_defect: {
     v: -3, unit: "dB", op: "<",
     what: "Visual field mean deviation below which a field defect is recorded",

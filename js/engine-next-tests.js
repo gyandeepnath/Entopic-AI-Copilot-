@@ -299,8 +299,61 @@ function computeNextTests(results, tokens) {
       confirms: confirmNames,
       excludes: excludeNames,
       isTest: nfo.isTest,
-      target: target
+      target: target,
+      partNote: (typeof sectionNoteForStep === "function" && typeof V !== "undefined") ? sectionNoteForStep(V, target) : ""   /* declined or untrusted part (v1.19.97) */
     });
   }
   return out;
+}
+
+/* SUGGESTED NEXT, FOR A PART NOT DONE OR NOT TRUSTED (v1.19.97). The engine
+   suggests a step until it is finished. A step the patient declined, or one
+   the clinician could not do, is not simply "still to do": the suggestion says
+   so, with its reason, and offers another way where there is a sound one.
+   The other way never replaces the step; the text says it estimates. A step
+   whose results are marked unreliable is suggested again, as a repeat.
+   NEEDS_CLINICAL_REVIEW: the alternatives below. */
+var NOT_DONE_ALTERNATIVE = {
+  gonioscopy: { m: "estimate the angle with Van Herick at the slit lamp, or anterior segment OCT (neither replaces gonioscopy)", t: "slit_lamp",
+    had: function (v) { return ["od", "os"].every(function (e) { return v.sl && v.sl[e] && String(v.sl[e].vh || "").trim(); }); },
+    hadM: "Van Herick is recorded; anterior segment OCT if the angle is still in doubt (neither replaces gonioscopy)", hadT: "investigations" },
+  iop: { m: "try a non-contact or rebound tonometer", t: "iop" },
+  dilation: { m: "an undilated view of the disc and macula, or non-mydriatic fundus photography", t: "fundus" },
+  fundus: { m: "an undilated view of the disc and macula, or non-mydriatic fundus photography", t: "fundus" },
+  refraction: { m: "objective refraction (retinoscopy or autorefraction)", t: "refraction" },
+  slit_lamp: { m: "a torch (penlight) examination of the front of the eye", t: "slit_lamp" },
+  investigations: { m: "confrontation fields as a screen, and OCT if a field test cannot be done", t: "neuro" }
+};
+var _NOT_DONE_WITH_ALT = /declined|unable|cooperat|equipment|contraindicat/i;
+function nudgesForNotDone(nudges, visit) {
+  var v = visit || (typeof V !== "undefined" ? V : null);
+  if (!v || !Array.isArray(nudges) || typeof sectionStatusRaw !== "function") return nudges;
+  var keep = [], late = [];
+  nudges.forEach(function (n) {
+    if (!n || !n.t) { keep.push(n); return; }
+    if (sectionStatusRaw(v, n.t) === "not_done") {
+      var why = sectionStatusReason(v, n.t) || "Not assessed", alt = NOT_DONE_ALTERNATIVE[n.t];
+      if (/not clinically indicated/i.test(why)) return;   /* the clinician's call: not suggested again */
+      var useAlt = alt && _NOT_DONE_WITH_ALT.test(why), had = useAlt && alt.had && alt.had(v);
+      late.push({ m: sectionLabel(n.t) + " not done (" + why + ")" + (useAlt ? (had ? ". " + alt.hadM : ". Instead: " + alt.m) : ""), t: useAlt ? (had ? alt.hadT : alt.t) : n.t, notDone: true, was: n.m });
+      return;
+    }
+    var un = sectionUnreliable(v, n.t);
+    if (un) { keep.push({ m: "Repeat: " + n.m + " (last result marked unreliable: " + un.toLowerCase() + ")", t: n.t, repeat: true, was: n.m }); return; }
+    keep.push(n);
+  });
+  return keep.concat(late);
+}
+/* One line for a suggested test whose part was not done or not trusted, for
+   the Check next list (v1.19.97). "" when the part is neither. */
+function sectionNoteForStep(visit, step) {
+  var v = visit || (typeof V !== "undefined" ? V : null);
+  if (!v || !step || typeof sectionStatusRaw !== "function") return "";
+  if (sectionStatusRaw(v, step) === "not_done") {
+    var why = sectionStatusReason(v, step) || "Not assessed", alt = NOT_DONE_ALTERNATIVE[step];
+    if (!(alt && _NOT_DONE_WITH_ALT.test(why))) return sectionLabel(step) + " not done (" + why + ")";
+    return sectionLabel(step) + " not done (" + why + "). " + (alt.had && alt.had(v) ? alt.hadM : "Instead: " + alt.m);
+  }
+  var un = sectionUnreliable(v, step);
+  return un ? "Last " + sectionLabel(step) + " result marked unreliable (" + un.toLowerCase() + "): repeat it" : "";
 }

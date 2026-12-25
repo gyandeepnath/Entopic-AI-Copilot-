@@ -5,6 +5,15 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.97 / KB 1.19.44 — untrusted and declined results, one-eye notes, thickened macula
+
+- A pressure marked unreliable or not done no longer counts as a normal pressure, so it can no longer lower glaucoma. Every other normal result already skipped such parts; they now share one check.
+- A test the patient declined is shown as declined in Suggested next and Check next, with another way where one is sound (Van Herick or anterior segment OCT for gonioscopy, a rebound or non-contact tonometer for pressure, an undilated view or photography for the fundus). A test judged not indicated is not suggested again. A part marked unreliable is suggested again as a repeat.
+- The blur work-up counts an unreliable part as not done and skips a declined one, and says what was not finished instead of 'all done and normal'.
+- Exam notes: a one-eye eye movement deficit, a squint (with its size, distance or near, constant or intermittent, or alternating) and an abnormal Amsler grid are written to their boxes for the eye named. A finding with no eye named is written without an eye, never as both. A finding said to be resolved, recovered or old is read as a past one.
+- An OCT central macular thickness of 320 µm or more is read as a thickened macula. Its cut-off waits for a clinician's sign-off.
+
+---
 ## v1.19.96 / KB 1.19.44 — notes box: no one-eye normal in a box kept for both eyes; reads RAPD LE, PERRLA and field defects
 
 - Exam notes: a normal given for one eye no longer fills a box that holds one value for both eyes (RAPD, eye movements, cover test, colour vision, Amsler grid). Such a box takes a normal only when the note gives it for both eyes or names no eye, and nothing in the note speaks against that part in either eye. "No RAPD RE, RAPD LE" now records RAPD in the left eye.

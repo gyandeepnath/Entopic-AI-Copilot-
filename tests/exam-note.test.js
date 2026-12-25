@@ -272,7 +272,9 @@ test("a one-eye normal never fills a box kept for both eyes (v1.19.96)", () => {
   assert.strictEqual(writes("No RAPD RE, RAPD LE")["pupil.rapd"], "OS");
   for (const t of ["EOM full. Abduction deficit LE", "Cover test ortho. LE esotropia", "Amsler normal RE, distorted LE", "Ishihara normal RE", "No RAPD OD"]) {
     const at = writes(t);
-    for (const p of ["mot.versions", "mot.ductions", "bv.ct_type_d", "bv.ct_type_n", "neuro.amsler", "neuro.cv.status", "pupil.rapd"]) assert.ok(!(p in at), t + " wrote " + p);
+    /* v1.19.97: the abnormal side may now be written; the normal never is. */
+    const NORMAL = { "mot.versions": "Full", "mot.ductions": "Full", "bv.ct_type_d": "Orthophoria", "bv.ct_type_n": "Orthophoria", "neuro.amsler": "Normal", "neuro.cv.status": "Normal", "pupil.rapd": "None" };
+    for (const p in NORMAL) assert.notStrictEqual(at[p], NORMAL[p], t + " wrote " + p + "=" + at[p]);
   }
   const ok = writes("No RAPD. EOM full. Ortho. Amsler normal OU. Ishihara 17/17");
   assert.deepStrictEqual([ok["pupil.rapd"], ok["mot.versions"], ok["bv.ct_type_d"], ok["neuro.amsler"], ok["neuro.cv.status"]], ["None", "Full", "Orthophoria", "Normal", "Normal"]);
@@ -289,4 +291,46 @@ test("RAPD LE, PERRLA and a field defect are read into their boxes (v1.19.96)", 
   /* The engine reads the field pattern box. */
   run("V = blankVisit(); V.inv.vf_pattern = 'Arcuate defect (OS)'; runDiagnosticEngine();");
   assert.ok(run("V.engine_tokens.indexOf('field_defect') >= 0"));
+});
+
+test("one-eye eye movement, squint and Amsler findings are written to their boxes (v1.19.97)", () => {
+  const at = (t) => { const o = {}; parse(t).fills.forEach((f) => { o[f.path] = f.value; }); return o; };
+  let a = at("No RAPD RE, RAPD LE. Pupils PERRLA. EOM full. Abduction deficit LE. Cover test ortho. LE esotropia. Amsler normal RE, distorted LE. VF LE arcuate defect.");
+  assert.strictEqual(a["pupil.rapd"], "OS");
+  assert.strictEqual(a["mot.ductions"], "Limited");
+  assert.strictEqual(a["mot.notes"], "Abduction deficit (OS)");
+  assert.strictEqual(a["bv.ct_lat"], "Left eye");
+  assert.strictEqual(a["bv.ct_d"], "Esotropia");
+  assert.ok(!a["bv.ct_type_d"], "no orthophoria and no guessed type");
+  assert.strictEqual(a["neuro.amsler"], "Distortion");
+  assert.strictEqual(a["neuro.notes"], "Amsler grid: distortion (OS)");
+  assert.ok(!("mot.versions" in a));
+  a = at("Constant left esotropia 20 PD at distance.");
+  assert.deepStrictEqual([a["bv.ct_d"], a["bv.ct_lat"], a["bv.ct_type_d"]], ["20 eso", "Left eye", "Constant tropia"]);
+  a = at("Intermittent exotropia RE 25 PD near.");
+  assert.deepStrictEqual([a["bv.ct_n"], a["bv.ct_lat"], a["bv.ct_type_n"]], ["25 exo", "Right eye", "Intermittent tropia"]);
+  assert.strictEqual(at("Alternating esotropia.")["bv.ct_lat"], "Alternating");
+  assert.deepStrictEqual(at("Esotropia."), {}, "a squint needs its eye, unless it alternates");
+  assert.deepStrictEqual(at("No abduction deficit."), {});
+  assert.deepStrictEqual(at("No esotropia."), {});
+  assert.strictEqual(at("Amsler grid scotoma RE.")["neuro.amsler"], "Scotoma");
+  assert.deepStrictEqual(at("Central scotoma LE."), {}, "a scotoma with no test named is not put in the Amsler box");
+});
+
+test("a finding with no eye named is written without an eye, never as both eyes (v1.19.97)", () => {
+  const at = (t) => { const o = {}; parse(t).fills.forEach((f) => { o[f.path] = f.value; }); return o; };
+  assert.strictEqual(at("Abduction deficit.")["mot.notes"], "Abduction deficit");
+  assert.strictEqual(at("VF arcuate defect.")["inv.vf_pattern"], "Arcuate defect");
+  assert.strictEqual(at("Full eye movements OU, abduction deficit.")["mot.notes"], "Abduction deficit");
+  assert.strictEqual(at("VF OU bitemporal hemianopia.")["inv.vf_pattern"], "Bitemporal hemianopia (OU)");
+});
+
+test("a finding said to be resolved, recovered or old is a past one (v1.19.97)", () => {
+  for (const t of ["VF LE arcuate defect resolved.", "Abduction deficit RE recovered.", "Old arcuate defect LE.", "RAPD LE no longer present."]) {
+    const r = parse(t);
+    assert.strictEqual(r.fills.length, 0, t);
+    assert.ok(r.unread.some((u) => /past/.test(u.why)), t);
+  }
+  const age = parse("55 years old. VA RE 6/6 LE 6/6.");
+  assert.ok(age.fills.some((f) => f.path === "va.od_un"), "an age is not a past finding");
 });

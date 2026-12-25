@@ -373,6 +373,7 @@ function renderAdvisory() {
         if (t.confirms && t.confirms.length) impact += '<span class="matched">supports ' + t.confirms[0] + (t.confirms.length > 1 ? ' +' + (t.confirms.length - 1) : '') + '</span>';
         if (t.excludes && t.excludes.length) impact += (impact ? ' · ' : '') + '<span class="missing">argues against ' + t.excludes[0] + (t.excludes.length > 1 ? ' +' + (t.excludes.length - 1) : '') + '</span>';
         if (impact) h += '<div style="font-size:.5rem">' + impact + '</div>';
+        if (t.partNote) h += '<div style="font-size:.5rem;color:var(--sv)">' + escHtml(t.partNote) + '</div>';
         h += '</div>';
       }
     } else {
@@ -593,10 +594,15 @@ function blurWorkup(V) {
   if (!corneaOk && ["od", "os"].some(function (e) { return V.sl && V.sl[e] && String(V.sl[e].cornea || "").trim(); })) return null;
   var age = (typeof P !== "undefined" && P && parseFloat(P.age)) || 0;
   var steps = BLUR_WORKUP.filter(function (s) { return !s.when || s.when(V, age, t); }).map(function (s) {
-    return { label: s.label, step: s.step, done: !!s.done(V), shown: s.shown && s.done(V) ? s.shown(V) : "" };
+    /* v1.19.97: a part marked unreliable is not done, and a declined part is not offered as next. */
+    var untrusted = typeof sectionUnreliable === "function" && !!sectionUnreliable(V, s.step);
+    var declined = typeof sectionStatusRaw === "function" && sectionStatusRaw(V, s.step) === "not_done";
+    return { label: s.label, step: s.step, done: !!s.done(V) && !untrusted, declined: declined,
+      note: (untrusted || declined) && typeof sectionNoteForStep === "function" ? sectionNoteForStep(V, s.step) : "",
+      shown: s.shown && s.done(V) ? s.shown(V) : "" };
   });
   if (!corneaOk) steps.unshift({ label: "Cornea at the slit lamp, both eyes (not recorded yet)", step: "slit_lamp", done: false, shown: "" });
-  var next = steps.filter(function (s) { return !s.done; })[0] || null;
+  var next = steps.filter(function (s) { return !s.done && !s.declined; })[0] || null;
   return { steps: steps, next: next, corneaOk: corneaOk };
 }
 function normalExamNote(V) {
@@ -613,9 +619,10 @@ function blurWorkupHtml(V) {
   w.steps.forEach(function (s) {
     var isNext = w.next && s.label === w.next.label;
     h += '<li>' + (s.done ? '✓ ' : '') + (isNext ? '<b>' : '') + e(s.label) + (isNext ? '</b> <button class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="nav(\'' + s.step + '\')">Go</button>' : '') +
-      (s.shown ? ' <span style="color:var(--sv)">(' + e(s.shown) + ')</span>' : '') + '</li>';
+      (s.shown ? ' <span style="color:var(--sv)">(' + e(s.shown) + ')</span>' : '') + (s.note ? ' <span style="color:var(--sv)">· ' + e(s.note) + '</span>' : '') + '</li>';
   });
-  h += '</ol>' + (w.next ? '' : '<div style="margin-top:4px"><b>All done and normal:</b> refer for electrodiagnostic tests (ERG, VEP) and to neuro-ophthalmology before a functional cause is considered, and record what was done.</div>');
+  var gaps = w.steps.filter(function (s) { return s.declined; });
+  h += '</ol>' + (w.next ? '' : gaps.length ? '<div style="margin-top:4px"><b>Not finished:</b> ' + e(gaps.map(function (s) { return s.label; }).join("; ")) + ' not done. Record it, or the reason it cannot be done, before a functional cause is considered.</div>' : '<div style="margin-top:4px"><b>All done and normal:</b> refer for electrodiagnostic tests (ERG, VEP) and to neuro-ophthalmology before a functional cause is considered, and record what was done.</div>');
   return h + '</div>';
 }
 

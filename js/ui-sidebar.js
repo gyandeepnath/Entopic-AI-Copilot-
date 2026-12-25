@@ -129,7 +129,7 @@ function renderSidebar() {
     V.nudges.forEach(function (n) {
       /* The engine suggests a step until it is finished with Continue. If it has
          been examined, say so rather than send the clinician back to look. */
-      var had = states[n.t] && states[n.t].cover === "full";
+      var had = !n.notDone && !n.repeat && states[n.t] && states[n.t].cover === "full";
       h += '<div class="nudge" onclick="sbGo(\'' + escAttrJs(n.t) + '\')">→ ' + escHtml(n.m) +
         (had ? ' ' + ssMarkHtml("full") + '<span class="ss-sr">, already examined</span>' : '') + '</div>';
     });
