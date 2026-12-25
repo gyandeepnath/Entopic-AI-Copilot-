@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.110 / KB 1.19.44 — a relative's symptom covers its first phrase only
+
+Typed complaints: a symptom a relative had now covers only its first phrase, so a symptom typed after it is read as today's ("maternal uncle had night blindness suddenly cannot see from left eye" keeps the sudden vision loss). When it is unclear whose a later symptom is, it is kept as today's. No alert, condition or sign-off changed.
+
+---
 ## v1.19.109 / KB 1.19.44 — Typed complaints: denials, past and family history, recent eye surgery and contact lenses
 
 Contracted denials and list denials read correctly; a past time or a relative's illness reaches only its own event, so today's symptom stays; lost or reduced sight within days counts as sudden; white pupil in a child; an eye that won't open; two new same-day alerts (red, painful or blurred eye within six weeks of eye surgery; painful red eye in a contact lens wearer), approved by the founder, register rows unsigned.

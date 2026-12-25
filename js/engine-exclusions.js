@@ -569,8 +569,8 @@ function _symVocab() {
   if (typeof SYM_CATS !== "undefined" && SYM_CATS) for (var g in SYM_CATS) for (var k in SYM_CATS[g]) add(SYM_CATS[g][k]);
   _SYM_VOCAB = v; return v;
 }
-var SYM_START = /^(?:severe|sudden\w*|red\w*|pain\w*|blur\w*|double|flash\w*|floater\w*|curtain|watering|watery|itch\w*|swell\w*|swollen|discharge|pus|can't|cannot|unable|lost|loss|losing|decreased|reduced|dim|white|droop\w*|bulg\w*|chemical|acid|lime|headache|worst|thunderclap|vomit\w*|nausea|photophobia|glare|halos?|distorted|straight|lines|eye|eyes|face|facial|mouth|deep|boring|terrible|unbearable|shadow|veil|temporary|vision|sight)$/i;
-var PHRASE_END = /^(?:pain\w*|vision|sight|eyesight|eyes?|loss|lights?|flash\w*|floaters?|redness|red|headache|discharge|pus|watering|watery|swelling|swollen|blur\w*|itch\w*|vomiting|nausea|droop\w*|bulging|protruding|out|face|lid|eyelid|wavy|bent|distorted|dim|black|dark|double|glare|halos?)$/i;
+var SYM_START = /^(?:chuna|gradual\w*|slowly|steadily|progressive\w*|getting|going|everything|vision|thick|pouring|jerking|darting|bulging|protruding|pushed|eyes?|part|half|portion|corner|something|everything|things|objects|upper|lower|lid|eyelid|eyeball|pupil|lots|thick|heavy|yellow|cleaning|can|not|seeing|see|blood|straight|lines|light|lights|bright|sensitive|suddenly|both|one|severe|sudden\w*|red\w*|pain\w*|blur\w*|double|flash\w*|floater\w*|curtain|watering|watery|itch\w*|swell\w*|swollen|discharge|pus|can't|cannot|unable|lost|loss|losing|decreased|reduced|dim|white|droop\w*|bulg\w*|chemical|acid|lime|headache|worst|thunderclap|vomit\w*|nausea|photophobia|glare|halos?|distorted|straight|lines|eye|eyes|face|facial|mouth|deep|boring|terrible|unbearable|shadow|veil|temporary|vision|sight)$/i;
+var PHRASE_END = /^(?:eyes|blindness|squint|dryness|glaucoma|cataracts?|pain\w*|vision|sight|eyesight|eyes?|loss|lights?|flash\w*|floaters?|redness|red|headache|discharge|pus|watering|watery|swelling|swollen|blur\w*|itch\w*|vomiting|nausea|droop\w*|bulging|protruding|out|face|lid|eyelid|wavy|bent|distorted|dim|black|dark|double|glare|halos?)$/i;
 /* Where a later phrase starts: the smallest cut after which both sides keep
    their own tokens, share none, and together keep them all, at a word that
    starts a symptom and not just after a joining word. */
@@ -681,6 +681,29 @@ function complaintPastSpans(sentence) {
 var REL_WORD = /\b(?:my\s+|our\s+|his\s+|her\s+)?(?:mother|father|mom|mum|dad|brother|sister|son|daughter|grandmother|grandfather|grandma|grandpa|granny|aunt|uncle|wife|husband|cousin|nephew|niece|parents?|siblings?|family)\b/gi;
 var REL_PAST = /^\s*(?:'s\s+)?(?:also\s+)?(?:had|has\s+had|was\s+diagnosed(?:\s+with)?|diagnosed(?:\s+with)?|died(?:\s+(?:of|from|with))?|passed\s+away(?:\s+(?:of|from|with))?|suffered(?:\s+from)?|history\s+of|h\/o|hx\s+of)\b/i;
 var REL_NOW = /^\s*(?:'s\s+)?(?:also\s+)?(?:has|have|with|suffers\s+from|suffering\s+from|is\s+on|got|gets|is\s+a\s+known\s+case\s+of)\b/i;
+/* Index of the first symptom word in `seg` (eye or side words before it count), or -1. */
+function _firstSymWord(seg) {
+  var V = _symVocab(), w = _words(seg, 0), f = -1;
+  for (var j = 0; j < w.length; j++) { var x = seg.slice(w[j][0], w[j][1]).replace(/[^a-z']/g, ""); if (x && V[x] && !GAP_OK.test(x)) { f = j; break; } }
+  while (f > 0 && GAP_OK.test(seg.slice(w[f - 1][0], w[f - 1][1]))) f--;
+  return f;
+}
+/* Where the first symptom phrase of `seg` ends and the next begins. */
+function _famCut(seg) {
+  var w = _words(seg, 0), A = _symTok(seg);
+  for (var e = 1; e < w.length; e++) {
+    var prev = seg.slice(w[e - 1][0], w[e - 1][1]);
+    if (!PHRASE_END.test(prev)) continue;
+    /* The word before ends a phrase; the next is no word that carries it on. */
+    if (/^(?:like|as|in|on|of|from|at|to|for|into|over|across|around|near|behind|since|which|that|when|while|after|before|during|than|is|was|are|were|been|being|for)$/i.test(seg.slice(w[e][0], w[e][1]))) continue;
+    var L = _symTok(seg.slice(0, w[e][0])), R = _symTok(seg.slice(w[e][0]));
+    /* The relative's part reads as in the whole; the rest may read better alone. */
+    if (L.length && R.length && L.every(function (k) { return A.indexOf(k) >= 0; })) return w[e][0];
+    /* Words in the patient's own voice after it are today's ("can't open my eye fully"). */
+    if (_sameSet(L, A) && !R.length && /\b(?:my|i|me|i'm|can'?t|cannot|unable|suddenly|today|now)\b/i.test(seg.slice(w[e][0]))) return w[e][0];
+  }
+  return -1;
+}
 function complaintFamilySpans(sentence, age) {
   var spans = [], m, childPatient = typeof age === "number" && isFinite(age) && age < 18;
   REL_WORD.lastIndex = 0;
@@ -691,9 +714,13 @@ function complaintFamilySpans(sentence, age) {
     var vEnd = m.index + m[0].length + (v || now)[0].length, rest = sentence.slice(vEnd);
     var sep = rest.match(FWD_SEP), lim = sep ? sep.index : rest.length, seg = rest.slice(0, lim);
     var A = _symTok(seg);
-    /* A relative with a symptom today ("my mother has sudden loss of vision") is kept. */
-    if (now && A.length && !_sameSet(_symTok(seg.replace(/^\s*\S+/, "")), A)) continue;
-    var end = complaintReachForward(seg, vEnd);
+    /* A relative with a symptom today ("my mother has sudden loss of vision",
+       "mother with eye pain") is a relative typing for the patient: kept. */
+    if (now && A.length && _firstSymWord(seg) === 0) continue;
+    /* A relative's symptom reaches its first phrase only; a later symptom is
+       today's ("uncle had night blindness suddenly cannot see from left eye"). */
+    var fc = A.length && _firstSymWord(seg) === 0 ? _famCut(seg) : -1;
+    var end = fc >= 0 ? vEnd + fc : complaintReachForward(seg, vEnd);
     spans.push([m.index, end]);
   }
   return spans;

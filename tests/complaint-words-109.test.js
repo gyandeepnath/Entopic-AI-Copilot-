@@ -221,3 +221,18 @@ test("a denial ends after the history it denies; a list of symptoms stays denied
   assert.ok(!p("no history of trauma or sudden vision loss").includes("sudden_vision_loss"));
   assert.ok(p("no pain, blurred vision").includes("blur"));
 });
+
+test("a relative's symptom covers its first phrase only; a later symptom is today's (v1.19.110)", () => {
+  const p = (cc) => C.parseComplaintText(cc, 60);
+  assert.ok(p("maternal uncle had night blindness suddenly cannot see from left eye").includes("sudden_vision_loss"));
+  assert.ok(p("mother had night blindness sudden loss of vision").includes("sudden_vision_loss"));
+  assert.ok(p("uncle had redness sudden loss of vision").includes("sudden_vision_loss"));
+  assert.ok(p("brother had eye pain a curtain over my eye").includes("curtain_vision"));
+  /* In doubt the vision loss stays: a false alert costs less than a missed one. */
+  assert.ok(p("mother had headache and sudden loss of vision").includes("sudden_vision_loss"));
+  assert.ok(p("brother had dry eyes can't open my eye fully").includes("ptosis"));
+  /* The relative's own symptom stays theirs. */
+  assert.ok(!p("mother had night blindness sudden loss of vision").includes("night_blindness"));
+  assert.deepEqual(p("mother had shadow coming across my vision like a curtain"), []);
+  assert.deepEqual(p("mother had glaucoma"), []);
+});
