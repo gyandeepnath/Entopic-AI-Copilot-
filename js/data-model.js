@@ -475,7 +475,7 @@ var SYM_CATS = {
     lid_sticking_morning: "Lids stuck together on waking",
     morning_stickiness:  "Morning stickiness",
     irritation:          "General irritation",
-    chronic_irritation:  "Persistent irritation"
+    chronic_irritation:  "Persistent irritation", red_patch: "Red patch or blood spot on the white of the eye"
   },
 
   /* ── 8. LID & PERIOCULAR ── */
@@ -506,7 +506,7 @@ var SYM_CATS = {
     localized_swelling:     "Localized swelling",
     proptosis:              "Bulging / protruding eye",
     lid_retraction:         "Upper lid pulled back (staring)",
-    anisocoria:             "Unequal pupil sizes"
+    anisocoria: "Unequal pupil sizes", lagophthalmos: "Cannot close the eye fully", dermatomal_rash: "Rash or blisters on the forehead, scalp or nose (one side)"
   },
 
   /* ── 9. FLOATERS & FLASHES ── */

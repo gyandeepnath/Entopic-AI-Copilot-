@@ -292,13 +292,13 @@ function parseComplaintText(text) {
   /* Vision */
   if (/\bblur|\bfuzzy|\bhaz[ey]/i.test(text))                                 t.push("blur");
   if (/\bdistance\b|\bfar away\b|\b(?:black|white)?board\b|\bdriving\b/i.test(text)) t.push("distance_blur");
-  if (/\bnear\b(?![-\s]?sight)|\breading\b|\bclose\b(?!\s+(?:my|his|her|their|both|one|the)?\s*(?:eyes?|lids?|them)\b)|\b(?:smart|cell|i)?phones?\b|\bbooks?\b/i.test(text)) t.push("near_blur");
+  if (/\bnear\b(?![-\s]?sight)|\breading\b|(?<!(?:can'?t|cannot|can not|unable to|not able to|won'?t|doesn'?t|does not|don'?t|not)\s+(?:fully\s+)?)\bclose\b(?!\s+(?:(?:my|his|her|their|both|one|the)\s+)?(?:(?:right|left|other|affected|bad)\s+)?(?:eyes?|eyelids?|lids?|them)\b)|\b(?:smart|cell|i)?phones?\b|\bbooks?\b/i.test(text)) t.push("near_blur");
   if (/\bdouble\b(?![-\s]?check)|\btwo of\b/i.test(text))                    t.push("diplopia");
   if (/\bstrain|\bfatigue|\btired\s+eyes?\b|\beyes?\s+(?:feel\s+|are\s+|get\s+|getting\s+)?tired\b/i.test(text)) t.push("asthenopia");
   if (/\bfluctuat|\bcomes and goes\b|\bvariable\b/i.test(text))              t.push("fluctuating_blur");
   /* Reduced vision in plain words (v1.14.1): "reduced vision" and "can't see
      properly" emitted nothing, so a typed complaint lost its main symptom. */
-  if (/\b(?:reduced|decreased|diminished|poor|low|weak|dim|dimness of|loss of|diminution of|diminishion of|decrease in|reduction (?:in|of)|drop in|fall in)\s+(?:vision|sight|eyesight|eye\s?sight)\b|\b(?:cannot|can ?not|unable to|not able to) see (?:well|clearly|properly)\b|\b(?:vision|sight|eyesight)\s+(?:is\s+|has\s+|got\s+)?(?:reduced|decreased|diminished|poor|low|weak|dim|gone down|going down|getting worse)\b|\bnot seeing (?:well|clearly|properly)\b|\bcan'?t see (?:well|clearly|properly)\b/i.test(text)) t.push("reduced_vision");
+  if (/\b(?:reduced|decreased|diminished|poor|low|weak|dim|dimness of|loss of|diminution of|diminishion of|decrease in|reduction (?:in|of)|drop in|fall in)\s+(?:vision|sight|eyesight|eye\s?sight)\b|\b(?:cannot|can ?not|unable to|not able to) see (?:well|clearly|properly)\b|(?<!(?:side|peripheral)\s)\b(?:vision|sight|eyesight)\s+(?:is\s+|has\s+(?:been\s+)?|got\s+|getting\s+|keeps\s+)?(?:\w+ly\s+)?(?:reduced|reducing|decreased|decreasing|diminished|diminishing|poor|low|weak|dim|dimming|gone down|going down|getting worse|worsening|deteriorating|dropping|less)\b|\bnot seeing (?:well|clearly|properly)\b|\bcan'?t see (?:well|clearly|properly)\b/i.test(text)) t.push("reduced_vision");
 
   /* Pain */
   /* (?!less) keeps "painless" from emitting pain; a HEADache is not eye pain */
@@ -307,7 +307,11 @@ function parseComplaintText(text) {
   if (/\bdry\b|\bdryness\b|\bdried\b/i.test(text))                             t.push("dryness");
   if (/\bitch/i.test(text))                                                    t.push("itching_dominant");
   /* \bred\b avoids matching "reduced" */
-  if (/\bred\b|\bredness\b|\bbloodshot\b|\bpink\b/i.test(text))               t.push("redness");
+  /* A red patch or blood spot on the white of the eye is its own complaint
+     (a subconjunctival haemorrhage), not a red eye (step 3, v1.19.108). */
+  var RED_PATCH = /\b(?:red|blood(?:y)?)\s+(?:patch|spot|blotch|clot|stain)(?:es|s)?\b(?![^.,;]{0,15}\b(?:eye)?lids?\b)|\bblood\s+(?:in|on)\s+(?:the\s+)?white\b|\bsubconj/gi;
+  if (RED_PATCH.test(text)) t.push("red_patch");
+  if (/\bred\b|\bredness\b|\bbloodshot\b|\bpink\b/i.test(text.replace(RED_PATCH, " ")))               t.push("redness");
   if (/\bgrit|\bsand(?:y|like)?\b|\bsand-like\b|\bscratchy\b|\bscratchiness\b|\bfeels?\s+scratch/i.test(text)) t.push("grittiness");
   if (/\bforeign body\b|\bsomething in\b/i.test(text))                         t.push("foreign_body_sensation");
 
@@ -355,12 +359,66 @@ function parseComplaintText(text) {
   if (/\bpus\b|\bgunk|\bmattering\b|(?<!(?:no|doesn't|does not|don't|do not|what's|what is|the|a)\s)\bmatter\b(?!\s+(?:of|to|what|which|how|much)\b)/i.test(text) ||
       (/\bdischarg/i.test(text) && (!stringy || /\b(?:yellow|green|thick)\w*\s+(?:\w+\s+)?discharg/i.test(text)))) t.push("purulent_discharge");
   if (/\bcrust|\bstuck\b.*\bmorning|\bstuck\s+(?:shut|together)|\bglued\b/i.test(text)) t.push("lid_crusting");
-  if (/\bdroop|\bptosis/i.test(text))                                          t.push("ptosis");
+  /* A drooping face is a facial palsy, not a drooping lid; "can't close my
+     eye" is the eye not closing, not near work (step 3, v1.19.108). */
+  var faceDroop = /\b(?:face|facial|mouth|cheek)\b[^.,;]{0,20}\bdroop|\bdroop\w*\s+(?:of\s+)?(?:the\s+|my\s+)?(?:face|mouth|cheek)|\bfacial\s+(?:palsy|paralysis|weakness)|\bbell'?s\s+palsy|\b(?:face|one side of (?:the |my )?face)\s+(?:is\s+|feels\s+)?(?:weak|paraly)/i.test(text);
+  if (faceDroop) t.push("facial_weakness");
+  if (/\bptosis/i.test(text) || (/\bdroop/i.test(text) && (!faceDroop || /\b(?:eye)?lids?\b/i.test(text)))) t.push("ptosis");
+  if (/\b(?:can'?t|cannot|can not|unable to|not able to|won'?t|doesn'?t|does not|don'?t|not)\s+(?:fully\s+|completely\s+)?close\b[^.,;]{0,25}\b(?:eyes?|eyelids?|lids?)\b|\b(?:eyes?|eyelids?|lids?)\s+(?:won'?t|doesn'?t|does not|do not|don'?t|not)\s+(?:fully\s+|completely\s+)?close\b|\blagophthalm/i.test(text)) t.push("lagophthalmos");
+  /* Brief loss of sight: "vision blacks out", "goes dark for a few seconds". */
+  if (/\b(?:vision|sight|eyes?|everything)\s+(?:goes|went|going|turns|turned|gets|got|keeps going)\s+(?:dark|black|grey|gray|blank)\b|\b(?:vision|sight|eyes?)\b[^.,;]{0,15}\b(?:black|grey|gray)(?:s|ing|ed)?\s+out\b|\b(?:black|grey|gray)(?:s|ing|ed)?\s+out\b[^.,;]{0,15}\b(?:vision|sight)\b|\b(?:temporary|transient|brief)\s+(?:loss|blackout|dimming)\s+of\s+(?:vision|sight)\b|\bamaurosis/i.test(text)) t.push("transient_vision_loss");
+  /* A one-sided rash on the forehead, scalp or nose (shingles). */
+  if (/\bshingles\b|\bzoster\b|\b(?:rash|blisters?|vesicles?|eruption)\b[^.,;]{0,30}\b(?:forehead|scalp|nose|temple|eyebrow|brow)\b|\b(?:forehead|scalp|temple)\b[^.,;]{0,20}\b(?:rash|blisters?|vesicles?)\b/i.test(text)) t.push("dermatomal_rash");
+  if (/\b(?:severe|terrible|intense|excruciating|unbearable|very bad|extreme)\s+(?:eye\s+)?pain\b|\bpain\b[^.,;]{0,12}\b(?:is\s+)?(?:severe|unbearable|excruciating)\b/i.test(text)) t.push("pain_severe");
+  /* Side vision, an injury, a chemical, closing one eye (step 3). */
+  if (/\b(?:side|peripheral)\s+vision\b|\bbump(?:s|ing)?\s+into\b/i.test(text))   t.push("peripheral_field_loss");
+  if (/\binjur|\btrauma\b|\b(?:hit|struck|poked|punched)\b[^.,;]{0,25}\beye|\beye\b[^.,;]{0,25}\b(?:hit|struck|poked|punched)\b|\b(?:ball|stick|stone|cracker|firework)\b[^.,;]{0,20}\b(?:in|into|on|hit)\b[^.,;]{0,10}\beye/i.test(text))
+    t.push(/\b(?:years?|long)\s+ago\b|\bold\s+injur|\bas a child\b|\bchildhood\b/i.test(text) ? "trauma_history" : "recent_eye_trauma");
+  if (/\bchemicals?\b|\bacid\b|\balkali|\bbleach\b|\bcement\b|\bchuna\b|\blime\b(?!\s+juice)/i.test(text))   t.push("chemical_splash");
+  if (/\b(?:clos|shut)\w*\s+one\s+eye\b/i.test(text))                              t.push("closing_one_eye");
+  /* "My glasses / power / number keeps changing": vision getting worse. */
+  if (/\b(?:glasses|specs|spectacles|power|prescription|number)\b[^.,;]{0,20}\bkeeps?\s+(?:on\s+)?chang|\bfrequent(?:ly)?\s+chang\w*\s+(?:of\s+)?(?:my\s+)?(?:glasses|specs|power|prescription|number)|\b(?:glasses|specs|power|prescription|number)\b[^.,;]{0,15}\bchang\w*\s+(?:often|frequently|every)/i.test(text)) t.push("progressive_blur");
   if (/\bnight\b.*\bvision|\bdark\b.*\bsee|\bnight[\s-]?blind/i.test(text))    t.push("night_blindness");
 
   return t;
 }
 
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* WORDS THAT NAME A KB FINDING (step 3, v1.19.108)                 */
+/*                                                                  */
+/* Two findings the knowledge base asks for were never produced by  */
+/* anything a clinician enters: "gradual blur" (Nuclear Sclerotic    */
+/* Cataract's required finding) and "blur after cataract surgery"    */
+/* (Posterior Capsular Opacification's). They are readings of what   */
+/* was entered, not new evidence: each is a token only, never a      */
+/* recorded fact of its own.                                         */
+/* ═══════════════════════════════════════════════════════════════ */
+var WORD_BLUR = ["blur", "reduced_vision", "distance_blur", "vision_hazy", "progressive_blur", "progressive_vision_loss", "reduced_contrast"];
+var WORD_GRADUAL = ["gradual_onset", "progressive", "progressive_blur", "progressive_vision_loss"];
+function engineWordTokens(tokens, facts, V) {
+  /* engineReadingTokens (which clears the list) runs only with an acuity
+     block; without one nothing this run came from a reading. */
+  if (!V || !V.va) READINGS_ACU = [];
+  READINGS_ACU = READINGS_ACU.filter(function (t) { return t !== "gradual_blur" && t !== "post_cataract_surgery_blur"; });
+  if (!Array.isArray(tokens)) return;
+  var has = function (t) { return tokens.indexOf(t) >= 0; };
+  /* Not added to the facts: the facts it reads are already there, and a
+     reading must not turn a fact the scorer sets aside (reduced vision)
+     into one a condition has to explain. */
+  /* Like an acuity reading, a word reading never pushes an urgent row off
+     the list (readingsDifferential runs the list once without it). */
+  function derive(tok) { if (!has(tok)) { tokens.push(tok); if (READINGS_ACU.indexOf(tok) < 0) READINGS_ACU.push(tok); } }
+  var blur = WORD_BLUR.filter(has);
+  /* Blur that came on gradually, or a progressive blur, is gradual blur. */
+  if (blur.length && WORD_GRADUAL.some(has) && !has("sudden_onset") && !has("sudden_vision_loss")) derive("gradual_blur");
+  /* Blur or glare in an eye that has had a cataract operation. */
+  var hx = V && V.hxO ? String(V.hxO.surgeries || "") + " " + String(V.hxO.notes || "") : "";
+  var cc = V && V.cc ? String(V.cc) : "";
+  var opBlur = blur.concat(has("glare") ? ["glare"] : []);
+  if (opBlur.length && (/\b(?:cataract|phaco\w*|sics|ecce|iol|lens implant|pseudophak\w*)\b/i.test(hx) ||
+      /\b(?:after|since|following)\s+(?:my\s+|the\s+)?(?:cataract|lens)\s+(?:operation|surgery|op)\b/i.test(cc))) derive("post_cataract_surgery_blur");
+}
 
 /* ═══════════════════════════════════════════════════════════════ */
 /* MEASURED READINGS → FINDINGS (v1.19.103)                        */
@@ -518,15 +576,103 @@ function readingsDifferential(tokens) {
   try { return _engineDifferential(tokens); } finally { READINGS_KEEP = null; }
 }
 function readingsKeptRows(results, shown) {
-  if (!READINGS_KEEP) return [];
   var have = {}; shown.forEach(function (r) { have[r.name] = true; });
-  return results.filter(function (r) { return READINGS_KEEP[r.name] && !have[r.name]; });
+  /* A row from the complaint alone starts low, so it never takes the place
+     of an urgent row: each such row shown lets one urgent row that it moved
+     past the eighth place stay on, below the eight (step 3). */
+  var fromC = shown.filter(function (r) { return r._scoreDetail && r._scoreDetail.fromComplaint; }).length;
+  var floor = typeof DX_FLOOR === "number" ? DX_FLOOR : 0.15;
+  var kept = fromC ? results.filter(function (r) { return r.urgent && !have[r.name] && r.score >= floor && !(r._scoreDetail && r._scoreDetail.fromComplaint); }).slice(0, fromC) : [];
+  kept.forEach(function (r) { have[r.name] = true; });
+  var all = READINGS_KEEP ? kept.concat(results.filter(function (r) { return READINGS_KEEP[r.name] && !have[r.name]; })) : kept;
+  all.forEach(function (r) { r._keptBelow = true; });   /* shown below the eight */
+  return all;
 }
 
 /* Next tests that only a reading can ask for. Called by computeNudges. */
-function readingNudges(nudges, V, P) {
+/* ═══════════════════════════════════════════════════════════════ */
+/* THE NEXT TEST FROM THE COMPLAINT (step 3, v1.19.108)             */
+/*                                                                  */
+/* Many common conditions are found by looking, not from the story: */
+/* a pterygium, an entropion, open-angle glaucoma, a vein occlusion. */
+/* No complaint should list them, but the complaint and the age      */
+/* should send the clinician to the test that finds them. Each row   */
+/* fires only while that step is not yet recorded. Ages come from    */
+/* the existing age tokens; no new cut-off is used.                  */
+/* ═══════════════════════════════════════════════════════════════ */
+function complaintNudges(V, tokens) {
+  if (!V || !Array.isArray(tokens)) return [];
+  var has = function (t) { return tokens.indexOf(t) >= 0; };
+  var any = function (l) { return l.some(has); };
+  var done = {};
+  (V.completed || []).forEach(function (st) { if (typeof normalReadingTrusted !== "function" || normalReadingTrusted(V, st)) done[st] = true; });
+  var out = [];
+  function add(when, step, m, t, urgent) { if (when && !done[step]) out.push({ m: m, t: t || step, urgent: !!urgent }); }
+  var older = has("age_over_40"), young = has("under_40_age") || has("paediatric_age");
+  /* Same-day matters first. */
+  add(has("headache") && any(["vomiting", "transient_vision_loss", "diplopia", "bilateral_transient_dimming"]), "fundus",
+    "Headache with vomiting, double vision or brief blackouts of vision: look at both optic discs today; swollen discs need same-day referral", "fundus", true);
+  add(has("facial_weakness"), "neuro",
+    "Facial weakness: check whether the forehead moves (a spared forehead points to a stroke, which needs emergency referral), whether the eye closes fully, and stain the cornea", "neuro", true);
+  add(any(["recent_eye_trauma", "high_speed_particle"]), "slit_lamp",
+    "After an injury: look for an open wound before pressing on the eye, then at the slit lamp look for blood in the front chamber (hyphema) and measure the pressure", "slit_lamp", true);
+  /* The test that finds the condition. */
+  add(has("dermatomal_rash"), "slit_lamp",
+    "Rash on the forehead or scalp: stain the cornea with fluorescein, test corneal sensation and look at the tip of the nose (Hutchinson sign)");
+  add(has("post_cataract_surgery_blur"), "slit_lamp",
+    "Blur after cataract surgery: look at the lens implant and the posterior capsule through a dilated pupil");
+  add(older && any(["gradual_blur", "glare"]), "slit_lamp",
+    "Gradual blur or glare: look at the lens through a dilated pupil (nuclear, cortical and posterior subcapsular opacity)");
+  add(any(["foreign_body_sensation", "grittiness", "irritation", "chronic_irritation", "watering", "burning", "dryness", "chronic_redness"]), "slit_lamp",
+    "Irritation, watering or a gritty feeling: at the slit lamp check the lash direction, whether a lid turns in or out, the lid margins and meibomian glands, and evert the upper lid; look at the conjunctiva for a pinguecula or pterygium");
+  add(any(["ptosis", "excess_lid_skin"]), "pupil",
+    "Drooping lid: measure the lid height, look for excess upper-lid skin, and check the pupils and eye movements (with a large pupil or limited movement, refer the same day)");
+  add(has("halos"), "gonioscopy",
+    "Haloes around lights: check how deep the angle is (van Herick, then gonioscopy), measure the pressure, and look at the cornea and lens");
+  add(any(["peripheral_field_loss", "tunnel_vision", "field_loss"]), "investigations",
+    "Loss of side vision: visual field test, eye pressure and both optic discs");
+  add(any(["reduced_vision", "blur", "distortion", "central_blur", "sudden_vision_loss", "vision_hazy"]) && (has("age_over_50") || has("hypertension_history") || has("diabetes_history")), "fundus",
+    "Reduced vision or distortion " + (has("diabetes_history") ? "with diabetes" : has("hypertension_history") ? "with high blood pressure" : "at this age") + ": examine the dilated fundus, the macula and the retinal veins and arteries");
+  add(has("hypertension_history") && !any(["reduced_vision", "blur", "distortion"]), "fundus",
+    "High blood pressure recorded: look at the retinal vessels (narrowed arteries, crossing changes, haemorrhages)");
+  add(young && any(["progressive_blur", "ghosting", "rapid_change"]), "refraction",
+    "Changing glasses or ghosting in a young patient: retinoscopy (look for a scissors reflex) and keratometry or corneal topography");
+  add(any(["unequal_vision", "suppression"]), "refraction",
+    "Vision unequal between the eyes: measure each eye, refract both (cycloplegic in a child) and compare them");
+  add(any(["near_strain", "headache_near", "eye_strain", "difficulty_reading", "double_vision_near", "intermittent_diplopia"]) || (has("near_blur") && !older), "bv",
+    "Strain or double vision at near: cover test at distance and near, near point of convergence and accommodation");
+  /* What the patient sees but only the exam can name (typed words only). */
+  var cc = String(V.cc || "").toLowerCase();
+  add(/\b(?:eye)?lash(?:es)?\b[^.,;]{0,20}\b(?:pok|rub|touch|prick|scratch|grow\w*\s+in|turn\w*\s+in)|\bingrow\w*\s+lash/.test(cc), "slit_lamp",
+    "Lashes touching the eye: check the lash direction and whether the lid turns in (entropion), and stain the cornea");
+  add(/\b(?:growth|flesh|fleshy|skin|membrane|layer|lump|swelling)\b[^.,;]{0,20}\b(?:on|over|in)\b[^.,;]{0,12}\b(?:eye|white|cornea|black part)\b/.test(cc), "slit_lamp",
+    "A growth on the eye: at the slit lamp look at the conjunctiva and the edge of the cornea (pinguecula, pterygium, or a raised or pigmented lesion that needs referral)");
+  add(/\byellow\w*\b[^.,;]{0,20}\b(?:patch|plaque|spot|lump|mark)\w*\b[^.,;]{0,20}\b(?:eye)?lids?\b|\bxanthelasma/.test(cc), "slit_lamp",
+    "Yellow patches on the lids: look at the lids for xanthelasma and suggest a blood cholesterol test");
+  /* Last: what the age or the family history asks for anyway. */
+  add(older || has("family_history_glaucoma"), "iop",
+    (has("family_history_glaucoma") ? "Family history of glaucoma" : "Age 40 or over") + ": measure the eye pressure and look at both optic discs (cup-to-disc ratio and rim), even with no symptoms");
+  /* One row per step, in the order above. */
+  var seen = {};
+  return out.filter(function (n) { if (seen[n.t]) return false; seen[n.t] = true; return true; });
+}
+
+/* The general lines a specific next test may replace. */
+var GENERAL_NUDGES = ["Slit lamp exam", "Slit lamp / tear film assessment", "Lens assessment (slit lamp)", "Measure IOP", "Perform gonioscopy",
+  "Assess optic disc", "Dilated fundus exam", "Visual field and OCT RNFL", "BV assessment", "Cover test", "Assess binocular status (cover test, stereo)",
+  "Neuro-ophthalmic assessment", "Check pupils / RAPD", "Complete refraction", "Consider cycloplegic refraction at this age"];
+function readingNudges(nudges, V, P, tokens) {
   if (!V || !Array.isArray(nudges)) return nudges;
   var out = nudges.slice(), first = [];
+  /* The next test from the complaint: a specific line replaces the general
+     line for the same step ("Slit lamp exam"); same-day ones go first. */
+  complaintNudges(V, tokens).forEach(function (n) {
+    var i = -1, mine = false;
+    for (var k = 0; k < out.length; k++) if (out[k] && out[k].t === n.t) { i = k; mine = GENERAL_NUDGES.indexOf(out[k].m) >= 0; break; }
+    if (n.urgent) { if (i >= 0 && mine) out.splice(i, 1); first.push({ m: n.m, t: n.t, severe: true }); }
+    else if (i >= 0) { if (mine) out[i] = { m: n.m, t: n.t }; }   /* a specific line already there (steroids) stays */
+    else out.push({ m: n.m, t: n.t });
+  });
   var has = function (t) { return out.some(function (n) { return n && n.t === t; }) || first.some(function (n) { return n.t === t; }); };
   /* Severe loss in an eye: what to do now, whatever else is entered. */
   if (READINGS_AWAITING_ON && V.va && !_rdNotDone(V, "va")) {

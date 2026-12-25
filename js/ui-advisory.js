@@ -334,6 +334,10 @@ function renderAdvisory() {
       if (d.lessLikelyGiven) {
         h += '<div class="dx-evidence"><span class="missing">Less likely given ' + escH(d.lessLikelyGiven) + '</span></div>';
       }
+      /* On the list from the complaint alone (step 3): what would confirm it. */
+      if (d.fromComplaint) {
+        h += '<div class="dx-evidence"><span class="missing">From the complaint alone' + (d.fromComplaint.length ? '; confirm with: ' + _inWords(d.fromComplaint.slice(0, 3)) : '') + '</span></div>';
+      }
       /* Lowered by a normal result that was entered (stage 8a). */
       if (d.lowerGivenNormal) {
         h += '<div class="dx-evidence"><span class="missing">' + (d.urgent ? 'Kept on the list although you recorded ' : 'Lowered: you recorded ') + escH(d.lowerGivenNormal) + '</span></div>';

@@ -22,7 +22,8 @@
   },
   "Painless gradual blur (distance), age 8": {
     "top3": [
-      "Myopia 58"
+      "Myopia 58",
+      "Nuclear Sclerotic Cataract 18"
     ],
     "alerts": []
   },
@@ -58,7 +59,8 @@
   },
   "Painless gradual blur (distance), age 25": {
     "top3": [
-      "Myopia 51"
+      "Myopia 51",
+      "Nuclear Sclerotic Cataract 32"
     ],
     "alerts": []
   },
@@ -94,6 +96,7 @@
   },
   "Painless gradual blur (distance), age 45": {
     "top3": [
+      "Nuclear Sclerotic Cataract 58",
       "Myopia 51"
     ],
     "alerts": []
@@ -131,6 +134,7 @@
   },
   "Painless gradual blur (distance), age 68": {
     "top3": [
+      "Nuclear Sclerotic Cataract 62",
       "Myopia 51"
     ],
     "alerts": []

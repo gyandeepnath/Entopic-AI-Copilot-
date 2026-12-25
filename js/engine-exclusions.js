@@ -406,7 +406,7 @@ function applyNormalResults(results, tokens, V, condOf) {
     var r = results[k], c = condOf ? condOf(r.name) : null;
     if (!c) continue;
     var defining = [].concat(c.req || [], c.tests || []);
-    (c.alt_req || []).forEach(function (a) { defining = defining.concat(a || []); });
+    (c.alt_req || []).concat(c.complaint_req || []).forEach(function (a) { defining = defining.concat(a || []); });
     var factor = 1, why = [];
     for (var f = 0; f < fired.length; f++) {
       var ag = fired[f].against;
@@ -415,7 +415,7 @@ function applyNormalResults(results, tokens, V, condOf) {
          Cataract rests on blur and glare); a clear lens still bears on them. */
       /* The general rule goes by the condition's own required and supporting
          findings only: a test to check (c.tests) is not what defines it. */
-      var defs = fired[f].general ? [].concat(c.req || [], [].concat.apply([], c.alt_req || [])) : defining;
+      var defs = fired[f].general ? [].concat(c.req || [], [].concat.apply([], (c.alt_req || []).concat(c.complaint_req || []))) : defining;
       var inDef = ag.some(function (t) { return defs.indexOf(t) >= 0; }) ||
         (!!fired[f].alsoLens && /cataract/i.test(c.name) && !/surgery|after|post|pseudophak|aphak|retained|fragment|iol/i.test(c.name) && /lens/i.test(c._domain || c.domain || ""));
       var inSup = !inDef && ag.some(function (t) { return (c.sup || []).indexOf(t) >= 0; });

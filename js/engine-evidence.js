@@ -96,7 +96,7 @@ var MED_RISK_TOKENS = { raised_iop_risk: 1, angle_closure_risk: 1, toxic_optic_r
                         ifis_risk: 1, macular_screening_needed: 1 };
 function engineConditionListsToken(cond, t) {
   if (!cond) return false;
-  var lists = [cond.req, cond.sup, cond.tests].concat(Array.isArray(cond.alt_req) ? cond.alt_req : []);
+  var lists = [cond.req, cond.sup, cond.tests].concat(Array.isArray(cond.alt_req) ? cond.alt_req : [], Array.isArray(cond.complaint_req) ? cond.complaint_req : []);
   for (var i = 0; i < lists.length; i++) if (lists[i] && lists[i].indexOf(t) >= 0) return true;
   return false;
 }
@@ -421,8 +421,21 @@ if (typeof module !== "undefined" && module.exports) {
 /* Conditions without alt_req are scored exactly as before.         */
 /* ═══════════════════════════════════════════════════════════════ */
 function conditionReqRoutes(cond) {
-  return [cond.req || []].concat(Array.isArray(cond.alt_req) ? cond.alt_req : []);
+  return [cond.req || []].concat(Array.isArray(cond.alt_req) ? cond.alt_req : [], Array.isArray(cond.complaint_req) ? cond.complaint_req : []);
 }
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* ROUTES FROM THE COMPLAINT ALONE (step 3, v1.19.108)              */
+/*                                                                  */
+/* complaint_req lists routes made only of what the patient says     */
+/* (symptoms, history). Dry eye from burning with grittiness, before */
+/* any tear-film test, is one. Such a route puts the condition on    */
+/* the list, but it starts lower than the same condition met by its  */
+/* own required findings, and the row says which findings would      */
+/* confirm it. The founder signs each route like any other content.  */
+/* ═══════════════════════════════════════════════════════════════ */
+var COMPLAINT_ROUTE_FACTOR = 0.6;
+var COMPLAINT_ROUTES_ON = true;
 
 function conditionRouteMet(cond, has) {
   var routes = conditionReqRoutes(cond);
@@ -438,7 +451,7 @@ function conditionRouteMet(cond, has) {
 function conditionAsRoute(cond, route) {
   var c = Object.assign({}, cond);
   c.req = route.slice();
-  c.alt_req = undefined;
+  c.alt_req = undefined; c.complaint_req = undefined;
   c.sup = (cond.sup || []).filter(function (t) { return route.indexOf(t) < 0; })
     .concat((cond.req || []).filter(function (t) { return route.indexOf(t) < 0; }));
   return c;
@@ -454,6 +467,18 @@ function scoreConditionRoutes(cond, tokens, tokenSet, setAside) {
     var rc = conditionAsRoute(cond, alt[i]);
     var r = scoreCondition(rc, tokens, tokenSet, setAside);
     if (r.score > best.result.score) best = { result: r, cond: rc };
+  }
+  var cr = COMPLAINT_ROUTES_ON && Array.isArray(cond.complaint_req) ? cond.complaint_req : [];
+  for (var k = 0; k < cr.length; k++) {
+    if (!cr[k] || !cr[k].length) continue;
+    var cc = conditionAsRoute(cond, cr[k]);
+    var q = scoreCondition(cc, tokens, tokenSet, setAside);
+    q.score *= COMPLAINT_ROUTE_FACTOR;
+    if (q.score > best.result.score) {
+      /* What would confirm it: its own required findings and its tests. */
+      q.fromComplaint = [].concat(cond.req || [], cond.tests || []).filter(function (t, i, a) { return a.indexOf(t) === i && cr[k].indexOf(t) < 0; });
+      best = { result: q, cond: cc };
+    }
   }
   return best;
 }

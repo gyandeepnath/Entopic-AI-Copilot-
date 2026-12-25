@@ -319,7 +319,7 @@ function rebuildKbIndexes() {
       /* Index every route of required signs: the main req list and any
          alt_req routes (founder decision 13), so a condition is considered
          whenever the evidence could meet either one. */
-      var sets = [c.req].concat(c.alt_req || []);
+      var sets = [c.req].concat(c.alt_req || [], c.complaint_req || []);   /* and routes from the complaint alone (step 3) */
       for (var si = 0; si < sets.length; si++) {
         if (!sets[si] || !sets[si].length) continue;
         var t = sets[si][0];

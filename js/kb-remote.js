@@ -96,6 +96,9 @@ function validateKbBundle(bundle) {
       if (c.alt_req !== undefined && c.alt_req !== null &&
           !(Array.isArray(c.alt_req) && c.alt_req.every(function (r) { return isStrArray(r) && r.length > 0; })))
         errors.push(c.name + ": alt_req must be a list of non-empty lists of strings");
+      if (c.complaint_req !== undefined && c.complaint_req !== null &&
+          !(Array.isArray(c.complaint_req) && c.complaint_req.every(function (r) { return isStrArray(r) && r.length > 0; })))
+        errors.push(c.name + ": complaint_req must be a list of non-empty lists of strings");
       count++;
     }
   }

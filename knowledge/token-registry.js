@@ -1768,6 +1768,7 @@ var TOKEN_REGISTRY = {
   "chemical_splash": {
     "type_hint": "symptom",
     "sources": [
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -2109,6 +2110,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -3022,7 +3024,9 @@ var TOKEN_REGISTRY = {
   "dermatomal_rash": {
     "type_hint": "sign",
     "sources": [
-      "finding_map"
+      "finding_map",
+      "free_text",
+      "symptom_chip"
     ],
     "usage": {
       "req": 2,
@@ -4289,6 +4293,7 @@ var TOKEN_REGISTRY = {
   "facial_weakness": {
     "type_hint": "symptom",
     "sources": [
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -6648,7 +6653,9 @@ var TOKEN_REGISTRY = {
   "lagophthalmos": {
     "type_hint": "sign",
     "sources": [
-      "finding_map"
+      "finding_map",
+      "free_text",
+      "symptom_chip"
     ],
     "usage": {
       "req": 1,
@@ -9082,6 +9089,7 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "finding_map",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -9512,6 +9520,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10032,6 +10041,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {
@@ -10609,7 +10619,9 @@ var TOKEN_REGISTRY = {
     "sources": [
       "dictionary",
       "exam_text",
-      "finding_map"
+      "finding_map",
+      "free_text",
+      "symptom_chip"
     ],
     "usage": {
       "req": 3,
@@ -13158,6 +13170,7 @@ var TOKEN_REGISTRY = {
     "type_hint": "symptom",
     "sources": [
       "dictionary",
+      "free_text",
       "symptom_chip"
     ],
     "usage": {

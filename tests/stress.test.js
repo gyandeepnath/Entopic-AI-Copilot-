@@ -61,7 +61,8 @@ function randomVisit(rand) {
 function assertWellFormed(out, label) {
   assert.ok(Array.isArray(out.dxList) || out.dxList, label + ": dxList exists");
   const dx = [...out.dxList];
-  assert.ok(dx.length <= 8, label + ": ≤8 shown (" + dx.length + ")");
+  /* Urgent rows kept below the eight (readings, rows from the complaint alone) are extra. */
+  assert.ok(dx.filter((d) => !d.keptBelow).length <= 8, label + ": ≤8 shown (" + dx.length + ")");
   let prevKey = Infinity;
   for (const d of dx) {
     assert.ok(d.prob >= 0 && d.prob <= 1, label + ": score in [0,1] (" + d.n + "=" + d.prob + ")");

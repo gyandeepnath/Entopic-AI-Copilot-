@@ -110,6 +110,12 @@ function signoffCanonical(cond, withMappedCode) {
       return (r || []).map(String).slice().sort();
     }).sort()));
   }
+  /* A route from the complaint alone (step 3, v1.19.108) is attested the same way. */
+  if (cond && Array.isArray(cond.complaint_req) && cond.complaint_req.length) {
+    parts.push("complaint_req=" + JSON.stringify(cond.complaint_req.map(function (r) {
+      return (r || []).map(String).slice().sort();
+    }).sort()));
+  }
   return parts.join("|");
 }
 

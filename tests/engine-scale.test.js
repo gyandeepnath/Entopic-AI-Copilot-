@@ -30,6 +30,8 @@ function inflate(eng, mult) {
       const cl = JSON.parse(JSON.stringify(c));
       cl.name = c.name + " #" + k;
       cl.req = ns(c.req, k); cl.sup = ns(c.sup, k); cl.con = ns(c.con, k);
+      if (c.alt_req) cl.alt_req = c.alt_req.map((r) => ns(r, k));
+      if (c.complaint_req) cl.complaint_req = c.complaint_req.map((r) => ns(r, k));
       cl.route = c.route + "_k" + k;
       big.push(cl);
     }
