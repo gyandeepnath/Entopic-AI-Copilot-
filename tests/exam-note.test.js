@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const { createEngine } = require("../tools/lib/load-engine");
 const eng = createEngine();
 const ctx = eng.context;
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/exam-note.js"), "utf8"), ctx, { filename: "exam-note.js" });
+["js/clinician-dx.js", "js/exam-note.js"].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f }));
 const run = (c) => vm.runInContext(c, ctx);
 const parse = (t) => JSON.parse(run("JSON.stringify(examNoteParse(" + JSON.stringify(t) + "))"));
 const writes = (t) => Object.fromEntries(parse(t).fills.map((x) => [x.path, x.value]));
@@ -180,4 +180,49 @@ test("a disc entered as normal beside a cup:disc of 0.9 does not lower glaucoma"
     return Array.from(P.eng.runCase(b.V, b.P).dxList).map((d) => d.n + ":" + d.prob.toFixed(4) + ":" + (d.lowerGivenNormal || ""));
   };
   assert.deepStrictEqual(top("Normal"), top(""));
+});
+
+/* v1.19.87: the rest of the exam, and the headed lines. */
+test("pupils, movements, cover test, colour and Amsler go to their boxes", () => {
+  const at = writes("No RAPD. EOM full. Cover test ortho at distance and near. Ishihara 17/17 OU. Amsler normal");
+  assert.strictEqual(at["pupil.rapd"], "None"); assert.strictEqual(at["mot.versions"], "Full");
+  assert.strictEqual(at["bv.ct_type_d"], "Orthophoria"); assert.strictEqual(at["bv.ct_type_n"], "Orthophoria");
+  assert.strictEqual(at["neuro.cv.status"], "Normal"); assert.strictEqual(at["neuro.amsler"], "Normal");
+  assert.strictEqual(writes("RAPD +ve LE")["pupil.rapd"], "OS");
+  assert.deepStrictEqual(writes("RAPD +ve"), {}, "an RAPD with no eye is not guessed");
+  assert.deepStrictEqual(writes("Ishihara 12/17 OU"), {}, "a partial plate score is not normal");
+  assert.deepStrictEqual(writes("Ortho near"), { "bv.ct_type_n": "Orthophoria" });
+});
+test("tears, fields and OCT are read eye by eye, inside sound ranges", () => {
+  const at = writes("TBUT RE 6 s LE 12 s. Schirmer RE 8 LE 15 mm. VF MD RE -6.5 LE -0.8 dB. RNFL RE 72 LE 95. CST RE 265 LE 270");
+  assert.strictEqual(at["sl.od.but"], "6"); assert.strictEqual(at["sl.os.schirmer"], "15");
+  assert.strictEqual(at["inv.vf_md_od"], "-6.5"); assert.strictEqual(at["inv.oct_rnfl_os"], "95"); assert.strictEqual(at["inv.oct_cst_od"], "265");
+  assert.strictEqual(writes("RNFL RE 7 LE 95")["inv.oct_rnfl_od"], undefined, "an impossible RNFL is not written");
+});
+test("lids and conjunctiva normals give way to a finding in the same eye", () => {
+  const at = writes("Lids normal, conj white and quiet OU, cornea clear");
+  assert.strictEqual(at["sl.od.lids"], "Normal"); assert.strictEqual(at["sl.os.conj"], "Quiet");
+  const p = writes("Lids normal. Ptosis LE");
+  assert.strictEqual(p["sl.od.lids"], "Normal"); assert.strictEqual(p["sl.os.lids"], undefined);
+});
+test("headed lines: diagnosis, plan, follow-up and complaint", () => {
+  const at = writes("Dx: POAG RE, dry eye OU. Plan: start latanoprost RE. F/U: 6 weeks");
+  assert.strictEqual(at["plan.mgmt"], "start latanoprost RE"); assert.strictEqual(at["plan.followup"], "6 weeks");
+  assert.strictEqual(Object.keys(at).filter((k) => /^dx:/.test(k)).length, 2);
+  assert.strictEqual(writes("c/o blurred vision for 2 months").cc, "blurred vision for 2 months");
+  const h = writes("Dx: macular hole LE. Fundus normal");
+  assert.strictEqual(h["fun.os.mac"], undefined, "a diagnosis line speaks against a normal in that eye");
+  assert.strictEqual(h["fun.od.mac"], "Normal");
+  run("V = blankVisit(); examNoteApply(V, 'Dx: POAG RE')");
+  const d = JSON.parse(run("JSON.stringify(dxChosen(V))"));
+  assert.strictEqual(d.length, 1); assert.strictEqual(d[0].eye, "OD");
+  run("examNoteApply(V, 'Dx: POAG RE')");
+  assert.strictEqual(JSON.parse(run("JSON.stringify(dxChosen(V))")).length, 1, "already on the list: not added twice");
+});
+test("after writing, the tool shows what Entopic now makes of the exam", () => {
+  run("V = blankVisit(); P = P || {}; EXAM_NOTE_PREVIEW = { text: 'IOP RE 32 LE 18. CDR RE 0.8 LE 0.4', pv: examNotePreview(V, 'IOP RE 32 LE 18. CDR RE 0.8 LE 0.4') }; examNoteConfirm(false)");
+  const r = JSON.parse(run("JSON.stringify(EXAM_NOTE_RESULT)"));
+  assert.ok(r.n >= 4); assert.ok(r.top.length >= 1 && /glaucoma/i.test(r.top.join(" ")), r.top.join("; "));
+  run("EXAM_NOTE_OPEN = true");
+  assert.match(run("examNoteToolHtml()"), /Entopic now lists/);
 });

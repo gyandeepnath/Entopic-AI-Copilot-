@@ -23,7 +23,7 @@
    - Only the clinician's own word is written ("Normal", "Clear", "0").
    tests/exam-note.test.js holds the rules and a generated set of notes. */
 
-var EN_ALL = ["lens", "ac", "cornea", "angle", "disc", "mac", "periph"];
+var EN_ALL = ["lens", "ac", "cornea", "angle", "disc", "mac", "periph", "pupil", "motility", "align", "colour", "amsler", "lids", "conj"];
 var EN_EYE_SRC = "\\b(?:(od|re(?!-\\w)|os|le|ou)\\b|(right|left|both)\\s+eyes?\\b|(right|left)(?=\\s*[:=]|\\s+-\\s|\\s*(?:[+-]?\\d|\\.\\d|cf\\b|hm\\b|pl\\b|plano\\b|npl\\b|nlp\\b)))";
 function _enEyeOf(m) {
   var w = (m[1] || m[2] || m[3]).toLowerCase();
@@ -38,7 +38,7 @@ function _enBlank(w, a, b) { return w.slice(0, a) + w.slice(a, b).replace(/[\s\S
 var EN_FAMILY = /\b(mother|father|mum|mom|dad|parents?|sister|brother|siblings?|son|daughter|grand\w*|uncle|aunt|cousin|family|fh|f\/h)\b/i;
 var EN_PAST = /\b(history of|h\/o|hx of|previous|previously|last visit|last time|prior|earlier|ago|old notes|not done|not checked|not tested|not assessed|not examined|deferred|declined|refused|to be done|will do|planned|pending|unable|could ?not|couldn'?t|can'?t|cannot)\b/i;
 var EN_UNSURE = /\?|\b(possible|possibly|probable|probably|suspect\w*|query|r\/o|rule out|likely|maybe|ques)\b/i;
-var EN_BLOCK = /\b(except|but|apart from|other than|although|however|not|poor|hazy|limited|difficult|view|dense|cataract\w*|opacit\w*|drusen|haem\w*|hem\w*|exudat\w*|detach\w*|rd|tears?|hole|pale|pallor|swell\w*|swollen|edema\w*|oedema\w*|ulcer\w*|scar\w*|infiltrat\w*|kp|keratic|narrow|closed|closure|shallow|occlu\w*|lesion|mass|naevus|nevus|atroph\w*|cupp\w*|notch\w*|thin\w*|glaucoma|abnormal|irregular|raised|elevated|hypopyon|hyph\w*|kcs|sicca|cnv|erm|cme|cmo|pvd|lattice|dendrit\w*|abrasion|stain\w*|spk|pee|pek|papill\w*|fibrin|synech\w*|pas|iol|pciol|pseudophak\w*|aphak\w*|pco|rubeosis|nvi|nvd|nve|cws|dot|blot|bleed\w*|red|inflam\w*|injected|discharge|keratitis|uveitis|iritis|ns\d|psc|cortical)\b|[0-9.]+\s*\+/i;
+var EN_BLOCK = /\b(except|but|apart from|other than|although|however|not|poor|hazy|limited|difficult|view|dense|cataract\w*|opacit\w*|drusen|haem\w*|hem\w*|exudat\w*|detach\w*|rd|tears?|hole|pale|pallor|swell\w*|swollen|edema\w*|oedema\w*|ulcer\w*|scar\w*|infiltrat\w*|kp|keratic|narrow|closed|closure|shallow|occlu\w*|lesion|mass|naevus|nevus|atroph\w*|cupp\w*|notch\w*|thin\w*|glaucoma|abnormal|irregular|raised|elevated|hypopyon|hyph\w*|kcs|sicca|cnv|erm|cme|cmo|pvd|lattice|dendrit\w*|abrasion|stain\w*|spk|pee|pek|papill\w*|fibrin|synech\w*|pas|iol|pciol|pseudophak\w*|aphak\w*|pco|rubeosis|nvi|nvd|nve|cws|dot|blot|bleed\w*|red|inflam\w*|injected|discharge|keratitis|uveitis|iritis|ns\d|psc|cortical|ptosis|chalaz\w*|ectropion|entropion|trichiasis|injection|papillae|follicl\w*|chemosis|pinguecul\w*|pterygium|restrict\w*|palsy|nystagmus|anisocoria|sluggish|fixed|metamorphopsia|scotoma|distortion|defective|deficien\w*|phoria|tropia|xp|ep|xt|et|blephar\w*|mgd|stye)\b|[0-9.]+\s*\+/i;
 var EN_STRUCT = {
   lens: /\b(lens\w*|lenticular|cataract\w*|ns\d*|nuclear|psc|cortical|locs|iol|pciol|pseudophak\w*|aphak\w*|capsul\w*|pco)\b/i,
   ac: /\b(ac|anterior chamber|cells?|flare|hypopyon|hyph\w*|fibrin|kp|keratic|uveitis|iritis)\b/i,
@@ -46,7 +46,15 @@ var EN_STRUCT = {
   angle: /\b(angles?|gonio\w*|shaffer|pas|synech\w*|trabecul\w*|van herick|vh|glaucoma)\b/i,
   disc: /\b(discs?|disks?|optic nerve|onh|cup\w*|c\/d|cdr|pallor|pale|papill\w*|nrr|rim|isnt|fundus|fundi|view|glaucoma|dilat\w*|undilat\w*)\b/i,
   mac: /\b(macula\w*|fovea\w*|drusen|cnv|erm|cme|cmo|amd|armd|hole|maculopathy|exudat\w*|fundus|fundi|view|dilat\w*|undilat\w*)\b/i,
-  periph: /\b(retina\w*|periph\w*|detach\w*|rd|breaks?|tears?|hole|lattice|haem\w*|hem\w*|exudat\w*|cws|cotton wool|vitre\w*|pvd|floaters?|vh|prp|laser|fundus|fundi|view|npdr|pdr|retinopathy|dilat\w*|undilat\w*)\b/i
+  periph: /\b(retina\w*|periph\w*|detach\w*|rd|breaks?|tears?|hole|lattice|haem\w*|hem\w*|exudat\w*|cws|cotton wool|vitre\w*|pvd|floaters?|vh|prp|laser|fundus|fundi|view|npdr|pdr|retinopathy|dilat\w*|undilat\w*)\b/i,
+  /* v1.19.87: the rest of the exam. */
+  pupil: /\b(pupils?|r?apd|marcus gunn|anisocoria|perrla?)\b/i,
+  motility: /\b(eoms?|motility|ocular movements?|eye movements?|versions?|ductions?|abduct\w*|adduct\w*|upgaze|downgaze|nystagmus|diplopia|palsy)\b/i,
+  align: /\b(cover test|ct|ortho|orthophori\w*|phoria|tropia|xp|ep|xt|et|squint|strabism\w*|exophori\w*|esophori\w*|exotropi\w*|esotropi\w*|deviation|prism)\b/i,
+  colour: /\b(colou?r( vision)?|ishihara|d15)\b/i,
+  amsler: /\b(amsler|metamorphopsia|distortion|scotoma)\b/i,
+  lids: /\b(lids?|eyelids?|adnexa|ptosis|chalaz\w*|stye|hordeol\w*|blephar\w*|ectropion|entropion|trichiasis|lashes|meibom\w*|mgd)\b/i,
+  conj: /\b(conj\w*|injected|injection|redness|papillae|follicles?|chemosis|pinguecul\w*|pterygium|discharge)\b/i
 };
 function _enStructs(t) { return EN_ALL.filter(function (k) { return EN_STRUCT[k].test(t); }); }
 
@@ -64,9 +72,15 @@ var EN_MEAS = [
   { k: "iop", key: /\b(iop|pressures?|tension|tonometry)\b/gi, val: /\d{1,2}(?:\.\d)?(?![\d.])/y, pair: true },
   { k: "cd", key: /\b(c\/d(?: ratio)?|cdr|cd ratio|cd|cup[-: ]?(?:to[- ])?disc(?: ratio)?)\b/gi, val: /(?:0?\.\d{1,2}|1\.0|0|1)(?![\d.])/y, pair: true },
   { k: "rx", key: /\b(rx|refraction|subjective)\b/gi,
-    val: /((?:[+-]\s?\d{1,2}(?:\.\d{1,2})?|plano|pl)(?![\d.]))(?:\s*(?:ds|sph|d)\b)?(?:\s*\/?\s*([+-]\s?\d{1,2}(?:\.\d{1,2})?)(?![\d.])(?:\s*(?:dc|cyl|d)\b)?(?:\s*[x×@]\s*(\d{1,3})\b)?)?/iy }
+    val: /((?:[+-]\s?\d{1,2}(?:\.\d{1,2})?|plano|pl)(?![\d.]))(?:\s*(?:ds|sph|d)\b)?(?:\s*\/?\s*([+-]\s?\d{1,2}(?:\.\d{1,2})?)(?![\d.])(?:\s*(?:dc|cyl|d)\b)?(?:\s*[x×@]\s*(\d{1,3})\b)?)?/iy },
+  /* v1.19.87: tears, fields and OCT, each eye its own value. */
+  { k: "tbut", key: /\b(tbut|nibut|tear break[- ]?up(?: time)?|break[- ]?up time)\b/gi, val: /\d{1,2}(?:\.\d)?(?![\d.])/y, path: function (e) { return "sl." + e + ".but"; }, lo: 0, hi: 60, label: "tear break-up time" },
+  { k: "schirmer", key: /\bschirmer(?:'?s)?(?: test)?\b/gi, val: /\d{1,2}(?![\d.])/y, path: function (e) { return "sl." + e + ".schirmer"; }, lo: 0, hi: 40, label: "Schirmer" },
+  { k: "md", key: /\b(vf md|md|mean deviation)\b/gi, val: /[+-]?\d{1,2}(?:\.\d{1,2})?(?![\d.])/y, path: function (e) { return "inv.vf_md_" + e; }, lo: -35, hi: 5, label: "visual field MD" },
+  { k: "rnfl", key: /\b(rnfl|nfl|nerve fib(?:re|er) layer)\b/gi, val: /\d{2,3}(?![\d.])/y, path: function (e) { return "inv.oct_rnfl_" + e; }, lo: 30, hi: 200, label: "OCT RNFL" },
+  { k: "cst", key: /\b(cst|cmt|central (?:subfield|macular) thickness)\b/gi, val: /\d{3}(?![\d.])/y, path: function (e) { return "inv.oct_cst_" + e; }, lo: 100, hi: 1000, label: "OCT central thickness" }
 ];
-var EN_FILL = /(?:[\/&]|(?:mm\s?hg|mm|by|with|without|on|of|is|was|were|and|unaided|aided|uncorrected|corrected|best|glasses|specs|spectacles|cc|sc|gat|nct|icare|applanation|goldmann|today|measured|in|ratio|eyes?|at|distance|dist)(?![a-z0-9]))/iy;
+var EN_FILL = /(?:[\/&]|(?:mm\s?hg|mm|by|with|without|on|of|is|was|were|and|unaided|aided|uncorrected|corrected|best|glasses|specs|spectacles|cc|sc|gat|nct|icare|applanation|goldmann|today|measured|in|ratio|eyes?|at|distance|dist|s|sec|secs|seconds|db|um|µm|microns|thickness|time|test)(?![a-z0-9]))/iy;
 
 /* One measurement from its key word: eye words and values in strict turn. */
 function _enScan(w, me, from, keyAt) {
@@ -122,6 +136,7 @@ function _enMeasPut(me, eye, V, ctx, put) {
     return true;
   }
   if (me.k === "iop") { var n = parseFloat(V.v); if (!(n >= 3 && n <= 80)) return false; put("iop." + eye, V.v, "pressure"); return true; }
+  if (me.path) { var x = parseFloat(V.v); if (!(x >= me.lo && x <= me.hi)) return false; put(me.path(eye), V.v, me.label); return true; }
   if (me.k === "cd") { var c = parseFloat(V.v); if (!(c >= 0 && c <= 1)) return false; put("fun." + eye + ".cd_v", (V.v.charAt(0) === "." ? "0" : "") + V.v, "cup:disc ratio"); return true; }
   var m = V.m, sph = m[1].replace(/\s/g, ""), cyl = m[2] && m[2].replace(/\s/g, ""), ax = m[3];
   if (cyl && !ax) return false;
@@ -140,7 +155,7 @@ var EN_QUAL = [
   { re: /\b(?:ns|nuclear sclerosis|nuclear)\s*(?:grade\s*)?([0-6])\b/i, structs: ["lens"], label: "nuclear grade", put: function (e, m) { return [["sl." + e + ".ns", m[1]]]; } },
   { re: /\bpsc\s*(?:grade\s*)?([0-5])\b/i, structs: ["lens"], label: "PSC grade", put: function (e, m) { return [["sl." + e + ".psc", m[1]]]; } },
   { re: /\bcortical\s*(?:grade\s*)?([0-5])\b/i, structs: ["lens"], label: "cortical grade", put: function (e, m) { return [["sl." + e + ".c", m[1]]]; } },
-  { re: /\b(ac\s*(?:is |:\s*|-\s*)?quiet|quiet ac|no (ac )?cells( or flare)?|cells\s*0(?![.\d]))/i, normal: true, structs: ["ac"], label: "no cells or flare",
+  { re: /\b(ac\s*(?:is |:\s*|-\s*)?(?:deep\s*\+*\s*)?quiet|quiet ac|no (ac )?cells( or flare)?|cells\s*0(?![.\d]))/i, normal: true, structs: ["ac"], label: "no cells or flare",
     put: function (e) { return [["sl." + e + ".cells", "0"], ["sl." + e + ".flare", "0"]]; } },
   { re: /\bcells\s*(0\.5\+|[1-4]\+)/i, structs: ["ac"], label: "AC cells", put: function (e, m) { return [["sl." + e + ".cells", m[1]]]; } },
   { re: /\bflare\s*(0\.5\+|[1-4]\+)/i, structs: ["ac"], label: "AC flare", put: function (e, m) { return [["sl." + e + ".flare", m[1]]]; } },
@@ -153,7 +168,20 @@ var EN_QUAL = [
     put: function (e) { return [["fun." + e + ".disc", "Normal"], ["fun." + e + ".mac", "Normal"], ["fun." + e + ".periph", "Normal"]]; } },
   { re: /\b(macula\s*(?:is |:\s*|-\s*)?(normal|healthy)|normal macula|good foveal reflex)\b/i, normal: true, structs: ["mac"], label: "macula normal", put: function (e) { return [["fun." + e + ".mac", "Normal"]]; } },
   { re: /\b(retina\s*(?:is |:\s*|-\s*)?flat|flat retina)\b/i, normal: true, structs: ["periph"], label: "retina flat", put: function (e) { return [["fun." + e + ".periph", "Flat"]]; } },
-  { re: /\bno (retinal )?breaks\b/i, normal: true, structs: ["periph"], label: "no retinal breaks", put: function (e) { return [["fun." + e + ".periph", "No breaks"]]; } }
+  { re: /\bno (retinal )?breaks\b/i, normal: true, structs: ["periph"], label: "no retinal breaks", put: function (e) { return [["fun." + e + ".periph", "No breaks"]]; } },
+  /* v1.19.87: pupils, eye movements, cover test, colour, Amsler, lids and conjunctiva. */
+  { re: /\b(no r?apd|r?apd\s*(?:is |:\s*)?(?:absent|negative|nil|-ve|none)|no afferent (?:pupil(?:lary)? )?defect)\b/i, normal: true, structs: ["pupil"], label: "no RAPD", put: function () { return [["pupil.rapd", "None"]]; } },
+  { re: /\b(?:r?apd\s*(?:\+|\+ve|positive|present|grade\s*[1-4]|[1-4]\+)|(?:positive|\+ve)\s*r?apd)(?![a-z])/i, structs: ["pupil"], label: "RAPD", abnormal: true, oneEye: true, put: function (e) { return [["pupil.rapd", e.toUpperCase()]]; } },
+  { re: /\b((?:eoms?|motility|ocular movements?|eye movements?)\s*(?:are |is |:\s*|-\s*)?(?:full|normal)|full (?:eoms?|motility|ocular movements?|eye movements?))\b/i, normal: true, structs: ["motility"], label: "full eye movements",
+    put: function () { return [["mot.versions", "Full"], ["mot.ductions", "Full"]]; } },
+  { re: /\b(ortho(?:phori\w*)?)\b(?:\s*(?:at\s*)?(distance|dist|near|d|n)\b)?/i, normal: true, structs: ["align"], label: "orthophoria",
+    put: function (e, m, ph) { var all = /\+/.test(ph), d = all || !/\bnear\b|\bn\b/i.test(ph) || /\bdist|\bd\b|both/i.test(ph), n = all || !/\bdist|\bd\b/i.test(ph) || /\bnear|\bn\b|both/i.test(ph);
+      return [].concat(d ? [["bv.ct_type_d", "Orthophoria"]] : [], n ? [["bv.ct_type_n", "Orthophoria"]] : []); } },
+  { re: /\b(ishihara\s*(?:plates?\s*)?(?:full|normal|(\d{1,2})\s*\/\s*(\d{1,2}))|colou?r vision\s*(?:is |:\s*|-\s*)?(?:normal|full))\b/i, normal: true, structs: ["colour"], label: "normal colour vision",
+    ok: function (m) { return !m[2] || m[2] === m[3]; }, put: function () { return [["neuro.cv.status", "Normal"]]; } },
+  { re: /\bamsler\s*(?:grid\s*)?(?:is |:\s*|-\s*)?(?:normal|clear|no distortion)\b/i, normal: true, structs: ["amsler"], label: "normal Amsler grid", put: function () { return [["neuro.amsler", "Normal"]]; } },
+  { re: /\b((?:lids?|eyelids?|adnexa)\s*(?:are |is |:\s*|-\s*)?(?:normal|healthy|nad|wnl))\b/i, normal: true, structs: ["lids"], label: "lids normal", put: function (e) { return [["sl." + e + ".lids", "Normal"]]; } },
+  { re: /\b((?:conj\w*)\s*(?:are |is |:\s*|-\s*)?(?:white\s*\+*\s*)?(?:quiet|white|normal|clear))\b/i, normal: true, structs: ["conj"], label: "conjunctiva quiet", put: function (e) { return [["sl." + e + ".conj", "Quiet"]]; } }
 ];
 var EN_CUT = /,|;|\b(?:and|but|while|whereas|except|however|although)\b/gi;
 
@@ -167,11 +195,27 @@ function _enSentence(s, sid) {
     if (block !== false && structs.length) r.blocks.push({ eyes: sentEyes, structs: structs, text: s, id: sid });
     return { fills: [], cands: [], unread: [{ text: s, why: why }], blocks: r.blocks };
   };
+  /* v1.19.87: a heading says where the words go. Diagnosis lines also speak
+     against a normal (structs and eyes); complaint and plan lines do not. */
+  var hd = /^\s*(dx|diagnos[ie]s|impression|imp|assessment|plan|mx|management|advice|f\/u|follow[- ]?up|review|hx|history|c\/o|cc|complaint|chief complaint|complains of)\s*[:\-–]?\s+(.+)$/i.exec(s);
+  if (hd && (/[:\-–]/.test(s.slice(hd[1].length, hd[1].length + 3)) || /^c\/o|^complains of/i.test(hd[1]))) {
+    var kind = hd[1].toLowerCase(), body = hd[2].trim();
+    if (/^(dx|diagnos|impression|imp|assessment)/.test(kind)) {
+      body.split(/\s*[;,]\s*|\s+and\s+/i).filter(Boolean).forEach(function (d, k) { r.fills.push({ path: "dx:" + sid + "." + k, value: d, from: s, label: "diagnosis" }); });
+      var st = _enStructs(body);
+      if (st.length) r.blocks.push({ eyes: sentEyes, structs: st, text: s, id: sid });
+    } else if (/^(plan|mx|management|advice)/.test(kind)) r.fills.push({ path: "plan.mgmt", value: body, from: s, label: "plan" });
+    else if (/^(f\/u|follow|review)/.test(kind)) r.fills.push({ path: "plan.followup", value: body, from: s, label: "follow-up" });
+    else r.fills.push({ path: "cc", value: body, from: s, label: "complaint" });
+    return r;
+  }
   if (EN_FAMILY.test(s)) return fail("about family history, not this patient", false);
   if (EN_PAST.test(s)) return fail("about the past or a test not done today");
   var amb = /\b(right|left)\b/gi, am;
   while ((am = amb.exec(s))) { var ai = am.index; if (!marks0.some(function (k) { return ai >= k.i && ai < k.end; })) return fail("uses right or left in a way that may not mean an eye"); }
   EN_IGNORE.forEach(function (re) { re.lastIndex = 0; w = w.replace(re, function (x) { return x.replace(/[\s\S]/g, " "); }); });
+  /* "distance and near", "white and quiet", "deep and quiet" are one finding, not two (v1.19.87). */
+  w = w.replace(/\b(distance|dist|d|white|deep|clear|equal|round)(\s+and\s+|\s*&\s*)(near|n|quiet|clear|reactive|white)\b/gi, function (m0, a, b, c) { return a + b.replace(/and/i, "+++").replace("&", "+") + c; });
   /* Measurements, each from its own key word. */
   var keys = [], keyAt = {};
   EN_MEAS.forEach(function (me) { me.key.lastIndex = 0; var m; while ((m = me.key.exec(w))) { keys.push({ i: m.index, end: m.index + m[0].length, me: me, word: m[0].toLowerCase() }); keyAt[m.index] = 1; } });
@@ -226,9 +270,11 @@ function _enSentence(s, sid) {
         if (hasExcept || EN_BLOCK.test(rest) || /\bno\b[^,]*\bview\b/i.test(pw)) {
           r.unread.push({ text: po, why: "a normal next to an abnormal or unclear word" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return;
         }
-        r.cands.push({ eyes: eyes, q: q, m: m, text: po, id: id }); return;
+        if (q.ok && !q.ok(m)) { r.unread.push({ text: po, why: "not a full normal result" }); r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id }); return; }
+        r.cands.push({ eyes: eyes, q: q, m: m, ph: pw, text: po, id: id }); return;
       }
-      eyes.forEach(function (e) { q.put(e, m).forEach(function (pv) { put(pv[0], pv[1], q.label); }); });
+      if (q.oneEye && eyes.length !== 1) { r.unread.push({ text: po, why: "needs one eye named" }); r.blocks.push({ eyes: null, structs: q.structs, text: po, id: id }); return; }
+      eyes.forEach(function (e) { q.put(e, m, pw).forEach(function (pv) { put(pv[0], pv[1], q.label); }); });
       if (q.abnormal || (m[1] && m[1] !== "0")) r.blocks.push({ eyes: eyes, structs: q.structs, text: po, id: id });
     });
     var restWords = local.replace(new RegExp(EN_EYE_SRC, "gi"), " ");
@@ -258,7 +304,7 @@ function examNoteParse(text, visit) {
         return b.id !== c.id && (!b.eyes || b.eyes.indexOf(e) >= 0) && b.structs.some(function (x) { return c.q.structs.indexOf(x) >= 0; });
       })[0];
       if (by) { unread.push({ text: c.text, why: "not written for the " + (e === "od" ? "right" : "left") + " eye: the note also says “" + by.text + "”" }); return; }
-      var grp = c.q.put(e, c.m);
+      var grp = c.q.put(e, c.m, c.ph || "");
       /* A normal is written whole or not at all: if a box it fills already
          holds something else, none of it is written. */
       var held = visit && grp.filter(function (pv) { var cur = _enGet(visit, pv[0]); return cur != null && String(cur).trim() !== "" && String(cur) !== pv[1]; })[0];
@@ -322,7 +368,20 @@ function examNotePreview(visit, text) {
 function examNoteApply(visit, text, opts) {
   if (!visit) return { put: [], kept: [], unread: [] };
   var pv = examNotePreview(visit, text), put = [];
-  pv.will.forEach(function (f) { _enSet(visit, f.path, f.value); put.push(f); });
+  pv.will.forEach(function (f) {
+    if (/^dx:/.test(f.path)) {
+      /* A short form or name Entopic knows becomes that condition, with its eye. */
+      var eyeM = new RegExp(EN_EYE_SRC, "i").exec(f.value), bare = f.value.replace(new RegExp(EN_EYE_SRC, "gi"), " ").replace(/\s+/g, " ").trim();
+      var kb = (typeof dxKbMatch === "function" && dxKbMatch(bare)) || ((typeof dxKbSearch === "function") ? dxKbSearch(bare, 1).filter(function (h) { return h.score >= 90; })[0] : null);
+      var want = (kb ? kb.n : f.value).toLowerCase(), had = (typeof dxChosen === "function") && dxChosen(visit).some(function (x) { return x.text.toLowerCase() === want || (x.engine || "").toLowerCase() === want; });
+      if (had) { pv.kept.push(f); return; }   /* already on the list: left alone, and undo leaves it too */
+      var it = (typeof dxPut === "function") ? dxPut(visit, "dx", kb ? kb.n : f.value, kb ? { n: kb.n, icd: kb.icd, src: "own" } : null) : null;
+      if (it && eyeM && typeof dxSet === "function") { var ey = _enEyeOf(eyeM); dxSet(visit, it.id, "eye", ey.length === 2 ? "OU" : ey[0].toUpperCase()); }
+      if (it) f = { path: f.path, value: it.text };
+      put.push(f); return;
+    }
+    _enSet(visit, f.path, f.value); put.push(f);
+  });
   var restUsed = false;
   if (opts && opts.complaint && pv.unread.length && !String(visit.cc || "").trim()) {
     visit.cc = pv.unread.map(function (u) { return u.text; }).join(". "); restUsed = true;
@@ -335,22 +394,33 @@ function examNoteApply(visit, text, opts) {
 function examNoteUndo(visit) {
   if (!visit || !Array.isArray(visit.exam_note_put)) return 0;
   var n = 0;
-  visit.exam_note_put.forEach(function (p) { if (String(_enGet(visit, p.path)) === String(p.value)) { _enSet(visit, p.path, ""); n++; } });
+  visit.exam_note_put.forEach(function (p) {
+    if (/^dx:/.test(p.path)) {
+      var it = (typeof dxChosen === "function") ? dxChosen(visit).filter(function (x) { return x.text === p.value; })[0] : null;
+      if (it && typeof dxTakeOut === "function") { dxTakeOut(visit, it.id); n++; }
+      return;
+    }
+    if (String(_enGet(visit, p.path)) === String(p.value)) { _enSet(visit, p.path, ""); n++; }
+  });
   visit.exam_note_put = [];
   return n;
 }
 
-var EN_LABEL = { "va": "Visual acuity", "iop": "Pressure", "fun": "Fundus", "rx": "Refraction", "sl": "Slit lamp", "gon": "Gonioscopy", "cc": "Complaint" };
-var EXAM_NOTE_OPEN = false, EXAM_NOTE_PREVIEW = null;
+var EN_LABEL = { "va": "Visual acuity", "iop": "Pressure", "fun": "Fundus", "rx": "Refraction", "sl": "Slit lamp", "gon": "Gonioscopy", "cc": "Complaint",
+  "pupil": "Pupils", "mot": "Eye movements", "bv": "Cover test", "neuro": "Colour and Amsler", "inv": "Investigations", "plan": "Plan" };
+var EXAM_NOTE_OPEN = false, EXAM_NOTE_PREVIEW = null, EXAM_NOTE_RESULT = null;
 function examNoteToggle() { EXAM_NOTE_OPEN = !EXAM_NOTE_OPEN; EXAM_NOTE_PREVIEW = null; if (typeof renderMain === "function") renderMain(); }
 function _enPreviewHtml(pv) {
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
-  var line = function (f) { return esc2((EN_LABEL[f.path.split(".")[0]] || "") + " · " + f.path.split(".").pop().replace(/^(od|os)_?/, "").replace(/_/g, " ") + ": " + f.value); };
+  var line = function (f) { return /^dx:/.test(f.path) ? esc2("Diagnosis: " + f.value) : esc2((EN_LABEL[f.path.split(".")[0]] || "") + " · " + f.path.split(".").pop().replace(/^(od|os)_?/, "").replace(/_/g, " ") + ": " + f.value); };
+  var eyeOf = function (f) { return /(^|\.)(od|os)(\.|_|$)/.exec(f.path.replace(/^dx:.*/, "")); };
   var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Check before anything is written</b>';
   ["od", "os"].forEach(function (e) {
-    var rows = pv.will.filter(function (f) { return f.path.split(".").indexOf(e) >= 0 || f.path.indexOf("." + e + "_") >= 0 || f.path.indexOf(e + "_") === f.path.indexOf(".") + 1; });
+    var rows = pv.will.filter(function (f) { var m = eyeOf(f); return m && m[2] === e; });
     h += '<div><b>' + (e === "od" ? "OD (right)" : "OS (left)") + ':</b> ' + (rows.length ? rows.map(line).join("; ") : "nothing") + '</div>';
   });
+  var both = pv.will.filter(function (f) { return !eyeOf(f); });
+  if (both.length) h += '<div><b>Not by eye:</b> ' + both.map(line).join("; ") + '</div>';
   if (pv.kept.length) h += '<div>Left as already entered: ' + pv.kept.map(line).join("; ") + '</div>';
   if (pv.unread.length) h += '<div><b>Not read, so not written:</b> ' + pv.unread.map(function (u) { return "“" + esc2(u.text) + "” (" + esc2(u.why) + ")"; }).join("; ") + '</div>';
   h += '<button class="btn btn-p" style="font-size:.6rem;margin-top:4px" onclick="examNoteConfirm(false)"' + (pv.will.length ? '' : ' disabled') + '>Write these in</button> ';
@@ -368,9 +438,14 @@ function examNoteToolHtml() {
     ((typeof V !== "undefined" && V && V.exam_note_put && V.exam_note_put.length) ? ' <button class="btn btn-s" style="font-size:.62rem;margin-top:4px" onclick="examNoteUndoNow()">Undo</button>' : '') +
     '<div style="font-size:.54rem;color:var(--sv);margin-top:3px">Nothing is written until you check what it read. It fills only empty boxes, eye by eye, and lists every phrase it could not read.</div>';
   if (EXAM_NOTE_PREVIEW) h += _enPreviewHtml(EXAM_NOTE_PREVIEW.pv);
+  else if (EXAM_NOTE_RESULT) h += '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Written into ' + EXAM_NOTE_RESULT.n + ' boxes.</b> ' +
+    (EXAM_NOTE_RESULT.alerts.length ? '<div><b>Urgent:</b> ' + EXAM_NOTE_RESULT.alerts.map(esc2).join("; ") + '</div>' : '') +
+    '<div>Entopic now lists: ' + (EXAM_NOTE_RESULT.top.length ? EXAM_NOTE_RESULT.top.map(esc2).join("; ") : "nothing yet") + '.</div>' +
+    (EXAM_NOTE_RESULT.next ? '<div>Next to check: ' + esc2(EXAM_NOTE_RESULT.next) + '</div>' : '') + '</div>';
   return h + '</div>';
 }
 function examNoteRun() {
+  EXAM_NOTE_RESULT = null;
   var el = (typeof document !== "undefined") ? document.getElementById("examNoteTA") : null;
   if (!el || typeof V === "undefined") return;
   EXAM_NOTE_PREVIEW = { text: el.value, pv: examNotePreview(V, el.value) };
@@ -381,6 +456,10 @@ function examNoteConfirm(withComplaint) {
   var r = examNoteApply(V, EXAM_NOTE_PREVIEW.text, { complaint: !!withComplaint });
   EXAM_NOTE_PREVIEW = null;
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
+  /* What Entopic now makes of it (v1.19.87). */
+  var res = (typeof ENGINE_STATE !== "undefined" && ENGINE_STATE.results) ? ENGINE_STATE.results.filter(function (x) { return x && x.score > 0; }) : [];
+  EXAM_NOTE_RESULT = { n: r.put.length, top: res.slice(0, 3).map(function (d) { return d.name + " (match " + Math.round(d.score * 100) + "%)"; }),
+    next: (V.nextTests && V.nextTests[0]) ? V.nextTests[0].label : "", alerts: res.filter(function (d) { return d.urgent; }).slice(0, 3).map(function (d) { return d.name; }) };
   if (typeof toast === "function") toast(r.put.length ? "Written into " + r.put.length + " boxes. Each step shows them." : "Nothing written.");
   if (typeof renderMain === "function") renderMain();
   if (typeof renderAdvisory === "function") renderAdvisory();
