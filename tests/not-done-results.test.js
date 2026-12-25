@@ -84,3 +84,21 @@ test("a central macular thickness of 320 µm or more is a thickened macula (v1.1
   /* Nothing lists it against itself, so it can only raise a condition. */
   for (const c of Array.from(E.context.KNOWLEDGE_ALL)) assert.ok(!(c.con || []).includes("retinal_thickening"), c.name);
 });
+
+test("normal tension glaucoma drops off above 21 mmHg, in either eye, when the reading is trusted (v1.19.98)", () => {
+  const run = (od, os, extra) => E.runCase(Object.assign({ boxes_start_empty: true, iop: { od, os }, inv: { vf_md_od: "-5", vf_md_os: "-2" } }, extra || {}), { age: "62" });
+  const has = (r) => r.dxList.some((d) => /Normal Tension/.test(d.n));
+  for (const [od, os] of [["30", "28"], ["38", "38"], ["22", "16"], ["16", "22"]]) assert.ok(!has(run(od, os)), od + "/" + os);
+  for (const [od, os] of [["21", "21"], ["16", "16"]]) assert.ok(has(run(od, os)), od + "/" + os + ": 21 itself still lists it");
+  assert.ok(has(run("30", "28", { sectionReliability: { iop: { reason: "Poor cooperation" } } })), "an unreliable reading rules nothing out");
+  assert.ok(has(run("30", "28", { sectionStatus: { iop: { state: "not_done", reason: "Patient declined" } } })), "nor a part marked not done");
+  /* Nothing else moves, and the pressure warning stays. */
+  const C = E.context, saved = C.MEASURED_RULE_OUTS.splice(0);
+  const before = run("30", "28"); C.MEASURED_RULE_OUTS.push.apply(C.MEASURED_RULE_OUTS, saved);
+  const after = run("30", "28");
+  for (const d of before.dxList.filter((x) => !/Normal Tension/.test(x.n))) {
+    const a = after.dxList.find((x) => x.n === d.n);
+    assert.ok(!a || a.prob === d.prob, d.n);
+  }
+  assert.deepStrictEqual(after.alerts.map((a) => a.m), before.alerts.map((a) => a.m));
+});

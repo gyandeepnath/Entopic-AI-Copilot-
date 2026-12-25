@@ -301,7 +301,35 @@ function normalResultsFired(V) {
   return out;
 }
 
+/* A MEASUREMENT THAT RULES A CONDITION OUT (v1.19.98, founder decision
+   2026-12-25: "Drop it above 21"). Normal tension glaucoma is, by its name,
+   glaucoma at a normal pressure, so a pressure above the high-IOP line (the
+   same line that records high_iop, so 21 itself still lists it) in either eye
+   takes it off the list. Either eye, because the definition is a normal
+   pressure in both; a high reading in one eye points to POAG or a secondary
+   cause, which the same token already raises. A reading marked unreliable or
+   not done rules nothing out. Urgent conditions are never removed. The KB
+   entry is unchanged, so no sign-off is reset. */
+var MEASURED_RULE_OUTS = [
+  { name: "Normal Tension Glaucoma (NTG)", step: "iop", why: "pressure above 21 mmHg",
+    test: function (V) {
+      var hi = (typeof clinThreshold === "function") ? clinThreshold("iop_high", 21) : 21;
+      return !!V.iop && Math.max(parseFloat(V.iop.od) || 0, parseFloat(V.iop.os) || 0) > hi;
+    } }
+];
+function applyMeasuredRuleOuts(results, V) {
+  if (!V || !Array.isArray(results)) return results;
+  var out = MEASURED_RULE_OUTS.filter(function (r) { return normalReadingTrusted(V, r.step) && r.test(V); });
+  if (!out.length) return results;
+  var kept = results.filter(function (x) { return !(x && !x.urgent && out.some(function (r) { return r.name === x.name; })); });
+  kept._ruledOut = results.filter(function (x) { return kept.indexOf(x) < 0; }).map(function (x) {
+    return { name: x.name, why: out.filter(function (r) { return r.name === x.name; })[0].why };
+  });
+  return kept;
+}
+
 function applyNormalResults(results, tokens, V, condOf) {
+  results = applyMeasuredRuleOuts(results, V);
   var fired = normalResultsFired(V);
   if (!fired.length) return results;
   var has = function (t) { return tokens && (typeof tokens.has === "function" ? tokens.has(t) : tokens.indexOf(t) >= 0); };
@@ -335,6 +363,6 @@ function applyNormalResults(results, tokens, V, condOf) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { applyExclusions: applyExclusions, applyNormalResults: applyNormalResults, normalReadingTrusted: normalReadingTrusted,
+  module.exports = { applyExclusions: applyExclusions, applyNormalResults: applyNormalResults, normalReadingTrusted: normalReadingTrusted, applyMeasuredRuleOuts: applyMeasuredRuleOuts,
     normalResultsFired: normalResultsFired, NORMAL_RESULT_RULES: NORMAL_RESULT_RULES };
 }
