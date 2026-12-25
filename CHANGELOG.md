@@ -5,6 +5,12 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.85 / KB 1.19.44 — Frame type and size in the prescription, with suggestions to take or leave
+
+- **Frame type, frame size and frame notes are now boxes in the prescription** and print in the dispensing specification when chosen. Frame types: full rim, semi-rimless, rimless, children's with spring hinges, sports or safety. Sizes: small and round, small, medium, large, and deep for a reading zone.
+- **Every empty dispensing box now shows the suggestion beside it** (lens type, material, coating, frame type and size) with a Use button, so each can be taken, changed or left. The frame suggestion uses the same optics as the frame advice: a strong minus or plus power gets a small, round full-rim frame, a child gets a frame with spring hinges, and a reading add gets a deep frame. Use all still fills only boxes that are empty.
+
+---
 ## v1.19.84 / KB 1.19.44 — Diagnoses from the refraction, with codes, and a next step when it corrects only partly
 
 - **The refraction now offers its diagnoses, with ICD-10-CM codes,** on the refraction step and at the top of the Diagnosis step, each with an Add button. Both eyes alike are one diagnosis ("Compound myopic astigmatism, with-the-rule (both eyes)", H52.13 and H52.223); otherwise one per eye. ICD-10-CM has no code for compound or mixed, so a compound myopic astigmatism is coded as myopia plus regular astigmatism. It also offers anisometropia (H52.31) at a difference of 1.00 D or more in spherical equivalent, and presbyopia (H52.4) with a reading add of +0.75 or more from 35. Codes checked against the FY2027 set. Added diagnoses carry their eye and code.

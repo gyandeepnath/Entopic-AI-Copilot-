@@ -57,3 +57,17 @@ test("lens advice fills the prescription's blank lens boxes only, and frame advi
   vm.runInContext("P = { age: '8' }; V = blankVisit(); V.rx.od_sph='+1.00'; V.rx.os_sph='+1.00';", ctx);
   assert.strictEqual(JSON.parse(vm.runInContext("JSON.stringify(saPrescriptionPicks())", ctx)).lens_material, "Polycarbonate (1.59)");
 });
+
+test("a frame is suggested, editable, and printed only when chosen (v1.19.85)", () => {
+  vm.runInContext("P = { age: '40' }; V = blankVisit(); V.rx.od_sph='-7.00'; V.rx.os_sph='-6.50';", ctx);
+  let pk = JSON.parse(vm.runInContext("JSON.stringify(saPrescriptionPicks())", ctx));
+  assert.strictEqual(pk.frame_type, "Full rim"); assert.strictEqual(pk.frame_size, "Small, round");
+  vm.runInContext("P = { age: '8' }; V = blankVisit(); V.rx.od_sph='+1.00'; V.rx.os_sph='+1.00';", ctx);
+  assert.strictEqual(JSON.parse(vm.runInContext("JSON.stringify(saPrescriptionPicks())", ctx)).frame_type, "Children's, spring hinges");
+  vm.runInContext("P = { age: '55' }; V = blankVisit(); V.rx.od_sph='+1.00'; V.rx.os_sph='+1.00'; V.rx.od_add='+2.00'; V.rx.os_add='+2.00';", ctx);
+  pk = JSON.parse(vm.runInContext("JSON.stringify(saPrescriptionPicks())", ctx));
+  assert.strictEqual(pk.frame_size, "Deep (for a reading zone)"); assert.strictEqual(pk.frame_type, "");
+  vm.runInContext("V.rx.frame_type = 'Rimless'; saUsePicks();", ctx);
+  assert.strictEqual(vm.runInContext("V.rx.frame_type", ctx), "Rimless", "a frame already chosen is kept");
+  assert.strictEqual(vm.runInContext("V.rx.frame_size", ctx), "Deep (for a reading zone)");
+});

@@ -1374,6 +1374,7 @@ function blankVisit() {
          child recorded nothing and printed nothing. They are part of the
          prescription — an optician needs them — so they live in the record. */
       lens_type: "", lens_material: "", lens_coating: "", lens_tint: "",
+      frame_type: "", frame_size: "", frame_note: "",
       /* Rx validity is a CLINICAL judgement, not a constant. Twelve months is
          wrong for a child in a myopia-progression year, for keratoconus, and
          after surgery. Blank means "use the clinic default"; the clinician can

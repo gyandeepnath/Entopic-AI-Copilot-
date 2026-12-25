@@ -371,6 +371,9 @@ function saPrescriptionPicks() {
   var essential = (recommendCoatings() || []).filter(function (c) { return c.priority === "essential"; })[0];
   out.lens_coating = essential ? pick(essential.coating.replace(/\/AR/, ""), (typeof RX_LENS_COATINGS !== "undefined") ? RX_LENS_COATINGS : []) : "";
   if (essential && !out.lens_coating && /anti-reflect/i.test(essential.coating)) out.lens_coating = "Anti-reflective (MAR)";
+  /* Frame (v1.19.85), from the same optics as recommendFrame(). */
+  var f = saFramePick();
+  out.frame_type = f.type; out.frame_size = f.size;
   return out;
 }
 
@@ -382,6 +385,16 @@ function saUsePicks() {
   if (typeof doSave === "function") { try { doSave(); } catch (e) {} }
   if (typeof toast === "function") toast(n ? "Added to the prescription's lens boxes." : "The lens boxes are already chosen.");
   if (typeof renderMain === "function") renderMain();
+}
+
+function saFramePick() {
+  var mer = function (e) { var sph = parseFloat(saRx(e, "sph")), cyl = parseFloat(saRx(e, "cyl")); sph = isFinite(sph) ? sph : 0; cyl = isFinite(cyl) ? cyl : 0; return [sph, sph + cyl]; };
+  var all = mer("od").concat(mer("os")), minMer = Math.min.apply(null, all), maxMer = Math.max.apply(null, all);
+  var hasAdd = !!(parseFloat(saRx("od", "add")) || parseFloat(saRx("os", "add"))), age = saAge();
+  if (age > 0 && age < 16) return { type: "Children's, spring hinges", size: (minMer <= -6 || maxMer >= 4) ? "Small, round" : "" };
+  if (minMer <= -6 || maxMer >= 4) return { type: "Full rim", size: "Small, round" };
+  if (hasAdd) return { type: "", size: "Deep (for a reading zone)" };
+  return { type: "", size: "" };
 }
 
 /* Frame advice from the prescription. Plain optics: edge (minus) and centre

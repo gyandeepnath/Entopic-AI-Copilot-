@@ -284,6 +284,9 @@ var RX_LENS_COATINGS = ["", "Anti-reflective (MAR)", "Blue Light Filter", "Photo
   "UV 400 Protection", "Scratch Resistant", "Hydrophobic + Oleophobic"];
 var RX_LENS_TINTS = ["", "None / Clear", "Polarized Grey", "Polarized Brown",
   "Gradient Grey", "Fixed Grey 50%", "Fixed Brown 50%"];
+/* Frame (v1.19.85, founder ask 2026-12-25): part of the dispensing order. */
+var RX_FRAME_TYPES = ["", "Full rim", "Semi-rimless (supra)", "Rimless", "Children's, spring hinges", "Sports / safety"];
+var RX_FRAME_SIZES = ["", "Small, round", "Small", "Medium", "Large", "Deep (for a reading zone)"];
 var RX_VALIDITY_OPTIONS = [
   { v: "",   l: "— not specified —" },
   { v: "6",  l: "6 months (children / rapid change)" },
@@ -295,12 +298,16 @@ var RX_VALIDITY_OPTIONS = [
 /* One bound dispensing dropdown. */
 function rxSpecSelect(label, field, options) {
   var cur = String((V.rx && V.rx[field]) || "");
+  /* The advisor's pick for an empty box, as a suggestion to take or leave (v1.19.85). */
+  var sug = (!cur && typeof saPrescriptionPicks === "function") ? (saPrescriptionPicks()[field] || "") : "";
   return '<div class="fi"><label>' + escH(label) + '</label>' +
     '<select onchange="rxSetField(\'' + field + '\', this.value)">' +
     options.map(function (o) {
       return '<option value="' + escH(o) + '"' + (cur === o ? " selected" : "") + '>' +
         escH(o === "" ? "— not specified —" : o) + '</option>';
-    }).join("") + '</select></div>';
+    }).join("") + '</select>' +
+    (sug && options.indexOf(sug) >= 0 ? '<div style="font-size:.54rem;margin-top:2px">Suggested: ' + escH(sug) +
+      ' <button type="button" class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="rxSetField(\'' + field + '\', \'' + escAttrJs(sug) + '\')">Use</button></div>' : '') + '</div>';
 }
 
 /* Persist a dispensing choice onto the visit. */
@@ -493,7 +500,9 @@ function pgRxP() {
     { l: "Wearing advice", v: V.rx.fin_advice },
     { l: "Material",  v: V.rx.lens_material },
     { l: "Coating",   v: V.rx.lens_coating },
-    { l: "Tint",      v: V.rx.lens_tint }
+    { l: "Tint",      v: V.rx.lens_tint },
+    { l: "Frame",     v: [V.rx.frame_type, V.rx.frame_size].filter(Boolean).join(", ") },
+    { l: "Frame notes", v: V.rx.frame_note }
   ].filter(function (x) { return String(x.v || "").trim() !== ""; });
   if (_spec.length) {
     h += '<div style="font-size:.78rem;margin-bottom:14px"><b>Dispensing specification:</b> ' +
@@ -519,6 +528,10 @@ function pgRxP() {
   h += rxSpecSelect("Material", "lens_material", RX_LENS_MATERIALS);
   h += rxSpecSelect("Coating", "lens_coating", RX_LENS_COATINGS);
   h += rxSpecSelect("Tint", "lens_tint", RX_LENS_TINTS);
+  h += rxSpecSelect("Frame type", "frame_type", RX_FRAME_TYPES);
+  h += rxSpecSelect("Frame size", "frame_size", RX_FRAME_SIZES);
+  h += '<div class="fi full"><label>Frame notes</label><input class="e-in" value="' + escH(V.rx.frame_note || "") + '" oninput="V.rx.frame_note=this.value" placeholder="' +
+    escH((typeof recommendFrame === "function" ? recommendFrame()[0] : "") || "e.g. deep enough for the reading zone") + '"></div>';
 
   /* Validity is a clinical judgement (RX-4), not a constant. */
   h += '<div class="fi"><label>Prescription valid for</label>' +
