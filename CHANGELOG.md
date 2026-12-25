@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.98 / KB 1.19.44 — reopened visit shows current suggestions
+
+- A visit opened again shows suggestions worked out from the record as it stands, not the ones saved with it. Found on the live site: a declined gonioscopy was still offered until something changed.
+
+---
 ## v1.19.97 / KB 1.19.44 — untrusted and declined results, one-eye notes, thickened macula
 
 - A pressure marked unreliable or not done no longer counts as a normal pressure, so it can no longer lower glaucoma. Every other normal result already skipped such parts; they now share one check.

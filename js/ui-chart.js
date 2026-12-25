@@ -407,6 +407,9 @@ function _takeUpVisit(ip) {
   /* Remember the stamp this tab opened the visit at, so a save can notice
      another window having written it in between (see recDetectConflict). */
   if (typeof setVisitSeenStamp === "function") setVisitSeenStamp(ip.updated || ip.date);
+  /* v1.19.97, found on the live site: a reopened visit showed the suggestions
+     saved with it (a declined test still offered) until something changed. */
+  if (typeof runDiagnosticEngine === "function") { try { runDiagnosticEngine(); } catch (e) { /* the exam opens regardless */ } }
 }
 
 /* View a completed visit read-only (as a printable-style summary modal). */
