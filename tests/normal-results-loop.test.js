@@ -123,3 +123,13 @@ test("accommodation, convergence and macular OCT now count when normal", () => {
   assert.ok(ids({ inv: { oct_cst_od: "260", oct_cst_os: "270" } }).includes("cst_normal"));
   assert.ok(!ids({ inv: { oct_cst_od: "340", oct_cst_os: "270" } }).includes("cst_normal"));
 });
+
+test("one 'What changed': with the panel above, only the normal-result reasons are added", () => {
+  const ctx = P.eng.context;
+  ctx.dxChangeLines({ visit_id: "dup-1", engine_tokens: ["a"], dxList: [{ n: "X", prob: 0.8 }, { n: "Y", prob: 0.3 }] });
+  const v2 = { visit_id: "dup-1", engine_tokens: ["a", "b"], dxList: [{ n: "Y", prob: 0.5 }, { n: "X", prob: 0.2, lowerGivenNormal: "open angles" }] };
+  const both = ctx.dxChangeHtml(v2, true);
+  assert.match(both, /you recorded open angles/); assert.doesNotMatch(both, /Now leading|What changed with your last entry/);
+  const alone = ctx.dxChangeHtml(v2, false);
+  assert.match(alone, /What changed with your last entry/);
+});

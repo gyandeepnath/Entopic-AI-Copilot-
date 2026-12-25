@@ -14,7 +14,9 @@
 /* condition (a test enforces this).                                */
 /*                                                                  */
 /* This does NOT touch the diagnostic engine, scoring, or the KB     */
-/* itself in any way. It is a study-mode convenience only.          */
+/* itself in any way. Since v1.19.89 it also breaks ties between    */
+/* conditions "one test away" in the next-test suggestions (which   */
+/* test to offer first); it still never changes a score.           */
 /* ═══════════════════════════════════════════════════════════════ */
 "use strict";
 

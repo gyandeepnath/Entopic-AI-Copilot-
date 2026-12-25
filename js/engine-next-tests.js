@@ -144,14 +144,20 @@ function nextTestStepDone(target, token, present) {
   var done = (v && Array.isArray(v.completed)) ? v.completed : [];
   if (target === "chief_complaint" || /^hx_/.test(target)) return false;
   if (v && ((v.sectionReliability && v.sectionReliability[target]) || (v.sectionStatus && v.sectionStatus[target] && v.sectionStatus[target].state === "not_done"))) return false;
-  if (target !== "investigations") return done.indexOf(target) >= 0;
+  /* A cup:disc entered in both eyes answers the cup:disc questions, whether or not the rest of the fundus is done. */
+  if (/^(cd_|increased_cd|cd_asymmetry)/.test(token) && v && v.fun && v.fun.od && v.fun.os && String(v.fun.od.cd_v || "").trim() && String(v.fun.os.cd_v || "").trim()) return true;
+  /* A field, OCT or pachymetry result in both eyes answers its question
+     wherever the test is filed (v1.19.89: the field kept being offered after
+     both MDs were entered, because field tokens are filed under another step). */
   for (var i = 0; i < NEXT_TEST_INV_FIELD.length; i++) {
     if (!NEXT_TEST_INV_FIELD[i][0].test(token)) continue;
     var re = NEXT_TEST_INV_FIELD[i][0];
     if (present && Object.keys(present).some(function (p) { return re.test(p); })) return true;
-    return NEXT_TEST_INV_FIELD[i][1].every(function (k) { return v && v.inv && String(v.inv[k] || "").trim() !== ""; });
+    if (NEXT_TEST_INV_FIELD[i][1].every(function (k) { return v && v.inv && String(v.inv[k] || "").trim() !== ""; })) return true;
+    if (target === "investigations") return false;
+    break;
   }
-  return false;
+  return target !== "investigations" && done.indexOf(target) >= 0;
 }
 
 function computeNextTests(results, tokens) {
@@ -176,6 +182,33 @@ function computeNextTests(results, tokens) {
   /* v1.19.82: each condition counts by how close it is to the leader, so a
      rival at a quarter of the leader's match cannot fill the list with its
      own findings. */
+  /* v1.19.89, found on the live site: high pressure and a 0.7 disc leave one
+     clear leader (ocular hypertension) and nothing to check next, while POAG
+     waits on one missing requirement (a field defect). A condition that has
+     the same findings and lacks exactly one requirement, with nothing against
+     it, joins the focus at half the leader's weight, so the test that would
+     settle it is offered. */
+  var realFocus = focus.length;
+  if (focus.length < 3 && typeof KNOWLEDGE_ALL !== "undefined" && KNOWLEDGE_ALL) {
+    var inFocus = {}; for (var fi0 = 0; fi0 < live.length; fi0++) inFocus[live[fi0].name] = true;   /* already listed: not "one test away" */
+    var common = (typeof KB_COMMON_CONDITIONS !== "undefined" && KB_COMMON_CONDITIONS) ? KB_COMMON_CONDITIONS : [];
+    var lc = findCondition(leader.name), near = [];
+    for (var ki = 0; ki < KNOWLEDGE_ALL.length; ki++) {
+      var kc = KNOWLEDGE_ALL[ki];
+      if (!kc || !kc.name || inFocus[kc.name] || !(kc.req || []).length) continue;
+      if (lc && kc.domain && lc.domain && kc.domain !== lc.domain) continue;
+      var miss = kc.req.filter(function (t) { return !present[t]; });
+      if (miss.length !== 1 || !isEnterableToken(miss[0]) || NEXT_TEST_DEMOGRAPHIC.test(miss[0])) continue;
+      if ((kc.con || []).some(function (t) { return present[t]; })) continue;
+      var hits = kc.req.concat(kc.sup || [], kc.tests || []).filter(function (t, ix, all) { return present[t] && !NEXT_TEST_DEMOGRAPHIC.test(t) && all.indexOf(t) === ix; }).length;
+      /* Rare conditions only when they match more than the basics. */
+      if (hits >= 3 || (hits >= 2 && common.indexOf(kc.name) >= 0)) near.push({ name: kc.name, score: leader.score * 0.5, _nearMiss: miss[0], hits: hits });
+    }
+    /* Ties go to the conditions common in practice (the study list; it orders suggestions only, never a score). */
+    near.forEach(function (n) { n.common = common.indexOf(n.name) >= 0 ? 1 : 0; });
+    near.sort(function (a, b) { return b.hits - a.hits || b.common - a.common || (a.name < b.name ? -1 : 1); });
+    focus = focus.concat(near.slice(0, Math.max(0, 5 - focus.length)));
+  }
   if (focus.length < 2) return [];
   var w = focus.map(function (r) { return Math.max(0, Math.min(1, r.score / leader.score)); });
 
@@ -187,7 +220,9 @@ function computeNextTests(results, tokens) {
   for (var f = 0; f < focus.length; f++) {
     var c = findCondition(focus[f].name);
     if (!c) continue;
-    var lists = [
+    /* A condition one test away offers only that test: its other findings and
+       its contradictions would fill the list with questions nobody needs. */
+    var lists = focus[f]._nearMiss ? [{ arr: [focus[f]._nearMiss], kind: "confirm", isTest: true }] : [
       { arr: c.tests || [], kind: "confirm", isTest: true },
       { arr: c.sup || [], kind: "confirm", isTest: false },
       { arr: c.con || [], kind: "exclude", isTest: false }
@@ -219,6 +254,8 @@ function computeNextTests(results, tokens) {
     for (var y = 0; y < info.exclude.length; y++) affected[info.exclude[y]] = true;
     if (Object.keys(affected).length === 0) continue;
     if (info.confirm.length === focus.length && info.exclude.length === 0) continue;
+    /* With one clear leader, only the tests that settle a condition one test away. */
+    if (realFocus < 2 && !info.confirm.some(function (q) { return focus[q]._nearMiss === tok; })) continue;
 
     var wsum = function (arr) { var t = 0; for (var q = 0; q < arr.length; q++) t += w[arr[q]]; return t; };
     var wmax = function (arr) { var t = 0; for (var q = 0; q < arr.length; q++) if (arr[q] !== 0) t = Math.max(t, w[arr[q]]); return t; };
@@ -228,6 +265,7 @@ function computeNextTests(results, tokens) {
     if (confirmsLeader && info.confirm.length < focus.length) value += 1.5;
     if (info.exclude.length > 0 && !excludesLeader) value += 1.5 * wmax(info.exclude); /* clears a rival */
     if (info.isTest) value += confirmsLeader ? 1.0 : 0.4;          /* objective > subjective */
+    for (var nm = 0; nm < info.confirm.length; nm++) if (focus[info.confirm[nm]]._nearMiss === tok) value += 1.5;  /* settles a condition one test away */
 
     scored.push({ token: tok, value: value, info: info });
   }

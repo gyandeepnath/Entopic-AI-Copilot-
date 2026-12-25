@@ -172,7 +172,7 @@ function renderAdvisory() {
   /* A vision complaint with the eye examined and normal: what to check next
      (founder ask, 2026-12-25). Shown with or without a list. */
   h += blurWorkupHtml(V);
-  h += dxChangeHtml(V);
+  h += dxChangeHtml(V, !!(_lines && _lines.length));
 
   if (!V.dxList || V.dxList.length === 0) {
     /* Something WAS recorded but no condition is supported well enough to
@@ -643,11 +643,15 @@ function dxChangeLines(V) {
   _ADV_DIFF = lines.slice(0, 5);
   return _ADV_DIFF;
 }
-function dxChangeHtml(V) {
+/* One "What changed" (live check, v1.19.87 showed two). When the panel above
+   already said what came in, moved or left, add only what it cannot see: a
+   normal result you recorded that lowered a condition. */
+function dxChangeHtml(V, aboveShown) {
   var e = escHtml;
   var L = dxChangeLines(V);
+  if (aboveShown) L = L.filter(function (l) { return /^you recorded /.test(l.r || ""); });
   if (!L.length) return "";
-  return '<div class="alert-box info" style="font-size:.56rem;line-height:1.5"><b>What changed with your last entry</b>' +
+  return '<div class="alert-box info" style="font-size:.56rem;line-height:1.5">' + (aboveShown ? '' : '<b>What changed with your last entry</b>') +
     L.map(function (l) { return '<div>' + e(l.t) + (l.r ? ': <span style="color:var(--sv)">' + e(l.r) + '</span>' : '') + '</div>'; }).join("") +
     ((V.nextTests && V.nextTests.length) ? '<div>Next to check: ' + e(V.nextTests[0].label) + '</div>' : '') + '</div>';
 }

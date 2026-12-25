@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.89 / KB 1.19.44 — Gaps found running the founder's examples on the live site
+
+With one clear leader the Check next list was empty: high pressure and a 0.7 disc led to ocular hypertension and nothing to do. A common condition that has the same findings and lacks one requirement now puts the test that settles it on the list (visual field first for POAG, then pigment dispersion, PXF material and shallow AC); recording open angles takes the angle question off, and a field entered in both eyes is not asked for again. A field, OCT or pachymetry result counts wherever the test is filed, and a cup:disc in both eyes answers the cup:disc questions. The side panel shows one What changed box; the newer reasons (a normal result you recorded) are added under the older one. After the plain-words notes are written, Urgent lists the alerts the panel shows, not urgent conditions with a weak match. The check before writing names each box in clinical words (Unaided VA, IOP, Cup:disc vertical, AC cells, Lens nuclear grade), and the notes box is full width.
+
+---
 ## v1.19.88 / KB 1.19.44 — Two faults found on the live site
 
 The side panel showed "Now leading: undefined" whenever the list changed without a new leader, or before there was a list; it now names a new leader only when there is one. After a practice case, "+ New Patient" or opening another patient kept the simulation banner and its hidden findings; starting or opening another patient now ends the simulation.

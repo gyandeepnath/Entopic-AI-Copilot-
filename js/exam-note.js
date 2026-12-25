@@ -408,11 +408,23 @@ function examNoteUndo(visit) {
 
 var EN_LABEL = { "va": "Visual acuity", "iop": "Pressure", "fun": "Fundus", "rx": "Refraction", "sl": "Slit lamp", "gon": "Gonioscopy", "cc": "Complaint",
   "pupil": "Pupils", "mot": "Eye movements", "bv": "Cover test", "neuro": "Colour and Amsler", "inv": "Investigations", "plan": "Plan" };
+/* Names a clinician reads in the check before writing (v1.19.89). */
+var EN_FIELD = { "un": "Unaided VA", "bva": "Best corrected VA", "e_ph": "Pinhole VA", "iop.": "IOP (mmHg)", "iop.od": "IOP (mmHg)", "iop.os": "IOP (mmHg)",
+  "cd_v": "Cup:disc (vertical)", "cells": "AC cells", "flare": "AC flare", "ns": "Lens nuclear grade", "c": "Lens cortical grade", "psc": "Lens PSC grade",
+  "cornea": "Cornea", "lids": "Lids", "conj": "Conjunctiva", "but": "Tear break-up time (s)", "schirmer": "Schirmer (mm)",
+  "gon.s": "Superior angle", "gon.n": "Nasal angle", "gon.i": "Inferior angle", "gon.t": "Temporal angle", "disc": "Disc", "mac": "Macula", "periph": "Periphery",
+  "sph": "Sphere", "cyl": "Cylinder", "ax": "Axis", "rapd": "RAPD", "versions": "Versions", "ductions": "Ductions",
+  "ct_type_d": "Cover test, distance", "ct_type_n": "Cover test, near", "status": "Colour vision", "amsler": "Amsler grid",
+  "vf_md": "Field mean deviation (dB)", "oct_rnfl": "OCT RNFL (µm)", "oct_cst": "OCT central thickness (µm)", "mgmt": "Plan", "followup": "Follow-up", "cc": "Complaint" };
 var EXAM_NOTE_OPEN = false, EXAM_NOTE_PREVIEW = null, EXAM_NOTE_RESULT = null;
 function examNoteToggle() { EXAM_NOTE_OPEN = !EXAM_NOTE_OPEN; EXAM_NOTE_PREVIEW = null; if (typeof renderMain === "function") renderMain(); }
 function _enPreviewHtml(pv) {
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
-  var line = function (f) { return /^dx:/.test(f.path) ? esc2("Diagnosis: " + f.value) : esc2((EN_LABEL[f.path.split(".")[0]] || "") + " · " + f.path.split(".").pop().replace(/^(od|os)_?/, "").replace(/_/g, " ") + ": " + f.value); };
+  var line = function (f) {
+    if (/^dx:/.test(f.path)) return esc2("Diagnosis: " + f.value);
+    var k = f.path.split(".").pop().replace(/^(od|os)_?|_(od|os)$/g, "");
+    return esc2((EN_FIELD[f.path.split(".")[0] + "." + k] || EN_FIELD[k] || ((EN_LABEL[f.path.split(".")[0]] || "") + " " + k.replace(/_/g, " "))) + ": " + f.value);
+  };
   var eyeOf = function (f) { return /(^|\.)(od|os)(\.|_|$)/.exec(f.path.replace(/^dx:.*/, "")); };
   var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Check before anything is written</b>';
   ["od", "os"].forEach(function (e) {
@@ -432,7 +444,7 @@ function examNoteToolHtml() {
   var h = '<div class="dv"><span>The whole exam in your own words — optional</span></div>' +
     '<button class="btn btn-s" style="font-size:.62rem" onclick="examNoteToggle()">' + (EXAM_NOTE_OPEN ? '▾ Hide' : '▸ Write the exam as notes') + '</button>';
   if (!EXAM_NOTE_OPEN) return h;
-  h += '<div style="margin-top:6px"><textarea id="examNoteTA" placeholder="e.g. VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.">' +
+  h += '<div style="margin-top:6px"><textarea id="examNoteTA" rows="5" style="width:100%;box-sizing:border-box;display:block;margin-bottom:4px" placeholder="e.g. VA RE 6/12 LE 6/9. BCVA RE 6/6 LE 6/6. Rx RE -1.50/-0.50x180 LE -1.25 DS. IOP 16/18. AC quiet, clear lens OU. Angles open. CDR 0.3/0.3. Fundus normal.">' +
     esc2(EXAM_NOTE_PREVIEW ? EXAM_NOTE_PREVIEW.text : ((typeof V !== "undefined" && V && V.exam_note) || "")) + '</textarea>' +
     '<button class="btn btn-s" style="font-size:.62rem;margin-top:4px" onclick="examNoteRun()">Read it</button>' +
     ((typeof V !== "undefined" && V && V.exam_note_put && V.exam_note_put.length) ? ' <button class="btn btn-s" style="font-size:.62rem;margin-top:4px" onclick="examNoteUndoNow()">Undo</button>' : '') +
@@ -459,7 +471,9 @@ function examNoteConfirm(withComplaint) {
   /* What Entopic now makes of it (v1.19.87). */
   var res = (typeof ENGINE_STATE !== "undefined" && ENGINE_STATE.results) ? ENGINE_STATE.results.filter(function (x) { return x && x.score > 0; }) : [];
   EXAM_NOTE_RESULT = { n: r.put.length, top: res.slice(0, 3).map(function (d) { return d.name + " (match " + Math.round(d.score * 100) + "%)"; }),
-    next: (V.nextTests && V.nextTests[0]) ? V.nextTests[0].label : "", alerts: res.filter(function (d) { return d.urgent; }).slice(0, 3).map(function (d) { return d.name; }) };
+    next: (V.nextTests && V.nextTests[0]) ? V.nextTests[0].label : "",
+    /* The urgent alerts the panel shows, not every urgent condition with any match (live check, v1.19.87). */
+    alerts: (V.alerts || []).filter(function (a) { return a && a.l === "urgent"; }).map(function (a) { return a.m; }) };
   if (typeof toast === "function") toast(r.put.length ? "Written into " + r.put.length + " boxes. Each step shows them." : "Nothing written.");
   if (typeof renderMain === "function") renderMain();
   if (typeof renderAdvisory === "function") renderAdvisory();

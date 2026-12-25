@@ -222,7 +222,13 @@ test("headed lines: diagnosis, plan, follow-up and complaint", () => {
 test("after writing, the tool shows what Entopic now makes of the exam", () => {
   run("V = blankVisit(); P = P || {}; EXAM_NOTE_PREVIEW = { text: 'IOP RE 32 LE 18. CDR RE 0.8 LE 0.4', pv: examNotePreview(V, 'IOP RE 32 LE 18. CDR RE 0.8 LE 0.4') }; examNoteConfirm(false)");
   const r = JSON.parse(run("JSON.stringify(EXAM_NOTE_RESULT)"));
-  assert.ok(r.n >= 4); assert.ok(r.top.length >= 1 && /glaucoma/i.test(r.top.join(" ")), r.top.join("; "));
+  assert.ok(r.n >= 4); assert.ok(!r.alerts.some((a) => /Malignant|Neovascular/.test(a)), r.alerts.join("; ")); assert.ok(r.top.length >= 1 && /glaucoma/i.test(r.top.join(" ")), r.top.join("; "));
   run("EXAM_NOTE_OPEN = true");
   assert.match(run("examNoteToolHtml()"), /Entopic now lists/);
+});
+test("the check before writing names each box in clinical words", () => {
+  run("V = blankVisit(); EXAM_NOTE_OPEN = true; EXAM_NOTE_RESULT = null; EXAM_NOTE_PREVIEW = { text: 'x', pv: examNotePreview(V, 'VA RE 6/9 LE 6/6. IOP RE 30 LE 28. AC quiet OU, clear lens OU. CDR RE 0.7 LE 0.6') }");
+  const h = run("examNoteToolHtml()");
+  for (const w of ["Unaided VA: 6/9", "IOP (mmHg): 30", "Cup:disc (vertical): 0.7", "AC cells: 0", "Lens nuclear grade: 0"]) assert.ok(h.includes(w), w);
+  assert.doesNotMatch(h, /Pressure · :|· un:/);
 });

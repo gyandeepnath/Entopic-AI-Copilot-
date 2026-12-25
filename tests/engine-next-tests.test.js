@@ -61,9 +61,32 @@ test("stays quiet when a single diagnosis dominates the differential", () => {
   assert.ok(out.dxList[0].prob >= 0.75, "expected a dominant leader");
   const rivalClose = out.dxList.slice(1).some((d) => d.prob >= out.dxList[0].prob - 0.30);
   if (!rivalClose) {
-    assert.strictEqual((out.nextTests || []).length, 0,
-      "should not suggest next-tests when the leader dominates");
+    /* v1.19.89: quiet about the leader's own findings; it may offer only the
+       test that settles a common condition one requirement away. */
+    for (const t of out.nextTests || []) {
+      assert.strictEqual(t.confirms.length, 1, t.label);
+      assert.ok(!t.confirms.includes(out.dxList[0].n), t.label + " only confirms the leader");
+      assert.strictEqual(t.excludes.length, 0, t.label);
+    }
+    assert.ok((out.nextTests || []).length <= 4);
   }
+});
+
+test("high pressure, then open angles, then a field: the loop the founder described", () => {
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const vm = require("vm"), P = createUiPresenter(), c = P.eng.context;
+  const run = (extra) => JSON.parse(vm.runInContext(`(function(){P=blankPatient();P.age='58';V=blankVisit();V.boxes_start_empty=true;
+    V.iop.od='30';V.iop.os='28';V.fun.od.cd_v='0.7';V.fun.os.cd_v='0.6';V.completed=['iop'];${extra}runDiagnosticEngine();
+    return JSON.stringify({dx:(V.dxList||[]).map(function(d){return d.n}),next:(V.nextTests||[]).map(function(x){return x.label})})})()`, c));
+  const a = run("");
+  assert.match(a.dx[0], /Ocular Hypertension/); assert.strictEqual(a.next[0], "Visual field"); assert.ok(a.next.includes("Shallow AC"));
+  const open = "['s','n','i','t'].forEach(function(q){V.gon.od[q]='4';V.gon.os[q]='4';});V.completed.push('gonioscopy');";
+  const b = run(open);
+  assert.ok(!b.next.includes("Shallow AC"), "open angles answer the angle question"); assert.deepStrictEqual(b.next, ["Visual field"]);
+  const f = run(open + "V.inv.vf_md_od='-6.5';V.inv.vf_md_os='-0.8';");
+  assert.match(f.dx[0], /Primary Open Angle Glaucoma/); assert.ok(!f.next.includes("Visual field"));
+  const n = run(open + "V.inv.vf_md_od='-0.5';V.inv.vf_md_os='-0.8';");
+  assert.match(n.dx[0], /Ocular Hypertension/); assert.ok(!n.next.includes("Visual field"), "a field entered in both eyes is not asked for again");
 });
 
 test("fires with real discriminators when candidates genuinely compete", () => {
