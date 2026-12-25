@@ -381,6 +381,96 @@ function dxKbMatch(text) {
   }
   return null;
 }
+/* SEARCH AS YOU TYPE (v1.19.86, founder ask 2026-12-25). Short forms
+   (POAG, CSR, BRVO, written in the name or listed below), other names
+   (lazy eye, squint, pink eye, stye), the initials of a long name, words in
+   any order, and close spellings ("keratoconous", "glacoma"). */
+var DX_ALIASES = [
+  ["csr cscr csc", /central serous/i], ["crvo", /central retinal vein/i], ["brvo", /branch retinal vein/i],
+  ["crao", /central retinal artery occlusion/i], ["brao", /branch retinal artery/i], ["amd armd arm", /age-related macular/i],
+  ["dr", /^diabetic retinopathy/i], ["pdr", /proliferative diabetic/i], ["dme dmo csme", /diabetic macular/i], ["rd", /^retinal detachment/i],
+  ["pvd", /posterior vitreous/i], ["hzo shingles", /herpes zoster/i], ["ci", /convergence insufficiency/i], ["lazy eye", /amblyopia/i],
+  ["squint cross eye crossed eyes", /strabism|\b(eso|exo|hyper|hypo)tropia/i], ["pink eye", /conjunctivitis/i], ["dry eyes kcs sicca", /dry eye|sjogren/i],
+  ["stye", /hordeolum/i], ["kc", /^keratoconus/i], ["fecd fuchs", /fuchs/i], ["oht", /ocular hypertension/i], ["pxf pex pxe", /pseudoexfoliation/i],
+  ["pds", /pigment dispersion/i], ["aion naion ion", /ischemic optic/i], ["iih pseudotumour pseudotumor", /intracranial hypertension/i],
+  ["ted graves", /thyroid eye/i], ["bcc", /basal cell/i], ["mgd", /meibomian|mgd/i], ["rp", /retinitis pigmentosa/i],
+  ["erm macular pucker", /epiretinal/i], ["cme cmo", /cystoid macular/i], ["short sight shortsighted nearsighted", /^myopia$/i],
+  ["long sight longsighted farsighted", /^hyperopia$/i], ["reading glasses", /^presbyopia$/i], ["aacg acute glaucoma", /acute angle closure/i]
+];
+function _dxNorm(t) { return String(t || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+function _dxDist(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  var d = [], i, j;
+  for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (j = 0; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+    var c = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+var _DX_INDEX = null;
+function _dxIndexKb() {
+  if (_DX_INDEX) return _DX_INDEX;
+  if (typeof KNOWLEDGE_ALL === "undefined" || !KNOWLEDGE_ALL) return [];
+  _DX_INDEX = KNOWLEDGE_ALL.filter(function (c) { return c && c.name; }).map(function (c) {
+    var n = _dxNorm(c.name), words = n.split(" "), short = [];
+    var par = /\(([A-Za-z0-9][A-Za-z0-9\-\/ ]{0,10})\)/g, m;
+    while ((m = par.exec(c.name))) _dxNorm(m[1]).split(" ").forEach(function (x) { if (x.length >= 2) short.push(x); });
+    var main = _dxNorm(c.name.replace(/\(.*?\)/g, " ")).split(" ").filter(function (w) { return w.length > 1 && !/^(of|and|the|in|with|after|to|or)$/.test(w); });
+    if (main.length >= 2) short.push(main.map(function (w) { return w[0]; }).join(""));
+    var also = [];
+    DX_ALIASES.forEach(function (a) { if (a[1].test(c.name)) also = also.concat(a[0].match(/lazy eye|pink eye|cross eye|crossed eyes|dry eyes|short sight|long sight|reading glasses|macular pucker|acute glaucoma|[a-z]+/g)); });
+    return { c: c, n: n, words: words, short: short, also: also };
+  });
+  return _DX_INDEX;
+}
+function dxKbSearch(text, limit) {
+  var q = _dxNorm(text);
+  if (q.length < 2) return [];
+  var qw = q.split(" "), out = [];
+  _dxIndexKb().forEach(function (e) {
+    var score = 0, why = "";
+    if (e.short.indexOf(q) >= 0) { score = 100; why = "short form"; }
+    else if (e.also.indexOf(q) >= 0) { score = 98; why = "also called " + q; }
+    else if (e.n.indexOf(q) === 0) score = 90;
+    else if (qw.every(function (w) { return e.words.some(function (x) { return x.indexOf(w) === 0; }); })) score = 80;
+    else if (e.also.some(function (a) { return a.indexOf(q) === 0 && q.length >= 3; })) { score = 76; why = "also called"; }
+    else if (e.n.indexOf(q) >= 0) score = 70;
+    else {
+      var total = 0, ok = qw.every(function (w) {
+        if (w.length < 4) return e.words.some(function (x) { return x.indexOf(w) === 0; });
+        var cap = w.length <= 6 ? 1 : 2, best = cap + 1;
+        e.words.forEach(function (x) { best = Math.min(best, _dxDist(w, x, cap), x.length > w.length ? _dxDist(w, x.slice(0, w.length), cap) : cap + 1); });
+        total += best; return best <= cap;
+      });
+      if (ok) { score = 60 - 5 * total; why = "close spelling"; }
+    }
+    if (score) out.push({ n: e.c.name, icd: e.c.icd || "", score: score, why: why });
+  });
+  out.sort(function (a, b) { return b.score - a.score || a.n.length - b.n.length || (a.n < b.n ? -1 : 1); });
+  return out.slice(0, limit || 8);
+}
+/* The list under a box, tap to put the name in it. */
+function dxSuggestHtml(q, pick) {
+  var hits = dxKbSearch(q, 8);
+  if (!hits.length) return _dxNorm(q).length >= 2 ? '<div class="dx-sug-none" style="font-size:.54rem;color:var(--sv)">Not in Entopic\'s conditions. Add it in your own words.</div>' : "";
+  return hits.map(function (h) {
+    return '<button type="button" class="dxc-link" style="display:block;text-align:left" onclick="' + pick + '(\'' + escAttrJs(h.n) + '\')">' + escHtml(h.n) +
+      (h.icd ? ' <span style="color:var(--sv)">' + escHtml(h.icd) + '</span>' : '') + (h.why ? ' <span style="color:var(--sv);font-size:.5rem">· ' + escHtml(h.why) + '</span>' : '') + '</button>';
+  }).join("");
+}
+function dxSuggest(q) {
+  var el = (typeof document !== "undefined") ? document.getElementById("dxSug") : null;
+  if (el) el.innerHTML = dxSuggestHtml(q, "dxPickSuggestion");
+}
+function dxPickSuggestion(name) {
+  var el = (typeof document !== "undefined") ? document.getElementById("dxOwn") : null;
+  if (el) { el.value = name; el.focus(); }
+  dxTyped("dx", name);
+  dxSuggest("");
+}
 function dxKbListHtml() {
   if (typeof KNOWLEDGE_ALL === "undefined" || !KNOWLEDGE_ALL) return "";
   var names = KNOWLEDGE_ALL.map(function (c) { return c && c.name; }).filter(Boolean).sort();
@@ -452,11 +542,12 @@ function dxChoiceCard() {
     (order.length ? order.map(_dxRowHtml).join("")
       : '<div class="dxc-none">Nothing chosen yet. The report will say “' + DX_NONE_TEXT + '”.</div>');
 
-  h += '<div class="dxc-add"><input id="dxOwn" list="dxKbList" autocomplete="off" aria-label="Search the conditions Entopic knows, or write a diagnosis in your own words" placeholder="Type a few letters to search, or write your own" ' +
-      'value="' + escHtml(dxTyped("dx")) + '" oninput="dxTyped(\'dx\',this.value)" ' +
+  h += '<div class="dxc-add"><input id="dxOwn" autocomplete="off" aria-label="Search the conditions Entopic knows, or write a diagnosis in your own words" placeholder="Type a few letters, a short form like POAG, or write your own" ' +
+      'value="' + escHtml(dxTyped("dx")) + '" oninput="dxTyped(\'dx\',this.value);dxSuggest(this.value)" ' +
       'onkeydown="if(event.key===\'Enter\')dxAddOwn(\'dx\')">' +
     '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'dx\')">＋ Diagnosis</button>' +
-    '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'ddx\')">＋ Differential</button>' + dxKbListHtml() + '</div>';
+    '<button type="button" class="btn btn-s" onclick="dxAddOwn(\'ddx\')">＋ Differential</button></div>' +
+    '<div id="dxSug" class="dx-sug">' + (dxTyped("dx") ? dxSuggestHtml(dxTyped("dx"), "dxPickSuggestion") : "") + '</div>';
 
   var last = dxFromLastVisit();
   if (last) {

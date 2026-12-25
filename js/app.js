@@ -1247,10 +1247,10 @@ function kbSearchKeywords(cond) {
    and synonyms so a search by SIGN or lay term still finds the condition. */
 function kbInfoFilter(q) {
   q = (q || "").toLowerCase().trim();
-  var rows = document.querySelectorAll("#kbInfoList .kbinfo-row");
+  var rows = document.querySelectorAll("#kbInfoList .kbinfo-row"), near = {}; if (q && typeof dxKbSearch === "function") dxKbSearch(q, 40).forEach(function (h) { near[h.n.toLowerCase()] = true; }); /* v1.19.86 */
   for (var i = 0; i < rows.length; i++) {
     var hay = rows[i].getAttribute("data-keywords") || rows[i].getAttribute("data-name") || "";
-    rows[i].style.display = (!q || hay.indexOf(q) >= 0) ? "" : "none";
+    rows[i].style.display = (!q || hay.indexOf(q) >= 0 || near[rows[i].getAttribute("data-name") || ""]) ? "" : "none";
   }
   /* hide empty domain groups */
   var groups = document.querySelectorAll("#kbInfoList .kbinfo-domain");

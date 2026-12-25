@@ -354,9 +354,9 @@ function cbRender() {
        'as yours. It can never displace or hide a red flag.</div>';
 
   h += '<div class="cb-field"><div class="cb-lab">Name</div>' +
-    '<input id="cbName" list="cbKbNames" autocomplete="off" value="' + escHtml(d.name) + '" placeholder="e.g. Evening dryness — my pattern" ' +
+    '<input id="cbName" autocomplete="off" value="' + escHtml(d.name) + '" placeholder="e.g. Evening dryness — my pattern" ' +
     'oninput="CB.draft.name=this.value;cbNameCheck(this.value)">' +
-    ((typeof dxKbListHtml === "function") ? dxKbListHtml().replace('id="dxKbList"', 'id="cbKbNames"') : '') +
+    '' +
     '<div id="cbNameHint" class="cb-hint">' + escHtml(cbNameHintText(d.name)) + '</div>' +
     '</div>';
 
@@ -427,7 +427,10 @@ function cbMyConditionsHtml() {
    clinician who cannot see the knowledge base does not write it again. */
 function cbNameHintText(name) {
   var hit = (typeof dxKbMatch === "function") ? dxKbMatch(name) : null;
-  return hit ? hit.n + " is already in Entopic's knowledge base. Open it from Knowledge to see what it uses, or name yours differently." : "";
+  if (hit) return hit.n + " is already in Entopic's knowledge base. Open it from Knowledge to see what it uses, or name yours differently.";
+  /* v1.19.86: also by short form, other name or close spelling. */
+  var near = (typeof dxKbSearch === "function") ? dxKbSearch(name, 3).filter(function (h) { return h.score >= 50; }) : [];
+  return near.length ? "Entopic already has " + near.map(function (h) { return h.n; }).join("; ") + ". Check that yours is not one of these." : "";
 }
 function cbNameCheck(name) {
   var el = (typeof document !== "undefined") ? document.getElementById("cbNameHint") : null;

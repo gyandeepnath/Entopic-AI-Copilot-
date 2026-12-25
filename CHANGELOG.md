@@ -5,6 +5,12 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.86 / KB 1.19.44 — Condition search finds short forms, other names and close spellings
+
+- **Search as you type now finds short forms, other names and close spellings,** in a list under the box that you tap to pick. It works where you add a diagnosis or differential, where you name a new condition, and on the Knowledge screen. Examples: POAG, NTG, CSR, BRVO and AMD each come up first; lazy eye finds the amblyopias, squint the strabismus conditions, pink eye conjunctivitis and stye Hordeolum; "keratoconous" finds Keratoconus and "glacoma" the glaucomas. Each result shows its ICD code and why it matched. When nothing matches, the list says so and you can add it in your own words.
+- **The condition builder now warns about a near duplicate** found by short form, other name or close spelling, not only an exact name.
+
+---
 ## v1.19.85 / KB 1.19.44 — Frame type and size in the prescription, with suggestions to take or leave
 
 - **Frame type, frame size and frame notes are now boxes in the prescription** and print in the dispensing specification when chosen. Frame types: full rim, semi-rimless, rimless, children's with spring hinges, sports or safety. Sizes: small and round, small, medium, large, and deep for a reading zone.
