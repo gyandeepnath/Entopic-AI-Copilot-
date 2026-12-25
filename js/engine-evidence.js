@@ -468,6 +468,15 @@ function scoreConditionRoutes(cond, tokens, tokenSet, setAside) {
     var r = scoreCondition(rc, tokens, tokenSet, setAside);
     if (r.score > best.result.score) best = { result: r, cond: rc };
   }
+  /* Required finding met only by gradual blur read from blur and its onset. */
+  var wb = typeof WORD_FROM_BLUR !== "undefined" ? WORD_FROM_BLUR : [];
+  if (wb.length && best.result.score > 0 && (best.cond.req || []).some(function (t) { return wb.indexOf(t) >= 0; }) &&
+      (best.cond.req || []).every(function (t) { return wb.indexOf(t) >= 0 || !isSubstantiveToken(t); })) {
+    var w = Object.assign({}, best.result);
+    w.score *= COMPLAINT_ROUTE_FACTOR;
+    w.fromComplaint = (cond.tests || []).filter(function (t, i, a) { return a.indexOf(t) === i && !tokenSet.has(t); });
+    best = { result: w, cond: best.cond };
+  }
   var cr = COMPLAINT_ROUTES_ON && Array.isArray(cond.complaint_req) ? cond.complaint_req : [];
   for (var k = 0; k < cr.length; k++) {
     if (!cr[k] || !cr[k].length) continue;

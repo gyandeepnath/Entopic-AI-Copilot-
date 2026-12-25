@@ -394,12 +394,18 @@ function parseComplaintText(text) {
 /* was entered, not new evidence: each is a token only, never a      */
 /* recorded fact of its own.                                         */
 /* ═══════════════════════════════════════════════════════════════ */
+/* Gradual blur read from blur and its onset alone says nothing about the
+   lens: refractive error is likelier until refraction, pinhole and the lens
+   are checked. A condition whose required finding is only this reading
+   starts low, like a route from the complaint alone (engine-evidence.js). */
+var WORD_FROM_BLUR = [];
 var WORD_BLUR = ["blur", "reduced_vision", "distance_blur", "vision_hazy", "progressive_blur", "progressive_vision_loss", "reduced_contrast"];
 var WORD_GRADUAL = ["gradual_onset", "progressive", "progressive_blur", "progressive_vision_loss"];
 function engineWordTokens(tokens, facts, V) {
   /* engineReadingTokens (which clears the list) runs only with an acuity
      block; without one nothing this run came from a reading. */
   if (!V || !V.va) READINGS_ACU = [];
+  WORD_FROM_BLUR = [];
   READINGS_ACU = READINGS_ACU.filter(function (t) { return t !== "gradual_blur" && t !== "post_cataract_surgery_blur"; });
   if (!Array.isArray(tokens)) return;
   var has = function (t) { return tokens.indexOf(t) >= 0; };
@@ -408,7 +414,7 @@ function engineWordTokens(tokens, facts, V) {
      into one a condition has to explain. */
   /* Like an acuity reading, a word reading never pushes an urgent row off
      the list (readingsDifferential runs the list once without it). */
-  function derive(tok) { if (!has(tok)) { tokens.push(tok); if (READINGS_ACU.indexOf(tok) < 0) READINGS_ACU.push(tok); } }
+  function derive(tok) { if (!has(tok)) { tokens.push(tok); if (READINGS_ACU.indexOf(tok) < 0) READINGS_ACU.push(tok); if (tok === "gradual_blur") WORD_FROM_BLUR = [tok]; } }
   var blur = WORD_BLUR.filter(has);
   /* Blur that came on gradually, or a progressive blur, is gradual blur. */
   if (blur.length && WORD_GRADUAL.some(has) && !has("sudden_onset") && !has("sudden_vision_loss")) derive("gradual_blur");
@@ -607,7 +613,7 @@ function complaintNudges(V, tokens) {
   var done = {};
   (V.completed || []).forEach(function (st) { if (typeof normalReadingTrusted !== "function" || normalReadingTrusted(V, st)) done[st] = true; });
   var out = [];
-  function add(when, step, m, t, urgent) { if (when && !done[step]) out.push({ m: m, t: t || step, urgent: !!urgent }); }
+  function add(when, step, m, t, urgent) { if (when && !done[step]) out.push({ m: m, t: t || step, urgent: urgent === true, lead: urgent === "lead" }); }
   var older = has("age_over_40"), young = has("under_40_age") || has("paediatric_age");
   /* Same-day matters first. */
   add(has("headache") && any(["vomiting", "transient_vision_loss", "diplopia", "bilateral_transient_dimming"]), "fundus",
@@ -621,8 +627,10 @@ function complaintNudges(V, tokens) {
     "Rash on the forehead or scalp: stain the cornea with fluorescein, test corneal sensation and look at the tip of the nose (Hutchinson sign)");
   add(has("post_cataract_surgery_blur"), "slit_lamp",
     "Blur after cataract surgery: look at the lens implant and the posterior capsule through a dilated pupil");
-  add(older && any(["gradual_blur", "glare"]), "slit_lamp",
-    "Gradual blur or glare: look at the lens through a dilated pupil (nuclear, cortical and posterior subcapsular opacity)");
+  add(has("gradual_blur") && !done.slit_lamp, "refraction",
+    "Gradual blur: check the pinhole acuity and refract first (refractive blur improves with a pinhole), then look at the lens through a dilated pupil", "refraction", "lead");
+  add(older && has("glare") && !has("gradual_blur"), "slit_lamp",
+    "Glare: look at the lens through a dilated pupil (nuclear, cortical and posterior subcapsular opacity)");
   add(any(["foreign_body_sensation", "grittiness", "irritation", "chronic_irritation", "watering", "burning", "dryness", "chronic_redness"]), "slit_lamp",
     "Irritation, watering or a gritty feeling: at the slit lamp check the lash direction, whether a lid turns in or out, the lid margins and meibomian glands, and evert the upper lid; look at the conjunctiva for a pinguecula or pterygium");
   add(any(["ptosis", "excess_lid_skin"]), "pupil",
@@ -670,7 +678,8 @@ function readingNudges(nudges, V, P, tokens) {
     var i = -1, mine = false;
     for (var k = 0; k < out.length; k++) if (out[k] && out[k].t === n.t) { i = k; mine = GENERAL_NUDGES.indexOf(out[k].m) >= 0; break; }
     if (n.urgent) { if (i >= 0 && mine) out.splice(i, 1); first.push({ m: n.m, t: n.t, severe: true }); }
-    else if (i >= 0) { if (mine) out[i] = { m: n.m, t: n.t }; }   /* a specific line already there (steroids) stays */
+    else if (i >= 0) { if (mine) { out.splice(i, 1); if (n.lead) out.unshift({ m: n.m, t: n.t }); else out.splice(i, 0, { m: n.m, t: n.t }); } }   /* a specific line already there (steroids) stays */
+    else if (n.lead) out.unshift({ m: n.m, t: n.t });
     else out.push({ m: n.m, t: n.t });
   });
   var has = function (t) { return out.some(function (n) { return n && n.t === t; }) || first.some(function (n) { return n.t === t; }); };
