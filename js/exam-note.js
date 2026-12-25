@@ -206,7 +206,7 @@ var EN_QUAL = [
     guard: function (ph) { return !/\b(no|nil|not|without)\b/i.test(ph.replace(/\bno\s+(?:diplopia|double vision)\b/gi, " ")); },
     put: function (e, m) {
       var dir = m[2].toLowerCase(), near = /near/i.test(m[4] || ""), k = near ? "n" : "d";
-      var val = m[3] && (dir === "eso" || dir === "exo") ? m[3] + " " + dir : dir.charAt(0).toUpperCase() + dir.slice(1) + "tropia";
+      var val = m[3] && (dir === "eso" || dir === "exo") ? m[3] + " " + dir : dir.charAt(0).toUpperCase() + dir.slice(1) + "tropia" + (m[3] ? " " + m[3] + " PD" : "");
       var out = [["bv.ct_" + k, val], ["bv.ct_lat", e === "od" ? "Right eye" : e === "os" ? "Left eye" : "Alternating"]];
       if (/constant|manifest/i.test(m[1] || "")) out.push(["bv.ct_type_" + k, "Constant tropia"]);
       if (/intermittent/i.test(m[1] || "")) out.push(["bv.ct_type_" + k, "Intermittent tropia"]);
@@ -222,9 +222,11 @@ var EN_QUAL = [
 ];
 var EN_CUT = /,|;|\b(?:and|but|while|whereas|except|however|although)\b/gi;
 
-function _enSentence(s, sid) {
-  /* v1.19.97: "left esotropia" names the eye the way "LE esotropia" does. */
+function _enSentence(s, sid, measOnly) {
+  /* v1.19.97: "left esotropia" names the eye the way "LE esotropia" does.
+     v1.19.101: so does "left abduction deficit" or "left abduction limited". */
   s = s.replace(/\b(right|left)\s+((?:eso|exo|hyper|hypo)tropia)\b/gi, function (x, a, b) { return b + " " + (/^r/i.test(a) ? "RE" : "LE"); });
+  s = s.replace(/\b(right|left)\s+((?:abduction|adduction|elevation|depression|upgaze|downgaze)(?:\s+(?:deficit|deficiency|limitation|limited|restricted|restriction|weak(?:ness)?|underaction|reduced))?)\b/gi, function (x, a, b) { return b + " " + (/^r/i.test(a) ? "RE" : "LE"); });
   var r = { fills: [], cands: [], unread: [], blocks: [] }, w = s;
   var put = function (path, v, label) { r.fills.push({ path: path, value: String(v).trim(), from: s, label: label }); };
   var marks0 = _enMarks(s);
@@ -237,7 +239,7 @@ function _enSentence(s, sid) {
   /* v1.19.87: a heading says where the words go. Diagnosis lines also speak
      against a normal (structs and eyes); complaint and plan lines do not. */
   var hd = /^\s*(dx|diagnos[ie]s|impression|imp|assessment|plan|mx|management|advice|f\/u|follow[- ]?up|review|hx|history|c\/o|cc|complaint|chief complaint|complains of|handover|note for (?:the )?next (?:clinician|visit|doctor|department)|for (?:the )?next (?:clinician|visit))\s*[:\-–]?\s+(.+)$/i.exec(s);
-  if (hd && (/[:\-–]/.test(s.slice(hd[1].length, hd[1].length + 3)) || /^c\/o|^complains of/i.test(hd[1]))) {
+  if (!measOnly && hd && (/[:\-–]/.test(s.slice(hd[1].length, hd[1].length + 3)) || /^c\/o|^complains of/i.test(hd[1]))) {
     var kind = hd[1].toLowerCase(), body = hd[2].trim();
     if (/^(dx|diagnos|impression|imp|assessment)/.test(kind)) {
       body.split(/\s*[;,]\s*|\s+and\s+/i).filter(Boolean).forEach(function (d, k) { r.fills.push({ path: "dx:" + sid + "." + k, value: d, from: s, label: "diagnosis" }); });
@@ -253,14 +255,22 @@ function _enSentence(s, sid) {
      the founder's example of a remark for the next clinician. It goes to the
      note for the next clinician, and the part it names is marked unreliable;
      no normal for that part is written from the same note. */
-  var coop = /\b(un-?co-?operative|not co-?operative|poor(?:ly)? co-?operat\w*|non-?co-?operative|refused|could not (?:be )?(?:dilat\w*|assess\w*|examin\w*|done)|couldn'?t (?:dilat\w*|assess\w*|examin\w*)|not possible|poor fixation|unreliable|poor view|hazy view|small pupils?|crying|language barrier)\b/i.exec(s);
-  if (coop) {
+  var coop = /\b(un-?co-?operative|not co-?operative|poor(?:ly)? co-?operat\w*|non-?co-?operative|refused|declined|could not (?:be )?(?:dilat\w*|assess\w*|examin\w*|done)|couldn'?t (?:dilat\w*|assess\w*|examin\w*)|not possible|poor fixation|unreliable|poor view|hazy view|small pupils?|crying|language barrier)\b/i.exec(s);
+  if (coop && !measOnly) {
     var reason = /fixation/i.test(coop[1]) ? "Poor fixation" : /unreliable/i.test(coop[1]) ? "Responses varied" : /view|pupil/i.test(coop[1]) ? "Poor view" : /language/i.test(coop[1]) ? "Language or understanding" : "Poor cooperation";
     var where = [[/fund|dilat|retin|disc|macul|periph|view/i, "fundus"], [/field|perimet/i, "investigations"], [/acuity|\bva\b|vision|snellen/i, "va"], [/\biop\b|tonomet|pressure/i, "iop"], [/refract|retinoscop/i, "refraction"], [/slit|lamp/i, "slit_lamp"], [/gonio|angle/i, "gonioscopy"], [/cover test|motility|eom/i, "motility"], [/colou?r|ishihara|amsler/i, "neuro"], [/\bpupils?\b(?!.*\bview)/i, "pupil"]];
     r.fills.push({ path: "plan.handover", value: s, from: s, label: "note for the next clinician" });
-    var nd = /refused/i.test(coop[1]) ? "Patient declined" : /co-?operat/i.test(coop[1]) ? "Unable to cooperate" : "";
+    var nd = /refused|declined/i.test(coop[1]) ? "Patient declined" : /co-?operat/i.test(coop[1]) ? "Unable to cooperate" : "";
     where.forEach(function (w) { if (w[0].test(s)) r.fills.push({ path: "rel:" + w[1], value: reason, from: s, label: "marked unreliable", notDone: nd }); });
     var stc = _enStructs(s); if (stc.length) r.blocks.push({ eyes: sentEyes, structs: stc, text: s, id: sid });
+    /* v1.19.101: the readings in the same sentence are still written ("IOP
+       30/28 unreliable"), so a high pressure still raises its alert; the part
+       stays marked unreliable, so a normal reading never counts as normal.
+       Only measurements are taken from such a sentence, never a normal. */
+    var bare = s.replace(new RegExp(/\b(un-?co-?operative|not co-?operative|poor(?:ly)? co-?operat\w*|non-?co-?operative|refused|declined|could not (?:be )?(?:dilat\w*|assess\w*|examin\w*|done)|couldn'?t (?:dilat\w*|assess\w*|examin\w*)|not possible|poor fixation|unreliable|poor view|hazy view|small pupils?|crying|language barrier|patient|pt)\b/.source, "gi"), " ").replace(/[()]/g, " ");
+    var sub = _enSentence(bare, sid, true);
+    sub.fills.forEach(function (f) { f.from = s; r.fills.push(f); });
+    sub.unread.forEach(function (u) { r.unread.push({ text: s, why: u.why }); });
     return r;
   }
   if (EN_FAMILY.test(s)) return fail("about family history, not this patient", false);
@@ -286,6 +296,7 @@ function _enSentence(s, sid) {
       if (!_enMeasPut(key.me, pairs[p].eyes[e], pairs[p].v, ctx, put)) return fail(key.me.k === "rx" ? "a refraction it could not read whole (a cylinder needs its axis)" : "a value outside the usual range");
     w = _enBlank(w, key.i, sc.end);
   }
+  if (measOnly) return r;
   /* Qualitative phrases, each with its own eye. */
   var head = new RegExp("^\\s*" + EN_EYE_SRC + "\\s*[:\\-–]", "i").exec(s);
   var dflt = head ? _enEyeOf(head) : null;

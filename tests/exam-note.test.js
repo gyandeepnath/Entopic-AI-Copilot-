@@ -61,10 +61,15 @@ test("each eye keeps its own words; the abnormal eye is never written as the nor
 
 test("family, past and not-done sentences write nothing and are listed", () => {
   for (const t of ["Mother has open angle glaucoma", "IOP not done, last visit 28/30", "H/o retinal detachment RE",
-    "Previous IOP 30 OU", "Fundus not examined, patient declined dilation", "Unable to do gonioscopy"]) {
+    "Previous IOP 30 OU", "Unable to do gonioscopy"]) {
     assert.deepStrictEqual(writes(t), {}, t);
     assert.ok(unread(t).length > 0, t);
   }
+  /* v1.19.101: "declined" reads like "refused": a note for the next clinician
+     and the fundus marked, never a fundus finding. */
+  const dec = writes("Fundus not examined, patient declined dilation");
+  assert.ok(!Object.keys(dec).some((k) => /^fun\./.test(k)), "no fundus finding");
+  assert.ok(dec["rel:fundus"] && dec["plan.handover"]);
   assert.deepStrictEqual(writes("Open angle glaucoma suspect"), {});
 });
 
@@ -333,4 +338,29 @@ test("a finding said to be resolved, recovered or old is a past one (v1.19.97)",
   }
   const age = parse("55 years old. VA RE 6/6 LE 6/6.");
   assert.ok(age.fills.some((f) => f.path === "va.od_un"), "an age is not a past finding");
+});
+
+test("readings beside an unreliable or cooperation remark are still written (v1.19.101)", () => {
+  const at = (t) => { const o = {}; parse(t).fills.forEach((f) => { o[f.path] = f.value; }); return o; };
+  for (const t of ["IOP 30/28 unreliable, poor cooperation.", "IOP 30/28 (unreliable).", "IOP 30/28, poor cooperation."]) {
+    const a = at(t);
+    assert.deepStrictEqual([a["iop.od"], a["iop.os"]], ["30", "28"], t);
+    assert.ok(a["rel:iop"], t + ": the pressure stays marked unreliable");
+    assert.ok(a["plan.handover"], t + ": the remark goes to the next clinician");
+  }
+  const b = at("CDR 0.7/0.6, IOP 30/28 unreliable.");
+  assert.deepStrictEqual([b["fun.od.cd_v"], b["fun.os.cd_v"], b["iop.od"], b["iop.os"]], ["0.7", "0.6", "30", "28"]);
+  assert.ok(!b["rel:fundus"], "only the part the remark names is marked");
+  assert.ok(!("fun.od.disc" in at("Disc normal, poor view.")), "a normal is never taken from such a sentence");
+  assert.strictEqual(parse("Previous IOP 30/28 unreliable.").fills.filter((f) => /^iop\./.test(f.path)).length, 0, "a past reading is still not written");
+});
+
+test("hypertropia keeps its size, declined reads like refused, and left/right before a movement names the eye (v1.19.101)", () => {
+  const at = (t) => { const o = {}; parse(t).fills.forEach((f) => { o[f.path] = f.value; }); return o; };
+  assert.deepStrictEqual([at("Right hypertropia 6 PD.")["bv.ct_d"], at("Right hypertropia 6 PD.")["bv.ct_lat"]], ["Hypertropia 6 PD", "Right eye"]);
+  const d = parse("Patient declined gonioscopy.").fills.find((f) => f.path === "rel:gonioscopy");
+  assert.ok(d && d.notDone === "Patient declined");
+  assert.strictEqual(at("Left abduction deficit.")["mot.notes"], "Abduction deficit (OS)");
+  assert.strictEqual(at("Right adduction limited.")["mot.notes"], "Adduction deficit (OD)");
+  assert.deepStrictEqual(at("No left abduction deficit."), {});
 });

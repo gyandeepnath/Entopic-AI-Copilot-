@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.101 / KB 1.19.44 — Notes box keeps readings beside an unreliable remark
+
+A pressure, cup:disc or acuity in the same sentence as 'unreliable', 'poor cooperation' or similar is now written, and the part stays marked unreliable, so a high pressure raises its alert and a normal reading never counts as normal. Hypertropia keeps its prism size, 'declined' reads like 'refused', and 'Left abduction deficit' names the eye.
+
+---
 ## v1.19.100 / KB 1.19.44 — What changed starts fresh for a new patient
 
 - Found on the live site: the What changed box on a new patient listed the previous patient's conditions as 'Off the list'. It now starts empty for each patient and visit.
