@@ -171,8 +171,8 @@ function renderAdvisory() {
 
   /* A vision complaint with the eye examined and normal: what to check next
      (founder ask, 2026-12-25). Shown with or without a list. */
-  var _nen = normalExamNote(V);
-  if (_nen) h += '<div class="alert-box info" style="font-size:.58rem;line-height:1.5">' + escH(_nen) + '</div>';
+  h += blurWorkupHtml(V);
+  h += dxChangeHtml(V);
 
   if (!V.dxList || V.dxList.length === 0) {
     /* Something WAS recorded but no condition is supported well enough to
@@ -550,18 +550,106 @@ function emptyDifferentialNote(V) {
    2019;13(2):158-161, doi 10.1097/ICB.0000000000000548; J Neuroophthalmol
    2021;41(2):e205-e208, doi 10.1097/WNO.0000000000001041). */
 var NORMAL_EXAM_VISION_TOKENS = ["reduced_vision", "gradual_blur", "distance_blur", "near_blur", "difficulty_reading", "fluctuating_blur"];
-function normalExamNote(V) {
+/* v1.19.82: a step-by-step work-up in place of one paragraph. Each step
+   shows whether it was done and what was entered; the first one not done is
+   the next step, with a button to it. Every result entered re-runs the
+   engine, so an abnormal one raises the conditions it points to. Order and
+   tests: AAO Comprehensive Adult PPP (above); refraction and pinhole first,
+   cycloplegia under 40, then pupils, colour, fields and OCT, then
+   electrodiagnostics before a functional cause is considered. */
+var _wf = function (v, a) { return a.some(function (p) { var x = p.split(".").reduce(function (o, k) { return o && o[k]; }, v); return x != null && String(x).trim() !== ""; }); };
+var BLUR_WORKUP = [
+  { id: "rx", label: "Pinhole and refraction, with best-corrected acuity", step: "refraction",
+    done: function (v) { return _wf(v, ["va.od_ph", "va.os_ph", "va.od_bva", "va.os_bva"]); },
+    shown: function (v) { return (v.va.od_bva || "-") + " / " + (v.va.os_bva || "-") + " best corrected"; } },
+  { id: "cyclo", label: "Cycloplegic refraction (under 40, or a child)", step: "refraction", when: function (v, age) { return age && age < 40; },
+    done: function (v) { return _wf(v, ["rx.cyclo_od_sph", "rx.cyclo_os_sph"]); } },
+  { id: "near", label: "Near vision, accommodation and convergence", step: "bv", when: function (v, age, t) { return t.indexOf("near_blur") >= 0 || t.indexOf("difficulty_reading") >= 0 || (age && age < 45); },
+    done: function (v) { return _wf(v, ["bv.npc_b", "bv.acc_od", "bv.acc_ou"]); } },
+  { id: "tears", label: "Tear break-up time, if the blur comes and goes", step: "slit_lamp", when: function (v, age, t) { return t.indexOf("fluctuating_blur") >= 0; },
+    done: function (v) { return _wf(v, ["sl.od.but", "sl.os.but"]); } },
+  { id: "pupils", label: "Pupils for an afferent defect (RAPD)", step: "pupil", done: function (v) { return _wf(v, ["pupil.rapd"]); } },
+  { id: "colour", label: "Colour vision and Amsler grid", step: "neuro", done: function (v) { return _wf(v, ["neuro.cv.status", "neuro.amsler"]); } },
+  { id: "field", label: "Visual field", step: "investigations", done: function (v) { return _wf(v, ["inv.vf_md_od", "inv.vf_md_os"]); } },
+  { id: "oct", label: "OCT of the macula and nerve fibre layer", step: "investigations", done: function (v) { return _wf(v, ["inv.oct_cst_od", "inv.oct_cst_os", "inv.oct_rnfl_od", "inv.oct_rnfl_os"]); } }
+];
+function blurWorkup(V) {
   var t = (V && V.engine_tokens) || [];
-  if (!NORMAL_EXAM_VISION_TOKENS.some(function (x) { return t.indexOf(x) >= 0; })) return "";
-  if (typeof normalResultsFired !== "function") return "";
+  if (!NORMAL_EXAM_VISION_TOKENS.some(function (x) { return t.indexOf(x) >= 0; })) return null;
+  if (typeof normalResultsFired !== "function") return null;
   var fired = normalResultsFired(V).map(function (r) { return r.id; });
-  var need = ["lens_clear", "cornea_clear", "macula_normal", "periphery_normal"];
-  if (!need.every(function (x) { return fired.indexOf(x) >= 0; })) return "";
-  return "The cornea, lens, macula and retina are recorded normal in both eyes, so the blur is not explained yet. Next, consider: " +
-    "refraction with pinhole, and a cycloplegic refraction under 40; near vision, accommodation and convergence if the blur is at near; " +
-    "tear break-up time if it comes and goes; pupils for an afferent defect, colour vision, visual fields and Amsler; contrast sensitivity; " +
-    "and a macular OCT, then electrodiagnostic tests, if it is still unexplained, since a subtle maculopathy or optic nerve problem can look normal. " +
-    "Each result you enter updates the list.";
+  if (!["lens_clear", "cornea_clear", "macula_normal", "periphery_normal"].every(function (x) { return fired.indexOf(x) >= 0; })) return null;
+  var age = (typeof P !== "undefined" && P && parseFloat(P.age)) || 0;
+  var steps = BLUR_WORKUP.filter(function (s) { return !s.when || s.when(V, age, t); }).map(function (s) {
+    return { label: s.label, step: s.step, done: !!s.done(V), shown: s.shown && s.done(V) ? s.shown(V) : "" };
+  });
+  var next = steps.filter(function (s) { return !s.done; })[0] || null;
+  return { steps: steps, next: next };
+}
+function normalExamNote(V) {
+  var w = blurWorkup(V);
+  if (!w) return "";
+  return "The cornea, lens, macula and retina are recorded normal in both eyes, so the blur is not explained yet." +
+    (w.next ? " Next: " + w.next.label.toLowerCase() + "." : " Every step is done.");
+}
+function blurWorkupHtml(V) {
+  var e = escHtml;
+  var w = blurWorkup(V);
+  if (!w) return "";
+  var h = '<div class="alert-box info" style="font-size:.58rem;line-height:1.5"><b>Blur not explained yet:</b> the cornea, lens, macula and retina are recorded normal in both eyes. Work through these; each result you enter updates the list.<ol style="margin:4px 0 0 16px;padding:0">';
+  w.steps.forEach(function (s) {
+    var isNext = w.next && s.label === w.next.label;
+    h += '<li>' + (s.done ? '✓ ' : '') + (isNext ? '<b>' : '') + e(s.label) + (isNext ? '</b> <button class="btn btn-s" style="font-size:.5rem;padding:1px 5px" onclick="nav(\'' + s.step + '\')">Go</button>' : '') +
+      (s.shown ? ' <span style="color:var(--sv)">(' + e(s.shown) + ')</span>' : '') + '</li>';
+  });
+  h += '</ol>' + (w.next ? '' : '<div style="margin-top:4px"><b>All done and normal:</b> refer for electrodiagnostic tests (ERG, VEP) and to neuro-ophthalmology before a functional cause is considered, and record what was done.</div>');
+  return h + '</div>';
+}
+
+/* What changed since the last result entered (v1.19.82). Compared with the
+   list as it stood before the last change of findings, for this visit only. */
+var _ADV_PREV = null, _ADV_DIFF = [];
+var _advWords = function (list) { return list.map(function (t) { return (typeof engineTokenLabel === "function") ? engineTokenLabel(t) : t; }).join(", "); };
+function dxChangeLines(V) {
+  var toks = (V.engine_tokens || []).slice().sort();
+  var vid = (V && (V.visit_id || V.id || V.created)) || "";
+  var now = (V.dxList || []).map(function (d, i) { return { n: d.n, pos: i, prob: d.prob, low: d.lowerGivenNormal || "", urgent: !!d.urgent }; });
+  /* A normal result changes the list without adding a token, so the list itself is the key. */
+  var key = toks.join(",") + "|" + now.slice(0, 8).map(function (d) { return d.n + ":" + Math.round(d.prob * 100) + ":" + d.low; }).join(";");
+  if (!_ADV_PREV || _ADV_PREV.vid !== vid) { _ADV_PREV = { vid: vid, key: key, toks: toks, list: now }; _ADV_DIFF = []; return _ADV_DIFF; }
+  if (_ADV_PREV.key === key) return _ADV_DIFF;
+  var added = toks.filter(function (x) { return _ADV_PREV.toks.indexOf(x) < 0; }), removed = _ADV_PREV.toks.filter(function (x) { return toks.indexOf(x) < 0; });
+  var before = {}; _ADV_PREV.list.forEach(function (d) { before[d.n] = d; });
+  var why = function (name) {
+    var c = (typeof findCondition === "function") ? findCondition(name) : null;
+    if (!c) return [];
+    var pro = (c.req || []).concat(c.sup || []).concat(c.tests || []), con = c.con || [];
+    return { up: added.filter(function (x) { return pro.indexOf(x) >= 0; }), down: added.filter(function (x) { return con.indexOf(x) >= 0; }).concat(removed.filter(function (x) { return pro.indexOf(x) >= 0; })) };
+  };
+  var lines = [];
+  now.slice(0, 6).forEach(function (d) {
+    var cn = d.n, b = before[cn], w = why(cn);
+    if (!b || b.pos > 7) lines.push({ t: "New on the list: " + cn, r: w.up && w.up.length ? "you entered " + _advWords(w.up) : "" });
+    else if (d.pos < b.pos && d.prob - b.prob > 0.03) lines.push({ t: "Up: " + cn + " (" + Math.round(b.prob * 100) + " to " + Math.round(d.prob * 100) + ")", r: w.up && w.up.length ? "you entered " + _advWords(w.up) : "" });
+  });
+  _ADV_PREV.list.slice(0, 5).forEach(function (b) {
+    var bn = b.n, d = now.filter(function (x) { return x.n === bn; })[0], w = why(bn);
+    if (d && (d.pos <= b.pos || b.prob - d.prob <= 0.03)) return;
+    var r = d && d.low ? "you recorded " + d.low : (w.down && w.down.length ? "you entered " + _advWords(w.down) : "");
+    lines.push({ t: (d ? "Down: " + bn + " (" + Math.round(b.prob * 100) + " to " + Math.round(d.prob * 100) + ")" : "Off the list: " + bn), r: r });
+  });
+  if (now[0] && _ADV_PREV.list[0] && now[0].n !== _ADV_PREV.list[0].n) var ln = now[0].n; lines.unshift({ t: "Now leading: " + ln, r: "" });
+  _ADV_PREV = { vid: vid, key: key, toks: toks, list: now };
+  _ADV_DIFF = lines.slice(0, 5);
+  return _ADV_DIFF;
+}
+function dxChangeHtml(V) {
+  var e = escHtml;
+  var L = dxChangeLines(V);
+  if (!L.length) return "";
+  return '<div class="alert-box info" style="font-size:.56rem;line-height:1.5"><b>What changed with your last entry</b>' +
+    L.map(function (l) { return '<div>' + e(l.t) + (l.r ? ': <span style="color:var(--sv)">' + e(l.r) + '</span>' : '') + '</div>'; }).join("") +
+    ((V.nextTests && V.nextTests.length) ? '<div>Next to check: ' + e(V.nextTests[0].label) + '</div>' : '') + '</div>';
 }
 
 function checkMedicationAlerts(medicationText) {

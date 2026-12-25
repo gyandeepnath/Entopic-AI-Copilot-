@@ -248,7 +248,29 @@ var NORMAL_RESULT_RULES = [
     against: ["exo_near", "eso_near", "exo_distance", "eso_distance", "manifest_squint"] },
   { id: "no_rapd", label: "no relative afferent pupil defect", factor: 0.6,
     test: function (V) { var t = _nrTxt(V.pupil && V.pupil.rapd); return /^(none|nil|no|absent|negative)\b/.test(t); },
-    against: ["RAPD_positive"] }
+    against: ["RAPD_positive"] },
+  /* v1.19.82. Accommodation: the engine's own Hofstetter minimum, under 40 only,
+     and lowered to 0.6 because the result depends on the method (Leon et al.,
+     Optom Vis Sci 2024;101(1):44-54, doi 10.1097/OPX.0000000000002097). */
+  { id: "accommodation_normal", label: "accommodation at or above the minimum for age in both eyes", factor: 0.6,
+    test: function (V) {
+      var age = (typeof P !== "undefined" && P && typeof engineAgeYears === "function") ? engineAgeYears(P) : null;
+      if (age === null || age >= 40 || typeof hofstetter !== "function") return false;
+      var min = hofstetter(age).min, a = parseFloat(V.bv && V.bv.acc_od), b = parseFloat(V.bv && V.bv.acc_os);
+      return min !== null && isFinite(a) && isFinite(b) && a >= min && b >= min; },
+    against: ["reduced_amplitude", "low_amplitude"] },
+  { id: "npc_normal", label: "a normal near point of convergence (under the engine's 6 cm)",
+    test: function (V) { var x = parseFloat(V.bv && V.bv.npc_b);
+      return isFinite(x) && x > 0 && x < ((typeof clinThreshold === "function") ? clinThreshold("npc_receded", 6) : 6); },
+    against: ["NPC_receded"] },
+  /* Macular OCT central subfield under 290 um in both eyes: below the lowest
+     centre-involved diabetic macular oedema threshold the DRCR Retina Network
+     used (Baker et al., JAMA 2019;321(19):1880-1894, doi 10.1001/jama.2019.5790),
+     whichever device. 0.6, since a small cyst can sit off centre.
+     NEEDS_CLINICAL_REVIEW: device norms differ. */
+  { id: "cst_normal", label: "a macular OCT central thickness under 290 µm in both eyes", factor: 0.6,
+    test: function (V) { return _nrBoth(function (e) { var x = parseFloat(V.inv && V.inv["oct_cst_" + e]); return isFinite(x) && x > 150 && x < 290; }); },
+    against: ["macular_edema_clinical", "cystoid_macular_edema_cme"] }
 ];
 
 var NORMAL_RESULT_DEFINING = 0.3, NORMAL_RESULT_SUPPORT = 0.85;

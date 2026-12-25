@@ -5,6 +5,15 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.82 / KB 1.19.44 — Next tests that fit, a work-up path for unexplained blur, and what changed with each entry
+
+- **Check next now goes to the right step.** A finding is offered at the step that records it, so "Giant papillae" is no longer offered under Pressure. A step you have finished is not suggested again, and age, sex and already-normal results are never offered. Each condition counts by how close it is to the leader, so a weak rival can no longer fill the list. With high pressure it now suggests cup:disc ratio, corneal thickness, family history and diabetes.
+- **A condition that a normal result argues against is not worked up further.** After a clear lens, Entopic no longer asks about glare and ghosting for cataract.
+- **What changed with your last entry.** The panel now shows what moved and why, for example "Now leading: Primary Open Angle Glaucoma" and "Down: Primary Angle Closure Glaucoma (80 to 24): you recorded open angles on gonioscopy in both eyes", then the next thing to check.
+- **Blur with a normal exam now has a step-by-step work-up** in place of one paragraph: pinhole and refraction, cycloplegic refraction under 40, near tests when the blur is at near, tear break-up time when it comes and goes, pupils, colour and Amsler, visual field, then macular and nerve fibre OCT. Each step shows when it is done and what was entered, and the first one not done has a Go button. Every result updates the list, so a field defect in one eye brings glaucoma and optic nerve causes up. When every step is normal, it advises electrodiagnostic tests and neuro-ophthalmology before a functional cause is considered.
+- **Three more normal results count:** accommodation at or above the Hofstetter minimum in both eyes (under 40), a near point of convergence under 6 cm, and a macular OCT central thickness under 290 µm in both eyes. Each lowers only what it argues against. Measured on all 818 conditions with unrelated parts entered normal: no condition lost its own place, and no urgent row or warning was lost.
+
+---
 ## v1.19.81 / KB 1.19.44 — Exam-as-notes: a cup:disc value stops a normal disc
 
 - **A large or uneven cup:disc ratio now stops a normal disc.** "Fundus normal. CDR RE 0.3 LE 0.9" writes both ratios and a normal fundus for the right eye only, and lists the left. The thresholds are the ones the ranking already uses (0.6, or a difference of more than 0.2, in which case the larger eye is stopped). A ratio entered by hand counts too.

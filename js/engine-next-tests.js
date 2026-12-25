@@ -60,6 +60,17 @@ function buildNextTestLabels() {
   return NEXT_TEST_LABELS;
 }
 
+/* Age and sex come from registration, so they are never a test to do next. */
+var NEXT_TEST_DEMOGRAPHIC = /(^|_)age(_|$)|older|younger|elderly|infant|neonat|child|paediatric|pediatric|adolescent|male|female|pregnan/;
+/* Plain names for measurements the engine works out (v1.19.82). */
+var NEXT_TEST_DERIVED_LABEL = {
+  increased_cd: "Cup:disc ratio", cd_asymmetry: "Cup:disc ratio in each eye", nrr_thinning: "Neuroretinal rim",
+  thin_cornea: "Corneal thickness (pachymetry)", baseline_fields: "Visual field", field_defect: "Visual field",
+  visual_field_defect: "Visual field", RNFL_thinning: "OCT nerve fibre layer", macular_screening_needed: "Macular OCT",
+  high_iop: "Pressure", very_high_iop: "Pressure", narrow_angle: "Gonioscopy", angle_closure_risk: "Gonioscopy",
+  RAPD_positive: "Pupils: RAPD", color_vision_loss: "Colour vision", distortion: "Amsler grid", central_scotoma: "Amsler grid",
+  TBUT_reduced: "Tear break-up time", NPC_receded: "Near point of convergence"
+};
 function prettyToken(t) {
   return t.replace(/_/g, " ").replace(/\b\w/g, function (m) { return m.toUpperCase(); });
 }
@@ -81,16 +92,65 @@ function isEnterableToken(t) {
   return !!(e && e.reachable !== false);
 }
 
-/* Where to send the clinician to record this finding: an explicit override,
-   else an exam finding → the related condition's route step, else a
-   symptom/history token → chief complaint. */
+/* The exam step whose finding list records a token (its canonical token
+   only, as for labels): slit-lamp findings to the slit lamp, fundus findings
+   to the fundus. v1.19.82: the old rule sent a finding to the related
+   condition's route, so "Giant papillae" was offered under Pressure. */
+var NEXT_TEST_SECTION = null;
+function buildNextTestSections() {
+  if (NEXT_TEST_SECTION) return NEXT_TEST_SECTION;
+  NEXT_TEST_SECTION = Object.create(null);
+  var add = function (groups, step) {
+    if (!groups || typeof FINDING_TOKEN_MAP === "undefined") return;
+    Object.keys(groups).forEach(function (g) {
+      (groups[g] || []).forEach(function (f) {
+        var t = FINDING_TOKEN_MAP[f];
+        if (Array.isArray(t) && t.length && !NEXT_TEST_SECTION[t[t.length - 1]]) NEXT_TEST_SECTION[t[t.length - 1]] = step;
+      });
+    });
+  };
+  if (typeof SL_FINDINGS !== "undefined") add(SL_FINDINGS, "slit_lamp");
+  if (typeof FUN_FINDINGS !== "undefined") add(FUN_FINDINGS, "fundus");
+  return NEXT_TEST_SECTION;
+}
+/* Measurements the engine works out, by the step that records them. */
+var NEXT_TEST_DERIVED_STEP = [
+  [/family_history|^fh_/, "hx_family"], [/diabetes|hypertension|steroid|_use$|medication/, "hx_medical"],
+  [/thin_cornea|pachy|(^|_)cct(_|$)|topograph|ectasia/, "investigations"], [/angle|gonio/, "gonioscopy"], [/iop|pressure/, "iop"], [/rnfl|oct|field|scotoma|macular_screening|ganglion/, "investigations"],
+  [/(^|_)cd(_|$)|nrr|disc|cup/, "fundus"], [/rapd|pupil|anisocoria/, "pupil"],
+  [/motil|duction|version|abduct|adduct/, "motility"], [/phoria|tropia|npc|accomm|vergence|stereo|squint|eso|exo|fusion|amplitude|facility/, "bv"],
+  [/colou?r|amsler|distortion/, "neuro"], [/myop|hyperop|astig|anisomet|presby|refract|ametrop/, "refraction"],
+  [/tbut|tear_film|schirmer|reduced_tearing/, "slit_lamp"], [/acuity|(^|_)va(_|$)/, "va"],
+  [/cells|flare|keratic|(^|_)kp(_|$)|synech|hypopyon|fibrin|cornea|conjunctiv|ciliary|(^|_)lid|iris|(^|_)ac(_|$)|lens|cataract|nuclear|psc|cortical/, "slit_lamp"],
+  [/retin|macul|vitre|drusen|choroid|optic|papill|haemorrhage|hemorrhage|exudate/, "fundus"]
+];
+/* Where to record this finding, or null when Entopic cannot say. */
 function nextTestTarget(token, relCond) {
   if (NEXT_TEST_TOKEN_STEP[token]) return NEXT_TEST_TOKEN_STEP[token];
+  var sec = buildNextTestSections()[token];
+  if (sec) return sec;
   var reg = (typeof TOKEN_REGISTRY !== "undefined") ? TOKEN_REGISTRY[token] : null;
   var src = (reg && reg.sources) ? reg.sources : [];
-  if (src.indexOf("finding_map") >= 0) return (relCond && NEXT_TEST_ROUTE_STEP[relCond.route]) || "slit_lamp";
-  if (src.indexOf("symptom_chip") >= 0 || src.indexOf("dictionary") >= 0) return "chief_complaint";
-  return (relCond && NEXT_TEST_ROUTE_STEP[relCond.route]) || "slit_lamp";
+  for (var i = 0; i < NEXT_TEST_DERIVED_STEP.length; i++) if (NEXT_TEST_DERIVED_STEP[i][0].test(token)) return NEXT_TEST_DERIVED_STEP[i][1];
+  if (src.indexOf("symptom_chip") >= 0 || src.indexOf("dictionary") >= 0 || src.indexOf("free_text") >= 0) return "chief_complaint";
+  if (src.length && relCond && NEXT_TEST_ROUTE_STEP[relCond.route]) return NEXT_TEST_ROUTE_STEP[relCond.route];
+  return null;
+}
+/* A step already examined counts its absent findings as looked for, so they
+   are not suggested again. Investigations are counted test by test. */
+var NEXT_TEST_INV_FIELD = [[/thin_cornea|pachy|cct/, ["pachymetry_od", "pachymetry_os"]], [/topograph|ectasia/, ["topo_od", "topo_os"]], [/rnfl|ganglion/, ["oct_rnfl_od", "oct_rnfl_os"]], [/field|scotoma/, ["vf_md_od", "vf_md_os"]], [/macular_screening|oct/, ["oct_cst_od", "oct_cst_os"]]];
+function nextTestStepDone(target, token, present) {
+  var v = (typeof V !== "undefined") ? V : null;
+  var done = (v && Array.isArray(v.completed)) ? v.completed : [];
+  if (target === "chief_complaint" || /^hx_/.test(target)) return false;
+  if (target !== "investigations") return done.indexOf(target) >= 0;
+  for (var i = 0; i < NEXT_TEST_INV_FIELD.length; i++) {
+    if (!NEXT_TEST_INV_FIELD[i][0].test(token)) continue;
+    var re = NEXT_TEST_INV_FIELD[i][0];
+    if (present && Object.keys(present).some(function (p) { return re.test(p); })) return true;
+    return NEXT_TEST_INV_FIELD[i][1].every(function (k) { return v && v.inv && String(v.inv[k] || "").trim() !== ""; });
+  }
+  return false;
 }
 
 function computeNextTests(results, tokens) {
@@ -100,15 +160,23 @@ function computeNextTests(results, tokens) {
 
   /* Focus = the leader plus close rivals actually in contention. Only worth
      suggesting a discriminating finding when ≥2 candidates compete. */
-  var leader = results[0];
+  /* A condition that a normal result entered already argues against is not
+     worked up further (v1.19.82): a clear lens should not lead to "ask about
+     glare". Urgent ones stay. */
+  var live = results.filter(function (r) { return r && r.score > 0 && !(r._normalAgainst && !r.urgent); });
+  var leader = live[0];
   if (!leader || leader.score <= 0) return [];
   var focus = [];
-  for (var i = 0; i < results.length && focus.length < 5; i++) {
-    var r = results[i];
+  for (var i = 0; i < live.length && focus.length < 5; i++) {
+    var r = live[i];
     if (r.score <= 0) continue;
     if (i === 0 || r.score >= leader.score - 0.30) focus.push(r);
   }
+  /* v1.19.82: each condition counts by how close it is to the leader, so a
+     rival at a quarter of the leader's match cannot fill the list with its
+     own findings. */
   if (focus.length < 2) return [];
+  var w = focus.map(function (r) { return Math.max(0, Math.min(1, r.score / leader.score)); });
 
   /* Candidate discriminators = the focus conditions' objective tests +
      supportive + contradicting features, not already present and enterable.
@@ -127,7 +195,7 @@ function computeNextTests(results, tokens) {
       var arr = lists[li].arr;
       for (var ai = 0; ai < arr.length; ai++) {
         var tok = arr[ai];
-        if (present[tok] || !isEnterableToken(tok)) continue;
+        if (present[tok] || !isEnterableToken(tok) || /^normal_|_normal$/.test(tok) || NEXT_TEST_DEMOGRAPHIC.test(tok)) continue;
         if (!cand[tok]) cand[tok] = { confirm: [], exclude: [], isTest: false };
         if (lists[li].kind === "confirm") {
           if (cand[tok].confirm.indexOf(f) < 0) cand[tok].confirm.push(f);
@@ -151,12 +219,14 @@ function computeNextTests(results, tokens) {
     if (Object.keys(affected).length === 0) continue;
     if (info.confirm.length === focus.length && info.exclude.length === 0) continue;
 
-    var value = info.confirm.length * 1.0 + info.exclude.length * 1.2;
+    var wsum = function (arr) { var t = 0; for (var q = 0; q < arr.length; q++) t += w[arr[q]]; return t; };
+    var wmax = function (arr) { var t = 0; for (var q = 0; q < arr.length; q++) if (arr[q] !== 0) t = Math.max(t, w[arr[q]]); return t; };
+    var value = wsum(info.confirm) + wsum(info.exclude) * 1.2;
     var confirmsLeader = info.confirm.indexOf(0) >= 0;
     var excludesLeader = info.exclude.indexOf(0) >= 0;
     if (confirmsLeader && info.confirm.length < focus.length) value += 1.5;
-    if (info.exclude.length > 0 && !excludesLeader) value += 1.5; /* clears a rival */
-    if (info.isTest) value += 0.4;                                /* objective > subjective */
+    if (info.exclude.length > 0 && !excludesLeader) value += 1.5 * wmax(info.exclude); /* clears a rival */
+    if (info.isTest) value += confirmsLeader ? 1.0 : 0.4;          /* objective > subjective */
 
     scored.push({ token: tok, value: value, info: info });
   }
@@ -176,9 +246,10 @@ function computeNextTests(results, tokens) {
     var relIdx = nfo.confirm.length ? nfo.confirm[0] : nfo.exclude[0];
     var relCond = findCondition(focus[relIdx].name);
     var target = nextTestTarget(it.token, relCond);
+    if (!target || nextTestStepDone(target, it.token, present)) continue;
     out.push({
       token: it.token,
-      label: labels[it.token] || prettyToken(it.token),
+      label: (/^(chief_complaint|hx_)/.test(target) ? "Ask about: " : "") + (NEXT_TEST_DERIVED_LABEL[it.token] || labels[it.token] || prettyToken(it.token)),
       confirms: confirmNames,
       excludes: excludeNames,
       isTest: nfo.isTest,

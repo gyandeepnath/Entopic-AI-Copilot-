@@ -70,3 +70,49 @@ test("the other tests: a normal result lowers, an abnormal one does not", () => 
   assert.ok(ids({ neuro: { cv: { status: "Normal" }, amsler: "Normal" } }).includes("colour_normal"));
   assert.strictEqual(ids({ boxes_start_empty: false, neuro: { amsler: "Normal" } }).length, 0, "older visits are never read this way");
 });
+
+/* ── v1.19.82: the next-test list and "what changed" ── */
+
+test("next tests go to the step that records them, never to a step already done", () => {
+  const b = start(60);
+  b.V.iop.od = "30"; b.V.iop.os = "29"; b.V.completed.push("iop");
+  const r = runOf(b), labels = (r.nextTests || []).map((t) => t.label + "@" + t.target);
+  assert.ok(!labels.some((l) => /Giant papillae|@iop$|Normal Iop|Older Age/.test(l)), labels.join(" | "));
+  assert.ok(labels.some((l) => /Cup:disc ratio@fundus/.test(l)), labels.join(" | "));
+  b.V.fun.od.cd_v = "0.3"; b.V.fun.os.cd_v = "0.3"; b.V.completed.push("fundus");
+  const after = (runOf(b).nextTests || []).map((t) => t.target);
+  assert.ok(!after.includes("fundus") && !after.includes("iop"), after.join(","));
+});
+
+test("a condition a normal result argues against is not worked up further", () => {
+  const b = start(45);
+  b.V.symptoms = ["gradual_blur", "reduced_vision"];
+  ["od", "os"].forEach((e) => Object.assign(b.V.sl[e], { ns: "0", c: "0", psc: "0" }));
+  b.V.boxes_start_empty = true; b.V.completed.push("slit_lamp");
+  const labels = (runOf(b).nextTests || []).map((t) => t.label);
+  assert.ok(!labels.some((l) => /Glare|Ghosting/.test(l)), labels.join(" | "));
+});
+
+test("the panel says what changed with the last entry, and why", () => {
+  const fs = require("fs"), vm = require("vm"), ctx = P.eng.context;
+  for (const f of ["js/dom-escape.js", "js/ui-advisory.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f });
+  const b = P.build({ name: "x", req: ["high_iop", "increased_cd", "field_defect", "shallow_ac"], sup: [], con: [], temporal: [] });
+  b.P.age = "55"; b.V.visit_id = "loop-1"; b.V.completed = ["iop", "fundus"];
+  ctx.dxChangeLines(P.eng.runCase(b.V, b.P).V);
+  b.V.gon = { od: { s: "Open (Grade 4)", n: "", i: "", t: "" }, os: { s: "Open (Grade 4)", n: "", i: "", t: "" } };
+  const lines = ctx.dxChangeLines(P.eng.runCase(b.V, b.P).V).map((l) => l.t + ": " + l.r).join(" | ");
+  assert.match(lines, /Now leading: Primary Open Angle Glaucoma/);
+  assert.match(lines, /Down: Primary Angle Closure Glaucoma \(PACG\) \(80 to \d+\): you recorded open angles/);
+});
+
+test("accommodation, convergence and macular OCT now count when normal", () => {
+  const fired = require("vm").runInContext("normalResultsFired", P.eng.context);
+  const ids = (o) => fired(Object.assign({ boxes_start_empty: true }, o)).map((x) => x.id);
+  require("vm").runInContext("P = { age: '20' }", P.eng.context);
+  assert.ok(ids({ bv: { acc_od: "12", acc_os: "11" } }).includes("accommodation_normal"));
+  assert.ok(!ids({ bv: { acc_od: "6", acc_os: "11" } }).includes("accommodation_normal"));
+  assert.ok(ids({ bv: { npc_b: "4" } }).includes("npc_normal"));
+  assert.ok(!ids({ bv: { npc_b: "9" } }).includes("npc_normal"));
+  assert.ok(ids({ inv: { oct_cst_od: "260", oct_cst_os: "270" } }).includes("cst_normal"));
+  assert.ok(!ids({ inv: { oct_cst_od: "340", oct_cst_os: "270" } }).includes("cst_normal"));
+});

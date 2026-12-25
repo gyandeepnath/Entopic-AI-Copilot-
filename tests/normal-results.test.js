@@ -65,10 +65,25 @@ test("a vision complaint with a normal eye suggests the next tests", () => {
   });
   b.V.engine_tokens = ["gradual_blur"];
   const fs = require("fs"), vm = require("vm");
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/ui-advisory.js"), "utf8"), ctx, { filename: "ui-advisory.js" });
+  for (const f of ["js/dom-escape.js", "js/ui-advisory.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f });
   const note = ctx.normalExamNote(b.V);
-  assert.match(note, /cycloplegic refraction/);
-  assert.match(note, /macular OCT/);
+  assert.match(note, /not explained yet/);
+  assert.match(note, /Next: pinhole and refraction/);
+  /* Each step done moves the next one on (v1.19.82). */
+  const w = () => ctx.blurWorkup(b.V);
+  assert.ok(w().steps.some((s) => /OCT of the macula/.test(s.label)));
+  b.V.va.od_bva = "6/6"; b.V.va.os_bva = "6/6";
+  ctx.P = { age: "28" };
+  assert.match(w().next.label, /^Cycloplegic/, "under 40 a cycloplegic refraction comes next");
+  ctx.P = { age: "52" };
+  assert.match(w().next.label, /^Pupils/);
+  b.V.pupil = Object.assign(b.V.pupil || {}, { rapd: "None" });
+  b.V.neuro = Object.assign(b.V.neuro || {}, { amsler: "Normal" });
+  assert.match(w().next.label, /^Visual field/);
+  Object.assign(b.V.inv, { vf_md_od: "-1", vf_md_os: "-1", oct_cst_od: "270", oct_cst_os: "268" });
+  assert.strictEqual(w().next, null, "every step done");
+  assert.match(ctx.blurWorkupHtml(b.V), /electrodiagnostic/);
   b.V.fun.os.periph = "";
   assert.strictEqual(ctx.normalExamNote(b.V), "", "only when every part was entered");
+  assert.strictEqual(ctx.blurWorkupHtml(b.V), "");
 });
