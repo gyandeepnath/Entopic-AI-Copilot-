@@ -69,18 +69,18 @@ function _visitDx(visit) {
 }
 
 /* Which exam areas hold data — a compact "what was done" summary. */
+function _chartSecSeen(d, step) { var st = ""; try { st = (typeof sectionStatus === "function") ? sectionStatus(d, step) : ""; } catch (e) {} return st === "normal" || st === "abnormal"; }
 function _filledSections(v) {
   var d = v.data || {}, out = [];
   if (d.cc || (d.symptoms && d.symptoms.length)) out.push("complaint");
   if (d.va && (d.va.od_un || d.va.od_bva)) out.push("VA");
   if (d.rx && d.rx.od_sph) out.push("refraction");
-  if (d.sl && d.sl.findings && d.sl.findings.length) out.push("slit-lamp");
+  if ((d.sl && d.sl.findings && d.sl.findings.length) || _chartSecSeen(d, "slit_lamp")) out.push("slit-lamp");
   if (d.iop && d.iop.od) out.push("IOP");
   if (d.fun && ((d.fun.od && d.fun.od.cd_v) || (d.fun.findings && d.fun.findings.length))) out.push("fundus");
   /* v1.19.92: the other examined parts too (gonioscopy was left out). */
   [["pupil", "pupils"], ["motility", "motility"], ["bv", "binocular vision"], ["gonioscopy", "gonioscopy"], ["neuro", "neuro"], ["investigations", "investigations"]].forEach(function (p) {
-    var st = ""; try { st = (typeof sectionStatus === "function") ? sectionStatus(d, p[0]) : ""; } catch (e) {}
-    if (st === "normal" || st === "abnormal") out.push(p[1]);
+    if (_chartSecSeen(d, p[0])) out.push(p[1]);
   });
   if (dxChosen(d).length) out.push("diagnosis");
   if (d.plan && (d.plan.mgmt || d.plan.ref_to)) out.push("plan");

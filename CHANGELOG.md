@@ -5,6 +5,12 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.94 / KB 1.19.44 — a note for the next clinician from the notes box shows at the next visit; slit lamp in the visit summary
+
+- Exam notes: a note for the next clinician written from the notes box is set to show at the next visit, as the quick buttons already did.
+- Patient chart: the visit summary lists the slit lamp when only grades (lens, cells) were recorded.
+
+---
 ## v1.19.93 / KB 1.19.44 — blur work-up when the cornea is not recorded; a part the patient would not allow is recorded as not assessed
 
 - Blur not explained: the step-by-step work-up now also starts when the lens, macula and retina are normal but the cornea was not written down. Recording the cornea is then its first step. A cornea with a finding still stops the work-up, because that finding may explain the blur.

@@ -416,6 +416,7 @@ function examNoteApply(visit, text, opts) {
       put.push(f); return;
     }
     _enSet(visit, f.path, f.value); put.push(f);
+    if (f.path === "plan.handover" && visit.plan && !visit.plan.handover_for) visit.plan.handover_for = "Next visit";   /* as the chips do (v1.19.94) */
   });
   var restUsed = false;
   if (opts && opts.complaint && pv.unread.length && !String(visit.cc || "").trim()) {

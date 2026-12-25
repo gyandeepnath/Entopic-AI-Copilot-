@@ -253,6 +253,7 @@ test("an uncooperative patient goes to the note for the next clinician, and the 
   assert.strictEqual(run("V.sectionStatus.fundus.state"), "not_done");
   assert.strictEqual(run("V.sectionStatus.fundus.reason"), "Unable to cooperate");
   assert.strictEqual(run("V.plan.handover"), "Patient uncooperative for dilated fundus");
+  assert.strictEqual(run("V.plan.handover_for"), "Next visit");
   run("examNoteUndo(V)");
   assert.strictEqual(run("JSON.stringify(V.sectionStatus)"), "{}");
   run("V = blankVisit(); examNoteApply(V, 'Patient refused gonioscopy')");
