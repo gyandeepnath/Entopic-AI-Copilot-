@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.106 / KB 1.19.44 — Step 2 built, switched off: one general rule for normal slit-lamp and fundus boxes
+
+Each slit-lamp and fundus box written as plainly normal in both eyes (lids, conjunctiva, cornea, disc and margin, macula, vessels, periphery, vitreous), with no finding tapped for that structure, argues against every finding that structure's own list can produce. The findings are built from the finding lists, so no condition is listed by hand; it reaches 692 conditions, against 341 for the hand-written rules. It goes by each condition's required and supporting findings only, never moves an urgent condition, and reads nothing from a part marked not done or unreliable. Switched off (NORMAL_GENERAL_ON) until the founder approves.
+
+---
 ## v1.19.105 / KB 1.19.44 — No urgent banner is lost when acuity is entered
 
 An urgent condition that had its banner before an acuity reading keeps it, even when acuity brings stronger urgent conditions onto the list (it was dropped as redundant: Eyelid Basal Cell Carcinoma in a subconjunctival haemorrhage picture). Measured on 818 pictures with one eye 6/60, both 6/60, one eye CF and one eye 6/18, comparing banners by condition name: the only banners that go are Superior Orbital Fissure Syndrome and transient retinal artery occlusion, which reduced vision argues against.

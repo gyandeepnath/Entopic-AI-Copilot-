@@ -273,6 +273,68 @@ var NORMAL_RESULT_RULES = [
     against: ["macular_edema_clinical", "cystoid_macular_edema_cme"] }
 ];
 
+/* ── ONE GENERAL RULE (step 2, built 2026-12-25, off until the founder
+   approves: NORMAL_GENERAL_ON) ──────────────────────────────────────
+   Each slit-lamp and fundus box written as plainly normal in BOTH eyes,
+   with no finding tapped for that structure in either eye, argues against
+   every finding that structure's own finding list can produce and no other
+   structure can. The tokens are built from SL_FINDINGS, FUN_FINDINGS and
+   FINDING_TOKEN_MAP, so no condition is listed by hand. A token a measured
+   box derives (engine_derived) and a token another rule above already
+   covers are left out. The usual factors, urgent rules and "not done /
+   unreliable gives no normal" apply unchanged. */
+var NORMAL_GENERAL_ON = false;
+var NORMAL_GENERAL_PARTS = [
+  { id: "lids_normal", list: "sl", group: "Lids & Adnexa", fields: ["lids"], label: "normal lids in both eyes" },
+  { id: "conj_normal", list: "sl", group: "Conjunctiva", fields: ["conj"], label: "a white, quiet conjunctiva in both eyes" },
+  { id: "cornea_general", list: "sl", group: "Cornea", fields: ["cornea"], label: "a clear cornea in both eyes" },
+  { id: "disc_look_normal", list: "fun", group: "Optic Disc", fields: ["disc", "margin"], label: "a pink disc with a well-defined margin in both eyes" },
+  { id: "macula_general", list: "fun", group: "Macula", fields: ["mac"], label: "a normal macula in both eyes" },
+  { id: "vessels_normal", list: "fun", group: "Vasculature", fields: ["vessels"], label: "normal retinal vessels in both eyes" },
+  { id: "periph_general", list: "fun", group: "Peripheral Retina", fields: ["periph"], label: "a flat retina with no breaks in both eyes" },
+  { id: "vitreous_normal", list: "fun", group: "Vitreous", fields: ["vit"], label: "a clear vitreous in both eyes" }
+];
+/* Only plain normal words: anything else ("no drusen", "mild", a number)
+   is not read as a normal box. */
+var _NR_PLAIN = /^(normal|wnl|nad|clear|quiet|white|and|healthy|pink|flat|no|breaks?|attached|intact|a\/v|av|ratio|foveal|reflex|present|preserved|isnt|well|defined|well-defined|deep|formed|round|regular|smooth|sharp|ou|both|eyes|abnormality|abnormalities|detected|seen|with|of|the|a|normal-looking)$/;
+function _nrPlainNormal(v) {
+  var t = _nrTxt(v); if (!t || /[?!;:()]/.test(t)) return false;
+  var w = t.replace(/[^a-z0/\- ]+/g, " ").split(/\s+/).filter(Boolean);
+  if (!w.length || !w.every(function (x) { return _NR_PLAIN.test(x); })) return false;
+  return /\b(normal|wnl|nad|clear|quiet|white|healthy|pink|flat|attached|intact|well[- ]?defined)\b/.test(t);
+}
+var _nrGeneralBuilt = false;
+function _nrBuildGeneral() {
+  if (_nrGeneralBuilt) return; _nrGeneralBuilt = true;
+  if (typeof SL_FINDINGS === "undefined" || typeof FUN_FINDINGS === "undefined" || typeof FINDING_TOKEN_MAP === "undefined") return;
+  var canon = function (t) { return typeof canonicalToken === "function" ? canonicalToken(t) : t; };
+  var where = Object.create(null), lists = { sl: SL_FINDINGS, fun: FUN_FINDINGS };
+  ["sl", "fun"].forEach(function (l) { for (var g in lists[l]) (lists[l][g] || []).forEach(function (lab) {
+    (FINDING_TOKEN_MAP[lab] || []).forEach(function (t) { t = canon(t); (where[t] = where[t] || Object.create(null))[l + ":" + g] = true; }); }); });
+  var taken = Object.create(null);
+  NORMAL_RESULT_RULES.forEach(function (r) { (r.against || []).forEach(function (t) { taken[canon(t)] = true; }); });
+  var reg = typeof TOKEN_REGISTRY !== "undefined" ? TOKEN_REGISTRY : {};
+  NORMAL_GENERAL_PARTS.forEach(function (G) {
+    var key = G.list + ":" + G.group, ag = [], labels = Object.create(null);
+    if (!lists[G.list][G.group]) return;
+    lists[G.list][G.group].forEach(function (lab) { labels[lab] = true; });
+    for (var t in where) {
+      var ks = Object.keys(where[t]); if (ks.length !== 1 || ks[0] !== key || taken[t]) continue;
+      if (((reg[t] && reg[t].sources) || []).indexOf("engine_derived") >= 0) continue;
+      if (/normal|brisk|healthy|quiet|_clear\b|^clear/.test(t)) continue;   /* a normal finding is never argued against */
+      ag.push(t);
+    }
+    NORMAL_RESULT_STEP[G.id] = G.list === "sl" ? "slit_lamp" : "fundus";
+    NORMAL_RESULT_RULES.push({ id: G.id, label: G.label, general: true, against: ag,
+      test: function (V) { if (!NORMAL_GENERAL_ON) return false;
+        var fs = (V[G.list] && V[G.list].findings) || [];
+        return _nrBoth(function (e) { var s = _nrEye(V, G.list, e); if (!s) return false;
+          for (var i = 0; i < G.fields.length; i++) if (!_nrPlainNormal(s[G.fields[i]])) return false;
+          var E = e.toUpperCase(), other = E === "OD" ? "OS" : "OD";
+          return !fs.some(function (x) { return x && labels[x.label] && String(x.eye || "").toUpperCase() !== other; }); }); } });
+  });
+}
+
 var NORMAL_RESULT_DEFINING = 0.3, NORMAL_RESULT_SUPPORT = 0.85;
 var NORMAL_RESULT_URGENT_DEFINING = 1, NORMAL_RESULT_URGENT_SUPPORT = 1;
 var NORMAL_RESULT_URGENT_KEEP = 0.25;   /* at or above DX_FLOOR and the derived-alert floor */
@@ -292,6 +354,7 @@ function normalReadingTrusted(V, step) {
 }
 function normalResultsFired(V) {
   if (!V || V.boxes_start_empty !== true) return [];
+  _nrBuildGeneral();
   var out = [];
   for (var i = 0; i < NORMAL_RESULT_RULES.length; i++) {
     var r = NORMAL_RESULT_RULES[i], st = NORMAL_RESULT_STEP[r.id];
@@ -344,7 +407,10 @@ function applyNormalResults(results, tokens, V, condOf) {
       if (ag.some(has)) continue;            /* the finding is present anyway */
       /* Some lens conditions name no lens finding at all (Posterior Polar
          Cataract rests on blur and glare); a clear lens still bears on them. */
-      var inDef = ag.some(function (t) { return defining.indexOf(t) >= 0; }) ||
+      /* The general rule goes by the condition's own required and supporting
+         findings only: a test to check (c.tests) is not what defines it. */
+      var defs = fired[f].general ? [].concat(c.req || [], [].concat.apply([], c.alt_req || [])) : defining;
+      var inDef = ag.some(function (t) { return defs.indexOf(t) >= 0; }) ||
         (!!fired[f].alsoLens && /cataract/i.test(c.name) && !/surgery|after|post|pseudophak|aphak|retained|fragment|iol/i.test(c.name) && /lens/i.test(c._domain || c.domain || ""));
       var inSup = !inDef && ag.some(function (t) { return (c.sup || []).indexOf(t) >= 0; });
       if (!inDef && !inSup) continue;
