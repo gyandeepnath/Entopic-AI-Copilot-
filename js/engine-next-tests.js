@@ -191,7 +191,11 @@ function computeNextTests(results, tokens) {
      it, joins the focus at half the leader's weight, so the test that would
      settle it is offered. */
   var realFocus = focus.length;
-  if (focus.length < 3 && typeof KNOWLEDGE_ALL !== "undefined" && KNOWLEDGE_ALL) {
+  /* Only beside a leader strong enough to be listed (live check: a myopic
+     prescription with nothing listed offered "Hyperopia"), and never a test
+     the record already answers the other way. */
+  var NEXT_TEST_MUTEX = { hyperopia: "myopia", myopia: "hyperopia", high_iop: "normal_iop", normal_iop: "high_iop", narrow_angle: "open_angle", shallow_ac: "deep_ac" };
+  if (focus.length < 3 && leader.score >= 0.4 && typeof KNOWLEDGE_ALL !== "undefined" && KNOWLEDGE_ALL) {
     var inFocus = {}; for (var fi0 = 0; fi0 < live.length; fi0++) inFocus[live[fi0].name] = true;   /* already listed: not "one test away" */
     var common = (typeof KB_COMMON_CONDITIONS !== "undefined" && KB_COMMON_CONDITIONS) ? KB_COMMON_CONDITIONS : [];
     var lc = findCondition(leader.name), near = [];
@@ -200,7 +204,7 @@ function computeNextTests(results, tokens) {
       if (!kc || !kc.name || inFocus[kc.name] || !(kc.req || []).length) continue;
       if (lc && kc.domain && lc.domain && kc.domain !== lc.domain) continue;
       var miss = kc.req.filter(function (t) { return !present[t]; });
-      if (miss.length !== 1 || !isEnterableToken(miss[0]) || NEXT_TEST_DEMOGRAPHIC.test(miss[0])) continue;
+      if (miss.length !== 1 || !isEnterableToken(miss[0]) || NEXT_TEST_DEMOGRAPHIC.test(miss[0]) || present[NEXT_TEST_MUTEX[miss[0]]]) continue;
       if ((kc.con || []).some(function (t) { return present[t]; })) continue;
       var hits = kc.req.concat(kc.sup || [], kc.tests || []).filter(function (t, ix, all) { return present[t] && !NEXT_TEST_DEMOGRAPHIC.test(t) && all.indexOf(t) === ix; }).length;
       /* Rare conditions only when they match more than the basics. */

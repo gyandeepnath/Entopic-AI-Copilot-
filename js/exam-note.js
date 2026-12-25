@@ -197,7 +197,7 @@ function _enSentence(s, sid) {
   };
   /* v1.19.87: a heading says where the words go. Diagnosis lines also speak
      against a normal (structs and eyes); complaint and plan lines do not. */
-  var hd = /^\s*(dx|diagnos[ie]s|impression|imp|assessment|plan|mx|management|advice|f\/u|follow[- ]?up|review|hx|history|c\/o|cc|complaint|chief complaint|complains of)\s*[:\-–]?\s+(.+)$/i.exec(s);
+  var hd = /^\s*(dx|diagnos[ie]s|impression|imp|assessment|plan|mx|management|advice|f\/u|follow[- ]?up|review|hx|history|c\/o|cc|complaint|chief complaint|complains of|handover|note for (?:the )?next (?:clinician|visit|doctor|department)|for (?:the )?next (?:clinician|visit))\s*[:\-–]?\s+(.+)$/i.exec(s);
   if (hd && (/[:\-–]/.test(s.slice(hd[1].length, hd[1].length + 3)) || /^c\/o|^complains of/i.test(hd[1]))) {
     var kind = hd[1].toLowerCase(), body = hd[2].trim();
     if (/^(dx|diagnos|impression|imp|assessment)/.test(kind)) {
@@ -206,7 +206,21 @@ function _enSentence(s, sid) {
       if (st.length) r.blocks.push({ eyes: sentEyes, structs: st, text: s, id: sid });
     } else if (/^(plan|mx|management|advice)/.test(kind)) r.fills.push({ path: "plan.mgmt", value: body, from: s, label: "plan" });
     else if (/^(f\/u|follow|review)/.test(kind)) r.fills.push({ path: "plan.followup", value: body, from: s, label: "follow-up" });
+    else if (/^(handover|note for|for )/.test(kind)) r.fills.push({ path: "plan.handover", value: body, from: s, label: "note for the next clinician" });
     else r.fills.push({ path: "cc", value: body, from: s, label: "complaint" });
+    return r;
+  }
+  /* v1.19.91: "uncooperative for dilated fundus", "poor fixation on fields":
+     the founder's example of a remark for the next clinician. It goes to the
+     note for the next clinician, and the part it names is marked unreliable;
+     no normal for that part is written from the same note. */
+  var coop = /\b(un-?co-?operative|not co-?operative|poor(?:ly)? co-?operat\w*|non-?co-?operative|refused|could not (?:be )?(?:dilat\w*|assess\w*|examin\w*|done)|couldn'?t (?:dilat\w*|assess\w*|examin\w*)|not possible|poor fixation|unreliable|poor view|hazy view|small pupils?|crying|language barrier)\b/i.exec(s);
+  if (coop) {
+    var reason = /fixation/i.test(coop[1]) ? "Poor fixation" : /unreliable/i.test(coop[1]) ? "Responses varied" : /view|pupil/i.test(coop[1]) ? "Poor view" : /language/i.test(coop[1]) ? "Language or understanding" : "Poor cooperation";
+    var where = [[/fund|dilat|retin|disc|macul|periph|view/i, "fundus"], [/field|perimet/i, "investigations"], [/acuity|\bva\b|vision|snellen/i, "va"], [/\biop\b|tonomet|pressure/i, "iop"], [/refract|retinoscop/i, "refraction"], [/slit|lamp/i, "slit_lamp"], [/gonio|angle/i, "gonioscopy"], [/cover test|motility|eom/i, "motility"], [/colou?r|ishihara|amsler/i, "neuro"], [/\bpupils?\b(?!.*\bview)/i, "pupil"]];
+    r.fills.push({ path: "plan.handover", value: s, from: s, label: "note for the next clinician" });
+    where.forEach(function (w) { if (w[0].test(s)) r.fills.push({ path: "rel:" + w[1], value: reason, from: s, label: "marked unreliable" }); });
+    var stc = _enStructs(s); if (stc.length) r.blocks.push({ eyes: sentEyes, structs: stc, text: s, id: sid });
     return r;
   }
   if (EN_FAMILY.test(s)) return fail("about family history, not this patient", false);
@@ -342,6 +356,7 @@ function examNoteParse(text, visit) {
   Object.keys(byPath).forEach(function (p) {
     var vs = byPath[p].map(function (f) { return f.value; });
     if (vs.every(function (v) { return v === vs[0]; })) clean.push(byPath[p][0]);
+    else if (/^(plan\.handover|plan\.mgmt|cc)$/.test(p)) clean.push({ path: p, value: vs.filter(function (v, i) { return vs.indexOf(v) === i; }).join(". "), from: byPath[p][0].from, label: byPath[p][0].label });
     else if (vs.every(function (v) { return !/\d/.test(v); })) clean.push({ path: p, value: vs.filter(function (v, i) { return vs.indexOf(v) === i; }).join(", "), from: byPath[p][0].from, label: byPath[p][0].label });
     else unread.push({ text: byPath[p].map(function (f) { return f.from; }).join(" / "), why: "two different values for one box" });
   });
@@ -358,7 +373,7 @@ function _enSet(o, path, v) {
 function examNotePreview(visit, text) {
   var r = examNoteParse(text, visit), will = [], kept = [];
   r.fills.forEach(function (f) {
-    var cur = visit ? _enGet(visit, f.path) : "";
+    var cur = !visit ? "" : /^rel:/.test(f.path) ? ((visit.sectionReliability || {})[f.path.slice(4)] || {}).reason : _enGet(visit, f.path);
     if (cur !== undefined && cur !== null && String(cur).trim() !== "") { if (String(cur) !== f.value) kept.push(f); return; }
     will.push(f);
   });
@@ -378,6 +393,11 @@ function examNoteApply(visit, text, opts) {
       var it = (typeof dxPut === "function") ? dxPut(visit, "dx", kb ? kb.n : f.value, kb ? { n: kb.n, icd: kb.icd, src: "own" } : null) : null;
       if (it && eyeM && typeof dxSet === "function") { var ey = _enEyeOf(eyeM); dxSet(visit, it.id, "eye", ey.length === 2 ? "OU" : ey[0].toUpperCase()); }
       if (it) f = { path: f.path, value: it.text };
+      put.push(f); return;
+    }
+    if (/^rel:/.test(f.path)) {
+      if (!visit.sectionReliability) visit.sectionReliability = {};
+      visit.sectionReliability[f.path.slice(4)] = { reason: f.value, by: (typeof CU !== "undefined" && CU) ? (CU.name || CU.username || "") : "", at: new Date().toISOString(), from_note: true };
       put.push(f); return;
     }
     _enSet(visit, f.path, f.value); put.push(f);
@@ -400,6 +420,7 @@ function examNoteUndo(visit) {
       if (it && typeof dxTakeOut === "function") { dxTakeOut(visit, it.id); n++; }
       return;
     }
+    if (/^rel:/.test(p.path)) { var sr = visit.sectionReliability || {}, k = p.path.slice(4); if (sr[k] && sr[k].from_note && sr[k].reason === p.value) { delete sr[k]; n++; } return; }
     if (String(_enGet(visit, p.path)) === String(p.value)) { _enSet(visit, p.path, ""); n++; }
   });
   visit.exam_note_put = [];
@@ -415,17 +436,18 @@ var EN_FIELD = { "un": "Unaided VA", "bva": "Best corrected VA", "e_ph": "Pinhol
   "gon.s": "Superior angle", "gon.n": "Nasal angle", "gon.i": "Inferior angle", "gon.t": "Temporal angle", "disc": "Disc", "mac": "Macula", "periph": "Periphery",
   "sph": "Sphere", "cyl": "Cylinder", "ax": "Axis", "rapd": "RAPD", "versions": "Versions", "ductions": "Ductions",
   "ct_type_d": "Cover test, distance", "ct_type_n": "Cover test, near", "status": "Colour vision", "amsler": "Amsler grid",
-  "vf_md": "Field mean deviation (dB)", "oct_rnfl": "OCT RNFL (µm)", "oct_cst": "OCT central thickness (µm)", "mgmt": "Plan", "followup": "Follow-up", "cc": "Complaint" };
+  "vf_md": "Field mean deviation (dB)", "oct_rnfl": "OCT RNFL (µm)", "oct_cst": "OCT central thickness (µm)", "mgmt": "Plan", "followup": "Follow-up", "cc": "Complaint", "handover": "Note for the next clinician" };
 var EXAM_NOTE_OPEN = false, EXAM_NOTE_PREVIEW = null, EXAM_NOTE_RESULT = null;
 function examNoteToggle() { EXAM_NOTE_OPEN = !EXAM_NOTE_OPEN; EXAM_NOTE_PREVIEW = null; if (typeof renderMain === "function") renderMain(); }
 function _enPreviewHtml(pv) {
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
   var line = function (f) {
     if (/^dx:/.test(f.path)) return esc2("Diagnosis: " + f.value);
+    if (/^rel:/.test(f.path)) return esc2("Marked unreliable: " + ((typeof sectionLabel === "function") ? sectionLabel(f.path.slice(4)) : f.path.slice(4)) + " (" + f.value + ")");
     var k = f.path.split(".").pop().replace(/^(od|os)_?|_(od|os)$/g, "");
     return esc2((EN_FIELD[f.path.split(".")[0] + "." + k] || EN_FIELD[k] || ((EN_LABEL[f.path.split(".")[0]] || "") + " " + k.replace(/_/g, " "))) + ": " + f.value);
   };
-  var eyeOf = function (f) { return /(^|\.)(od|os)(\.|_|$)/.exec(f.path.replace(/^dx:.*/, "")); };
+  var eyeOf = function (f) { return /(^|\.)(od|os)(\.|_|$)/.exec(f.path.replace(/^(dx|rel):.*/, "")); };
   var h = '<div class="alert-box info" style="font-size:.6rem;line-height:1.5;margin-top:6px"><b>Check before anything is written</b>';
   ["od", "os"].forEach(function (e) {
     var rows = pv.will.filter(function (f) { var m = eyeOf(f); return m && m[2] === e; });
@@ -454,6 +476,7 @@ function examNoteToolHtml() {
     (EXAM_NOTE_RESULT.alerts.length ? '<div><b>Urgent:</b> ' + EXAM_NOTE_RESULT.alerts.map(esc2).join("; ") + '</div>' : '') +
     '<div>Entopic now lists: ' + (EXAM_NOTE_RESULT.top.length ? EXAM_NOTE_RESULT.top.map(esc2).join("; ") : "nothing yet") + '.</div>' +
     (EXAM_NOTE_RESULT.next ? '<div>Next to check: ' + esc2(EXAM_NOTE_RESULT.next) + '</div>' : '') +
+    (EXAM_NOTE_RESULT.rx && EXAM_NOTE_RESULT.rx.length ? '<div>From the refraction: ' + EXAM_NOTE_RESULT.rx.map(esc2).join("; ") + ' (add them on the Diagnosis step)</div>' : '') +
     (EXAM_NOTE_RESULT.blur ? '<div>' + esc2(EXAM_NOTE_RESULT.blur) + '</div>' : '') + '</div>';
   return h + '</div>';
 }
@@ -470,10 +493,12 @@ function examNoteConfirm(withComplaint) {
   EXAM_NOTE_PREVIEW = null;
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
   /* What Entopic now makes of it (v1.19.87). */
-  var res = (typeof ENGINE_STATE !== "undefined" && ENGINE_STATE.results) ? ENGINE_STATE.results.filter(function (x) { return x && x.score > 0; }) : [];
-  EXAM_NOTE_RESULT = { n: r.put.length, top: res.slice(0, 3).map(function (d) { return d.name + " (match " + Math.round(d.score * 100) + "%)"; }),
+  /* The list the panel shows, not every condition with any match (live check). */
+  var res = (V.dxList || []).filter(function (x) { return x && x.n; });
+  EXAM_NOTE_RESULT = { n: r.put.length, top: res.slice(0, 3).map(function (d) { return d.n + " (match " + Math.round((d.prob || 0) * 100) + "%)"; }),
     next: (V.nextTests && V.nextTests[0]) ? V.nextTests[0].label : "",
     blur: (typeof normalExamNote === "function") ? normalExamNote(V) : "",
+    rx: (typeof rxDxSuggestions === "function") ? rxDxSuggestions().map(function (d) { return d.name; }) : [],
     /* The urgent alerts the panel shows, not every urgent condition with any match (live check, v1.19.87). */
     alerts: (V.alerts || []).filter(function (a) { return a && a.l === "urgent"; }).map(function (a) { return a.m; }) };
   if (typeof toast === "function") toast(r.put.length ? "Written into " + r.put.length + " boxes. Each step shows them." : "Nothing written.");

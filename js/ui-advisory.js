@@ -172,6 +172,9 @@ function renderAdvisory() {
   /* A vision complaint with the eye examined and normal: what to check next
      (founder ask, 2026-12-25). Shown with or without a list. */
   h += blurWorkupHtml(V);
+  /* The prescription's own diagnoses (myopia, astigmatism...), which no
+     symptom-based condition lists on a refraction alone (live check, v1.19.90). */
+  if (typeof rxDxSuggestHtml === "function") h += rxDxSuggestHtml(false);
   h += dxChangeHtml(V, !!(_lines && _lines.length));
 
   if (!V.dxList || V.dxList.length === 0) {

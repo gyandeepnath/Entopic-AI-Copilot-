@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.91 / KB 1.19.44 — The spectacle and uncooperative-patient examples on the live site
+
+A refraction alone lists no condition in the differential (the refractive conditions are defined by symptoms), so the side panel now also shows the diagnoses from the prescription (for example compound myopic astigmatism H52.13 and H52.223) with an Add button. The test that settles a condition one requirement away is offered only beside a leader strong enough to be listed, and never one the record answers the other way (a myopic prescription offered Hyperopia). In the plain-words notes, a sentence such as "patient uncooperative for dilated fundus", "poor fixation on fields" or "small pupils, poor view" goes to the note for the next clinician and marks that part unreliable (Undo takes both back); a line headed "Note for next clinician:" or "Handover:" goes to the same note. After writing, the notes box lists the conditions the panel shows and the diagnoses from the refraction.
+
+---
 ## v1.19.90 / KB 1.19.44 — More gaps from the founder's examples on the live site
 
 A typed complaint of blurred vision with the cornea, lens, macula and retina recorded normal now brings up the blur work-up (pinhole, cycloplegic refraction under 40, near, tears, pupils, colour and Amsler, field, OCT); the work-up looked only for other words. Diminution of vision, decrease in vision and cannot see clearly are read as reduced vision. After the plain-words notes are written, the box also says when the blur is not explained yet and what to do next. The visual field stays on Check next after the fundus step is finished: the field is a test of its own.

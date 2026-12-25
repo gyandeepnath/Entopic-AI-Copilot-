@@ -51,3 +51,14 @@ test("partial correction leads to the next step", () => {
   set({ od_sph: "-2.00" }, { od_bva: "6/6" });
   assert.strictEqual(R("rxNextSteps().length"), 0);
 });
+
+test("the side panel shows the prescription's diagnoses, and no opposite refraction is offered next (live check, v1.19.90)", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "js/ui-advisory.js"), "utf8");
+  assert.match(src, /rxDxSuggestHtml\(false\)/);
+  const { createUiPresenter } = require("../tools/lib/ui-presentation");
+  const vm = require("vm"), P2 = createUiPresenter();
+  const next = JSON.parse(vm.runInContext(`(function(){P=blankPatient();P.age='32';V=blankVisit();V.boxes_start_empty=true;V.cc='blurred vision both eyes';
+    V.rx.od_sph='-2.00';V.rx.od_cyl='-1.00';V.rx.od_ax='180';V.rx.os_sph='-1.75';V.rx.os_cyl='-0.75';V.rx.os_ax='170';V.va.od_bva='6/6';V.va.os_bva='6/6';V.completed=['refraction'];
+    runDiagnosticEngine();return JSON.stringify((V.nextTests||[]).map(function(t){return t.label}))})()`, P2.eng.context));
+  assert.ok(!next.some((l) => /Hyperopia/.test(l)), next.join(" | "));
+});

@@ -39,7 +39,8 @@ test("a normal is never written beside an abnormal word, a negation or a poor vi
     "No fundus normal view possible", "Fundus normal but cup 0.7", "Hazy view of fundus", "Fundus could not be seen"]) {
     const at = writes(t);
     assert.ok(!Object.keys(at).some((k) => /^fun\.os|^fun\.od|^sl\.os\.(ns|c|psc)/.test(k) && /^(normal|0|flat|clear)/i.test(at[k])), t + " wrote " + JSON.stringify(at));
-    assert.ok(unread(t).length > 0, t + " must be listed as not read");
+    /* v1.19.91: a poor view is read as a remark for the next clinician (and marks the fundus unreliable) rather than left unread. */
+    assert.ok(unread(t).length > 0 || (at["plan.handover"] && at["rel:fundus"]), t + " must be listed as not read, or noted for the next clinician");
   }
 });
 
@@ -239,4 +240,17 @@ test("blurred vision with a normal exam written as notes leads to the work-up (l
   run("renderAdvisory = function () {}; P = blankPatient(); P.age = '32'; V = blankVisit(); V.boxes_start_empty = true; EXAM_NOTE_PREVIEW = { text: " + JSON.stringify(note) + ", pv: examNotePreview(V, " + JSON.stringify(note) + ") }; examNoteConfirm(false)");
   assert.match(JSON.parse(run("JSON.stringify(EXAM_NOTE_RESULT)")).blur, /not explained yet/);
   assert.ok(run("!!blurWorkup(V)"));
+});
+test("an uncooperative patient goes to the note for the next clinician, and the part is marked unreliable", () => {
+  const at = writes("Rx RE -2.00/-1.00x180 LE -1.75/-0.75x170. Patient uncooperative for dilated fundus.");
+  assert.strictEqual(at["plan.handover"], "Patient uncooperative for dilated fundus");
+  assert.strictEqual(at["rel:fundus"], "Poor cooperation"); assert.strictEqual(at["rx.od_sph"], "-2.00");
+  assert.strictEqual(writes("Poor fixation on fields. Note for next clinician: repeat fields in 2 weeks")["plan.handover"], "Poor fixation on fields. repeat fields in 2 weeks");
+  const v = writes("Fundus normal OU. Small pupils, poor view of periphery LE");
+  assert.strictEqual(v["rel:fundus"], "Poor view"); assert.strictEqual(v["fun.os.periph"], undefined);
+  run("V = blankVisit(); examNoteApply(V, 'Patient uncooperative for dilated fundus')");
+  assert.strictEqual(run("V.sectionReliability.fundus.reason"), "Poor cooperation");
+  assert.strictEqual(run("V.plan.handover"), "Patient uncooperative for dilated fundus");
+  run("examNoteUndo(V)");
+  assert.strictEqual(run("JSON.stringify(V.sectionReliability)"), "{}");
 });
