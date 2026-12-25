@@ -18,6 +18,7 @@ function openChart(pid) {
   var pt = null;
   for (var i = 0; i < patients.length; i++) if (patients[i].id === pid) { pt = patients[i]; break; }
   if (!pt) return;
+  if (typeof speechForgetVisit === "function") speechForgetVisit();
   P = pt; CP = pid;
   if (typeof logAudit === "function") logAudit("chart_opened", "Opened patient chart", { patient_id: pid, visit_id: null });
   showPage("pgChart");

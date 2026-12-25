@@ -522,6 +522,10 @@ var EN_FIELD = { "un": "Unaided VA", "bva": "Best corrected VA", "e_ph": "Pinhol
   "ct_type_d": "Cover test, distance", "ct_type_n": "Cover test, near", "status": "Colour vision", "amsler": "Amsler grid",
   "vf_md": "Field mean deviation (dB)", "oct_rnfl": "OCT RNFL (µm)", "oct_cst": "OCT central thickness (µm)", "mgmt": "Plan", "followup": "Follow-up", "cc": "Complaint", "handover": "Note for the next clinician" };
 var EXAM_NOTE_OPEN = false, EXAM_NOTE_PREVIEW = null, EXAM_NOTE_RESULT = null;
+/* A preview or result belongs to the visit it was read for: another
+   patient's notes are never shown, or written, in this one. */
+function _enMine(x) { return !!x && (typeof speechSameVisit !== "function" || speechSameVisit(x.visit)); }
+function _enVisit() { return typeof speechVisitNow === "function" ? speechVisitNow() : null; }
 function examNoteToggle() { EXAM_NOTE_OPEN = !EXAM_NOTE_OPEN; EXAM_NOTE_PREVIEW = null; if (typeof renderMain === "function") renderMain(); }
 function _enPreviewHtml(pv) {
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
@@ -547,6 +551,8 @@ function _enPreviewHtml(pv) {
   return h + '</div>';
 }
 function examNoteToolHtml() {
+  if (EXAM_NOTE_PREVIEW && !_enMine(EXAM_NOTE_PREVIEW)) EXAM_NOTE_PREVIEW = null;
+  if (EXAM_NOTE_RESULT && !_enMine(EXAM_NOTE_RESULT)) EXAM_NOTE_RESULT = null;
   var esc2 = (typeof escHtml === "function") ? escHtml : function (x) { return String(x); };
   var h = '<div class="dv"><span>The whole exam in your own words — optional</span></div>' +
     '<button class="btn btn-s" style="font-size:.62rem" onclick="examNoteToggle()">' + (EXAM_NOTE_OPEN ? '▾ Hide' : '▸ Write the exam as notes') + '</button>';
@@ -569,11 +575,11 @@ function examNoteRun() {
   EXAM_NOTE_RESULT = null;
   var el = (typeof document !== "undefined") ? document.getElementById("examNoteTA") : null;
   if (!el || typeof V === "undefined") return;
-  EXAM_NOTE_PREVIEW = { text: el.value, pv: examNotePreview(V, el.value) };
+  EXAM_NOTE_PREVIEW = { text: el.value, pv: examNotePreview(V, el.value), visit: _enVisit() };
   if (typeof renderMain === "function") renderMain();
 }
 function examNoteConfirm(withComplaint) {
-  if (!EXAM_NOTE_PREVIEW || typeof V === "undefined") return;
+  if (!EXAM_NOTE_PREVIEW || typeof V === "undefined" || !_enMine(EXAM_NOTE_PREVIEW)) { EXAM_NOTE_PREVIEW = null; return; }
   var r = examNoteApply(V, EXAM_NOTE_PREVIEW.text, { complaint: !!withComplaint });
   EXAM_NOTE_PREVIEW = null;
   if (typeof runDiagnosticEngine === "function") runDiagnosticEngine();
@@ -585,7 +591,7 @@ function examNoteConfirm(withComplaint) {
     blur: (typeof normalExamNote === "function") ? normalExamNote(V) : "",
     rx: (typeof rxDxSuggestions === "function") ? rxDxSuggestions().map(function (d) { return d.name; }) : [],
     /* The urgent alerts the panel shows, not every urgent condition with any match (live check, v1.19.87). */
-    alerts: (V.alerts || []).filter(function (a) { return a && a.l === "urgent"; }).map(function (a) { return a.m; }) };
+    alerts: (V.alerts || []).filter(function (a) { return a && a.l === "urgent"; }).map(function (a) { return a.m; }), visit: _enVisit() };
   if (typeof toast === "function") toast(r.put.length ? "Written into " + r.put.length + " boxes. Each step shows them." : "Nothing written.");
   if (typeof renderMain === "function") renderMain();
   if (typeof renderAdvisory === "function") renderAdvisory();

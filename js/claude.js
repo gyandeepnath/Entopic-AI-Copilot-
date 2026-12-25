@@ -436,15 +436,16 @@ function parseSpeechWithAI(rawText, targetEl, fullText) {
   var url = speechAIEndpoint();
   if (!url || typeof fetch !== "function" || typeof SYM_CATS === "undefined") return;
   var id = (targetEl && targetEl.id) || "ccTA", seq = ++_sttAISeq, fill = _sttLastFill;
-  var shown = _sttStatus[id] ? _sttStatus[id] : null;
+  var visit = typeof speechVisitNow === "function" ? speechVisitNow() : null, mine = function () { return typeof speechSameVisit !== "function" || speechSameVisit(visit); };
+  var shown = typeof speechStatusFor === "function" ? speechStatusFor(id) : (_sttStatus[id] || null);
   if (shown) speechSetStatus(id, shown.text + "\nSorting it more carefully with AI…", shown.kind);
   var restore = function (note) {
-    if (seq !== _sttAISeq || _sttLastFill !== fill) return;
+    if (seq !== _sttAISeq || _sttLastFill !== fill || !mine()) return;
     if (shown) speechSetStatus(id, shown.text + (note ? "\n" + note : ""), shown.kind);
   };
   speechAIFetch(url, rawText, "final")
   .then(function (d) {
-    if (seq !== _sttAISeq || _sttLastFill !== fill) return;   /* dictated again, or Undo */
+    if (seq !== _sttAISeq || _sttLastFill !== fill || !mine()) return;   /* dictated again, Undo, or another patient's visit is open */
     if (d && d.reason === "not_set_up") _sttAINotSet = Date.now();
     if (!d || !d.ok || !d.result) return restore(d && STT_AI_REASON[d.reason]);
     handleSpeechParseResponse(d.result, rawText, targetEl, fill);
@@ -501,7 +502,7 @@ function handleSpeechParseResponse(result, rawText, targetEl, fill) {
 
   var hist = {}; STT_SECTION_ORDER.forEach(function (k3) { hist[k3] = k3 === "complaint" ? [] : org[k3]; });
   var hx = speechFillHistory(hist);
-  _sttLastFill = { target: id, did: did, hx: hx, cc: fill ? fill.cc : V.cc, base: fill ? fill.base : _sttBase };
+  _sttLastFill = { target: id, did: did, hx: hx, cc: fill ? fill.cc : V.cc, base: fill ? fill.base : _sttBase, visit: typeof speechVisitNow === "function" ? speechVisitNow() : null };
   speechSetStatus(id, "Sorted with AI. Check it before you rely on it.\n" + speechOrganisedSummary(org, did, hx), "filled");
   _sttRefresh();
   _sttAddAsk(id, rawText);

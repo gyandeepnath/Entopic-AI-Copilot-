@@ -257,6 +257,42 @@ function speechAskPlain(token) {
 
 
 /* ═══════════════════════════════════════════════════════════════ */
+/* WHOSE DICTATION (after v1.19.111)                                */
+/* A dictation, its status line, its Undo and its AI sorting belong */
+/* to the visit open when it began. They were page-wide, so after   */
+/* the voice demo a new patient's step 2 showed the last patient's  */
+/* words, and Undo wrote them into the new record. Each now carries */
+/* its visit (record id and the visit itself); a mismatch does      */
+/* nothing, and every change of patient or visit clears them.       */
+/* ═══════════════════════════════════════════════════════════════ */
+var _sttVisit = null;
+function speechVisitNow() { return { cv: typeof CV !== "undefined" ? CV : null, v: typeof V !== "undefined" ? V : null }; }
+function speechSameVisit(k) { var n = speechVisitNow(); return !!k && !!n.v && k.cv === n.cv && k.v === n.v; }
+/* The status line for a box, only when it belongs to the open visit. */
+function speechStatusFor(id) {
+  var st = typeof _sttStatus !== "undefined" ? _sttStatus[id] : null;
+  if (st && !speechSameVisit(st.visit)) { delete _sttStatus[id]; return null; }
+  return st || null;
+}
+/* Called whenever the patient or visit changes: a dictation still running
+   is dropped, not finished into the next record. */
+function speechForgetVisit() {
+  var rec = typeof _sttRecognizer !== "undefined" ? _sttRecognizer : null, t = typeof _sttTarget !== "undefined" ? _sttTarget : null;
+  if (rec) { _sttRecognizer = null; rec.onresult = rec.onend = rec.onerror = null; try { rec.abort(); } catch (e) {} }
+  if (typeof SREC !== "undefined" && SREC) {
+    var r = SREC.rec; SREC.gen = (SREC.gen || 0) + 1;
+    if (SREC.active || SREC.stopping || r) { SREC.active = false; SREC.stopping = false; SREC.rec = null; SREC.target = null; SREC.texts = {}; try { if (r) { r.onstop = null; r.stop(); } } catch (e) {} if (typeof srecRelease === "function") srecRelease(); }
+  }
+  if (typeof _sttStopTimer !== "undefined" && _sttStopTimer) { clearTimeout(_sttStopTimer); _sttStopTimer = null; }
+  if (typeof _sttActive !== "undefined") { _sttActive = false; _sttStopping = false; _sttTarget = null; _sttRawBuffer = ""; _sttSession = ""; _sttInterim = ""; _sttBase = ""; _sttStatus = {}; _sttLastFill = null; }
+  if (typeof _sttLive !== "undefined") { _sttLive = null; _sttLiveText = ""; _sttLiveWords = ""; _sttLiveAI.seq++; _sttLiveAI.last = null; _sttLiveAI.busy = false; }
+  if (typeof _sttAISeq !== "undefined") _sttAISeq++;
+  _sttVisit = null;
+  if (typeof EXAM_NOTE_PREVIEW !== "undefined") { EXAM_NOTE_PREVIEW = null; EXAM_NOTE_RESULT = null; }   /* the exam-notes box's reading too */
+  if (t && typeof updateVoiceBtn === "function") { try { updateVoiceBtn(t, false); } catch (e) {} }
+}
+
+/* ═══════════════════════════════════════════════════════════════ */
 /* PHONE MICROPHONE HELPERS, used by js/speech.js                  */
 /* ═══════════════════════════════════════════════════════════════ */
 /* An app's own browser (WhatsApp, Instagram, Facebook, Gmail and other

@@ -1056,6 +1056,7 @@ function deletePatient(patientId, opts) {
    "deleted", and deletion notices already sent to the clinic's other
    devices. */
 function _deletePatientNow(patientId, label, auditNote, why) {
+  if (typeof speechForgetVisit === "function" && typeof CP !== "undefined" && CP === patientId) speechForgetVisit();   /* nothing dictated for them is left */
   var visits = loadVisits();
   var goneVisits = visits.filter(function (v) { return v.patient_id === patientId; }).map(function (v) { return v.id; });
   var kept = visits.filter(function (v) { return v.patient_id !== patientId; });

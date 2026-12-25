@@ -101,10 +101,9 @@ function _sttEsc(s) {
   });
 }
 
-/* The line under the box: what it is hearing, what it filled, or what went
-   wrong. pgCC() draws it too (speechStatusHtml), so a repaint keeps it. */
+/* The line under the box: what it is hearing, what it filled, or what went wrong. pgCC() draws it too (speechStatusHtml), so a repaint keeps it. */
 function speechSetStatus(targetId, text, kind) {
-  if (text) _sttStatus[targetId] = { text: String(text), kind: kind || "info" };
+  if (text) _sttStatus[targetId] = { text: String(text), kind: kind || "info", visit: typeof speechVisitNow === "function" ? speechVisitNow() : null };
   else delete _sttStatus[targetId];
   if (typeof document === "undefined") return;
   var box = document.getElementById("vbLive_" + targetId);
@@ -116,12 +115,12 @@ function speechSetStatus(targetId, text, kind) {
     if (!box) return;
   }
   box.innerHTML = speechStatusInner(targetId);
-  box.className = "vb-live" + (_sttStatus[targetId] ? " vb-live-" + _sttStatus[targetId].kind : "");
+  var stNow = typeof speechStatusFor === "function" ? speechStatusFor(targetId) : _sttStatus[targetId]; box.className = "vb-live" + (stNow ? " vb-live-" + stNow.kind : "");
 }
 function speechStatusInner(targetId) {
-  var st = _sttStatus[targetId];
+  var st = typeof speechStatusFor === "function" ? speechStatusFor(targetId) : _sttStatus[targetId];
   if (!st) return "";
-  var undo = (st.kind === "filled" && _sttLastFill && _sttLastFill.target === targetId)
+  var undo = (st.kind === "filled" && _sttLastFill && _sttLastFill.target === targetId && (typeof speechSameVisit !== "function" || speechSameVisit(_sttLastFill.visit)))
     ? ' <button type="button" class="vb-undo" onclick="speechUndoFill()">Undo filling</button>' : "";
   /* The complaint box gets the consultation card (js/smart-intake.js). */
   if (targetId === "ccTA" && (st.kind === "live" || st.kind === "filled") && typeof speechConsultHtml === "function") {
@@ -132,7 +131,7 @@ function speechStatusInner(targetId) {
   return _sttEsc(st.text).replace(/\n/g, "<br>") + undo;
 }
 function speechStatusHtml(targetId) {
-  var st = _sttStatus[targetId];
+  var st = typeof speechStatusFor === "function" ? speechStatusFor(targetId) : _sttStatus[targetId];
   return '<div class="vb-live' + (st ? " vb-live-" + st.kind : "") + '" id="vbLive_' + _sttEsc(targetId) +
     '" aria-live="polite">' + speechStatusInner(targetId) + '</div>';
 }
@@ -165,7 +164,7 @@ function startSpeechRecognition(targetId) {
 /* A new dictation, whichever recogniser hears it (js/speech-record.js too). */
 function _sttBegin(targetId, statusText) {
   var el = (typeof document !== "undefined") ? document.getElementById(targetId) : null;
-  _sttTarget = targetId;
+  _sttTarget = targetId; if (typeof speechVisitNow === "function") _sttVisit = speechVisitNow();
   _sttRawBuffer = "";
   _sttSession = "";
   _sttBase = el ? String(el.value || "").replace(/\n\(English\)[^\n]*/g, "") : "";
@@ -289,8 +288,7 @@ function _sttFail(targetId, code) {
   speechSetStatus(targetId, speechErrorText(code), "error");
 }
 
-/* Stop asks the recognizer for its last words, which arrive after stop();
-   the dictation finishes when they do, or after 1.5 s at the most. */
+/* Stop asks the recognizer for its last words, which arrive after stop(); the dictation finishes when they do, or after 1.5 s at the most. */
 function speechStop() {
   if (typeof SREC !== "undefined" && SREC.active) { srecStop(); return; }
   var rec = _sttRecognizer;
@@ -466,7 +464,7 @@ function speechFillSummary(did) {
 
 function speechUndoFill() {
   var f = _sttLastFill;
-  if (!f || typeof V === "undefined" || !V) return;
+  if (!f || typeof V === "undefined" || !V || (typeof speechSameVisit === "function" && !speechSameVisit(f.visit))) { _sttLastFill = null; return; }
   V.cc_doc_ai = ""; if (!V.cc_doc_edited) V.cc_doc = "";
   (f.did.symptoms || []).forEach(function (s) {
     var i = V.symptoms.indexOf(s); if (i >= 0) V.symptoms.splice(i, 1);
@@ -665,6 +663,7 @@ function speechOrganisedSummary(org, fill, hx) {
 /* ═══════════════════════════════════════════════════════════════ */
 
 function finishSpeechInput(targetId, rawText) {
+  if (typeof speechSameVisit === "function" && !speechSameVisit(_sttVisit)) { speechForgetVisit(); return; }   /* begun on another visit: dropped */
   _sttLiveRevert(); _sttLiveText = ""; _sttLiveAI.seq++;
   if (typeof V !== "undefined" && V) { V.cc_doc_ai = ""; var _age = typeof speechAgeSaid === "function" ? speechAgeSaid(rawText) : null; if (_age) V.age_said = String(_age); }
   var el = (typeof document !== "undefined" && targetId) ? document.getElementById(targetId) : null;
@@ -694,7 +693,7 @@ function finishSpeechInput(targetId, rawText) {
   V.cc_dictation = String((V.cc_dictation ? V.cc_dictation + "\n" : "") + rawText).slice(-4000);
   var did = speechAutoFill(complaint || rawText);
   var hx = moved ? speechFillHistory(org) : [];
-  _sttLastFill = (did || hx.length) ? { target: targetId, did: did || { symptoms: [], temporal: {}, foldarq: {} }, hx: hx, cc: full, base: _sttBase } : null;
+  _sttLastFill = (did || hx.length) ? { target: targetId, did: did || { symptoms: [], temporal: {}, foldarq: {} }, hx: hx, cc: full, base: _sttBase, visit: speechVisitNow() } : null;
   if (moved) speechSetStatus(targetId, speechOrganisedSummary(org, did, hx), "filled");
   else if (!did && typeof speechUnplaced === "function" && speechUnplaced(rawText).length) speechSetStatus(targetId, "Added your words. Some did not match a symptom: say below what the patient meant.", "filled");
   else speechSetStatus(targetId, did ? speechFillSummary(did) : "Added your words. Nothing else to fill from them; pick the boxes below.", did ? "filled" : "info");
@@ -721,7 +720,7 @@ var _sttLiveAI = { seq: 0, at: 0, words: 0, busy: false, last: null };
 function _sttLiveRevert() {
   var f = _sttLive;
   _sttLive = null;
-  if (!f || typeof V === "undefined" || !V) return;
+  if (!f || typeof V === "undefined" || !V || (typeof speechSameVisit === "function" && !speechSameVisit(f.visit))) return;
   f.did.symptoms.forEach(function (s) { var i = V.symptoms.indexOf(s); if (i >= 0) V.symptoms.splice(i, 1); });
   Object.keys(f.did.temporal).forEach(function (k) { if (V.temporal && V.temporal[k] === f.did.temporal[k]) V.temporal[k] = ""; });
   Object.keys(f.did.foldarq).forEach(function (k) { if (V.foldarq && V.foldarq[k] === f.did.foldarq[k]) V.foldarq[k] = ""; });
@@ -730,7 +729,7 @@ function _sttLiveRevert() {
 }
 
 function _sttLiveApply(org, ai, words) {
-  if (typeof V === "undefined" || !V) return;
+  if (typeof V === "undefined" || !V || (typeof speechSameVisit === "function" && !speechSameVisit(_sttVisit))) return;
   _sttLiveRevert();
   var cc = V.cc;
   var complaint = org.complaint.map(_sttCap).join(". ");
@@ -741,7 +740,7 @@ function _sttLiveApply(org, ai, words) {
   STT_SECTION_ORDER.forEach(function (k) { hist[k] = k === "complaint" ? [] : org[k]; });
   var hx = speechFillHistory(hist);
   if (typeof speechIsForeign === "function" && speechIsForeign(words)) V.cc = speechWithEnglish(V.cc);
-  _sttLive = { did: did, hx: hx, cc: cc };
+  _sttLive = { did: did, hx: hx, cc: cc, visit: typeof speechVisitNow === "function" ? speechVisitNow() : null };
   if (typeof runDiagnosticEngine === "function") { try { runDiagnosticEngine(); } catch (e) {} }
   if (typeof renderAdvisory === "function") renderAdvisory();
   if (typeof renderSidebar === "function") renderSidebar();
@@ -781,7 +780,7 @@ function _sttLiveTick(words) {
 /* The engine's questions for the patient, shown under the box. */
 function _sttAddAsk(id, words) {
   if (typeof V !== "undefined" && V && !V.cc_doc_edited && typeof speechDocNote === "function") V.cc_doc = speechDocNote();
-  var st = _sttStatus[id];
+  var st = typeof speechStatusFor === "function" ? speechStatusFor(id) : _sttStatus[id];
   if (st) speechSetStatus(id, st.text, st.kind);
 }
 

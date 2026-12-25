@@ -5,6 +5,11 @@ changed, **why**, and any **divergence** from `ARCHITECTURE.md` (which is a
 strong hypothesis, not a contract — the code is the source of truth).
 
 ---
+## v1.19.112 / KB 1.19.44 — one patient's dictation never reaches another record
+
+A dictation, its status line, Undo filling, the live sorting, the AI sorting reply and the exam-notes preview now belong to the visit they began in; a different visit ignores them, and opening another patient or visit, Home, sign-out, lock or deleting the open patient clears them. A recording still running when the record changes is dropped, and a Sarvam piece written out late is ignored. Approved by the founder.
+
+---
 ## v1.19.111 / KB 1.19.44 — look-alike batch 1: kept urgent rows, arteritic AION, Acanthamoeba ring infiltrate, sebaceous carcinoma
 
 Up to 2 urgent conditions that the eight-row limit would push off now stay below the eight with their warnings. Arteritic AION is raised by jaw claudication, scalp tenderness and a swollen disc at 50 or over. A ring infiltrate supports Acanthamoeba keratitis; a swollen disc moves occult giant cell arteritis to arteritic AION; a chalazion or posterior blepharitis supports sebaceous carcinoma. Sign-offs reopened: arteritic AION, Acanthamoeba keratitis, sebaceous carcinoma. Approved by the founder.

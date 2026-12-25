@@ -339,7 +339,7 @@ function doSetup() {
 
 
 function doLogout() {
-  if (CU && CU.google === true && typeof gsiSignOut === "function") gsiSignOut();   /* js/google-signin.js */
+  if (CU && CU.google === true && typeof gsiSignOut === "function") gsiSignOut(); if (typeof speechForgetVisit === "function") speechForgetVisit();   /* js/google-signin.js */
   CU = null;
   CP = null;
   CV = null;
@@ -368,7 +368,7 @@ function doLogout() {
 /* ═══════════════════════════════════════════════════════════════ */
 
 function showHomePage() {
-  API_KEY = loadApiKey();
+  if (typeof speechForgetVisit === "function") speechForgetVisit(); API_KEY = loadApiKey();
   showPage("pgHome");
 
   document.getElementById("homeClinic").textContent = CU.clinic;
@@ -1385,7 +1385,7 @@ function openPatient(pid) {
 }
 
 function openExam() {
-  if (typeof engineOpenVisit === "function") engineOpenVisit(V);   /* nothing worked out for another patient stays on screen */
+  if (typeof engineOpenVisit === "function") engineOpenVisit(V); if (typeof speechForgetVisit === "function" && !speechSameVisit(_sttVisit)) speechForgetVisit();   /* nothing dictated or worked out for another patient stays on screen */
   showPage("pgExam");
   updateHdr();
   renderSidebar();

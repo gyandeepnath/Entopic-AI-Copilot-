@@ -233,7 +233,7 @@ test("the complaint page keeps the status line through a repaint", () => {
 /* ── Organising a spoken history (offline) ── */
 
 function dictate(b, words) {
-  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA"; _sttVisit = speechVisitNow();');
   b.ctx._w = words;
   b.run('finishSpeechInput("ccTA", _w)');
 }
@@ -301,7 +301,7 @@ test("a conversation's questions are taken off and a bare no is kept as a no", (
 
 test("a denial is never ticked, and history already written is added to, not replaced", () => {
   const b = setup();
-  b.run('V = blankVisit(); V.hxM.conditions = "Asthma since childhood"; _sttBase = ""; _sttTarget = "ccTA";');
+  b.run('V = blankVisit(); V.hxM.conditions = "Asthma since childhood"; _sttBase = ""; _sttTarget = "ccTA"; _sttVisit = speechVisitNow();');
   b.ctx._w = "she has itching and redness in both eyes for one week she is not diabetic and has no blood pressure her mother has cataract";
   b.run('finishSpeechInput("ccTA", _w)');
   assert.strictEqual(b.run("V.hxM.dm"), false);
@@ -345,7 +345,7 @@ const AI_RESULT = {
 
 test("the AI sorting goes to Entopic's server with names removed, and replaces the offline history", async () => {
   const { b, calls } = aiSetup({ ok: true, result: AI_RESULT });
-  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA"; _sttVisit = speechVisitNow();');
   b.ctx._w = "Priya says her right eye is blurry for distance since two months she is a sugar patient for ten years on metformin no allergies mother has glaucoma she drives for a living";
   b.run('finishSpeechInput("ccTA", _w)');
   const ccBefore = b.run("V.cc");
@@ -375,7 +375,7 @@ test("the AI sorting goes to Entopic's server with names removed, and replaces t
 
 test("without an AI key on the server, the offline sorting stays and nobody is told off", async () => {
   const { b, calls } = aiSetup({ ok: false, reason: "not_set_up" });
-  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA"; _sttVisit = speechVisitNow();');
   b.ctx._w = "my left eye is red and itchy for three days I am diabetic";
   b.run('finishSpeechInput("ccTA", _w)');
   await tick(); await tick();
@@ -388,7 +388,7 @@ test("without an AI key on the server, the offline sorting stays and nobody is t
 
 test("a late AI answer never overwrites a newer dictation or an Undo", async () => {
   const { b } = aiSetup({ ok: true, result: AI_RESULT });
-  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA";');
+  b.run('V = blankVisit(); _sttBase = ""; _sttTarget = "ccTA"; _sttVisit = speechVisitNow();');
   b.ctx._w = "my right eye is blurry for two months I am diabetic for ten years";
   b.run('finishSpeechInput("ccTA", _w)');
   b.run("speechUndoFill()");
@@ -606,7 +606,7 @@ test("the AI's sorting of a Bengali history keeps the patient's words and writes
     symptoms: [], foldarq: { F: "", O: "Sudden", L: "OD", D: "2 days", A: "", R: "", S: "" } };
   const { b } = aiSetup({ ok: true, result: BN });
   const said = "আমার ডান চোখে হঠাৎ দুই দিন ধরে ঝাপসা দেখছি ব্যথা নেই আমার সুগার আছে আট বছর ধরে";
-  b.ctx._w = said; b.run('V = blankVisit(); _sttBase = ""; finishSpeechInput("ccTA", _w)');
+  b.ctx._w = said; b.run('V = blankVisit(); _sttBase = ""; _sttVisit = speechVisitNow(); finishSpeechInput("ccTA", _w)');
   await tick(); await tick();
   assert.strictEqual(b.run("V.cc"), said.charAt(0).toUpperCase() + said.slice(1) + "\n(English) Sudden onset blurred vision OD for 2 days. Denies ocular pain.");
   assert.match(b.run("V.cc_doc"), /^HPI: Sudden onset blurred vision OD for 2 days\. Denies ocular pain\.\nMedical history: Diabetes mellitus for 8 years\./);

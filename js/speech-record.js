@@ -79,7 +79,7 @@ function srecAsk(targetId) {
 
 function srecStart(targetId) {
   if (_sttActive) return;
-  SREC.target = targetId; SREC.active = true; SREC.stopping = false;
+  SREC.target = targetId; SREC.active = true; SREC.stopping = false; SREC.gen = (SREC.gen || 0) + 1;
   SREC.seq = 0; SREC.next = 0; SREC.texts = {}; SREC.inFlight = 0; SREC.failures = 0;
   _sttBegin(targetId, "Listening. Speak normally; the words appear after each pause.");
   srecAudioCtx();
@@ -169,16 +169,18 @@ function srecLangParam() {
   return /^en/i.test(l) ? "en-IN" : l;
 }
 function srecSend(n, blob, attempt) {
+  var gen = SREC.gen;   /* a piece of an earlier dictation never joins a later one */
   SREC.inFlight++;
   var dev = typeof usageInstallId === "function" ? usageInstallId() : "";
   var url = srecEndpoint() + "?lang=" + encodeURIComponent(srecLangParam()) + "&dev=" + encodeURIComponent(dev);
   fetch(url, { method: "POST", headers: srecHeaders(blob.type || "audio/webm"), body: blob })
     .then(function (r) { return r.json(); })
     .then(function (d) {
+      if (gen !== SREC.gen) return;
       SREC.inFlight--;
       if (d && d.ok) { SREC.failures = 0; SREC.texts[n] = String(d.text || ""); srecFlush(); return; }
       srecFailed(n, blob, attempt, d && d.reason);
-    }, function () { SREC.inFlight--; srecFailed(n, blob, attempt, "network"); });
+    }, function () { if (gen !== SREC.gen) return; SREC.inFlight--; srecFailed(n, blob, attempt, "network"); });
 }
 var SREC_REASON = { daily_limit: "The voice service is used up for today", no_credit: "The voice service needs topping up",
   key_rejected: "The voice service is not working on the server", not_set_up: "The voice service is not set up on the server" };

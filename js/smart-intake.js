@@ -453,7 +453,8 @@ function consultSetDiscreet(on) {
 }
 function consultRefresh() {
   if (typeof V !== "undefined" && V && !V.cc_doc_edited) V.cc_doc = speechDocNote();
-  if (typeof speechSetStatus === "function" && typeof _sttStatus !== "undefined" && _sttStatus.ccTA) speechSetStatus("ccTA", _sttStatus.ccTA.text, _sttStatus.ccTA.kind);
+  var stC = typeof speechStatusFor === "function" ? speechStatusFor("ccTA") : null;
+  if (typeof speechSetStatus === "function" && stC) speechSetStatus("ccTA", stC.text, stC.kind);
 }
 
 /* The write-up is the clinician's: once edited, it is kept as written. */
