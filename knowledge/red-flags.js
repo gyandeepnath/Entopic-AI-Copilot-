@@ -83,6 +83,24 @@ var RED_FLAG_RULES = [
     status: "UNVERIFIED"
   },
   {
+    id: "facial_weakness_new",
+    fires_when: "Facial weakness is recorded (chip or typed words such as a drooping face) and nothing says it is gradual or long-standing",
+    match: "New facial weakness — URGENT: same-day referral",
+    level: "urgent", uses: [],
+    why: "A sudden facial palsy can be a stroke (forehead spared, limb or speech affected), which needs emergency referral; " +
+         "a Bell's palsy that leaves the eye open can lose the cornea. Added in step 3 (2026-12-25), when a drooping face " +
+         "stopped being read as a drooping eyelid and so no longer raised the third nerve palsy alert.",
+    status: "UNVERIFIED"
+  },
+  {
+    id: "facial_weakness_longstanding",
+    fires_when: "Facial weakness is recorded with a gradual or long-standing course",
+    match: "Long-standing facial weakness — check that the eye closes",
+    level: "warn", uses: [],
+    why: "An old palsy (or a congenital one such as Moebius) still puts the cornea at risk if the eye does not close.",
+    status: "UNVERIFIED"
+  },
+  {
     id: "pain_eye_movement",
     fires_when: "Pain on eye movement is recorded",
     match: "Pain on eye movement — consider optic neuritis workup",
